@@ -101,7 +101,7 @@ namespace KanbanFactory.UI
         {
             feedback.gameObject.SetActive(false);
             eventArea.gameObject.SetActive(true);
-            eventTitle.text = ev.Def.title.ToUpperInvariant() + "  <color=#959CA6>·  O QUE A EQUIPE FAZ?</color>";
+            eventTitle.text = ev.Def.title.ToUpperInvariant();
             eventDesc.text = ev.Description;
             foreach (var o in options) Destroy(o.Background.gameObject);
             options.Clear();

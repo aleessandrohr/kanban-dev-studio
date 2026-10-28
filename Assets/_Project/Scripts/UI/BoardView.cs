@@ -96,6 +96,7 @@ namespace KanbanFactory.UI
 
         void OnChanged()
         {
+            ShowCardDetail(null);
             blocker.gameObject.SetActive(State.Phase == GamePhase.Event);
             blocker.transform.SetSiblingIndex(columns.Count);
             SyncCards(animate: true);
@@ -138,6 +139,10 @@ namespace KanbanFactory.UI
         }
 
         // ---- Arrasto --------------------------------------------------------------------------
+
+        public CardView ViewOf(string cardId) => cards.TryGetValue(cardId, out var v) ? v : null;
+
+        public RectTransform ColumnRect(int index) => columns[index].Rect;
 
         public void BeginDrag(CardView view)
         {

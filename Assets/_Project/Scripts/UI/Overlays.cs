@@ -120,8 +120,8 @@ namespace KanbanFactory.UI
         {
             var parts = new List<string>();
             foreach (var c in def.columns)
-                if (c.wipLimit > 0) parts.Add(c.title + " aceita " + c.wipLimit);
-            return "Limite de WIP: " + string.Join("; ", parts) + " cartões ao mesmo tempo.";
+                if (c.wipLimit > 0) parts.Add(c.title + " " + c.wipLimit);
+            return "Limite de WIP: " + string.Join(", ", parts) + ". Coluna cheia não recebe cartão.";
         }
     }
 
@@ -216,10 +216,10 @@ namespace KanbanFactory.UI
                 var row = Ui.Rect("Concept" + i, concepts);
                 row.HBand(true, i * 66, 58);
                 var name = Ui.Label("Name", row, Concepts.Name(cr.Concept), Theme.BodyBold, 21, Theme.Text);
-                name.rectTransform.Place(new Vector2(0, 1), Vector2.zero, new Vector2(250, 30));
+                name.rectTransform.Place(new Vector2(0, 1), Vector2.zero, new Vector2(290, 28));
 
                 var track = Ui.Box("Track", row, Theme.Rule);
-                track.rectTransform.Place(new Vector2(0, 1), new Vector2(260, -10), new Vector2(240, 12));
+                track.rectTransform.Place(new Vector2(0, 1), new Vector2(310, -10), new Vector2(190, 12));
                 var fill = Ui.Box("Fill", track.transform, RatioColor(cr.Tally));
                 fill.rectTransform.anchorMin = new Vector2(0, 0);
                 fill.rectTransform.anchorMax = new Vector2(0, 1);
@@ -227,12 +227,14 @@ namespace KanbanFactory.UI
                 fill.rectTransform.sizeDelta = new Vector2(0, 0);
                 float ratio = cr.Tally.Total == 0 ? 0 : (float)cr.Tally.Ratio;
                 var fr = fill.rectTransform;
-                Tween.Run(fr, 7, 0.6f, Ease.OutCubic, k => fr.sizeDelta = new Vector2(240 * ratio * k, 0), null, 0.5f + i * 0.08f);
+                Tween.Run(fr, 7, 0.6f, Ease.OutCubic, k => fr.sizeDelta = new Vector2(190 * ratio * k, 0), null, 0.5f + i * 0.08f);
 
-                var counts = Ui.Label("Counts", row, Counts(cr.Tally), Theme.Mono, 15, Theme.TextMuted);
-                counts.rectTransform.Place(new Vector2(0, 1), new Vector2(516, -2), new Vector2(300, 26));
+                var counts = Ui.Label("Counts", row, Counts(cr.Tally), Theme.Mono, 14, Theme.TextMuted);
+                counts.rectTransform.Place(new Vector2(0, 1), new Vector2(0, -30), new Vector2(290, 22));
+                var pct = Ui.Label("Pct", row, cr.Tally.Total == 0 ? "—" : Mathf.RoundToInt(ratio * 100) + "%", Theme.MonoBold, 15, Theme.Text, TextAnchor.MiddleRight);
+                pct.rectTransform.Place(new Vector2(0, 1), new Vector2(500, -2), new Vector2(70, 26));
                 var verdict = Ui.Label("Verdict", row, cr.Verdict, Theme.Body, 17, cr.Tally.Total == 0 ? Theme.TextMuted : Theme.Text, TextAnchor.UpperLeft, wrap: true);
-                verdict.rectTransform.HBand(true, 2, 54, 824, 0);
+                verdict.rectTransform.HBand(true, 2, 54, 600, 0);
                 var sep = Ui.Box("Sep", row, Theme.Rule);
                 sep.rectTransform.HBand(false, -6, 1);
             }

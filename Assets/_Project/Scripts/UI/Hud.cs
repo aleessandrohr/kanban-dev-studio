@@ -52,6 +52,8 @@ namespace KanbanFactory.UI
             var mark = Ui.Box("HintMark", hint.Background.transform, Theme.Safety);
             mark.rectTransform.VBand(true, 0, 4);
 
+            var stripBg = Ui.Box("MetricsBg", rt, Theme.Floor);
+            stripBg.rectTransform.HBand(true, TopHeight, MetricsHeight);
             var strip = Ui.Rect("Metrics", rt);
             strip.HBand(true, TopHeight, MetricsHeight, Theme.Gutter, Theme.Gutter);
             float mx = 0;
