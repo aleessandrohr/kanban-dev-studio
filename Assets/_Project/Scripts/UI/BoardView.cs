@@ -79,12 +79,12 @@ namespace KanbanFactory.UI
             dragLayer.Fill();
 
             tooltip = Ui.Box("Tooltip", dragLayer, Theme.Floor).rectTransform;
-            tooltip.sizeDelta = new Vector2(320, 88);
+            tooltip.sizeDelta = new Vector2(340, 100);
             tooltip.anchorMin = tooltip.anchorMax = new Vector2(0, 1);
             tooltip.pivot = new Vector2(0, 1);
             var edge = Ui.Box("Edge", tooltip, Theme.Safety);
             edge.rectTransform.HBand(true, 0, 3);
-            tooltipText = Ui.Label("Text", tooltip, "", Theme.Body, Theme.SizeSmall, Theme.Text, TextAnchor.UpperLeft, wrap: true);
+            tooltipText = Ui.Label("Text", tooltip, "", Theme.Body, 18, Theme.Text, TextAnchor.UpperLeft, wrap: true);
             tooltipText.rectTransform.Fill(12);
             tooltipText.rectTransform.offsetMax = new Vector2(-12, -14);
             tooltip.gameObject.SetActive(false);

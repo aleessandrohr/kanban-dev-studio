@@ -13,8 +13,9 @@ namespace KanbanFactory.EditorTools
 {
     /// <summary>
     /// Monta o projeto de forma reproduzível: asset da Fase 1, cenas 01_Menu e 02_Game,
-    /// Build Settings e Player Settings (Windows, paisagem). Também gera o build.
-    /// Linha de comando: Unity -batchmode -quit -projectPath . -buildTarget Win64 -executeMethod KanbanFactory.EditorTools.ProjectSetup.SetupAndBuild
+    /// Build Settings e Player Settings (WebGL como alvo principal; Windows como alternativa). Também gera os builds.
+    /// WebGL:   Unity -batchmode -quit -projectPath . -buildTarget WebGL -executeMethod KanbanFactory.EditorTools.ProjectSetup.SetupAndBuildWebGL
+    /// Windows: Unity -batchmode -quit -projectPath . -buildTarget Win64 -executeMethod KanbanFactory.EditorTools.ProjectSetup.SetupAndBuild
     /// </summary>
     public static class ProjectSetup
     {
@@ -23,6 +24,7 @@ namespace KanbanFactory.EditorTools
         const string MenuPath = Root + "/Scenes/" + GameSession.MenuScene + ".unity";
         const string GamePath = Root + "/Scenes/" + GameSession.GameScene + ".unity";
         public const string BuildPath = "Builds/Windows/KanbanFactory.exe";
+        public const string WebGLPath = "Builds/WebGL";
 
         [MenuItem("Kanban Factory/Configurar projeto")]
         public static void Setup()
@@ -60,6 +62,28 @@ namespace KanbanFactory.EditorTools
         {
             Setup();
             Build();
+        }
+
+        [MenuItem("Kanban Factory/Gerar build WebGL (navegador)")]
+        public static void BuildWebGL()
+        {
+            var options = new BuildPlayerOptions
+            {
+                scenes = new[] { MenuPath, GamePath },
+                locationPathName = WebGLPath,
+                target = BuildTarget.WebGL,
+                options = BuildOptions.None
+            };
+            var report = BuildPipeline.BuildPlayer(options);
+            var s = report.summary;
+            Debug.Log($"[KanbanFactory] Build WebGL {s.result}: {s.totalSize / (1024 * 1024)} MB, {s.totalErrors} erro(s), {s.totalTime}");
+            if (s.result != BuildResult.Succeeded && Application.isBatchMode) EditorApplication.Exit(1);
+        }
+
+        public static void SetupAndBuildWebGL()
+        {
+            Setup();
+            BuildWebGL();
         }
 
         static PhaseConfig CreateOrUpdatePhase()
@@ -124,6 +148,17 @@ namespace KanbanFactory.EditorTools
             PlayerSettings.runInBackground = true;
             PlayerSettings.visibleInBackground = true;
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
+
+            // WebGL: alvo principal. Gzip com descompressão no navegador funciona em qualquer servidor estático
+            // (GitHub Pages, itch.io, servidor local) sem configurar cabeçalhos.
+            PlayerSettings.WebGL.template = "PROJECT:KanbanFactory";
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+            PlayerSettings.WebGL.decompressionFallback = true;
+            PlayerSettings.WebGL.dataCaching = true;
+            PlayerSettings.WebGL.nameFilesAsHashes = false;
+            PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
+            PlayerSettings.defaultWebScreenWidth = 1600;
+            PlayerSettings.defaultWebScreenHeight = 900;
         }
     }
 }

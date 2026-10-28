@@ -62,13 +62,13 @@ namespace KanbanFactory.UI
             readyEdge = Ui.Box("Ready", body.transform, Theme.Ok);
             readyEdge.rectTransform.VBand(false, 0, 6);
 
-            idLabel = Ui.Label("Id", body.transform, card.Id, Theme.MonoBold, Theme.SizeCaption, Theme.InkMuted);
+            idLabel = Ui.Label("Id", body.transform, card.Id, Theme.MonoBold, 15, Theme.InkMuted);
             idLabel.rectTransform.HBand(true, 8, 18, 20, 0, 0, 0.5f);
 
-            kindLabel = Ui.Label("KindLabel", body.transform, Theme.KindLabel(card.Def.kind), Theme.MonoBold, 11, Theme.KindColor(card.Def.kind), TextAnchor.MiddleRight);
+            kindLabel = Ui.Label("KindLabel", body.transform, Theme.KindLabel(card.Def.kind), Theme.MonoBold, 13, Theme.KindColor(card.Def.kind), TextAnchor.MiddleRight);
             kindLabel.rectTransform.HBand(true, 8, 18, 0, 16, 0.5f, 1);
 
-            title = Ui.Label("Title", body.transform, card.Title, Theme.BodyBold, 18, Theme.Ink, TextAnchor.UpperLeft, wrap: true);
+            title = Ui.Label("Title", body.transform, card.Title, Theme.BodyBold, 20, Theme.Ink, TextAnchor.UpperLeft, wrap: true);
             title.rectTransform.HBand(true, 30, 46, 20, 16);
             title.lineSpacing = 0.95f;
 
@@ -78,20 +78,20 @@ namespace KanbanFactory.UI
             float x = 20;
             for (int s = 0; s < 2 && s < card.Remaining.Length; s++)
             {
-                var lbl = Ui.Label("Stage" + s, body.transform, names[s], Theme.MonoBold, 11, Theme.InkMuted);
-                lbl.rectTransform.Place(new Vector2(0, 0), new Vector2(x, 9), new Vector2(28, 16));
+                var lbl = Ui.Label("Stage" + s, body.transform, names[s], Theme.MonoBold, 13, Theme.InkMuted);
+                lbl.rectTransform.Place(new Vector2(0, 0), new Vector2(x, 8), new Vector2(32, 18));
                 stageLabels[s] = lbl;
-                x += 28;
+                x += 32;
                 for (int b = 0; b < MaxBlocks; b++)
                 {
                     var blk = Ui.Box("B" + s + b, body.transform, Theme.Ink);
-                    blk.rectTransform.Place(new Vector2(0, 0), new Vector2(x + b * 13, 12), new Vector2(10, 10));
+                    blk.rectTransform.Place(new Vector2(0, 0), new Vector2(x + b * 14, 12), new Vector2(11, 11));
                     blocks[s].Add(blk);
                 }
-                x += MaxBlocks * 13 + 12;
+                x += MaxBlocks * 14 + 10;
             }
 
-            status = Ui.Label("Status", body.transform, "", Theme.MonoBold, 11, Theme.Ok, TextAnchor.MiddleRight);
+            status = Ui.Label("Status", body.transform, "", Theme.MonoBold, 13, Theme.Ok, TextAnchor.MiddleRight);
             status.rectTransform.HBand(false, 8, 18, 0, 16, 0.45f, 1);
 
             Refresh();

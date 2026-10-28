@@ -21,7 +21,19 @@ namespace KanbanFactory.Core
 
         static string[] Args => args ?? (args = Environment.GetCommandLineArgs());
 
-        public static bool HasArg(string name) => Array.IndexOf(Args, name) >= 0;
+        /// <summary>Opção de linha de comando (desktop) ou da URL no navegador (ex.: index.html?autoplay).</summary>
+        public static bool HasArg(string name) => Array.IndexOf(Args, name) >= 0 || UrlHas(name.TrimStart('-'));
+
+        static bool UrlHas(string key)
+        {
+            var url = Application.absoluteURL;
+            if (string.IsNullOrEmpty(url)) return false;
+            int q = url.IndexOf('?');
+            if (q < 0) return false;
+            foreach (var part in url.Substring(q + 1).Split('&'))
+                if (part == key || part.StartsWith(key + "=")) return true;
+            return false;
+        }
 
         public static string ArgValue(string name)
         {

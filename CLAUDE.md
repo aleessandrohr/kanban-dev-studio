@@ -5,7 +5,8 @@ Documentação da atividade (requisitos, decisões, Scrum, paper): `C:\Users\top
 
 ## Plataforma
 - Unity **6000.6.5f1**, URP 2D, Input System 1.20 (modo "Input System only"), UGUI 2.6, Test Framework 1.8.
-- Alvo: **Windows 64 bits, paisagem**, referência 1920x1080 (CanvasScaler, match 0,5). Sem Android, anúncios, IAP ou analytics.
+- Alvo principal: **WebGL** (navegador, paisagem), referência 1920x1080 (CanvasScaler, match 0,5); Windows 64 bits como alternativa. Sem Android, anúncios, IAP ou analytics.
+- WebGL: template `Assets/WebGLTemplates/KanbanFactory`, Gzip com descompressão no navegador, JSON baixado por `Assets/_Project/Plugins/WebGL/KanbanFactoryWeb.jslib`. Nada de `System.Threading`, arquivos locais ou `Application.Quit` no caminho do navegador.
 - Git local: versionar só `Assets/`, `Packages/`, `ProjectSettings/` e os `.md` (ver `.gitignore`). O git está em
   `C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer\Git\cmd\git.exe` (fora do PATH).
 
@@ -28,9 +29,11 @@ Documentação da atividade (requisitos, decisões, Scrum, paper): `C:\Users\top
 ## Comandos
 ```
 "C:\Program Files\Unity\Hub\Editor\6000.6.5f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults TestResults-EditMode.xml
+"C:\Program Files\Unity\Hub\Editor\6000.6.5f1\Editor\Unity.exe" -batchmode -quit -projectPath . -buildTarget WebGL -executeMethod KanbanFactory.EditorTools.ProjectSetup.SetupAndBuildWebGL
+powershell -ExecutionPolicy Bypass -File Tools\serve-webgl.ps1   (servidor local; abrir http://localhost:8137/?autoplay para a demonstração)
 "C:\Program Files\Unity\Hub\Editor\6000.6.5f1\Editor\Unity.exe" -batchmode -quit -projectPath . -buildTarget Win64 -executeMethod KanbanFactory.EditorTools.ProjectSetup.SetupAndBuild
 Builds\Windows\KanbanFactory.exe -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -autoplay -autoshot <pasta>
 ```
 - O batchmode só roda com o Editor fechado para este projeto.
-- `-autoplay` faz o jogador automático jogar a fase; `-autoshot` salva capturas e fecha o jogo (verificação do build).
+- `-autoplay` (ou `?autoplay` na URL) faz o jogador automático jogar a fase; `-autoshot <pasta>` salva capturas e fecha; `-dragtest` exercita o arrasto (verificação do build).
 - Registros das partidas (JSON): `%USERPROFILE%\AppData\LocalLow\Equipe Kanban Factory\Kanban Factory\sessions\`.

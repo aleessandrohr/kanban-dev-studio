@@ -51,8 +51,11 @@ namespace KanbanFactory.UI
             how.Rect.Place(new Vector2(0, 1), new Vector2(left, -736), new Vector2(182, 56));
             var cred = Ui.Button("Credits", root, "CRÉDITOS", Ui.ButtonStyle.Secondary, () => Toggle(credits), 26);
             cred.Rect.Place(new Vector2(0, 1), new Vector2(left + 198, -736), new Vector2(182, 56));
-            var quit = Ui.Button("Quit", root, "SAIR", Ui.ButtonStyle.Ghost, Application.Quit, 24);
-            quit.Rect.Place(new Vector2(0, 1), new Vector2(left, -808), new Vector2(120, 48));
+            if (Application.platform != RuntimePlatform.WebGLPlayer)
+            {
+                var quit = Ui.Button("Quit", root, "SAIR", Ui.ButtonStyle.Ghost, Application.Quit, 24);
+                quit.Rect.Place(new Vector2(0, 1), new Vector2(left, -808), new Vector2(120, 48));
+            }
 
             // Ficha da fase, à direita
             var phase = PhaseInfo();
@@ -88,7 +91,7 @@ namespace KanbanFactory.UI
                 "Kanban Factory · trabalho P2/T3 de Engenharia de Software (2026).\n" +
                 "Fontes: Big Shoulders, Work Sans e IBM Plex Mono, sob SIL Open Font License 1.1.\n" +
                 "Arte, ícones e sons gerados em código pela equipe; nenhum asset de terceiros.\n" +
-                "Motor: Unity 6000.6.5f1 (UGUI, Input System).\n" +
+                "Motor: Unity 6000.6.5f1 (UGUI, Input System), versão para navegador (WebGL).\n" +
                 "Validação baseada no questionário do GameES (SBIE 2013).");
         }
 

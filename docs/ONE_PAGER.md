@@ -11,7 +11,7 @@
 **Estrutura da Fase 1:** início (briefing), meio (20 dias, 9 cartões + 1 urgente, WIP 3 em Desenvolvimento e 2 em Testes, 3 eventos), fim (tudo entregue, prazo encerrado ou orçamento esgotado).
 **Meta-camada:** pontuação, 1 a 3 estrelas, "Jogar de novo" para superar a nota. Fases futuras entram como novos `PhaseConfig`.
 **Monetização:** nenhuma (trabalho acadêmico).
-**Plataforma:** Windows 64 bits, paisagem 1920x1080.
+**Plataforma:** navegador (WebGL), paisagem, referência 1920x1080; Windows 64 bits como alternativa offline.
 **Versão Unity:** 6000.6.5f1.
 **Métrica de sucesso:** médias Likert das perguntas Q1–Q8 na validação e na revalidação (ver formulário da atividade). Não há metas de mercado.
 **Riscos:** prazo de 4 dias; poucos respondentes; o questionário mede percepção, não aprendizagem.

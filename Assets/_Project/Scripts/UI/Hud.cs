@@ -57,14 +57,14 @@ namespace KanbanFactory.UI
             var strip = Ui.Rect("Metrics", rt);
             strip.HBand(true, TopHeight, MetricsHeight, Theme.Gutter, Theme.Gutter);
             float mx = 0;
-            delivered = Metric(strip, ref mx, 250);
+            delivered = Metric(strip, ref mx, 240);
             wip = new Text[2];
-            wip[0] = Metric(strip, ref mx, 250);
+            wip[0] = Metric(strip, ref mx, 260);
             wip[1] = Metric(strip, ref mx, 250);
-            cycle = Metric(strip, ref mx, 420);
-            throughput = Metric(strip, ref mx, 300);
-            var help = Ui.Label("Help", strip, "ARRASTE OS CARTÕES · DUPLO CLIQUE PUXA PARA A PRÓXIMA COLUNA",
-                Theme.Mono, 12, Theme.TextMuted, TextAnchor.MiddleRight);
+            cycle = Metric(strip, ref mx, 470);
+            throughput = Metric(strip, ref mx, 260);
+            var help = Ui.Label("Help", strip, "ARRASTE · DUPLO CLIQUE PUXA",
+                Theme.Mono, 13, Theme.TextMuted, TextAnchor.MiddleRight);
             help.rectTransform.Anchor(0, 0, 1, 1);
             var under = Ui.Box("Under", strip, Theme.Rule);
             under.rectTransform.HBand(false, 0, 1);
@@ -74,7 +74,7 @@ namespace KanbanFactory.UI
         {
             var sep = Ui.Box("Sep", parent, Theme.Rule);
             sep.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(x - 16, 0), new Vector2(1, 40));
-            var cap = Ui.Label(caption, parent, caption, Theme.Mono, 12, Theme.TextMuted);
+            var cap = Ui.Label(caption, parent, caption, Theme.Mono, 14, Theme.TextMuted);
             cap.rectTransform.Place(new Vector2(0, 1), new Vector2(x, -12), new Vector2(width, 16));
             var val = Ui.Label(caption + "Value", parent, value, Theme.MonoBold, 24, Theme.Text);
             val.rectTransform.Place(new Vector2(0, 1), new Vector2(x, -28), new Vector2(width, 32));
@@ -84,7 +84,7 @@ namespace KanbanFactory.UI
 
         static Text Metric(RectTransform parent, ref float x, float width)
         {
-            var t = Ui.Label("Metric", parent, "", Theme.Mono, 15, Theme.TextMuted);
+            var t = Ui.Label("Metric", parent, "", Theme.Mono, 17, Theme.TextMuted);
             t.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(x, 0), new Vector2(width, 30));
             x += width;
             return t;

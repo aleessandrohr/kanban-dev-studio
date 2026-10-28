@@ -179,8 +179,17 @@ namespace KanbanFactory.UI
             replay.Rect.Place(new Vector2(0, 0), new Vector2(56, 44), new Vector2(330, 68));
             var menu = Ui.Button("Menu", Panel, "MENU", Ui.ButtonStyle.Secondary, () => onMenu?.Invoke(), 28);
             menu.Rect.Place(new Vector2(0, 0), new Vector2(56 + 330 + 16, 44), new Vector2(180, 68));
-            savedPath = Ui.Label("Saved", Panel, "", Theme.Mono, 12, Theme.TextMuted, TextAnchor.MiddleRight, wrap: true);
-            savedPath.rectTransform.HBand(false, 44, 68, 640, 56);
+            savedPath = Ui.Label("Saved", Panel, "", Theme.Mono, 13, Theme.TextMuted, TextAnchor.MiddleRight, wrap: true);
+            if (SessionExporter.IsWeb)
+            {
+                var download = Ui.Button("Download", Panel, "BAIXAR REGISTRO (JSON)", Ui.ButtonStyle.Ghost, SessionExporter.DownloadLast, 24);
+                download.Rect.Place(new Vector2(1, 0), new Vector2(-56, 44), new Vector2(300, 68));
+                savedPath.rectTransform.HBand(false, 44, 68, 640, 372);
+            }
+            else
+            {
+                savedPath.rectTransform.HBand(false, 44, 68, 640, 56);
+            }
         }
 
         public void Bind(GameResult r, string jsonPath)
@@ -239,7 +248,10 @@ namespace KanbanFactory.UI
                 sep.rectTransform.HBand(false, -6, 1);
             }
 
-            savedPath.text = jsonPath != null ? "Registro da partida salvo em\n" + jsonPath : "Registro da partida não pôde ser salvo.";
+            if (SessionExporter.IsWeb)
+                savedPath.text = "Vai responder ao formulário?\nBaixe o registro e envie junto.";
+            else
+                savedPath.text = jsonPath != null ? "Registro da partida salvo em\n" + jsonPath : "Registro da partida não pôde ser salvo.";
 
             Show();
             Tween.Count(scoreValue, 0, r.Score, 1.2f, v => Theme.Thousands(v), 0.3f);

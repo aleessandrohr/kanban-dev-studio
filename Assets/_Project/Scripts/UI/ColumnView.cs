@@ -44,7 +44,7 @@ namespace KanbanFactory.UI
             title.rectTransform.HBand(true, 10, 34, 16, 16);
 
             bool limited = column.HasLimit;
-            wip = Ui.Label("Wip", header.transform, "", Theme.MonoBold, Theme.SizeSmall, Theme.TextMuted, TextAnchor.MiddleRight);
+            wip = Ui.Label("Wip", header.transform, "", Theme.MonoBold, 18, Theme.TextMuted, TextAnchor.MiddleRight);
             wip.rectTransform.HBand(true, 10, 34, 16, 16);
 
             // Medidor de WIP: um segmento por vaga.
@@ -60,7 +60,7 @@ namespace KanbanFactory.UI
             }
             else
             {
-                var sub = Ui.Label("Sub", header.transform, Subtitle(column), Theme.Mono, Theme.SizeCaption, Theme.TextMuted);
+                var sub = Ui.Label("Sub", header.transform, Subtitle(column), Theme.Mono, 15, Theme.TextMuted);
                 sub.rectTransform.HBand(false, 8, 18, 16, 16);
             }
 

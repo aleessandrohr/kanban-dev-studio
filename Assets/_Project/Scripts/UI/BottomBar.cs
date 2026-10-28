@@ -50,9 +50,9 @@ namespace KanbanFactory.UI
             stamp.rectTransform.Place(new Vector2(0, 1), Vector2.zero, new Vector2(128, 40));
             stampText = Ui.Label("StampText", stamp.transform, "", Theme.Display, 26, Theme.Ink, TextAnchor.MiddleCenter);
             stampText.rectTransform.Fill();
-            heading = Ui.Label("Heading", feedback, "", Theme.MonoBold, 15, Theme.TextMuted);
+            heading = Ui.Label("Heading", feedback, "", Theme.MonoBold, 16, Theme.TextMuted);
             heading.rectTransform.HBand(true, 0, 40, 148, 0);
-            message = Ui.Label("Message", feedback, "", Theme.Body, Theme.SizeBody, Theme.Text, TextAnchor.UpperLeft, wrap: true);
+            message = Ui.Label("Message", feedback, "", Theme.Body, 22, Theme.Text, TextAnchor.UpperLeft, wrap: true);
             message.rectTransform.HBand(true, 52, 84, 0, 0);
 
             // Evento de decisão
@@ -74,7 +74,7 @@ namespace KanbanFactory.UI
             endDay = Ui.Button("EndDay", rt, "ENCERRAR DIA", Ui.ButtonStyle.Primary, onEndDay, 40);
             endDay.Rect.Place(new Vector2(1, 0.5f), new Vector2(-Theme.Gutter, 0), new Vector2(EndDayWidth, 96));
             endDay.Label.rectTransform.Anchor(0, 0, 1, 1, 0, 26, 0, 0);
-            endDayCaption = Ui.Label("Caption", endDay.Background.transform, "", Theme.MonoBold, 13, Theme.Ink, TextAnchor.MiddleCenter);
+            endDayCaption = Ui.Label("Caption", endDay.Background.transform, "", Theme.MonoBold, 14, Theme.Ink, TextAnchor.MiddleCenter);
             endDayCaption.rectTransform.HBand(false, 12, 18);
         }
 

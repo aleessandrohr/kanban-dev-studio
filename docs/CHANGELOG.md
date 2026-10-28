@@ -1,5 +1,23 @@
 # Changelog — Kanban Factory
 
+## 2026-10-28 — WebGL como alvo principal
+Realizado:
+- Build WebGL (`ProjectSetup.BuildWebGL` / `SetupAndBuildWebGL`, saída em `Builds/WebGL`): Gzip com descompressão no navegador, cache de dados, exceções só explícitas, tela padrão 1600x900.
+- Template próprio `Assets/WebGLTemplates/KanbanFactory`: canvas na janela inteira, carregamento com a identidade do jogo (barra zebrada amarela), aviso para celular.
+- `KanbanFactoryWeb.jslib` (`KF_DownloadText`) e botão **BAIXAR REGISTRO (JSON)** na tela final; `SessionExporter` só grava arquivo fora do navegador.
+- `?autoplay` na URL (`GameSession.HasArg` lê `Application.absoluteURL`); botão "Sair" oculto no navegador.
+- Fontes pequenas dos cartões e da barra inferior aumentadas para janelas menores que 1920x1080.
+- `Tools/serve-webgl.ps1`: servidor local em PowerShell para testar sem Python/Node.
+
+Conferido:
+- Build WebGL gerado: 13 MB (zip 13,3 MB), 0 erros.
+- Test Runner (EditMode) após as mudanças: 29/29.
+- No navegador interno do Claude (Chromium, janela 1024x768): menu, briefing e quadro carregam sem erro no console; clique nos botões; arrasto válido (Backlog → A Fazer) aceito e inválido (Backlog → Testes) recusado com "ERRO · FLUXO PUXADO · ETAPA PULADA" e −25 pts/−R$ 200; `?autoplay` termina com 10/10 entregues, 2.240 pontos, 3 estrelas; o botão de download gera `kanban-factory_<sessão>.json` (11 KB, schema `session-v1`).
+
+Limites:
+- O teste no navegador usou eventos de mouse sintéticos; o arrasto instantâneo da ferramenta (tudo num quadro) pega a posição errada, o arrasto quadro a quadro funciona. Falta alguém jogar com mouse de verdade.
+- Em janelas 4:3 o Backlog cheio (9 cartões) fica levemente empilhado (sobreposição de ~10 px, proposital).
+- Não testado em Firefox, Safari nem celular.
 ## 2026-10-28 — Fase 1 (MVP)
 Realizado:
 - Git local iniciado (commit base do template 2D URP, Unity 6000.6.5f1).
