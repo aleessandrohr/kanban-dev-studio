@@ -1,0 +1,247 @@
+using System.Collections.Generic;
+using KanbanFactory.Core;
+using KanbanFactory.Gameplay;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace KanbanFactory.UI
+{
+    /// <summary>
+    /// Quadro: monta colunas e cartões a partir do modelo e repassa intenções (arrastar, duplo clique) ao GameState.
+    /// Reage aos eventos do GameState para animar acertos e erros.
+    /// </summary>
+    public class BoardView : MonoBehaviour
+    {
+        public GameState State { get; private set; }
+
+        RectTransform rect, dragLayer;
+        readonly List<ColumnView> columns = new List<ColumnView>();
+        readonly Dictionary<string, CardView> cards = new Dictionary<string, CardView>();
+        Image blocker;
+        RectTransform tooltip;
+        Text tooltipText;
+        ColumnView hovered;
+        IAudioService audioService;
+
+        public static BoardView Create(Transform parent, IAudioService audio)
+        {
+            var rt = Ui.Rect("Board", parent);
+            var v = rt.gameObject.AddComponent<BoardView>();
+            v.rect = rt;
+            v.audioService = audio;
+            return v;
+        }
+
+        public void Bind(GameState state)
+        {
+            if (State != null)
+            {
+                State.MoveResolved -= OnMoveResolved;
+                State.DayEnded -= OnDayEnded;
+                State.Changed -= OnChanged;
+            }
+            State = state;
+            State.MoveResolved += OnMoveResolved;
+            State.DayEnded += OnDayEnded;
+            State.Changed += OnChanged;
+            Rebuild();
+        }
+
+        void OnDestroy()
+        {
+            if (State == null) return;
+            State.MoveResolved -= OnMoveResolved;
+            State.DayEnded -= OnDayEnded;
+            State.Changed -= OnChanged;
+        }
+
+        /// <summary>Reconstrói tudo (início e "Jogar de novo").</summary>
+        public void Rebuild()
+        {
+            foreach (Transform child in rect) Destroy(child.gameObject);
+            columns.Clear();
+            cards.Clear();
+
+            int n = State.Board.Columns.Count;
+            for (int i = 0; i < n; i++)
+            {
+                var cv = ColumnView.Create(State.Board.Columns[i], rect);
+                float w = 1f / n;
+                cv.Rect.Anchor(i * w, 0, (i + 1) * w, 1, i == 0 ? 0 : Theme.Gap / 2, 0, i == n - 1 ? 0 : Theme.Gap / 2, 0);
+                columns.Add(cv);
+            }
+
+            blocker = Ui.Box("Blocker", rect, new Color(Theme.Floor.r, Theme.Floor.g, Theme.Floor.b, 0.55f), raycast: true);
+            blocker.rectTransform.Fill();
+            blocker.gameObject.SetActive(false);
+
+            dragLayer = Ui.Rect("DragLayer", rect);
+            dragLayer.Fill();
+
+            tooltip = Ui.Box("Tooltip", dragLayer, Theme.Floor).rectTransform;
+            tooltip.sizeDelta = new Vector2(320, 88);
+            tooltip.anchorMin = tooltip.anchorMax = new Vector2(0, 1);
+            tooltip.pivot = new Vector2(0, 1);
+            var edge = Ui.Box("Edge", tooltip, Theme.Safety);
+            edge.rectTransform.HBand(true, 0, 3);
+            tooltipText = Ui.Label("Text", tooltip, "", Theme.Body, Theme.SizeSmall, Theme.Text, TextAnchor.UpperLeft, wrap: true);
+            tooltipText.rectTransform.Fill(12);
+            tooltipText.rectTransform.offsetMax = new Vector2(-12, -14);
+            tooltip.gameObject.SetActive(false);
+
+            // O layout das âncoras só fica disponível no próximo frame; posiciona sem animação.
+            Canvas.ForceUpdateCanvases();
+            SyncCards(animate: false);
+        }
+
+        void OnChanged()
+        {
+            blocker.gameObject.SetActive(State.Phase == GamePhase.Event);
+            blocker.transform.SetSiblingIndex(columns.Count);
+            SyncCards(animate: true);
+        }
+
+        /// <summary>Garante uma view por cartão e leva cada uma ao seu lugar.</summary>
+        void SyncCards(bool animate)
+        {
+            foreach (var col in columns)
+            {
+                col.Refresh();
+                for (int i = 0; i < col.Column.Cards.Count; i++)
+                {
+                    var card = col.Column.Cards[i];
+                    bool isNew = !cards.TryGetValue(card.Id, out var view);
+                    if (isNew)
+                    {
+                        view = CardView.Create(this, card, col.CardArea);
+                        cards[card.Id] = view;
+                        view.Rect.anchoredPosition = col.SlotPosition(i, col.Column.Count);
+                        if (animate)
+                        {
+                            view.Rect.localScale = Vector3.one * 0.6f;
+                            Tween.Scale(view.Rect, 1f, 0.35f, Ease.OutBack);
+                        }
+                    }
+                    if (view.Dragging) continue;
+                    bool reparent = view.Rect.parent != col.CardArea;
+                    if (reparent) view.Rect.SetParent(col.CardArea, true);
+                    view.Rect.SetSiblingIndex(i);
+                    var target = col.SlotPosition(i, col.Column.Count);
+                    if (!animate || isNew)
+                        view.Rect.anchoredPosition = target;
+                    else if (reparent || (view.SlotTarget - target).sqrMagnitude > 1f)
+                        Tween.Move(view.Rect, target, 0.24f, Ease.OutBack);
+                    view.SlotTarget = target;
+                    view.Refresh();
+                }
+            }
+        }
+
+        // ---- Arrasto --------------------------------------------------------------------------
+
+        public void BeginDrag(CardView view)
+        {
+            ShowCardDetail(null);
+            view.Rect.SetParent(dragLayer, true);
+            view.Rect.SetAsLastSibling();
+        }
+
+        public void DragOver(CardView view, Vector2 screen, Camera cam)
+        {
+            var col = ColumnAt(screen, cam);
+            if (col == hovered) return;
+            hovered?.SetDropState(false, false);
+            hovered = col;
+            if (col == null || col.Column.Index == view.Card.ColumnIndex) return;
+            var check = State.Preview(view.Card.Id, col.Column.Index);
+            col.SetDropState(true, check.Ok);
+        }
+
+        public void Drop(CardView view, Vector2 screen, Camera cam)
+        {
+            hovered?.SetDropState(false, false);
+            hovered = null;
+            var col = ColumnAt(screen, cam);
+            if (col == null || col.Column.Index == view.Card.ColumnIndex || !State.CanAct)
+            {
+                SnapBack(view);
+                return;
+            }
+            State.TryMove(view.Card.Id, col.Column.Index);
+        }
+
+        public void PullNext(CardView view)
+        {
+            if (view.Card.ColumnIndex + 1 < columns.Count) State.TryMove(view.Card.Id, view.Card.ColumnIndex + 1);
+        }
+
+        ColumnView ColumnAt(Vector2 screen, Camera cam)
+        {
+            foreach (var c in columns)
+                if (RectTransformUtility.RectangleContainsScreenPoint(c.Rect, screen, cam)) return c;
+            return null;
+        }
+
+        void SnapBack(CardView view)
+        {
+            var col = columns[view.Card.ColumnIndex];
+            view.Rect.SetParent(col.CardArea, true);
+            int idx = col.Column.Cards.IndexOf(view.Card);
+            view.Rect.SetSiblingIndex(Mathf.Max(0, idx));
+            Tween.Move(view.Rect, col.SlotPosition(idx, col.Column.Count), 0.18f, Ease.OutQuad);
+        }
+
+        // ---- Reações ao modelo ----------------------------------------------------------------
+
+        void OnMoveResolved(MoveOutcome o)
+        {
+            if (o.Card == null || !cards.TryGetValue(o.Card.Id, out var view)) return;
+            if (o.Check.Ok)
+            {
+                audioService.Play(o.Delivered ? Sfx.Deliver : Sfx.Drop);
+                columns[o.To].PulseHeader();
+                view.FlashBody(Theme.Ok);
+                if (o.Delivered) Tween.Pop(view.Rect, 1.1f, 0.3f);
+            }
+            else
+            {
+                audioService.Play(Sfx.Error);
+                if (o.To >= 0 && o.To < columns.Count) columns[o.To].FlashError();
+                var col = columns[view.Card.ColumnIndex];
+                view.Rect.SetParent(col.CardArea, true);
+                int idx = col.Column.Cards.IndexOf(view.Card);
+                view.Rect.SetSiblingIndex(Mathf.Max(0, idx));
+                var r = view.Rect;
+                var slot = col.SlotPosition(idx, col.Column.Count);
+                view.SlotTarget = slot;
+                view.FlashBody(Theme.Error);
+                Tween.Move(r, slot, 0.16f, Ease.OutQuad, () => Tween.Shake(r, 9f, 0.3f));
+            }
+        }
+
+        void OnDayEnded(DayReport report)
+        {
+            foreach (var c in report.Finished)
+                if (cards.TryGetValue(c.Id, out var v)) Tween.Pop(v.Rect, 1.06f, 0.28f);
+        }
+
+        public void ShowCardDetail(CardView view)
+        {
+            if (tooltip == null) return;
+            if (view == null) { tooltip.gameObject.SetActive(false); return; }
+            var card = view.Card;
+            string work = "DEV " + card.TotalWork(0) + "d · TESTES " + card.TotalWork(1) + "d";
+            tooltipText.text = "<b>" + card.Title + "</b>\n" + card.Def.detail + "\n<color=#959CA6>" + work + "</color>";
+            tooltip.gameObject.SetActive(true);
+            tooltip.SetAsLastSibling();
+            // Ao lado do cartão; na última coluna, à esquerda.
+            var corners = new Vector3[4];
+            view.Rect.GetWorldCorners(corners);
+            bool left = view.Card.ColumnIndex >= columns.Count - 1;
+            var world = left ? corners[1] : corners[2];
+            tooltip.position = world;
+            var p = tooltip.anchoredPosition;
+            tooltip.anchoredPosition = new Vector2(left ? p.x - tooltip.sizeDelta.x - 8 : p.x + 8, p.y);
+        }
+    }
+}

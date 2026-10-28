@@ -1,0 +1,269 @@
+using System.Collections;
+using System.IO;
+using KanbanFactory.Core;
+using KanbanFactory.Gameplay;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace KanbanFactory.UI
+{
+    /// <summary>
+    /// Raiz da cena 02_Game. Cria o GameState a partir do PhaseConfig, monta a UI em código
+    /// e liga uma à outra apenas por eventos C# (a UI nunca altera o modelo diretamente).
+    /// </summary>
+    public class GameScreen : MonoBehaviour
+    {
+        [Tooltip("Fase usada quando a cena é aberta direto, sem passar pelo menu.")]
+        public PhaseConfig defaultPhase;
+
+        GameState state;
+        IAudioService audioService;
+        Hud hud;
+        BoardView board;
+        BottomBar bottom;
+        BriefingOverlay briefing;
+        ResultOverlay result;
+        string lastJson;
+
+        void Start()
+        {
+            audioService = SynthAudioService.Instance;
+            Ui.EnsureEventSystem();
+
+            var phase = GameSession.SelectedPhase != null ? GameSession.SelectedPhase : defaultPhase;
+            var def = phase != null ? phase.CreateDefinition() : Phase1Content.Create();
+            state = new GameState(def);
+
+            BuildUi();
+            Wire();
+            board.Bind(state);
+            hud.Bind(state);
+            briefing.Bind(def);
+            briefing.Show();
+            RefreshChrome();
+            bottom.ShowFeedback("PRONTO", Theme.Rule, "COMO JOGAR", "Arraste um cartão do Backlog para A Fazer. Depois puxe-o para Desenvolvimento.");
+
+            if (GameSession.AutoPlay || GameSession.AutoShotDir != null) StartCoroutine(AutoRun());
+        }
+
+        void BuildUi()
+        {
+            var canvas = Ui.CreateCanvas("GameCanvas");
+            var root = (RectTransform)canvas.transform;
+
+            var floor = Ui.Box("Floor", root, Theme.Floor);
+            floor.rectTransform.Fill();
+            var grid = Ui.Rect("Grid", root).gameObject.AddComponent<RawImage>();
+            grid.texture = Sprites.GridTexture;
+            grid.uvRect = new Rect(0, 0, Ui.RefWidth / 128f, Ui.RefHeight / 128f);
+            grid.raycastTarget = false;
+            grid.rectTransform.Fill();
+
+            board = BoardView.Create(root, audioService);
+            ((RectTransform)board.transform).Anchor(0, 0, 1, 1, Theme.Gutter, BottomBar.Height + Theme.Gap,
+                Theme.Gutter, Hud.TopHeight + Hud.MetricsHeight + Theme.Gap);
+
+            hud = Hud.Create(root, OnHint, GoToMenu);
+            bottom = BottomBar.Create(root, OnEndDay, OnOption);
+
+            briefing = BriefingOverlay.Create(root, OnBegin);
+            result = ResultOverlay.Create(root, Replay, GoToMenu);
+            result.Hide();
+        }
+
+        void Wire()
+        {
+            state.Changed += RefreshChrome;
+            state.MoveResolved += OnMoveResolved;
+            state.EventRaised += OnEventRaised;
+            state.EventResolved += OnEventResolved;
+            state.DayEnded += OnDayEnded;
+            state.HintShown += OnHintShown;
+            state.Ended += OnEnded;
+        }
+
+        void OnDestroy()
+        {
+            if (state == null) return;
+            state.Changed -= RefreshChrome;
+            state.MoveResolved -= OnMoveResolved;
+            state.EventRaised -= OnEventRaised;
+            state.EventResolved -= OnEventResolved;
+            state.DayEnded -= OnDayEnded;
+            state.HintShown -= OnHintShown;
+            state.Ended -= OnEnded;
+        }
+
+        void RefreshChrome()
+        {
+            hud.Refresh();
+            bottom.SetDayInfo(Mathf.Min(state.Day, state.Def.totalDays), state.Def.dailyCost, state.CanAct);
+        }
+
+        // ---- Intenções do jogador ------------------------------------------------------------
+
+        void OnBegin()
+        {
+            briefing.Hide();
+            state.Begin();
+        }
+
+        void OnEndDay() => state.EndDay();
+
+        void OnOption(int index) => state.ChooseOption(index);
+
+        void OnHint()
+        {
+            if (state.Phase == GamePhase.Playing || state.Phase == GamePhase.Event) state.RequestHint();
+        }
+
+        void Replay()
+        {
+            result.Hide();
+            state.Reset();
+            board.Bind(state);
+            hud.Bind(state);
+            briefing.Bind(state.Def);
+            briefing.Show();
+            bottom.ShowFeedback("PRONTO", Theme.Rule, "NOVA TENTATIVA", "Mesmo projeto, do zero. Tente entregar mais rápido e com menos erros.");
+            RefreshChrome();
+        }
+
+        void GoToMenu() => SceneManager.LoadScene(GameSession.MenuScene);
+
+        // ---- Reações ao modelo ----------------------------------------------------------------
+
+        void OnMoveResolved(MoveOutcome o)
+        {
+            var c = o.Check;
+            if (c.Ok)
+            {
+                string body = c.Explanation;
+                if (o.Delivered)
+                    body += " Tempo de ciclo: " + o.Card.CycleTime + " dia" + (o.Card.CycleTime > 1 ? "s" : "") +
+                            (o.FastCycle ? " (dentro da meta, bônus)." : " (acima da meta de " + state.Def.targetCycleTime + ").");
+                bottom.ShowFeedback("ACERTO", Theme.Ok, Concepts.Name(c.Concept).ToUpperInvariant() + " · " + c.Title.ToUpperInvariant() + "   +" + o.ScoreDelta, body);
+            }
+            else
+            {
+                bottom.ShowFeedback("ERRO", Theme.Error,
+                    Concepts.Name(c.Concept).ToUpperInvariant() + " · " + c.Title.ToUpperInvariant() + "   " + o.ScoreDelta + " PTS · " + Theme.Money(o.BudgetDelta),
+                    c.Explanation, shake: true);
+            }
+        }
+
+        void OnEventRaised(ActiveEvent ev)
+        {
+            audioService.Play(Sfx.Event);
+            bottom.ShowEvent(ev);
+        }
+
+        void OnEventResolved(EventResolution r)
+        {
+            var o = r.Option;
+            audioService.Play(o.outcome == OutcomeKind.Wrong ? Sfx.Error : Sfx.Drop);
+            string delta = (o.scoreDelta >= 0 ? "+" : "") + o.scoreDelta + " PTS" + (o.budgetDelta != 0 ? " · " + Theme.Money(o.budgetDelta) : "");
+            bottom.ShowFeedback(Theme.OutcomeLabel(o.outcome), Theme.OutcomeColor(o.outcome),
+                Concepts.Name(r.Event.Def.concept).ToUpperInvariant() + " · " + o.label.ToUpperInvariant() + "   " + delta,
+                o.explanation, shake: o.outcome == OutcomeKind.Wrong);
+        }
+
+        void OnDayEnded(DayReport report)
+        {
+            audioService.Play(Sfx.Day);
+            hud.PulseDay();
+            string text = report.Progressed == 0
+                ? "Ninguém trabalhou: não havia cartões em Desenvolvimento ou Testes. Dia parado também custa."
+                : report.Finished.Count == 0
+                    ? report.Progressed + " dia(s) de trabalho avançaram nos cartões em andamento."
+                    : report.Finished.Count + " cartão(ões) terminaram a etapa e estão prontos para puxar (borda verde).";
+            bottom.ShowFeedback("DIA " + report.Day.ToString("00"), Theme.Rule, "DIA ENCERRADO · CUSTO " + Theme.Money(report.Cost), text);
+        }
+
+        void OnHintShown(string hint)
+        {
+            audioService.Play(Sfx.Hint);
+            bottom.ShowFeedback("DICA", Theme.Safety, "DICA " + state.HintsUsed + " · O USO É CONTADO NO RESULTADO", hint);
+            if (state.Phase == GamePhase.Event) StartCoroutine(RestoreEventAfter(3.5f));
+        }
+
+        IEnumerator RestoreEventAfter(float seconds)
+        {
+            yield return new WaitForSeconds(seconds);
+            if (state.Phase == GamePhase.Event && state.PendingEvent != null) bottom.ShowEvent(state.PendingEvent);
+        }
+
+        void OnEnded(GameResult r)
+        {
+            lastJson = SessionExporter.Save(state);
+            StartCoroutine(ShowResultSoon(r));
+        }
+
+        IEnumerator ShowResultSoon(GameResult r)
+        {
+            yield return new WaitForSeconds(0.7f);
+            audioService.Play(r.Reason == EndReason.AllDelivered ? Sfx.Win : Sfx.Event);
+            result.Bind(r, lastJson);
+        }
+
+        // ---- Verificação do build: -autoplay / -autoshot <pasta> ---------------------------
+
+        IEnumerator AutoRun()
+        {
+            var dir = GameSession.AutoShotDir;
+            yield return new WaitForSeconds(0.8f);
+            yield return Shot(dir, "02_briefing");
+            OnBegin();
+            bool shotEvent = false, shotError = false, shotBoard = false;
+            int steps = 0;
+            while (state.Phase != GamePhase.Result && steps < 600)
+            {
+                if (state.Phase == GamePhase.Event && !shotEvent)
+                {
+                    yield return new WaitForSeconds(0.6f);
+                    yield return Shot(dir, "05_evento");
+                    shotEvent = true;
+                    state.RequestHint();
+                    yield return new WaitForSeconds(0.4f);
+                    yield return Shot(dir, "06_dica");
+                }
+                if (steps == 14 && !shotError)
+                {
+                    // Erro proposital para registrar o feedback: pular etapa a partir do Backlog.
+                    var first = state.Board.Columns[0].Cards.Count > 0 ? state.Board.Columns[0].Cards[0] : null;
+                    if (first != null) state.TryMove(first.Id, 2);
+                    yield return new WaitForSeconds(0.7f);
+                    yield return Shot(dir, "04_erro");
+                    shotError = true;
+                }
+                if (steps == 30 && !shotBoard)
+                {
+                    yield return new WaitForSeconds(0.5f);
+                    yield return Shot(dir, "03_quadro");
+                    shotBoard = true;
+                }
+                AutoPlayer.Step(state);
+                steps++;
+                yield return new WaitForSeconds(dir != null ? 0.05f : 0.12f);
+            }
+            yield return new WaitForSeconds(2.6f);
+            yield return Shot(dir, "07_resultado");
+            if (dir != null)
+            {
+                Debug.Log("[autoshot] fim: " + state.EndReason + " score=" + state.Score + " json=" + lastJson);
+                Application.Quit();
+            }
+        }
+
+        static IEnumerator Shot(string dir, string name)
+        {
+            if (dir == null) yield break;
+            yield return new WaitForEndOfFrame();
+            Directory.CreateDirectory(dir);
+            ScreenCapture.CaptureScreenshot(Path.Combine(dir, name + ".png"));
+            yield return null;
+            yield return null;
+        }
+    }
+}

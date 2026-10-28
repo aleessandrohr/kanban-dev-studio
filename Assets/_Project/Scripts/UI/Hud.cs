@@ -1,0 +1,140 @@
+using KanbanFactory.Gameplay;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace KanbanFactory.UI
+{
+    /// <summary>
+    /// Barra superior (projeto, dia, orçamento, pontuação, dica) e faixa de métricas Kanban (Q5):
+    /// concluídos, WIP por coluna, tempo de ciclo médio e vazão.
+    /// </summary>
+    public class Hud : MonoBehaviour
+    {
+        public const float TopHeight = 72f, MetricsHeight = 48f;
+
+        GameState state;
+        Text day, budget, score, project;
+        Text delivered, cycle, throughput;
+        Text[] wip;
+        Column[] wipColumns;
+        Ui.UiButton hint;
+        int shownScore;
+
+        public static Hud Create(Transform parent, System.Action onHint, System.Action onMenu)
+        {
+            var rt = Ui.Rect("Hud", parent);
+            rt.Fill();
+            var h = rt.gameObject.AddComponent<Hud>();
+            h.Build(rt, onHint, onMenu);
+            return h;
+        }
+
+        void Build(RectTransform rt, System.Action onHint, System.Action onMenu)
+        {
+            var top = Ui.Box("TopBar", rt, Theme.Panel);
+            top.rectTransform.HBand(true, 0, TopHeight);
+            var rule = Ui.Box("Rule", top.transform, Theme.Safety);
+            rule.rectTransform.HBand(false, 0, 3);
+
+            var logo = Ui.Label("Logo", top.transform, "KANBAN FACTORY", Theme.Display, 40, Theme.Text);
+            logo.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(Theme.Gutter, 0), new Vector2(300, 60));
+
+            float x = 330;
+            project = Segment(top.transform, ref x, 330, "PROJETO", "");
+            day = Segment(top.transform, ref x, 150, "DIA", "");
+            budget = Segment(top.transform, ref x, 230, "ORÇAMENTO", "");
+            score = Segment(top.transform, ref x, 200, "PONTUAÇÃO", "");
+
+            var menu = Ui.Button("Menu", top.transform, "MENU", Ui.ButtonStyle.Ghost, onMenu, 20);
+            menu.Rect.Place(new Vector2(1, 0.5f), new Vector2(-Theme.Gutter, 0), new Vector2(110, 44));
+            hint = Ui.Button("Hint", top.transform, "DICA · 0", Ui.ButtonStyle.Secondary, onHint, 22);
+            hint.Rect.Place(new Vector2(1, 0.5f), new Vector2(-Theme.Gutter - 110 - Theme.Gap, 0), new Vector2(190, 44));
+            var mark = Ui.Box("HintMark", hint.Background.transform, Theme.Safety);
+            mark.rectTransform.VBand(true, 0, 4);
+
+            var strip = Ui.Rect("Metrics", rt);
+            strip.HBand(true, TopHeight, MetricsHeight, Theme.Gutter, Theme.Gutter);
+            float mx = 0;
+            delivered = Metric(strip, ref mx, 250);
+            wip = new Text[2];
+            wip[0] = Metric(strip, ref mx, 250);
+            wip[1] = Metric(strip, ref mx, 250);
+            cycle = Metric(strip, ref mx, 420);
+            throughput = Metric(strip, ref mx, 300);
+            var help = Ui.Label("Help", strip, "ARRASTE OS CARTÕES · DUPLO CLIQUE PUXA PARA A PRÓXIMA COLUNA",
+                Theme.Mono, 12, Theme.TextMuted, TextAnchor.MiddleRight);
+            help.rectTransform.Anchor(0, 0, 1, 1);
+            var under = Ui.Box("Under", strip, Theme.Rule);
+            under.rectTransform.HBand(false, 0, 1);
+        }
+
+        static Text Segment(Transform parent, ref float x, float width, string caption, string value)
+        {
+            var sep = Ui.Box("Sep", parent, Theme.Rule);
+            sep.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(x - 16, 0), new Vector2(1, 40));
+            var cap = Ui.Label(caption, parent, caption, Theme.Mono, 12, Theme.TextMuted);
+            cap.rectTransform.Place(new Vector2(0, 1), new Vector2(x, -12), new Vector2(width, 16));
+            var val = Ui.Label(caption + "Value", parent, value, Theme.MonoBold, 24, Theme.Text);
+            val.rectTransform.Place(new Vector2(0, 1), new Vector2(x, -28), new Vector2(width, 32));
+            x += width + 16;
+            return val;
+        }
+
+        static Text Metric(RectTransform parent, ref float x, float width)
+        {
+            var t = Ui.Label("Metric", parent, "", Theme.Mono, 15, Theme.TextMuted);
+            t.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(x, 0), new Vector2(width, 30));
+            x += width;
+            return t;
+        }
+
+        public void Bind(GameState s)
+        {
+            state = s;
+            wipColumns = new Column[2];
+            int k = 0;
+            foreach (var c in s.Board.Columns)
+                if (c.HasLimit && k < 2) wipColumns[k++] = c;
+            project.text = s.Def.projectName;
+            shownScore = s.Score;
+            score.text = Theme.Thousands(shownScore);
+            Refresh();
+        }
+
+        static string M(string caption, string value, string color = "#E9E6DF") =>
+            caption + "  <color=" + color + "><b>" + value + "</b></color>";
+
+        public void Refresh()
+        {
+            if (state == null) return;
+            var d = state.Def;
+            day.text = Mathf.Min(state.Day, d.totalDays).ToString("00") + "/" + d.totalDays.ToString("00");
+            day.color = d.totalDays - state.Day < 4 ? Theme.Safety : Theme.Text;
+            budget.text = Theme.Money(state.Budget);
+            budget.color = state.Budget < 3000 ? Theme.Error : Theme.Text;
+            if (state.Score != shownScore)
+            {
+                int from = shownScore;
+                shownScore = state.Score;
+                Tween.Count(score, from, shownScore, 0.4f, v => Theme.Thousands(v));
+                Tween.Pop(score.transform, 1.12f, 0.25f);
+            }
+
+            delivered.text = M("CONCLUÍDOS", state.Delivered + "/" + state.TotalCards);
+            for (int i = 0; i < 2; i++)
+            {
+                var c = wipColumns[i];
+                if (c == null) { wip[i].text = ""; continue; }
+                wip[i].text = M("WIP " + c.Def.shortTitle, c.Count + "/" + c.WipLimit, c.IsFull ? "#F2B705" : "#E9E6DF");
+            }
+            var avg = state.AverageCycleTime;
+            string cycleValue = state.Delivered == 0 ? "—" : Theme.Number(avg) + " d";
+            string cycleColor = state.Delivered == 0 ? "#E9E6DF" : avg <= d.targetCycleTime ? "#5FA777" : "#D98E2B";
+            cycle.text = M("TEMPO DE CICLO MÉDIO", cycleValue, cycleColor) + "   meta " + d.targetCycleTime + " d";
+            throughput.text = M("VAZÃO", Theme.Number(state.Throughput) + " /dia");
+            hint.Label.text = "DICA · " + state.HintsUsed;
+        }
+
+        public void PulseDay() => Tween.Pop(day.transform, 1.15f, 0.3f);
+    }
+}

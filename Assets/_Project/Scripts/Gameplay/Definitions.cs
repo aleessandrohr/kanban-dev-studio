@@ -1,0 +1,214 @@
+using System;
+
+namespace KanbanFactory.Gameplay
+{
+    // Dados de uma fase. São classes serializáveis simples para que o PhaseConfig (ScriptableObject)
+    // as guarde no Inspector e os testes as criem sem a Unity.
+
+    /// <summary>Conceitos de Kanban avaliados no jogo. A tela final mostra o resultado por conceito (Q6).</summary>
+    public enum Concept
+    {
+        Fluxo,
+        LimiteWip,
+        DefinicaoDePronto,
+        Impedimentos,
+        Priorizacao
+    }
+
+    public static class Concepts
+    {
+        public static readonly Concept[] All =
+        {
+            Concept.Fluxo, Concept.LimiteWip, Concept.DefinicaoDePronto, Concept.Impedimentos, Concept.Priorizacao
+        };
+
+        public static string Name(Concept c)
+        {
+            switch (c)
+            {
+                case Concept.Fluxo: return "Fluxo puxado";
+                case Concept.LimiteWip: return "Limite de WIP";
+                case Concept.DefinicaoDePronto: return "Definição de pronto";
+                case Concept.Impedimentos: return "Impedimentos";
+                case Concept.Priorizacao: return "Priorização";
+                default: return c.ToString();
+            }
+        }
+
+        public static string Code(Concept c)
+        {
+            switch (c)
+            {
+                case Concept.Fluxo: return "fluxo";
+                case Concept.LimiteWip: return "limite_wip";
+                case Concept.DefinicaoDePronto: return "definicao_de_pronto";
+                case Concept.Impedimentos: return "impedimentos";
+                case Concept.Priorizacao: return "priorizacao";
+                default: return c.ToString().ToLowerInvariant();
+            }
+        }
+
+        /// <summary>Uma frase sobre o conceito, usada na tela final quando houve erro.</summary>
+        public static string Lesson(Concept c)
+        {
+            switch (c)
+            {
+                case Concept.Fluxo: return "O trabalho anda da esquerda para a direita, uma etapa por vez.";
+                case Concept.LimiteWip: return "Termine antes de começar: respeite o máximo de cartões por coluna.";
+                case Concept.DefinicaoDePronto: return "Um cartão só sai da coluna quando o trabalho dela terminou.";
+                case Concept.Impedimentos: return "Problema visível no quadro é tratado na causa, não escondido.";
+                case Concept.Priorizacao: return "O urgente entra no topo da fila, sem furar o limite de WIP.";
+                default: return "";
+            }
+        }
+    }
+
+    public enum ColumnKind
+    {
+        /// <summary>Fila sem trabalho (Backlog, A Fazer).</summary>
+        Queue,
+        /// <summary>Coluna onde a equipe trabalha a cada dia (Desenvolvimento, Testes).</summary>
+        Work,
+        /// <summary>Entregue.</summary>
+        Done
+    }
+
+    [Serializable]
+    public class ColumnDef
+    {
+        public string id;
+        public string title;
+        /// <summary>Rótulo curto para o cabeçalho (ex.: "DESENV.").</summary>
+        public string shortTitle;
+        public ColumnKind kind;
+        /// <summary>0 = sem limite.</summary>
+        public int wipLimit;
+
+        public ColumnDef() { }
+
+        public ColumnDef(string id, string title, string shortTitle, ColumnKind kind, int wipLimit = 0)
+        {
+            this.id = id;
+            this.title = title;
+            this.shortTitle = shortTitle;
+            this.kind = kind;
+            this.wipLimit = wipLimit;
+        }
+    }
+
+    public enum CardKind
+    {
+        Funcionalidade,
+        Defeito,
+        Urgente
+    }
+
+    [Serializable]
+    public class CardDef
+    {
+        public string id;
+        public string title;
+        public string detail;
+        public CardKind kind;
+        /// <summary>Dias de trabalho em cada coluna do tipo Work, na ordem do quadro.</summary>
+        public int[] work;
+
+        public CardDef() { }
+
+        public CardDef(string id, string title, string detail, CardKind kind, params int[] work)
+        {
+            this.id = id;
+            this.title = title;
+            this.detail = detail;
+            this.kind = kind;
+            this.work = work;
+        }
+
+        public bool IsValid => !string.IsNullOrEmpty(id);
+    }
+
+    public enum OutcomeKind
+    {
+        Correct,
+        Partial,
+        Wrong
+    }
+
+    public enum EventEffect
+    {
+        None,
+        /// <summary>Soma dias de trabalho ao cartão-alvo, na coluna em que ele está.</summary>
+        AddWorkToTarget,
+        /// <summary>Soma dias de trabalho a todos os cartões da coluna <c>columnId</c>.</summary>
+        AddWorkToColumn,
+        /// <summary>Coloca o cartão do evento no topo da coluna <c>columnId</c>.</summary>
+        InjectCard
+    }
+
+    public enum EventTarget
+    {
+        None,
+        /// <summary>Um cartão da última coluna de trabalho (Testes); se não houver, de qualquer coluna de trabalho.</summary>
+        CardInLastWorkColumn,
+        /// <summary>Um cartão da primeira coluna de trabalho (Desenvolvimento); se não houver, de qualquer uma.</summary>
+        CardInFirstWorkColumn
+    }
+
+    [Serializable]
+    public class EventOptionDef
+    {
+        public string label;
+        public OutcomeKind outcome;
+        public int scoreDelta;
+        public int budgetDelta;
+        public EventEffect effect;
+        public int effectAmount;
+        public string columnId;
+        public string explanation;
+    }
+
+    [Serializable]
+    public class EventDef
+    {
+        public string id;
+        /// <summary>Dia a partir do qual o evento pode aparecer.</summary>
+        public int day;
+        public string title;
+        public string description;
+        public Concept concept;
+        public EventTarget target;
+        /// <summary>Cartão que entra no quadro quando uma opção usa InjectCard.</summary>
+        public CardDef injectCard;
+        public EventOptionDef[] options;
+    }
+
+    [Serializable]
+    public class ScoringDef
+    {
+        public int validMove = 10;
+        public int cardDelivered = 100;
+        public int fastCycleBonus = 50;
+        public int moveError = -25;
+        public int moveErrorBudget = -200;
+        public int dayLeftBonus = 15;
+    }
+
+    [Serializable]
+    public class PhaseDefinition
+    {
+        public string id;
+        public string title;
+        public string projectName;
+        public string briefing;
+        public int totalDays = 20;
+        public int startBudget = 13000;
+        public int dailyCost = 500;
+        public int targetCycleTime = 5;
+        public int star2Score = 1300;
+        public int star3Score = 1900;
+        public ColumnDef[] columns;
+        public CardDef[] cards;
+        public EventDef[] events;
+        public ScoringDef scoring = new ScoringDef();
+    }
+}

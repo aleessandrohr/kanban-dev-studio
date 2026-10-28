@@ -1,0 +1,19 @@
+{
+    "name": "KanbanFactory.UI",
+    "rootNamespace": "KanbanFactory.UI",
+    "references": [
+        "KanbanFactory.Gameplay",
+        "KanbanFactory.Core",
+        "UnityEngine.UI",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

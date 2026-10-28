@@ -1,0 +1,16 @@
+{
+    "name": "KanbanFactory.Core",
+    "rootNamespace": "KanbanFactory.Core",
+    "references": [
+        "KanbanFactory.Gameplay"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

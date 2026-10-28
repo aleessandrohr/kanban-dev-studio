@@ -1,0 +1,103 @@
+using KanbanFactory.Gameplay;
+using UnityEngine;
+
+namespace KanbanFactory.UI
+{
+    /// <summary>
+    /// Identidade "quadro de produção": grafite de chão de fábrica, cartões em papel manilha,
+    /// amarelo de segurança só para o que é interativo ou alerta. Cantos retos e sombra dura.
+    /// </summary>
+    public static class Theme
+    {
+        static Color Hex(string hex) => ColorUtility.TryParseHtmlString(hex, out var c) ? c : Color.magenta;
+
+        // Superfícies
+        public static readonly Color Floor = Hex("#1D2025");
+        public static readonly Color Panel = Hex("#272B31");
+        public static readonly Color PanelRaised = Hex("#30353C");
+        public static readonly Color Rule = Hex("#3B414A");
+        public static readonly Color Paper = Hex("#ECE4D2");
+        public static readonly Color PaperDone = Hex("#C9C3B4");
+        public static readonly Color Shadow = new Color(0f, 0f, 0f, 0.45f);
+
+        // Texto
+        public static readonly Color Ink = Hex("#1E2227");
+        public static readonly Color InkMuted = Hex("#6B655A");
+        public static readonly Color Text = Hex("#E9E6DF");
+        public static readonly Color TextMuted = Hex("#959CA6");
+
+        // Sinais
+        public static readonly Color Safety = Hex("#F2B705");
+        public static readonly Color SafetyDark = Hex("#8A6A06");
+        public static readonly Color Ok = Hex("#5FA777");
+        public static readonly Color Error = Hex("#E0533D");
+        public static readonly Color Partial = Hex("#D98E2B");
+        public static readonly Color Steel = Hex("#4A7FA8");
+
+        public static Color KindColor(CardKind k)
+        {
+            switch (k)
+            {
+                case CardKind.Defeito: return Error;
+                case CardKind.Urgente: return Partial;
+                default: return Steel;
+            }
+        }
+
+        public static string KindLabel(CardKind k)
+        {
+            switch (k)
+            {
+                case CardKind.Defeito: return "DEFEITO";
+                case CardKind.Urgente: return "URGENTE";
+                default: return "FUNCIONALIDADE";
+            }
+        }
+
+        public static Color OutcomeColor(OutcomeKind o) =>
+            o == OutcomeKind.Correct ? Ok : o == OutcomeKind.Partial ? Partial : Error;
+
+        public static string OutcomeLabel(OutcomeKind o) =>
+            o == OutcomeKind.Correct ? "ACERTO" : o == OutcomeKind.Partial ? "PARCIAL" : "ERRO";
+
+        // Fontes (SIL OFL 1.1, ver docs/LICENSES.md)
+        static Font display, displayRegular, body, bodyBold, mono, monoBold;
+        public static Font Display => display ? display : display = Load("BigShoulders-Bold");
+        public static Font DisplayRegular => displayRegular ? displayRegular : displayRegular = Load("BigShoulders-Regular");
+        public static Font Body => body ? body : body = Load("WorkSans-Regular");
+        public static Font BodyBold => bodyBold ? bodyBold : bodyBold = Load("WorkSans-Bold");
+        public static Font Mono => mono ? mono : mono = Load("IBMPlexMono-Regular");
+        public static Font MonoBold => monoBold ? monoBold : monoBold = Load("IBMPlexMono-Bold");
+
+        static Font Load(string name)
+        {
+            var f = Resources.Load<Font>("Fonts/" + name);
+            if (f == null) Debug.LogWarning("Fonte não encontrada: " + name);
+            return f;
+        }
+
+        // Escala tipográfica (px na referência 1920x1080)
+        public const int SizeHero = 132;
+        public const int SizeH1 = 56;
+        public const int SizeH2 = 30;
+        public const int SizeBody = 20;
+        public const int SizeSmall = 16;
+        public const int SizeCaption = 13;
+
+        // Grid: múltiplos de 8
+        public const float Gutter = 24f;
+        public const float Gap = 12f;
+
+        public static string Money(int value)
+        {
+            return (value < 0 ? "-R$ " : "R$ ") + Thousands(Mathf.Abs(value));
+        }
+
+        /// <summary>Milhar com ponto, sem depender das culturas instaladas no player.</summary>
+        public static string Thousands(int value) =>
+            value.ToString("N0", System.Globalization.CultureInfo.InvariantCulture).Replace(',', '.');
+
+        public static string Number(double value, string format = "0.0") =>
+            value.ToString(format, System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',');
+    }
+}
