@@ -118,6 +118,7 @@ namespace KanbanFactory.Tests
             Assert.AreEqual(2, RuleEngine.Stars(def, def.star2Score, EndReason.AllDelivered));
             Assert.AreEqual(3, RuleEngine.Stars(def, def.star3Score, EndReason.AllDelivered));
             Assert.AreEqual(1, RuleEngine.Stars(def, def.star3Score + 500, EndReason.OutOfBudget));
+            Assert.AreEqual(2, RuleEngine.Stars(def, def.star3Score + 500, EndReason.OutOfDays), "3 estrelas só entregando tudo.");
         }
 
         [Test]

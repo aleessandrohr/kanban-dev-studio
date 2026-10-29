@@ -29,8 +29,8 @@ namespace KanbanFactory.Gameplay
                 startBudget = 13000,
                 dailyCost = 500,
                 targetCycleTime = 5,
-                star2Score = 1300,
-                star3Score = 1900,
+                star2Score = 1900,
+                star3Score = 2900,
                 columns = new[]
                 {
                     new ColumnDef(Backlog, "Backlog", "BACKLOG", ColumnKind.Queue),

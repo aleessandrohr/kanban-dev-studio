@@ -21,8 +21,8 @@ MonoBehaviour:
     startBudget: 13000
     dailyCost: 500
     targetCycleTime: 5
-    star2Score: 1300
-    star3Score: 1900
+    star2Score: 1900
+    star3Score: 2900
     columns:
     - id: backlog
       title: Backlog
@@ -214,3 +214,13 @@ MonoBehaviour:
       moveError: -25
       moveErrorBudget: -200
       dayLeftBonus: 15
+      streakStep: 3
+      streakBonus: 5
+      streakMaxTier: 2
+      organizedDay: 20
+      medalFluxoLimpo: 150
+      medalCicloNaMeta: 100
+      medalDecisoesCertas: 100
+      medalRitmoDeOuro: 75
+      medalQuadroOrganizado: 100
+      medalEntregaAntecipada: 100

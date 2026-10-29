@@ -1,5 +1,24 @@
 # Changelog — Kanban Factory
 
+## 2026-10-29 — Recompensas por organizar bem o quadro
+Realizado:
+- `Gameplay/Rewards.cs`: ritmo (a cada 3 movimentos certos seguidos, +5 por movimento, até +10; erro zera), dia organizado (+20: sem erro, equipe trabalhando e nenhum cartão pronto esquecido; esperar por coluna cheia não conta como esquecido) e 6 medalhas, só para quem entrega tudo (Fluxo limpo, Ciclo na meta, Decisões certas, Ritmo de ouro, Quadro organizado, Entrega antecipada).
+- Estrelas em 1.900 e 2.900 pontos; a 3ª exige todos os cartões entregues.
+- HUD: "RITMO n" ao lado da pontuação (amarelo quando dá bônus). Barra inferior: bônus de ritmo no acerto; "DIA ORGANIZADO +20" ou o motivo de o dia não contar.
+- Briefing com a regra "BÔNUS". Tela final com linha de bônus (organização, ritmo máximo, dias organizados) e as 6 medalhas, as não conquistadas bloqueadas com o critério.
+- Painéis sobrepostos encolhem para caber em janelas baixas.
+- JSON `session-v2`: `best_streak`, `organized_days`, `days_played`, `medal_bonus`, `medals` e entradas `Reward` no log.
+- 13 testes novos (`RewardsTests`); `Delivery_RecordsCycleTime_AndBonus` passou a contar o bônus de ritmo.
+- `Tools/serve-webgl.ps1` corrigido (o `param` estava colado no comentário e o script não iniciava).
+
+Conferido:
+- Simulação .NET do núcleo com 12 estilos de jogo (ver DECISIONS KF-013 da atividade).
+- 42/42 testes (runner .NET e Test Runner da Unity em batchmode).
+- WebGL no navegador interno (1024x768): ritmo no HUD e na barra, tela final com 5/6 medalhas no `?autoplay` (que erra de propósito uma vez), 3.215 pts, 3 estrelas; JSON baixado com `session-v2` e 14 entradas `Reward`.
+- Windows 1920x1080 com `-autoplay -autoshot`: fim com todos entregues; o texto das medalhas foi encurtado depois de ver a captura.
+
+Limites:
+- Valores dos bônus e das estrelas são de simulação; ajustar depois da validação com pessoas.
 ## 2026-10-28 — WebGL como alvo principal
 Realizado:
 - Build WebGL (`ProjectSetup.BuildWebGL` / `SetupAndBuildWebGL`, saída em `Builds/WebGL`): Gzip com descompressão no navegador, cache de dados, exceções só explícitas, tela padrão 1600x900.

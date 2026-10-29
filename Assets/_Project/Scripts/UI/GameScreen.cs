@@ -143,7 +143,9 @@ namespace KanbanFactory.UI
                 if (o.Delivered)
                     body += " Tempo de ciclo: " + o.Card.CycleTime + " dia" + (o.Card.CycleTime > 1 ? "s" : "") +
                             (o.FastCycle ? " (dentro da meta, bônus)." : " (acima da meta de " + state.Def.targetCycleTime + ").");
-                bottom.ShowFeedback("ACERTO", Theme.Ok, Concepts.Name(c.Concept).ToUpperInvariant() + " · " + c.Title.ToUpperInvariant() + "   +" + o.ScoreDelta, body);
+                string header = Concepts.Name(c.Concept).ToUpperInvariant() + " · " + c.Title.ToUpperInvariant() + "   +" + o.ScoreDelta;
+                if (o.StreakBonus > 0) header += "   RITMO " + o.Streak + " (+" + o.StreakBonus + ")";
+                bottom.ShowFeedback("ACERTO", Theme.Ok, header, body);
             }
             else
             {
@@ -178,6 +180,16 @@ namespace KanbanFactory.UI
                 : report.Finished.Count == 0
                     ? report.Progressed + " dia(s) de trabalho avançaram nos cartões em andamento."
                     : report.Finished.Count + " cartão(ões) terminaram a etapa e estão prontos para puxar (borda verde).";
+            if (report.Organized)
+            {
+                text += " Dia sem erro e sem cartão parado.";
+                bottom.ShowFeedback("DIA " + report.Day.ToString("00"), Theme.Ok, "DIA ORGANIZADO   +" + report.Bonus + " · CUSTO " + Theme.Money(report.Cost), text);
+                return;
+            }
+            if (report.Waiting.Count > 0)
+                text = report.Waiting[0].Id + " já estava pronto e ficou parado um dia. Puxe antes de encerrar o dia para ganhar o bônus de dia organizado.";
+            else if (report.Errors > 0)
+                text += " Houve erro hoje, então o dia não conta como organizado.";
             bottom.ShowFeedback("DIA " + report.Day.ToString("00"), Theme.Rule, "DIA ENCERRADO · CUSTO " + Theme.Money(report.Cost), text);
         }
 

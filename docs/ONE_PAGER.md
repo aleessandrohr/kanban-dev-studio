@@ -9,7 +9,7 @@
 **Tipografia:** Big Shoulders (títulos e botões), Work Sans (texto), IBM Plex Mono (números e rótulos). Todas SIL OFL 1.1.
 **Core loop:** ler o quadro → puxar cartões uma coluna por vez, respeitando o WIP → encerrar o dia (a equipe trabalha) → decidir eventos → ver o retorno (acerto/erro + conceito) → entregar.
 **Estrutura da Fase 1:** início (briefing), meio (20 dias, 9 cartões + 1 urgente, WIP 3 em Desenvolvimento e 2 em Testes, 3 eventos), fim (tudo entregue, prazo encerrado ou orçamento esgotado).
-**Meta-camada:** pontuação, 1 a 3 estrelas, "Jogar de novo" para superar a nota. Fases futuras entram como novos `PhaseConfig`.
+**Meta-camada:** pontuação, ritmo (acertos seguidos), bônus de dia organizado, 6 medalhas de organização, 1 a 3 estrelas e "Jogar de novo" para conquistar as medalhas que faltaram. Fases futuras entram como novos `PhaseConfig`.
 **Monetização:** nenhuma (trabalho acadêmico).
 **Plataforma:** navegador (WebGL), paisagem, referência 1920x1080; Windows 64 bits como alternativa offline.
 **Versão Unity:** 6000.6.5f1.
@@ -21,7 +21,7 @@
 | Q | Requisito | Onde aparece |
 |---|---|---|
 | Q1 | Quadro com colunas e erros de coluna errada, etapa pulada e WIP estourado | Arrasto no quadro, `RuleEngine` |
-| Q2 | Pontos e 1–3 estrelas | HUD (pontuação) e tela final |
+| Q2 | Pontos, ritmo, medalhas e 1–3 estrelas | HUD (pontuação e ritmo), barra inferior (dia organizado) e tela final (medalhas) |
 | Q3 | Aprender errando, com explicação | Barra inferior: carimbo ERRO + conceito + explicação |
 | Q4 | "Jogar de novo" | Tela final |
 | Q5 | Métricas Kanban | Faixa de métricas: concluídos, WIP, tempo de ciclo, vazão |

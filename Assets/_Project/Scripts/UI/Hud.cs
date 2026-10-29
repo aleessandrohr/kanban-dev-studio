@@ -13,12 +13,12 @@ namespace KanbanFactory.UI
         public const float TopHeight = 72f, MetricsHeight = 48f;
 
         GameState state;
-        Text day, budget, score, project;
+        Text day, budget, score, project, streak;
         Text delivered, cycle, throughput;
         Text[] wip;
         Column[] wipColumns;
         Ui.UiButton hint;
-        int shownScore;
+        int shownScore, shownTier;
 
         public static Hud Create(Transform parent, System.Action onHint, System.Action onMenu)
         {
@@ -43,7 +43,11 @@ namespace KanbanFactory.UI
             project = Segment(top.transform, ref x, 330, "PROJETO", "");
             day = Segment(top.transform, ref x, 150, "DIA", "");
             budget = Segment(top.transform, ref x, 230, "ORÇAMENTO", "");
+            float scoreX = x;
             score = Segment(top.transform, ref x, 200, "PONTUAÇÃO", "");
+            // Ritmo: acertos seguidos, ao lado da pontuação.
+            streak = Ui.Label("Streak", top.transform, "", Theme.MonoBold, 16, Theme.TextMuted);
+            streak.rectTransform.Place(new Vector2(0, 1), new Vector2(scoreX + 96, -34), new Vector2(112, 24));
 
             var menu = Ui.Button("Menu", top.transform, "MENU", Ui.ButtonStyle.Ghost, onMenu, 20);
             menu.Rect.Place(new Vector2(1, 0.5f), new Vector2(-Theme.Gutter, 0), new Vector2(110, 44));
@@ -99,6 +103,7 @@ namespace KanbanFactory.UI
                 if (c.HasLimit && k < 2) wipColumns[k++] = c;
             project.text = s.Def.projectName;
             shownScore = s.Score;
+            shownTier = s.StreakTier;
             score.text = Theme.Thousands(shownScore);
             Refresh();
         }
@@ -135,6 +140,12 @@ namespace KanbanFactory.UI
             cycle.text = M("TEMPO DE CICLO MÉDIO", cycleValue, cycleColor) + "   meta " + d.targetCycleTime + " d";
             throughput.text = M("VAZÃO", Theme.Number(state.Throughput) + " /dia");
             hint.Label.text = "DICA · " + state.HintsUsed;
+
+            int tier = state.StreakTier;
+            streak.text = state.Streak >= 2 ? "RITMO " + state.Streak : "";
+            streak.color = tier > 0 ? Theme.Safety : Theme.TextMuted;
+            if (tier > shownTier) Tween.Pop(streak.transform, 1.3f, 0.3f);
+            shownTier = tier;
         }
 
         public void PulseDay() => Tween.Pop(day.transform, 1.15f, 0.3f);

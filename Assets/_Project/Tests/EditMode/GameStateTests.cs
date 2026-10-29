@@ -94,7 +94,8 @@ namespace KanbanFactory.Tests
             Assert.IsTrue(o.FastCycle);
             var card = s.Board.Find("KF-03");
             Assert.AreEqual(2, card.CycleTime);
-            Assert.AreEqual(before + s.Def.scoring.validMove + s.Def.scoring.cardDelivered + s.Def.scoring.fastCycleBonus, s.Score);
+            Assert.AreEqual(s.Def.scoring.streakBonus, o.StreakBonus, "4º acerto seguido: ritmo nível 1.");
+            Assert.AreEqual(before + s.Def.scoring.validMove + s.Def.scoring.cardDelivered + s.Def.scoring.fastCycleBonus + o.StreakBonus, s.Score);
             Assert.AreEqual(1, s.Delivered);
             Assert.AreEqual(2.0, s.AverageCycleTime, 1e-6);
         }

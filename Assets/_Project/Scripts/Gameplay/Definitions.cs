@@ -191,6 +191,21 @@ namespace KanbanFactory.Gameplay
         public int moveError = -25;
         public int moveErrorBudget = -200;
         public int dayLeftBonus = 15;
+
+        // Recompensas por organização (ver Rewards).
+        /// <summary>A cada <c>streakStep</c> movimentos certos seguidos o ritmo sobe um nível.</summary>
+        public int streakStep = 3;
+        /// <summary>Pontos extras por movimento, por nível de ritmo.</summary>
+        public int streakBonus = 5;
+        public int streakMaxTier = 2;
+        /// <summary>Dia sem erro, com a equipe trabalhando e sem cartão pronto esquecido na coluna.</summary>
+        public int organizedDay = 20;
+        public int medalFluxoLimpo = 150;
+        public int medalCicloNaMeta = 100;
+        public int medalDecisoesCertas = 100;
+        public int medalRitmoDeOuro = 75;
+        public int medalQuadroOrganizado = 100;
+        public int medalEntregaAntecipada = 100;
     }
 
     [Serializable]
@@ -204,8 +219,8 @@ namespace KanbanFactory.Gameplay
         public int startBudget = 13000;
         public int dailyCost = 500;
         public int targetCycleTime = 5;
-        public int star2Score = 1300;
-        public int star3Score = 1900;
+        public int star2Score = 1900;
+        public int star3Score = 2900;
         public ColumnDef[] columns;
         public CardDef[] cards;
         public EventDef[] events;

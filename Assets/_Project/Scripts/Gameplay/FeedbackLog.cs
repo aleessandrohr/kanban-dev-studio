@@ -14,7 +14,9 @@ namespace KanbanFactory.Gameplay
         Hint,
         Day,
         Delivery,
-        End
+        End,
+        /// <summary>Bônus de organização: dia organizado ou medalha.</summary>
+        Reward
     }
 
     public class LogEntry
@@ -86,7 +88,7 @@ namespace KanbanFactory.Gameplay
         {
             var w = new JsonWriter();
             w.Begin();
-            w.Field("schema", "kanban-factory/session-v1");
+            w.Field("schema", "kanban-factory/session-v2");
             w.Field("session_id", sessionId);
             w.Field("timestamp", timestampIso);
             if (result != null)
@@ -103,6 +105,19 @@ namespace KanbanFactory.Gameplay
                 w.Field("hints_used", result.HintsUsed);
                 w.Field("errors", result.Errors);
                 w.Field("valid_moves", result.ValidMoves);
+                w.Field("best_streak", result.BestStreak);
+                w.Field("organized_days", result.OrganizedDays);
+                w.Field("days_played", result.DaysPlayed);
+                w.Field("medal_bonus", result.MedalBonus);
+                w.BeginArray("medals");
+                foreach (var m in result.Medals)
+                {
+                    w.BeginObject();
+                    w.Field("medal", Rewards.Code(m.Medal));
+                    w.Field("earned", m.Earned ? 1 : 0);
+                    w.EndObject();
+                }
+                w.EndArray();
             }
             w.BeginArray("concepts");
             foreach (var c in Concepts.All)

@@ -29,6 +29,10 @@ namespace KanbanFactory.Gameplay
         public int BudgetDelta;
         public bool Delivered;
         public bool FastCycle;
+        /// <summary>Movimentos certos seguidos, contando este.</summary>
+        public int Streak;
+        /// <summary>Parte de <see cref="ScoreDelta"/> que veio do ritmo.</summary>
+        public int StreakBonus;
     }
 
     public class ActiveEvent
@@ -53,6 +57,12 @@ namespace KanbanFactory.Gameplay
         /// <summary>Cartões que terminaram o trabalho de uma coluna neste dia.</summary>
         public readonly List<Card> Finished = new List<Card>();
         public int Progressed;
+        /// <summary>Cartões que já tinham terminado a etapa e podiam avançar, mas ficaram parados.</summary>
+        public readonly List<Card> Waiting = new List<Card>();
+        public int Errors;
+        /// <summary>Sem erro, com a equipe trabalhando e sem cartão pronto esquecido.</summary>
+        public bool Organized;
+        public int Bonus;
     }
 
     public class ConceptResult
@@ -77,7 +87,22 @@ namespace KanbanFactory.Gameplay
         public int Errors;
         public int ValidMoves;
         public int TargetCycleTime;
+        public int BestStreak;
+        public int OrganizedDays;
+        public int DaysPlayed;
+        public int MedalBonus;
         public readonly List<ConceptResult> Concepts = new List<ConceptResult>();
+        public readonly List<MedalResult> Medals = new List<MedalResult>();
+
+        public int MedalsEarned
+        {
+            get
+            {
+                int n = 0;
+                foreach (var m in Medals) if (m.Earned) n++;
+                return n;
+            }
+        }
 
         public string ReasonText
         {
@@ -112,6 +137,15 @@ namespace KanbanFactory.Gameplay
         public EndReason EndReason { get; private set; }
         public GameResult Result { get; private set; }
 
+        // Recompensas por organização (Rewards).
+        public int Streak { get; private set; }
+        public int BestStreak { get; private set; }
+        public int OrganizedDays { get; private set; }
+        public int DaysPlayed { get; private set; }
+        public List<MedalResult> Medals { get; private set; } = new List<MedalResult>();
+        public int StreakTier => Rewards.StreakTier(Def.scoring, Streak);
+        int errorsToday;
+
         readonly HashSet<string> firedEvents = new HashSet<string>();
 
         public event Action Changed;
@@ -141,6 +175,8 @@ namespace KanbanFactory.Gameplay
             PendingEvent = null;
             EndReason = EndReason.None;
             Result = null;
+            Streak = BestStreak = OrganizedDays = DaysPlayed = errorsToday = 0;
+            Medals = new List<MedalResult>();
             firedEvents.Clear();
             Changed?.Invoke();
         }
@@ -176,6 +212,8 @@ namespace KanbanFactory.Gameplay
                 outcome.BudgetDelta = s.moveErrorBudget;
                 Score += s.moveError;
                 Budget += s.moveErrorBudget;
+                Streak = 0;
+                errorsToday++;
                 Log.Add(new LogEntry
                 {
                     Day = Day, Kind = LogKind.Error, HasConcept = true, Concept = check.Concept, Outcome = OutcomeKind.Wrong,
@@ -204,6 +242,11 @@ namespace KanbanFactory.Gameplay
                     delta += s.fastCycleBonus;
                 }
             }
+            Streak++;
+            if (Streak > BestStreak) BestStreak = Streak;
+            outcome.Streak = Streak;
+            outcome.StreakBonus = Rewards.StreakBonus(s, Streak);
+            delta += outcome.StreakBonus;
             outcome.ScoreDelta = delta;
             Score += delta;
             Log.Add(new LogEntry
@@ -222,7 +265,15 @@ namespace KanbanFactory.Gameplay
         public DayReport EndDay()
         {
             if (!CanAct) return null;
-            var report = new DayReport { Day = Day, Cost = Def.dailyCost };
+            var report = new DayReport { Day = Day, Cost = Def.dailyCost, Errors = errorsToday };
+            // Antes de trabalhar: algum cartão pronto podia ter sido puxado e ficou esquecido?
+            foreach (var col in Board.Columns)
+            {
+                if (col.Kind != ColumnKind.Work || col.Index + 1 >= Board.Columns.Count) continue;
+                foreach (var card in col.Cards)
+                    if (card.Remaining[col.WorkStage] == 0 && Rules.Validate(Board, card, col.Index + 1).Ok)
+                        report.Waiting.Add(card);
+            }
             foreach (var col in Board.Columns)
             {
                 if (col.Kind != ColumnKind.Work) continue;
@@ -240,6 +291,16 @@ namespace KanbanFactory.Gameplay
                 Day = Day, Kind = LogKind.Day, BudgetDelta = -Def.dailyCost,
                 Message = $"Dia {Day} encerrado: {report.Progressed} dia(s) de trabalho, {report.Finished.Count} etapa(s) concluída(s)."
             });
+            DaysPlayed++;
+            report.Organized = errorsToday == 0 && report.Progressed > 0 && report.Waiting.Count == 0;
+            if (report.Organized)
+            {
+                OrganizedDays++;
+                report.Bonus = Def.scoring.organizedDay;
+                Score += report.Bonus;
+                Log.Add(new LogEntry { Day = Day, Kind = LogKind.Reward, Title = "dia_organizado", Message = "Dia organizado.", ScoreDelta = report.Bonus });
+            }
+            errorsToday = 0;
             Day++;
             DayEnded?.Invoke(report);
 
@@ -276,6 +337,7 @@ namespace KanbanFactory.Gameplay
             Rules.ApplyEffect(Board, ev.Def, opt, ev.Target);
             Score += opt.scoreDelta;
             Budget += opt.budgetDelta;
+            if (opt.outcome == OutcomeKind.Wrong) errorsToday++;
             Log.Add(new LogEntry
             {
                 Day = Day, Kind = LogKind.Event, HasConcept = true, Concept = ev.Def.concept, Outcome = opt.outcome,
@@ -316,6 +378,13 @@ namespace KanbanFactory.Gameplay
             Phase = GamePhase.Result;
             PendingEvent = null;
             Log.Add(new LogEntry { Day = Day, Kind = LogKind.End, Message = reason.ToString(), ScoreDelta = bonus });
+            Medals = Rewards.Evaluate(this);
+            foreach (var m in Medals)
+            {
+                if (!m.Earned) continue;
+                Score += m.Bonus;
+                Log.Add(new LogEntry { Day = Day, Kind = LogKind.Reward, Title = Rewards.Code(m.Medal), Message = "Medalha: " + m.Name + ".", ScoreDelta = m.Bonus });
+            }
             Result = BuildResult();
             Ended?.Invoke(Result);
         }
@@ -336,8 +405,16 @@ namespace KanbanFactory.Gameplay
                 HintsUsed = Log.HintsUsed,
                 Errors = Log.Errors,
                 ValidMoves = Log.ValidMoves,
-                TargetCycleTime = Def.targetCycleTime
+                TargetCycleTime = Def.targetCycleTime,
+                BestStreak = BestStreak,
+                OrganizedDays = OrganizedDays,
+                DaysPlayed = DaysPlayed
             };
+            foreach (var m in Medals)
+            {
+                r.Medals.Add(m);
+                if (m.Earned) r.MedalBonus += m.Bonus;
+            }
             foreach (var c in Concepts.All)
             {
                 var t = Log.Tally(c);

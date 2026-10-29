@@ -11,6 +11,8 @@ namespace KanbanFactory.UI
     public abstract class Overlay : MonoBehaviour
     {
         protected RectTransform Panel;
+        RectTransform frame;
+        Vector2 frameSize;
         CanvasGroup group;
 
         protected void BuildFrame(Transform parent, Vector2 size)
@@ -21,11 +23,16 @@ namespace KanbanFactory.UI
             group = gameObject.AddComponent<CanvasGroup>();
             var dim = Ui.Box("Dim", rt, new Color(Theme.Floor.r, Theme.Floor.g, Theme.Floor.b, 0.9f), raycast: true);
             dim.rectTransform.Fill();
-            Panel = Ui.Box("Panel", rt, Theme.Panel).rectTransform;
-            Panel.Place(new Vector2(0.5f, 0.5f), Vector2.zero, size);
-            var shadow = Ui.Box("Shadow", rt, Theme.Shadow).rectTransform;
-            shadow.Place(new Vector2(0.5f, 0.5f), new Vector2(10, -10), size);
-            shadow.SetSiblingIndex(1);
+            // Sombra e painel dentro de uma moldura que encolhe junto em janelas baixas.
+            frameSize = size;
+            frame = Ui.Rect("Frame", rt);
+            frame.Place(new Vector2(0.5f, 0.5f), Vector2.zero, size);
+            var shadow = Ui.Box("Shadow", frame, Theme.Shadow).rectTransform;
+            shadow.Fill();
+            shadow.offsetMin += new Vector2(10, -10);
+            shadow.offsetMax += new Vector2(10, -10);
+            Panel = Ui.Box("Panel", frame, Theme.Panel).rectTransform;
+            Panel.Fill();
             var hazard = Ui.Hazard("Hazard", Panel);
             hazard.rectTransform.HBand(true, 0, 10);
             Ui.SetHazardTiling(hazard, size.x, 10);
@@ -37,8 +44,10 @@ namespace KanbanFactory.UI
             transform.SetAsLastSibling();
             group.alpha = 0;
             Tween.Fade(group, 1, 0.25f);
-            Panel.localScale = Vector3.one * 0.96f;
-            Tween.Scale(Panel, 1f, 0.3f, Ease.OutCubic);
+            var area = ((RectTransform)transform).rect;
+            float fit = Mathf.Min(1f, (area.height - 32) / frameSize.y, (area.width - 32) / frameSize.x);
+            frame.localScale = Vector3.one * fit * 0.96f;
+            Tween.Scale(frame, fit, 0.3f, Ease.OutCubic);
         }
 
         public void Hide() => gameObject.SetActive(false);
@@ -69,14 +78,14 @@ namespace KanbanFactory.UI
 
         void Build(Transform parent)
         {
-            BuildFrame(parent, new Vector2(1040, 700));
+            BuildFrame(parent, new Vector2(1040, 760));
             Caption("BRIEFING · ORDEM DE PRODUÇÃO", 44);
             title = Ui.Label("Title", Panel, "", Theme.Display, 76, Theme.Text);
             title.rectTransform.HBand(true, 70, 84, 56, 56);
             intro = Ui.Label("Intro", Panel, "", Theme.Body, 22, Theme.Text, TextAnchor.UpperLeft, wrap: true);
             intro.rectTransform.HBand(true, 166, 64, 56, 56);
             rules = Ui.Rect("Rules", Panel);
-            rules.HBand(true, 246, 280, 56, 56);
+            rules.HBand(true, 246, 330, 56, 56);
             meta = Ui.Label("Meta", Panel, "", Theme.Mono, 15, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true);
             meta.rectTransform.HBand(false, 132, 44, 56, 56);
             var start = Ui.Button("Start", Panel, "COMEÇAR O DIA 1", Ui.ButtonStyle.Primary, () => onStart?.Invoke(), 32);
@@ -99,7 +108,8 @@ namespace KanbanFactory.UI
                 ("WIP", WipText(def)),
                 ("PRONTO", "Só avança o cartão que terminou o trabalho da coluna (blocos verdes)."),
                 ("DIA", "Encerrar o dia faz a equipe trabalhar e custa " + Theme.Money(def.dailyCost) + "."),
-                ("EVENTO", "Imprevistos pedem uma decisão. Cada escolha tem consequência e explicação.")
+                ("EVENTO", "Imprevistos pedem uma decisão. Cada escolha tem consequência e explicação."),
+                ("BÔNUS", "Acertos seguidos dão ritmo. Dia sem erro e sem cartão pronto parado vale extra. Entregue tudo e ganhe medalhas.")
             };
             for (int i = 0; i < items.Count; i++)
             {
@@ -109,7 +119,8 @@ namespace KanbanFactory.UI
                 tag.rectTransform.Place(new Vector2(0, 0.5f), Vector2.zero, new Vector2(120, 40));
                 var tagText = Ui.Label("TagText", tag.transform, items[i].tag, Theme.Display, 22, Theme.Safety, TextAnchor.MiddleCenter);
                 tagText.rectTransform.Fill();
-                var text = Ui.Label("Text", row, items[i].text, Theme.Body, 20, Theme.Text);
+                var text = Ui.Label("Text", row, items[i].text, Theme.Body, 20, Theme.Text, TextAnchor.MiddleLeft, wrap: true);
+                text.lineSpacing = 0.95f;
                 text.rectTransform.Anchor(0, 0, 1, 1, 140, 0, 0, 0);
             }
             meta.text = def.totalDays + " DIAS · ORÇAMENTO " + Theme.Money(def.startBudget) + " · " + def.cards.Length +
@@ -128,9 +139,9 @@ namespace KanbanFactory.UI
     /// <summary>Fim da fase: pontuação, estrelas, métricas, resultado por conceito (Q6), dicas usadas (Q7) e "Jogar de novo" (Q4).</summary>
     public class ResultOverlay : Overlay
     {
-        Text title, scoreValue, savedPath;
+        Text title, scoreValue, savedPath, rewardLine, medalsCaption;
         readonly Image[] stars = new Image[3];
-        RectTransform stats, concepts;
+        RectTransform stats, concepts, medals;
         Action onReplay, onMenu;
 
         public static ResultOverlay Create(Transform parent, Action onReplay, Action onMenu)
@@ -145,7 +156,7 @@ namespace KanbanFactory.UI
 
         void Build(Transform parent)
         {
-            BuildFrame(parent, new Vector2(1280, 900));
+            BuildFrame(parent, new Vector2(1280, 1010));
             Caption("RESULTADO DA FASE", 40);
             title = Ui.Label("Title", Panel, "", Theme.Display, 72, Theme.Text);
             title.rectTransform.HBand(true, 64, 80, 56, 420);
@@ -164,16 +175,25 @@ namespace KanbanFactory.UI
             scoreCap.rectTransform.HBand(true, 160, 20, 56, 56);
             scoreValue = Ui.Label("Score", Panel, "0", Theme.Display, 64, Theme.Safety);
             scoreValue.rectTransform.HBand(true, 178, 70, 56, 56);
+            rewardLine = Ui.Label("Rewards", Panel, "", Theme.Mono, 16, Theme.TextMuted, TextAnchor.MiddleLeft);
+            rewardLine.rectTransform.HBand(true, 200, 30, 330, 56);
 
             stats = Ui.Rect("Stats", Panel);
             stats.HBand(true, 262, 70, 56, 56);
             var rule = Ui.Box("Rule", Panel, Theme.Rule);
             rule.rectTransform.HBand(true, 344, 1, 56, 56);
 
+            medalsCaption = Ui.Label("MedalsTitle", Panel, "MEDALHAS", Theme.MonoBold, 14, Theme.Safety);
+            medalsCaption.rectTransform.HBand(true, 362, 20, 56, 56);
+            medals = Ui.Rect("Medals", Panel);
+            medals.HBand(true, 392, 112, 56, 56);
+            var rule2 = Ui.Box("Rule2", Panel, Theme.Rule);
+            rule2.rectTransform.HBand(true, 524, 1, 56, 56);
+
             var cTitle = Ui.Label("ConceptsTitle", Panel, "RESULTADO POR CONCEITO", Theme.MonoBold, 14, Theme.Safety);
-            cTitle.rectTransform.HBand(true, 364, 20, 56, 56);
+            cTitle.rectTransform.HBand(true, 542, 20, 56, 56);
             concepts = Ui.Rect("Concepts", Panel);
-            concepts.HBand(true, 396, 340, 56, 56);
+            concepts.HBand(true, 572, 320, 56, 56);
 
             var replay = Ui.Button("Replay", Panel, "JOGAR DE NOVO", Ui.ButtonStyle.Primary, () => onReplay?.Invoke(), 32);
             replay.Rect.Place(new Vector2(0, 0), new Vector2(56, 44), new Vector2(330, 68));
@@ -223,7 +243,7 @@ namespace KanbanFactory.UI
             {
                 var cr = r.Concepts[i];
                 var row = Ui.Rect("Concept" + i, concepts);
-                row.HBand(true, i * 66, 58);
+                row.HBand(true, i * 63, 56);
                 var name = Ui.Label("Name", row, Concepts.Name(cr.Concept), Theme.BodyBold, 21, Theme.Text);
                 name.rectTransform.Place(new Vector2(0, 1), Vector2.zero, new Vector2(290, 28));
 
@@ -248,6 +268,8 @@ namespace KanbanFactory.UI
                 sep.rectTransform.HBand(false, -6, 1);
             }
 
+            BindMedals(r);
+
             if (SessionExporter.IsWeb)
                 savedPath.text = "Vai responder ao formulário?\nBaixe o registro e envie junto.";
             else
@@ -262,6 +284,41 @@ namespace KanbanFactory.UI
                 stars[i].color = on ? Theme.Safety : Theme.Rule;
                 stars[i].rectTransform.localScale = Vector3.zero;
                 Tween.Scale(stars[i].rectTransform, 1f, 0.4f, Ease.OutBack, 0.5f + i * 0.25f);
+            }
+        }
+
+        void BindMedals(GameResult r)
+        {
+            rewardLine.text = "BÔNUS DE ORGANIZAÇÃO  <color=#F2B705><b>+" + Theme.Thousands(r.MedalBonus) + "</b></color>" +
+                              "   ·   RITMO MÁXIMO  <color=#E9E6DF><b>" + r.BestStreak + "</b></color>" +
+                              "   ·   DIAS ORGANIZADOS  <color=#E9E6DF><b>" + r.OrganizedDays + "/" + r.DaysPlayed + "</b></color>";
+            medalsCaption.text = r.Reason == EndReason.AllDelivered
+                ? "MEDALHAS · " + r.MedalsEarned + "/" + r.Medals.Count
+                : "MEDALHAS · ENTREGUE TODOS OS CARTÕES PARA GANHAR";
+
+            foreach (Transform c in medals) Destroy(c.gameObject);
+            int n = r.Medals.Count;
+            const float gap = 12;
+            float w = (1280 - 112 - gap * (n - 1)) / n;
+            for (int i = 0; i < n; i++)
+            {
+                var m = r.Medals[i];
+                var tile = Ui.Box("Medal" + i, medals, m.Earned ? Theme.PanelRaised : Theme.Floor).rectTransform;
+                tile.Place(new Vector2(0, 1), new Vector2(i * (w + gap), 0), new Vector2(w, 112));
+                var band = Ui.Box("Band", tile, m.Earned ? Theme.Safety : Theme.Rule);
+                band.rectTransform.HBand(true, 0, 4);
+                var name = Ui.Label("Name", tile, m.Name.ToUpperInvariant(), Theme.Display, 20, m.Earned ? Theme.Text : Theme.TextMuted);
+                name.rectTransform.HBand(true, 12, 28, 12, 6);
+                var req = Ui.Label("Req", tile, m.Requirement, Theme.Body, 14, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true);
+                req.rectTransform.HBand(true, 42, 40, 12, 8);
+                req.lineSpacing = 0.95f;
+                var bonus = Ui.Label("Bonus", tile, (m.Earned ? "+" : "") + m.Bonus + " PTS", Theme.MonoBold, 16, m.Earned ? Theme.Safety : Theme.Rule);
+                bonus.rectTransform.HBand(false, 8, 22, 12, 8);
+                if (m.Earned)
+                {
+                    tile.localScale = Vector3.one * 0.85f;
+                    Tween.Scale(tile, 1f, 0.35f, Ease.OutBack, 1.3f + i * 0.12f);
+                }
             }
         }
 

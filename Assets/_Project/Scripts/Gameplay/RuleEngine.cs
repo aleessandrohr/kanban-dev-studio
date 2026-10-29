@@ -137,7 +137,8 @@ namespace KanbanFactory.Gameplay
             if (reason == EndReason.OutOfBudget) return 1;
             int stars = 1;
             if (score >= def.star2Score) stars++;
-            if (score >= def.star3Score) stars++;
+            // A terceira estrela exige entregar tudo: prazo estourado fica com no máximo duas.
+            if (score >= def.star3Score && reason == EndReason.AllDelivered) stars++;
             return Math.Min(3, stars);
         }
     }

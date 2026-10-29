@@ -12,7 +12,7 @@ Documentação da atividade (requisitos, decisões, Scrum, paper): `C:\Users\top
 
 ## Arquitetura (adaptada de `Documents\Codex\unity\GAME_STANDARD.md` §4)
 - `Assets/_Project/Scripts/Gameplay` (asmdef `KanbanFactory.Gameplay`, **sem referência à Unity**): `Board`, `Column`, `Card`,
-  `RuleEngine`, `GameState`, `FeedbackLog`, `HintAdvisor`, `AutoPlayer`, `Phase1Content`. Toda regra nova nasce com teste.
+  `RuleEngine`, `GameState`, `FeedbackLog`, `Rewards` (ritmo, dia organizado, medalhas), `HintAdvisor`, `AutoPlayer`, `Phase1Content`. Toda regra nova nasce com teste.
 - `Scripts/Core`: `PhaseConfig` (ScriptableObject), `GameSession`, `SynthAudioService` (atrás de `IAudioService`), `SessionExporter`.
 - `Scripts/UI`: UGUI montada em código (`GameScreen`, `MenuScreen`, `BoardView`, `CardView`, `Hud`, `BottomBar`, `Overlays`, `Theme`).
   A UI **só** chama métodos públicos do `GameState` e reage aos eventos C# dele; nunca altera o modelo direto.
