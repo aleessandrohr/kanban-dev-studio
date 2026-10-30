@@ -1,6 +1,7 @@
 using System.Collections;
 using System.IO;
 using KanbanFactory.Core;
+using KanbanFactory.Gameplay;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -13,6 +14,9 @@ namespace KanbanFactory.UI
         public PhaseConfig[] phases;
 
         RectTransform howTo, credits;
+        Text phaseMeta;
+        readonly Ui.UiButton[] difficultyButtons = new Ui.UiButton[Difficulties.All.Length];
+        readonly Image[] difficultyMarks = new Image[Difficulties.All.Length];
 
         void Start()
         {
@@ -34,27 +38,41 @@ namespace KanbanFactory.UI
 
             const float left = 160;
             var cap = Ui.Label("Caption", root, "JOGO DIDÁTICO · ENGENHARIA DE SOFTWARE", Theme.MonoBold, 16, Theme.Safety);
-            cap.rectTransform.HBand(true, 190, 24, left, 160);
+            cap.rectTransform.HBand(true, 150, 24, left, 160);
             var title = Ui.Label("Title", root, "KANBAN\nFACTORY", Theme.Display, Theme.SizeHero, Theme.Text, TextAnchor.UpperLeft);
             title.lineSpacing = 0.82f;
-            title.rectTransform.HBand(true, 222, 260, left, 160);
+            title.rectTransform.HBand(true, 182, 260, left, 160);
             var hazard = Ui.Hazard("Hazard", root);
-            hazard.rectTransform.HBand(true, 498, 14, left, 0, 0, 0.42f);
+            hazard.rectTransform.HBand(true, 458, 14, left, 0, 0, 0.42f);
             Ui.SetHazardTiling(hazard, 640, 14);
             var sub = Ui.Label("Sub", root, "Organize a produção de um sistema real: puxe cartões, respeite o WIP e entregue no prazo.",
                 Theme.Body, 24, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true);
-            sub.rectTransform.HBand(true, 536, 70, left, 0, 0, 0.5f);
+            sub.rectTransform.HBand(true, 496, 70, left, 0, 0, 0.5f);
+
+            var diffCap = Ui.Label("DifficultyCaption", root, "DIFICULDADE", Theme.MonoBold, 14, Theme.TextMuted);
+            diffCap.rectTransform.HBand(true, 572, 20, left, 160);
+            const float diffGap = 10, diffWidth = (380 - 2 * diffGap) / 3;
+            for (int i = 0; i < Difficulties.All.Length; i++)
+            {
+                var d = Difficulties.All[i];
+                var b = Ui.Button("Difficulty" + i, root, Difficulties.Name(d).ToUpperInvariant(), Ui.ButtonStyle.Secondary, () => SelectDifficulty(d), 24);
+                b.Rect.Place(new Vector2(0, 1), new Vector2(left + i * (diffWidth + diffGap), -596), new Vector2(diffWidth, 52));
+                var mark = Ui.Box("Mark", b.Background.transform, Theme.Safety);
+                mark.rectTransform.HBand(false, 0, 5);
+                difficultyButtons[i] = b;
+                difficultyMarks[i] = mark;
+            }
 
             var play = Ui.Button("Play", root, "JOGAR · FASE 1", Ui.ButtonStyle.Primary, Play, 36);
-            play.Rect.Place(new Vector2(0, 1), new Vector2(left, -640), new Vector2(380, 80));
+            play.Rect.Place(new Vector2(0, 1), new Vector2(left, -664), new Vector2(380, 80));
             var how = Ui.Button("How", root, "COMO JOGAR", Ui.ButtonStyle.Secondary, () => Toggle(howTo), 26);
-            how.Rect.Place(new Vector2(0, 1), new Vector2(left, -736), new Vector2(182, 56));
+            how.Rect.Place(new Vector2(0, 1), new Vector2(left, -760), new Vector2(182, 56));
             var cred = Ui.Button("Credits", root, "CRÉDITOS", Ui.ButtonStyle.Secondary, () => Toggle(credits), 26);
-            cred.Rect.Place(new Vector2(0, 1), new Vector2(left + 198, -736), new Vector2(182, 56));
+            cred.Rect.Place(new Vector2(0, 1), new Vector2(left + 198, -760), new Vector2(182, 56));
             if (Application.platform != RuntimePlatform.WebGLPlayer)
             {
                 var quit = Ui.Button("Quit", root, "SAIR", Ui.ButtonStyle.Ghost, Application.Quit, 24);
-                quit.Rect.Place(new Vector2(0, 1), new Vector2(left, -808), new Vector2(120, 48));
+                quit.Rect.Place(new Vector2(0, 1), new Vector2(left, -832), new Vector2(120, 48));
             }
 
             // Ficha da fase, à direita
@@ -70,12 +88,9 @@ namespace KanbanFactory.UI
             pid.rectTransform.HBand(true, 28, 20, 40, 32);
             var pname = Ui.Label("Name", card.transform, phase.projectName, Theme.Display, 52, Theme.Ink);
             pname.rectTransform.HBand(true, 54, 64, 40, 32);
-            var pmeta = Ui.Label("Meta", card.transform,
-                phase.totalDays + " dias de projeto\n" + phase.cards.Length + " cartões no backlog + pedidos urgentes\n" +
-                "WIP: Desenvolvimento 3 · Testes 2\nOrçamento inicial " + Theme.Money(phase.startBudget) + "\n" + (phase.events?.Length ?? 0) + " eventos de decisão",
-                Theme.Body, 21, Theme.Ink, TextAnchor.UpperLeft, wrap: true);
-            pmeta.lineSpacing = 1.25f;
-            pmeta.rectTransform.HBand(true, 136, 200, 40, 32);
+            phaseMeta = Ui.Label("Meta", card.transform, "", Theme.Body, 21, Theme.Ink, TextAnchor.UpperLeft, wrap: true);
+            phaseMeta.lineSpacing = 1.25f;
+            phaseMeta.rectTransform.HBand(true, 136, 200, 40, 32);
             var concepts = Ui.Label("Concepts", card.transform, "FLUXO · WIP · DEFINIÇÃO DE PRONTO · IMPEDIMENTOS · PRIORIZAÇÃO",
                 Theme.MonoBold, 12, Theme.Steel, TextAnchor.MiddleLeft, wrap: true);
             concepts.rectTransform.HBand(false, 26, 20, 40, 32);
@@ -93,10 +108,28 @@ namespace KanbanFactory.UI
                 "Arte, ícones e sons gerados em código pela equipe; nenhum asset de terceiros.\n" +
                 "Motor: Unity 6000.6.5f1 (UGUI, Input System), versão para navegador (WebGL).\n" +
                 "Validação baseada no questionário do GameES (SBIE 2013).");
+
+            SelectDifficulty(GameSession.SelectedDifficulty);
         }
 
-        Gameplay.PhaseDefinition PhaseInfo() =>
-            phases != null && phases.Length > 0 && phases[0] != null ? phases[0].definition : Gameplay.Phase1Content.Create();
+        PhaseDefinition PhaseInfo() =>
+            phases != null && phases.Length > 0 && phases[0] != null ? phases[0].definition : Phase1Content.Create();
+
+        /// <summary>Marca a dificuldade escolhida e mostra na ficha os dias e o orçamento dela.</summary>
+        void SelectDifficulty(Difficulty d)
+        {
+            GameSession.SelectedDifficulty = d;
+            for (int i = 0; i < Difficulties.All.Length; i++)
+            {
+                bool on = Difficulties.All[i] == d;
+                difficultyMarks[i].gameObject.SetActive(on);
+                difficultyButtons[i].Label.color = on ? Theme.Safety : Theme.TextMuted;
+            }
+            var phase = PhaseInfo();
+            var s = Difficulties.Settings(phase, d);
+            phaseMeta.text = s.totalDays + " dias de projeto\n" + phase.cards.Length + " cartões no backlog + pedidos urgentes\n" +
+                             "WIP: Desenvolvimento 3 · Testes 2\nOrçamento inicial " + Theme.Money(s.startBudget) + "\n" + (phase.events?.Length ?? 0) + " eventos de decisão";
+        }
 
         RectTransform Panel(RectTransform root, string heading, string body)
         {

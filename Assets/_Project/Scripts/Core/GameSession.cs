@@ -10,6 +10,7 @@ namespace KanbanFactory.Core
         public const string GameScene = "02_Game";
 
         public static PhaseConfig SelectedPhase;
+        public static Gameplay.Difficulty SelectedDifficulty = Gameplay.Difficulty.Normal;
 
         /// <summary>-autoplay: o jogador automático joga a fase (verificação do build).</summary>
         public static bool AutoPlay => HasArg("-autoplay");
@@ -46,6 +47,9 @@ namespace KanbanFactory.Core
         {
             Application.targetFrameRate = 60;
             QualitySettings.vSyncCount = 1;
+            // -facil / -dificil (ou ?facil / ?dificil na URL) já abrem com a dificuldade escolhida.
+            if (HasArg("-facil")) SelectedDifficulty = Gameplay.Difficulty.Facil;
+            else if (HasArg("-dificil")) SelectedDifficulty = Gameplay.Difficulty.Dificil;
         }
     }
 }

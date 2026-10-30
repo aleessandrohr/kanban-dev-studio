@@ -16,13 +16,20 @@ MonoBehaviour:
     id: fase-01-sistema-academico
     title: "Fase 1 \u2014 Sistema Acad\xEAmico"
     projectName: "Sistema Acad\xEAmico"
-    briefing: "A equipe vai entregar o Sistema Acad\xEAmico da faculdade em 20 dias.\nArraste cada cart\xE3o uma coluna por vez, da esquerda para a direita.\nDesenvolvimento e Testes t\xEAm limite de WIP. Ao encerrar o dia, a equipe trabalha nos cart\xF5es dessas colunas.\nErrar faz parte: cada erro mostra a regra que foi quebrada. Se travar, use a dica."
+    briefing: "A equipe vai entregar o Sistema Acad\xEAmico da faculdade dentro do prazo.\nArraste cada cart\xE3o uma coluna por vez, da esquerda para a direita.\nDesenvolvimento e Testes t\xEAm limite de WIP. Ao encerrar o dia, a equipe trabalha nos cart\xF5es dessas colunas.\nErrar faz parte: cada erro mostra a regra que foi quebrada. Se travar, use a dica."
     totalDays: 20
     startBudget: 13000
     dailyCost: 500
     targetCycleTime: 5
     star2Score: 1900
     star3Score: 2900
+    difficulty: 1
+    easy:
+      totalDays: 26
+      startBudget: 17000
+    hard:
+      totalDays: 14
+      startBudget: 8500
     columns:
     - id: backlog
       title: Backlog
@@ -214,6 +221,7 @@ MonoBehaviour:
       moveError: -25
       moveErrorBudget: -200
       dayLeftBonus: 15
+      bonusDeadlineDay: 20
       streakStep: 3
       streakBonus: 5
       streakMaxTier: 2
@@ -224,3 +232,4 @@ MonoBehaviour:
       medalRitmoDeOuro: 75
       medalQuadroOrganizado: 100
       medalEntregaAntecipada: 100
+      earlyDeliveryDay: 12

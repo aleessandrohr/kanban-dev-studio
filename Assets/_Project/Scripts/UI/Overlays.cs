@@ -123,7 +123,7 @@ namespace KanbanFactory.UI
                 text.lineSpacing = 0.95f;
                 text.rectTransform.Anchor(0, 0, 1, 1, 140, 0, 0, 0);
             }
-            meta.text = def.totalDays + " DIAS · ORÇAMENTO " + Theme.Money(def.startBudget) + " · " + def.cards.Length +
+            meta.text = "DIFICULDADE " + Difficulties.Name(def.difficulty).ToUpperInvariant() + " · " + def.totalDays + " DIAS · ORÇAMENTO " + Theme.Money(def.startBudget) + " · " + def.cards.Length +
                         " CARTÕES NO BACKLOG · META DE CICLO " + def.targetCycleTime + " DIAS";
         }
 
@@ -139,7 +139,7 @@ namespace KanbanFactory.UI
     /// <summary>Fim da fase: pontuação, estrelas, métricas, resultado por conceito (Q6), dicas usadas (Q7) e "Jogar de novo" (Q4).</summary>
     public class ResultOverlay : Overlay
     {
-        Text title, scoreValue, savedPath, rewardLine, medalsCaption;
+        Text title, scoreValue, savedPath, rewardLine, medalsCaption, caption;
         readonly Image[] stars = new Image[3];
         RectTransform stats, concepts, medals;
         Action onReplay, onMenu;
@@ -157,7 +157,7 @@ namespace KanbanFactory.UI
         void Build(Transform parent)
         {
             BuildFrame(parent, new Vector2(1280, 1010));
-            Caption("RESULTADO DA FASE", 40);
+            caption = Caption("RESULTADO DA FASE", 40);
             title = Ui.Label("Title", Panel, "", Theme.Display, 72, Theme.Text);
             title.rectTransform.HBand(true, 64, 80, 56, 420);
 
@@ -214,6 +214,7 @@ namespace KanbanFactory.UI
 
         public void Bind(GameResult r, string jsonPath)
         {
+            caption.text = "RESULTADO DA FASE · DIFICULDADE " + Difficulties.Name(r.Difficulty).ToUpperInvariant();
             title.text = r.ReasonText.ToUpperInvariant();
             title.color = r.Reason == EndReason.AllDelivered ? Theme.Text : r.Reason == EndReason.OutOfBudget ? Theme.Error : Theme.Partial;
 

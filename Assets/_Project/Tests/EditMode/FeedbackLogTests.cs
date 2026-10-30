@@ -36,7 +36,7 @@ namespace KanbanFactory.Tests
 
             StringAssert.StartsWith("{", json);
             StringAssert.EndsWith("}", json);
-            StringAssert.Contains("\"schema\":\"kanban-factory/session-v2\"", json);
+            StringAssert.Contains("\"schema\":\"kanban-factory/session-v3\"", json);
             StringAssert.Contains("\"hints_used\":1", json);
             StringAssert.Contains("\"errors\":1", json);
             StringAssert.Contains("\"concept\":\"fluxo\"", json);

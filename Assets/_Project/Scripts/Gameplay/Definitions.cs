@@ -191,6 +191,8 @@ namespace KanbanFactory.Gameplay
         public int moveError = -25;
         public int moveErrorBudget = -200;
         public int dayLeftBonus = 15;
+        /// <summary>Dia de referência do bônus por dia sobrando; fixo para valer igual em toda dificuldade.</summary>
+        public int bonusDeadlineDay = 20;
 
         // Recompensas por organização (ver Rewards).
         /// <summary>A cada <c>streakStep</c> movimentos certos seguidos o ritmo sobe um nível.</summary>
@@ -206,6 +208,73 @@ namespace KanbanFactory.Gameplay
         public int medalRitmoDeOuro = 75;
         public int medalQuadroOrganizado = 100;
         public int medalEntregaAntecipada = 100;
+        /// <summary>Último dia que ainda vale a medalha Entrega antecipada.</summary>
+        public int earlyDeliveryDay = 12;
+    }
+
+    public enum Difficulty
+    {
+        Facil,
+        Normal,
+        Dificil
+    }
+
+    /// <summary>Prazo e orçamento de uma dificuldade.</summary>
+    [Serializable]
+    public class DifficultyDef
+    {
+        public int totalDays;
+        public int startBudget;
+
+        public DifficultyDef() { }
+
+        public DifficultyDef(int totalDays, int startBudget)
+        {
+            this.totalDays = totalDays;
+            this.startBudget = startBudget;
+        }
+    }
+
+    public static class Difficulties
+    {
+        public static readonly Difficulty[] All = { Difficulty.Facil, Difficulty.Normal, Difficulty.Dificil };
+
+        public static string Name(Difficulty d)
+        {
+            switch (d)
+            {
+                case Difficulty.Facil: return "Fácil";
+                case Difficulty.Dificil: return "Difícil";
+                default: return "Normal";
+            }
+        }
+
+        public static string Code(Difficulty d)
+        {
+            switch (d)
+            {
+                case Difficulty.Facil: return "facil";
+                case Difficulty.Dificil: return "dificil";
+                default: return "normal";
+            }
+        }
+
+        /// <summary>Dias e orçamento da dificuldade. Normal usa os valores-base da fase.</summary>
+        public static DifficultyDef Settings(PhaseDefinition def, Difficulty d)
+        {
+            var custom = d == Difficulty.Facil ? def.easy : d == Difficulty.Dificil ? def.hard : null;
+            return custom != null && custom.totalDays > 0 ? custom : new DifficultyDef(def.totalDays, def.startBudget);
+        }
+
+        /// <summary>Aplica a dificuldade a uma cópia da fase, antes de criar o GameState.</summary>
+        public static PhaseDefinition Apply(PhaseDefinition def, Difficulty d)
+        {
+            var s = Settings(def, d);
+            def.totalDays = s.totalDays;
+            def.startBudget = s.startBudget;
+            def.difficulty = d;
+            return def;
+        }
     }
 
     [Serializable]
@@ -221,6 +290,10 @@ namespace KanbanFactory.Gameplay
         public int targetCycleTime = 5;
         public int star2Score = 1900;
         public int star3Score = 2900;
+        /// <summary>Dificuldade aplicada a esta cópia da fase.</summary>
+        public Difficulty difficulty = Difficulty.Normal;
+        public DifficultyDef easy;
+        public DifficultyDef hard;
         public ColumnDef[] columns;
         public CardDef[] cards;
         public EventDef[] events;

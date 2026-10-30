@@ -35,5 +35,6 @@ powershell -ExecutionPolicy Bypass -File Tools\serve-webgl.ps1   (servidor local
 Builds\Windows\KanbanFactory.exe -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -autoplay -autoshot <pasta>
 ```
 - O batchmode só roda com o Editor fechado para este projeto.
+- `-facil`/`-dificil` (ou `?facil`/`?dificil` na URL) abrem o jogo nessa dificuldade.
 - `-autoplay` (ou `?autoplay` na URL) faz o jogador automático jogar a fase; `-autoshot <pasta>` salva capturas e fecha; `-dragtest` exercita o arrasto (verificação do build).
 - Registros das partidas (JSON): `%USERPROFILE%\AppData\LocalLow\Equipe Kanban Factory\Kanban Factory\sessions\`.

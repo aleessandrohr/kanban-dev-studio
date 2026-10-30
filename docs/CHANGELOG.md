@@ -1,5 +1,23 @@
 # Changelog — Kanban Factory
 
+## 2026-10-30 — Dificuldades
+Realizado:
+- `Difficulty`, `DifficultyDef` e `Difficulties` em `Definitions.cs`: Fácil (26 dias, R$ 17.000), Normal (valores-base) e Difícil (14 dias, R$ 8.500), em `PhaseDefinition.easy/hard`.
+- `ScoringDef.bonusDeadlineDay` (20) e `earlyDeliveryDay` (12): bônus por dia sobrando e medalha Entrega antecipada não dependem mais do prazo, então a mesma partida vale o mesmo nas três dificuldades.
+- Seletor no menu, com a ficha da fase atualizando dias e orçamento; `GameSession.SelectedDifficulty` sobrevive à troca de cena; `-facil`/`-dificil` e `?facil`/`?dificil`.
+- Dificuldade no briefing, na tela final e no JSON (`session-v3`, campo `difficulty`).
+- 10 testes novos (`DifficultyTests`), 52 no total.
+
+Conferido:
+- Simulação .NET de 8 estilos de jogo nas 3 dificuldades (ver KF-014 da atividade).
+- 52/52 testes no Test Runner da Unity (batchmode).
+- Windows 1920x1080 com `-autoplay -autoshot`: Difícil e Fácil terminam com tudo entregue, com a mesma pontuação.
+- WebGL (janela 800x692): o usuário escolheu Difícil no menu com mouse real e o jogo abriu com 14 dias e R$ 8.500; arrastar para A Fazer funcionou.
+
+Limites:
+- Fácil no navegador e tela final do WebGL nesta versão não foram conferidos.
+- Em janelas estreitas (800x692), o texto de ajuda da faixa de métricas encosta na VAZÃO.
+- Valores de dificuldade vêm de simulação; ajustar depois de pessoas jogarem.
 ## 2026-10-29 — Recompensas por organizar bem o quadro
 Realizado:
 - `Gameplay/Rewards.cs`: ritmo (a cada 3 movimentos certos seguidos, +5 por movimento, até +10; erro zera), dia organizado (+20: sem erro, equipe trabalhando e nenhum cartão pronto esquecido; esperar por coluna cheia não conta como esquecido) e 6 medalhas, só para quem entrega tudo (Fluxo limpo, Ciclo na meta, Decisões certas, Ritmo de ouro, Quadro organizado, Entrega antecipada).

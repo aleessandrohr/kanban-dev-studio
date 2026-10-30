@@ -9,6 +9,7 @@
 **Tipografia:** Big Shoulders (títulos e botões), Work Sans (texto), IBM Plex Mono (números e rótulos). Todas SIL OFL 1.1.
 **Core loop:** ler o quadro → puxar cartões uma coluna por vez, respeitando o WIP → encerrar o dia (a equipe trabalha) → decidir eventos → ver o retorno (acerto/erro + conceito) → entregar.
 **Estrutura da Fase 1:** início (briefing), meio (20 dias, 9 cartões + 1 urgente, WIP 3 em Desenvolvimento e 2 em Testes, 3 eventos), fim (tudo entregue, prazo encerrado ou orçamento esgotado).
+**Dificuldade:** Fácil (26 dias, R$ 17.000), Normal (20 dias, R$ 13.000) ou Difícil (14 dias, R$ 8.500), escolhida no menu.
 **Meta-camada:** pontuação, ritmo (acertos seguidos), bônus de dia organizado, 6 medalhas de organização, 1 a 3 estrelas e "Jogar de novo" para conquistar as medalhas que faltaram. Fases futuras entram como novos `PhaseConfig`.
 **Monetização:** nenhuma (trabalho acadêmico).
 **Plataforma:** navegador (WebGL), paisagem, referência 1920x1080; Windows 64 bits como alternativa offline.

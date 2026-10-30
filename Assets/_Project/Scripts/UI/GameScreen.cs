@@ -32,7 +32,7 @@ namespace KanbanFactory.UI
             Ui.EnsureEventSystem();
 
             var phase = GameSession.SelectedPhase != null ? GameSession.SelectedPhase : defaultPhase;
-            var def = phase != null ? phase.CreateDefinition() : Phase1Content.Create();
+            var def = Difficulties.Apply(phase != null ? phase.CreateDefinition() : Phase1Content.Create(), GameSession.SelectedDifficulty);
             state = new GameState(def);
 
             BuildUi();

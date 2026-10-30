@@ -75,6 +75,7 @@ namespace KanbanFactory.Gameplay
     public class GameResult
     {
         public string PhaseId;
+        public Difficulty Difficulty;
         public EndReason Reason;
         public int Score;
         public int Stars;
@@ -372,7 +373,7 @@ namespace KanbanFactory.Gameplay
             int bonus = 0;
             if (reason == EndReason.AllDelivered)
             {
-                bonus = Math.Max(0, Def.totalDays - Day) * Def.scoring.dayLeftBonus;
+                bonus = Math.Max(0, Def.scoring.bonusDeadlineDay - Day) * Def.scoring.dayLeftBonus;
                 Score += bonus;
             }
             Phase = GamePhase.Result;
@@ -394,6 +395,7 @@ namespace KanbanFactory.Gameplay
             var r = new GameResult
             {
                 PhaseId = Def.id,
+                Difficulty = Def.difficulty,
                 Reason = EndReason,
                 Score = Score,
                 Stars = RuleEngine.Stars(Def, Score, EndReason),

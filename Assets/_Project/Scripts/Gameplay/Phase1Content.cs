@@ -21,7 +21,7 @@ namespace KanbanFactory.Gameplay
                 title = "Fase 1 — Sistema Acadêmico",
                 projectName = "Sistema Acadêmico",
                 briefing =
-                    "A equipe vai entregar o Sistema Acadêmico da faculdade em 20 dias.\n" +
+                    "A equipe vai entregar o Sistema Acadêmico da faculdade dentro do prazo.\n" +
                     "Arraste cada cartão uma coluna por vez, da esquerda para a direita.\n" +
                     "Desenvolvimento e Testes têm limite de WIP. Ao encerrar o dia, a equipe trabalha nos cartões dessas colunas.\n" +
                     "Errar faz parte: cada erro mostra a regra que foi quebrada. Se travar, use a dica.",
@@ -31,6 +31,8 @@ namespace KanbanFactory.Gameplay
                 targetCycleTime = 5,
                 star2Score = 1900,
                 star3Score = 2900,
+                easy = new DifficultyDef(26, 17000),
+                hard = new DifficultyDef(14, 8500),
                 columns = new[]
                 {
                     new ColumnDef(Backlog, "Backlog", "BACKLOG", ColumnKind.Queue),

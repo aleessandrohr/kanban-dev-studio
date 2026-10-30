@@ -88,12 +88,13 @@ namespace KanbanFactory.Gameplay
         {
             var w = new JsonWriter();
             w.Begin();
-            w.Field("schema", "kanban-factory/session-v2");
+            w.Field("schema", "kanban-factory/session-v3");
             w.Field("session_id", sessionId);
             w.Field("timestamp", timestampIso);
             if (result != null)
             {
                 w.Field("phase_id", result.PhaseId);
+                w.Field("difficulty", Difficulties.Code(result.Difficulty));
                 w.Field("end_reason", result.Reason.ToString());
                 w.Field("score", result.Score);
                 w.Field("stars", result.Stars);

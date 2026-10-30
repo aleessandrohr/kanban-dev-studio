@@ -21,7 +21,7 @@ namespace KanbanFactory.Gameplay
         public int Bonus;
 
         public string Name => Rewards.Name(Medal);
-        public string Requirement => Rewards.Requirement(Medal);
+        public string Requirement;
     }
 
     /// <summary>
@@ -64,7 +64,7 @@ namespace KanbanFactory.Gameplay
             }
         }
 
-        public static string Requirement(Medal m)
+        public static string Requirement(ScoringDef s, Medal m)
         {
             switch (m)
             {
@@ -73,13 +73,12 @@ namespace KanbanFactory.Gameplay
                 case Medal.DecisoesCertas: return "Eventos resolvidos com acerto.";
                 case Medal.RitmoDeOuro: return RitmoDeOuroStreak + " acertos seguidos.";
                 case Medal.QuadroOrganizado: return "4 de cada 5 dias organizados.";
-                case Medal.EntregaAntecipada: return "Tudo entregue com " + EarlyDaysLeft + " dias sobrando.";
+                case Medal.EntregaAntecipada: return "Tudo entregue até o dia " + s.earlyDeliveryDay + ".";
                 default: return "";
             }
         }
 
         public const int RitmoDeOuroStreak = 12;
-        public const int EarlyDaysLeft = 8;
 
         /// <summary>Nível do ritmo: 0 até <c>streakStep - 1</c> acertos seguidos, depois sobe a cada <c>streakStep</c>.</summary>
         public static int StreakTier(ScoringDef s, int streak)
@@ -112,7 +111,7 @@ namespace KanbanFactory.Gameplay
             foreach (var m in All)
             {
                 bool earned = allDelivered && Check(s, m);
-                list.Add(new MedalResult { Medal = m, Earned = earned, Bonus = Bonus(s.Def.scoring, m) });
+                list.Add(new MedalResult { Medal = m, Earned = earned, Bonus = Bonus(s.Def.scoring, m), Requirement = Requirement(s.Def.scoring, m) });
             }
             return list;
         }
@@ -141,7 +140,7 @@ namespace KanbanFactory.Gameplay
                 case Medal.QuadroOrganizado:
                     return s.DaysPlayed > 0 && s.OrganizedDays * 5 >= s.DaysPlayed * 4;
                 case Medal.EntregaAntecipada:
-                    return s.Def.totalDays - s.Day >= EarlyDaysLeft;
+                    return s.Day <= s.Def.scoring.earlyDeliveryDay;
                 default:
                     return false;
             }
