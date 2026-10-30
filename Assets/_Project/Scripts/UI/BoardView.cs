@@ -22,6 +22,7 @@ namespace KanbanFactory.UI
         Text tooltipText;
         ColumnView hovered;
         IAudioService audioService;
+        bool layoutDirty;
 
         public static BoardView Create(Transform parent, IAudioService audio)
         {
@@ -94,6 +95,16 @@ namespace KanbanFactory.UI
             SyncCards(animate: false);
         }
 
+        // A janela do navegador mudou de tamanho: cartões acompanham a largura das colunas.
+        void OnRectTransformDimensionsChange() => layoutDirty = true;
+
+        void LateUpdate()
+        {
+            if (!layoutDirty || State == null || columns.Count == 0) return;
+            layoutDirty = false;
+            SyncCards(animate: false);
+        }
+
         void OnChanged()
         {
             ShowCardDetail(null);
@@ -108,6 +119,8 @@ namespace KanbanFactory.UI
             foreach (var col in columns)
             {
                 col.Refresh();
+                col.SetContentCount(col.Column.Count);
+                float width = col.CardWidth;
                 for (int i = 0; i < col.Column.Cards.Count; i++)
                 {
                     var card = col.Column.Cards[i];
@@ -116,18 +129,20 @@ namespace KanbanFactory.UI
                     {
                         view = CardView.Create(this, card, col.CardArea);
                         cards[card.Id] = view;
-                        view.Rect.anchoredPosition = col.SlotPosition(i, col.Column.Count);
+                        view.Rect.anchoredPosition = col.SlotPosition(i);
                         if (animate)
                         {
                             view.Rect.localScale = Vector3.one * 0.6f;
                             Tween.Scale(view.Rect, 1f, 0.35f, Ease.OutBack);
+                            if (i == 0) col.ScrollToTop();
                         }
                     }
+                    view.SetWidth(width);
                     if (view.Dragging) continue;
                     bool reparent = view.Rect.parent != col.CardArea;
                     if (reparent) view.Rect.SetParent(col.CardArea, true);
                     view.Rect.SetSiblingIndex(i);
-                    var target = col.SlotPosition(i, col.Column.Count);
+                    var target = col.SlotPosition(i);
                     if (!animate || isNew)
                         view.Rect.anchoredPosition = target;
                     else if (reparent || (view.SlotTarget - target).sqrMagnitude > 1f)
@@ -193,7 +208,7 @@ namespace KanbanFactory.UI
             view.Rect.SetParent(col.CardArea, true);
             int idx = col.Column.Cards.IndexOf(view.Card);
             view.Rect.SetSiblingIndex(Mathf.Max(0, idx));
-            Tween.Move(view.Rect, col.SlotPosition(idx, col.Column.Count), 0.18f, Ease.OutQuad);
+            Tween.Move(view.Rect, col.SlotPosition(idx), 0.18f, Ease.OutQuad);
         }
 
         // ---- Reações ao modelo ----------------------------------------------------------------
@@ -217,7 +232,7 @@ namespace KanbanFactory.UI
                 int idx = col.Column.Cards.IndexOf(view.Card);
                 view.Rect.SetSiblingIndex(Mathf.Max(0, idx));
                 var r = view.Rect;
-                var slot = col.SlotPosition(idx, col.Column.Count);
+                var slot = col.SlotPosition(idx);
                 view.SlotTarget = slot;
                 view.FlashBody(Theme.Error);
                 Tween.Move(r, slot, 0.16f, Ease.OutQuad, () => Tween.Shake(r, 9f, 0.3f));
@@ -228,6 +243,12 @@ namespace KanbanFactory.UI
         {
             foreach (var c in report.Finished)
                 if (cards.TryGetValue(c.Id, out var v)) Tween.Pop(v.Rect, 1.06f, 0.28f);
+            foreach (var s in report.Setbacks)
+                if (s.Card != null && cards.TryGetValue(s.Card.Id, out var v))
+                {
+                    v.FlashBody(Theme.Error);
+                    Tween.Shake(v.Rect, 6f, 0.3f);
+                }
         }
 
         public void ShowCardDetail(CardView view)
@@ -236,6 +257,7 @@ namespace KanbanFactory.UI
             if (view == null) { tooltip.gameObject.SetActive(false); return; }
             var card = view.Card;
             string work = "DEV " + card.TotalWork(0) + "d · TESTES " + card.TotalWork(1) + "d";
+            if (card.DueDay >= 0) work += " · PRAZO DIA " + card.DueDay;
             tooltipText.text = "<b>" + card.Title + "</b>\n" + card.Def.detail + "\n<color=#959CA6>" + work + "</color>";
             tooltip.gameObject.SetActive(true);
             tooltip.SetAsLastSibling();

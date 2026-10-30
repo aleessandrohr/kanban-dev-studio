@@ -9,16 +9,22 @@ namespace KanbanFactory.Gameplay
         public readonly CardDef Def;
         /// <summary>Dias de trabalho que faltam em cada coluna de trabalho.</summary>
         public readonly int[] Remaining;
+        /// <summary>Dias somados por eventos e contratempos, em cada coluna de trabalho.</summary>
+        public readonly int[] ExtraWork;
         public int ColumnIndex;
         /// <summary>Dia em que entrou na primeira coluna de trabalho (-1 = ainda não começou).</summary>
         public int StartDay = -1;
         /// <summary>Dia em que chegou a Pronto (-1 = não entregue).</summary>
         public int DoneDay = -1;
+        /// <summary>Último dia para entregar um cartão crítico (-1 = sem prazo).</summary>
+        public int DueDay = -1;
+        public bool MissedDue;
 
         public Card(CardDef def, int workStages)
         {
             Def = def;
             Remaining = new int[workStages];
+            ExtraWork = new int[workStages];
             for (int i = 0; i < workStages; i++)
                 Remaining[i] = def.work != null && i < def.work.Length ? Math.Max(0, def.work[i]) : 0;
         }
@@ -26,11 +32,21 @@ namespace KanbanFactory.Gameplay
         public string Id => Def.id;
         public string Title => Def.title;
         public bool IsDelivered => DoneDay >= 0;
+        public bool IsCritical => Def.kind == CardKind.Critico;
 
         /// <summary>Tempo de ciclo em dias (do início do desenvolvimento até Pronto), mínimo 1.</summary>
         public int CycleTime => IsDelivered && StartDay >= 0 ? Math.Max(1, DoneDay - StartDay) : -1;
 
-        public int TotalWork(int stage) => Def.work != null && stage < Def.work.Length ? Def.work[stage] : 0;
+        /// <summary>Trabalho total da etapa, contando o que eventos e contratempos acrescentaram.</summary>
+        public int TotalWork(int stage) => (Def.work != null && stage < Def.work.Length ? Def.work[stage] : 0) + ExtraWork[stage];
+
+        public int WorkDone(int stage) => Math.Max(0, TotalWork(stage) - Remaining[stage]);
+
+        public void AddWork(int stage, int days)
+        {
+            Remaining[stage] += days;
+            ExtraWork[stage] += days;
+        }
     }
 
     public class Column
@@ -41,6 +57,8 @@ namespace KanbanFactory.Gameplay
         public readonly int WorkStage;
         public readonly List<Card> Cards = new List<Card>();
         public int WipLimit;
+        /// <summary>A coluna não trabalha no próximo dia.</summary>
+        public bool Stopped;
 
         public Column(ColumnDef def, int index, int workStage)
         {
@@ -93,6 +111,21 @@ namespace KanbanFactory.Gameplay
 
         public Column FirstWorkColumn => Columns.Find(c => c.Kind == ColumnKind.Work);
         public Column LastWorkColumn => Columns.FindLast(c => c.Kind == ColumnKind.Work);
+
+        /// <summary>Cartão crítico ainda na fila; enquanto existir, nada mais entra em trabalho.</summary>
+        public Card CriticalInQueue
+        {
+            get
+            {
+                foreach (var col in Columns)
+                {
+                    if (col.Kind != ColumnKind.Queue) continue;
+                    foreach (var c in col.Cards)
+                        if (c.IsCritical) return c;
+                }
+                return null;
+            }
+        }
 
         public Card Add(CardDef def, int columnIndex, bool atTop = false)
         {

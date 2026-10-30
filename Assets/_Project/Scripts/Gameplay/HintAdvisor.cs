@@ -18,6 +18,15 @@ namespace KanbanFactory.Gameplay
                 }
             }
 
+            var critical = board.CriticalInQueue;
+            if (critical != null)
+            {
+                var work = board.FirstWorkColumn;
+                return work != null && work.IsFull
+                    ? $"\"{critical.Title}\" é crítico e nada entra em {work.Title} antes dele. Libere uma vaga em {work.Title} ainda hoje."
+                    : $"\"{critical.Title}\" é crítico: puxe-o para o trabalho antes de qualquer outro cartão.";
+            }
+
             // 1) Entregar o que já terminou, da direita para a esquerda (puxar libera espaço).
             for (int i = board.Columns.Count - 2; i >= 0; i--)
             {

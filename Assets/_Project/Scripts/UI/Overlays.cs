@@ -108,7 +108,9 @@ namespace KanbanFactory.UI
                 ("WIP", WipText(def)),
                 ("PRONTO", "Só avança o cartão que terminou o trabalho da coluna (blocos verdes)."),
                 ("DIA", "Encerrar o dia faz a equipe trabalhar e custa " + Theme.Money(def.dailyCost) + "."),
-                ("EVENTO", "Imprevistos pedem uma decisão. Cada escolha tem consequência e explicação."),
+                ("EVENTO", def.difficulty == Difficulty.Pesadelo
+                    ? "Bugs e atrasos surgem sozinhos. Há decisões obrigatórias, e cartão crítico passa na frente de tudo."
+                    : "Imprevistos pedem uma decisão. Cada escolha tem consequência e explicação."),
                 ("BÔNUS", "Acertos seguidos dão ritmo. Dia sem erro e sem cartão pronto parado vale extra. Entregue tudo e ganhe medalhas.")
             };
             for (int i = 0; i < items.Count; i++)
@@ -290,9 +292,10 @@ namespace KanbanFactory.UI
 
         void BindMedals(GameResult r)
         {
-            rewardLine.text = "BÔNUS DE ORGANIZAÇÃO  <color=#F2B705><b>+" + Theme.Thousands(r.MedalBonus) + "</b></color>" +
+            rewardLine.text = "BÔNUS  <color=#F2B705><b>+" + Theme.Thousands(r.MedalBonus) + "</b></color>" +
                               "   ·   RITMO MÁXIMO  <color=#E9E6DF><b>" + r.BestStreak + "</b></color>" +
-                              "   ·   DIAS ORGANIZADOS  <color=#E9E6DF><b>" + r.OrganizedDays + "/" + r.DaysPlayed + "</b></color>";
+                              "   ·   DIAS ORGANIZADOS  <color=#E9E6DF><b>" + r.OrganizedDays + "/" + r.DaysPlayed + "</b></color>" +
+                              (r.Setbacks > 0 ? "   ·   CONTRATEMPOS  <color=#E0533D><b>" + r.Setbacks + "</b></color>" : "");
             medalsCaption.text = r.Reason == EndReason.AllDelivered
                 ? "MEDALHAS · " + r.MedalsEarned + "/" + r.Medals.Count
                 : "MEDALHAS · ENTREGUE TODOS OS CARTÕES PARA GANHAR";

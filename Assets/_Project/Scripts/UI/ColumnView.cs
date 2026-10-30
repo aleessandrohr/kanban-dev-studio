@@ -9,6 +9,7 @@ namespace KanbanFactory.UI
     public class ColumnView : MonoBehaviour
     {
         public const float HeaderHeight = 72f;
+        const float CardGap = 10f, CardMargin = 12f;
 
         public Column Column { get; private set; }
         public RectTransform Rect { get; private set; }
@@ -20,6 +21,7 @@ namespace KanbanFactory.UI
         readonly List<Image> gauge = new List<Image>();
         readonly Image[] frame = new Image[4];
         Image dropTint;
+        ScrollRect scroll;
 
         public static ColumnView Create(Column column, Transform parent)
         {
@@ -72,8 +74,37 @@ namespace KanbanFactory.UI
             dropTint = Ui.Box("DropTint", rt, new Color(1, 1, 1, 0));
             dropTint.rectTransform.Fill();
 
-            CardArea = Ui.Rect("Cards", rt);
-            CardArea.Anchor(0, 0, 1, 1, 0, 12, 0, HeaderHeight + 12);
+            // Área de cartões com rolagem: roda do mouse, arrasto no vazio ou barra à direita.
+            var viewport = Ui.Box("Viewport", rt, new Color(0, 0, 0, 0), raycast: true).rectTransform;
+            viewport.Anchor(0, 0, 1, 1, 0, 8, 0, HeaderHeight + 8);
+            viewport.gameObject.AddComponent<RectMask2D>();
+            CardArea = Ui.Rect("Cards", viewport);
+            CardArea.anchorMin = new Vector2(0, 1);
+            CardArea.anchorMax = new Vector2(1, 1);
+            CardArea.pivot = new Vector2(0.5f, 1);
+            CardArea.offsetMin = CardArea.offsetMax = Vector2.zero;
+
+            scroll = viewport.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport = viewport;
+            scroll.content = CardArea;
+            scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.inertia = false;
+            scroll.scrollSensitivity = 40f;
+
+            var track = Ui.Box("ScrollTrack", rt, Theme.Floor, raycast: true);
+            track.rectTransform.VBand(false, 2, 8, 8, HeaderHeight + 8);
+            var handle = Ui.Box("ScrollHandle", track.transform, Theme.TextMuted, raycast: true);
+            handle.rectTransform.Fill();
+            var bar = track.gameObject.AddComponent<Scrollbar>();
+            bar.direction = Scrollbar.Direction.BottomToTop;
+            bar.handleRect = handle.rectTransform;
+            bar.targetGraphic = handle;
+            var nav = bar.navigation;
+            nav.mode = Navigation.Mode.None;
+            bar.navigation = nav;
+            scroll.verticalScrollbar = bar;
+            scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
 
             for (int i = 0; i < 4; i++)
             {
@@ -102,12 +133,15 @@ namespace KanbanFactory.UI
             var c = Column;
             if (c.HasLimit)
             {
-                wip.text = "WIP " + c.Count + "/" + c.WipLimit;
+                wip.text = (c.Stopped ? "PARADA · " : "") + "WIP " + c.Count + "/" + c.WipLimit;
                 bool full = c.IsFull;
-                wip.color = full ? Theme.Safety : Theme.TextMuted;
+                wip.color = c.Stopped ? Theme.Error : full ? Theme.Safety : Theme.TextMuted;
                 hazard.enabled = full;
                 for (int i = 0; i < gauge.Count; i++)
+                {
+                    gauge[i].gameObject.SetActive(i < c.WipLimit);
                     gauge[i].color = i < c.Count ? (full ? Theme.Safety : Theme.Text) : Theme.Rule;
+                }
             }
             else
             {
@@ -135,17 +169,17 @@ namespace KanbanFactory.UI
             Tween.Pop(wip.transform, 1.2f, 0.25f);
         }
 
-        /// <summary>Posições dos cartões: pilha de cima para baixo, comprimida quando não cabe.</summary>
-        public Vector2 SlotPosition(int index, int count)
+        /// <summary>Largura do cartão: acompanha a coluna em qualquer tamanho de janela.</summary>
+        public float CardWidth => Mathf.Max(180f, CardArea.rect.width - CardMargin * 2);
+
+        /// <summary>Altura rolável para <paramref name="count"/> cartões. Cartão nunca sobrepõe outro.</summary>
+        public void SetContentCount(int count)
         {
-            float available = CardArea.rect.height;
-            float step = CardView.Height + 10f;
-            if (count > 1)
-            {
-                float fit = (available - CardView.Height) / (count - 1);
-                step = Mathf.Min(step, Mathf.Max(28f, fit));
-            }
-            return new Vector2(0, -index * step);
+            CardArea.sizeDelta = new Vector2(0, count == 0 ? 0 : count * (CardView.Height + CardGap));
         }
+
+        public void ScrollToTop() => scroll.verticalNormalizedPosition = 1f;
+
+        public Vector2 SlotPosition(int index) => new Vector2(0, -index * (CardView.Height + CardGap));
     }
 }

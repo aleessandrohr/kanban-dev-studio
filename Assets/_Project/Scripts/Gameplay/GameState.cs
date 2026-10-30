@@ -60,9 +60,18 @@ namespace KanbanFactory.Gameplay
         /// <summary>Cartões que já tinham terminado a etapa e podiam avançar, mas ficaram parados.</summary>
         public readonly List<Card> Waiting = new List<Card>();
         public int Errors;
+        /// <summary>Contratempos sorteados ao virar o dia e prazos críticos perdidos.</summary>
+        public readonly List<SetbackResult> Setbacks = new List<SetbackResult>();
         /// <summary>Sem erro, com a equipe trabalhando e sem cartão pronto esquecido.</summary>
         public bool Organized;
         public int Bonus;
+    }
+
+    public class SetbackResult
+    {
+        public string Title;
+        public string Text;
+        public Card Card;
     }
 
     public class ConceptResult
@@ -76,6 +85,8 @@ namespace KanbanFactory.Gameplay
     {
         public string PhaseId;
         public Difficulty Difficulty;
+        public int Seed;
+        public int Setbacks;
         public EndReason Reason;
         public int Score;
         public int Stars;
@@ -147,6 +158,11 @@ namespace KanbanFactory.Gameplay
         public int StreakTier => Rewards.StreakTier(Def.scoring, Streak);
         int errorsToday;
 
+        /// <summary>Semente dos sorteios desta partida (registrada no JSON).</summary>
+        public int Seed { get; private set; }
+        Random rng;
+        int nextBug;
+
         readonly HashSet<string> firedEvents = new HashSet<string>();
 
         public event Action Changed;
@@ -178,6 +194,9 @@ namespace KanbanFactory.Gameplay
             Result = null;
             Streak = BestStreak = OrganizedDays = DaysPlayed = errorsToday = 0;
             Medals = new List<MedalResult>();
+            Seed = Def.seed != 0 ? Def.seed : Math.Max(1, Environment.TickCount & int.MaxValue);
+            rng = new Random(Seed);
+            nextBug = 0;
             firedEvents.Clear();
             Changed?.Invoke();
         }
@@ -237,6 +256,7 @@ namespace KanbanFactory.Gameplay
                 if (card.StartDay < 0) card.StartDay = Day;
                 outcome.Delivered = true;
                 delta += s.cardDelivered;
+                if (card.IsCritical && !card.MissedDue) delta += s.criticalOnTime;
                 if (card.CycleTime <= Def.targetCycleTime)
                 {
                     outcome.FastCycle = true;
@@ -278,6 +298,7 @@ namespace KanbanFactory.Gameplay
             foreach (var col in Board.Columns)
             {
                 if (col.Kind != ColumnKind.Work) continue;
+                if (col.Stopped) { col.Stopped = false; continue; }
                 foreach (var card in col.Cards)
                 {
                     if (card.Remaining[col.WorkStage] <= 0) continue;
@@ -303,6 +324,8 @@ namespace KanbanFactory.Gameplay
             }
             errorsToday = 0;
             Day++;
+            CheckCriticalDeadlines(report);
+            RollSetbacks(report);
             DayEnded?.Invoke(report);
 
             if (Budget <= 0) Finish(EndReason.OutOfBudget);
@@ -310,6 +333,92 @@ namespace KanbanFactory.Gameplay
             else CheckEvents();
             Changed?.Invoke();
             return report;
+        }
+
+        /// <summary>Cartão crítico que passou do prazo: multa uma vez e continua obrigatório.</summary>
+        void CheckCriticalDeadlines(DayReport report)
+        {
+            var s = Def.scoring;
+            foreach (var card in Board.AllCards)
+            {
+                if (!card.IsCritical || card.IsDelivered || card.MissedDue || card.DueDay < 0 || Day <= card.DueDay) continue;
+                card.MissedDue = true;
+                Score += s.criticalMissed;
+                Budget += s.criticalMissedBudget;
+                var text = $"\"{card.Title}\" passou do prazo em produção: {Math.Abs(s.criticalMissed)} pontos e multa de R$ {Math.Abs(s.criticalMissedBudget)}. Ele continua obrigatório.";
+                Log.Add(new LogEntry
+                {
+                    Day = Day, Kind = LogKind.Setback, HasConcept = true, Concept = Concept.Priorizacao, Outcome = OutcomeKind.Wrong,
+                    CardId = card.Id, Title = "Prazo crítico perdido", Message = text,
+                    ScoreDelta = s.criticalMissed, BudgetDelta = s.criticalMissedBudget
+                });
+                report.Setbacks.Add(new SetbackResult { Title = "PRAZO CRÍTICO PERDIDO", Text = text, Card = card });
+            }
+        }
+
+        /// <summary>Modo Pesadelo: sorteia os contratempos do dia. Nas outras dificuldades não há o que sortear.</summary>
+        void RollSetbacks(DayReport report)
+        {
+            var defs = Def.setbacks;
+            if (defs == null || defs.Length == 0) return;
+            int total = 0;
+            foreach (var d in defs) total += Math.Max(0, d.weight);
+            for (int i = 0; i < Def.setbackRolls; i++)
+            {
+                if (rng.NextDouble() >= Def.setbackChance) continue;
+                int pick = rng.Next(total);
+                foreach (var d in defs)
+                {
+                    pick -= Math.Max(0, d.weight);
+                    if (pick >= 0) continue;
+                    var result = ApplySetback(d);
+                    if (result != null) report.Setbacks.Add(result);
+                    break;
+                }
+            }
+        }
+
+        /// <summary>Aplica um contratempo. Devolve null quando não há o que atingir (ex.: Testes vazio).</summary>
+        SetbackResult ApplySetback(SetbackDef d)
+        {
+            Card card = null;
+            int budget = 0;
+            switch (d.kind)
+            {
+                case SetbackKind.BugInCard:
+                case SetbackKind.TestRegression:
+                {
+                    var pool = new List<Card>();
+                    foreach (var col in Board.Columns)
+                    {
+                        if (col.Kind != ColumnKind.Work) continue;
+                        if (d.kind == SetbackKind.TestRegression && col != Board.LastWorkColumn) continue;
+                        pool.AddRange(col.Cards);
+                    }
+                    if (pool.Count == 0) return null;
+                    card = pool[rng.Next(pool.Count)];
+                    card.AddWork(Board.Columns[card.ColumnIndex].WorkStage, d.amount);
+                    break;
+                }
+                case SetbackKind.ColumnStop:
+                {
+                    int idx = Board.IndexOf(d.columnId);
+                    if (idx < 0 || Board.Columns[idx].Count == 0) return null;
+                    Board.Columns[idx].Stopped = true;
+                    break;
+                }
+                case SetbackKind.BudgetHit:
+                    budget = -d.amount;
+                    Budget += budget;
+                    break;
+                case SetbackKind.NewBug:
+                    if (Def.bugCards == null || nextBug >= Def.bugCards.Length) return null;
+                    card = Board.Add(Def.bugCards[nextBug++], 0);
+                    break;
+            }
+            var text = card != null ? d.text.Replace("{card}", card.Title) : d.text;
+            Log.Add(new LogEntry { Day = Day, Kind = LogKind.Setback, CardId = card?.Id, Title = d.title, Message = text, BudgetDelta = budget });
+            return new SetbackResult { Title = d.title, Text = text, Card = card };
         }
 
         void CheckEvents()
@@ -336,6 +445,11 @@ namespace KanbanFactory.Gameplay
             var opt = ev.Def.options[index];
 
             Rules.ApplyEffect(Board, ev.Def, opt, ev.Target);
+            if (opt.effect == EventEffect.InjectCard && ev.Def.injectCard != null && ev.Def.injectCard.dueDays > 0)
+            {
+                var injected = Board.Find(ev.Def.injectCard.id);
+                if (injected != null) injected.DueDay = Day + ev.Def.injectCard.dueDays;
+            }
             Score += opt.scoreDelta;
             Budget += opt.budgetDelta;
             if (opt.outcome == OutcomeKind.Wrong) errorsToday++;
@@ -396,6 +510,8 @@ namespace KanbanFactory.Gameplay
             {
                 PhaseId = Def.id,
                 Difficulty = Def.difficulty,
+                Seed = Seed,
+                Setbacks = Log.Setbacks,
                 Reason = EndReason,
                 Score = Score,
                 Stars = RuleEngine.Stars(Def, Score, EndReason),

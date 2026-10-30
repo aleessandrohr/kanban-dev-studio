@@ -39,6 +39,7 @@ namespace KanbanFactory.UI
             switch (k)
             {
                 case CardKind.Defeito: return Error;
+                case CardKind.Critico: return Error;
                 case CardKind.Urgente: return Partial;
                 default: return Steel;
             }
@@ -50,6 +51,7 @@ namespace KanbanFactory.UI
             {
                 case CardKind.Defeito: return "DEFEITO";
                 case CardKind.Urgente: return "URGENTE";
+                case CardKind.Critico: return "CRÍTICO";
                 default: return "FUNCIONALIDADE";
             }
         }

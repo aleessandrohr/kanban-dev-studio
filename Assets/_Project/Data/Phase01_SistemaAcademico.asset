@@ -30,6 +30,362 @@ MonoBehaviour:
     hard:
       totalDays: 14
       startBudget: 8500
+    nightmare:
+      totalDays: 18
+      startBudget: 12500
+      star2Score: 2600
+      star3Score: 4300
+      setbackChance: 0.5
+      setbackRolls: 2
+      events:
+      - id: pes-requisito
+        day: 2
+        title: O cliente mudou o requisito
+        description: "A regra de \"{card}\" mudou com o trabalho j\xE1 come\xE7ado."
+        concept: 4
+        target: 2
+        injectCard:
+          id: 
+          title: 
+          detail: 
+          kind: 0
+          work: 
+          dueDays: 0
+        forced: 0
+        options:
+        - label: Renegociar o escopo
+          outcome: 0
+          scoreDelta: 60
+          budgetDelta: 0
+          effect: 1
+          effectAmount: 1
+          columnId: 
+          explanation: "Acerto. Mudan\xE7a entra no quadro com custo vis\xEDvel: +1 dia combinado com o cliente."
+        - label: Aceitar tudo
+          outcome: 2
+          scoreDelta: -50
+          budgetDelta: -300
+          effect: 1
+          effectAmount: 2
+          columnId: 
+          explanation: 'Erro. Aceitar sem renegociar esconde o custo: +2 dias e R$ 300 de retrabalho.'
+        - label: "Ignorar a mudan\xE7a"
+          outcome: 2
+          scoreDelta: -80
+          budgetDelta: -1200
+          effect: 0
+          effectAmount: 0
+          columnId: 
+          explanation: "Erro. Entregar o que o cliente j\xE1 n\xE3o quer custa R$ 1.200 de refa\xE7\xE3o."
+      - id: pes-homologacao
+        day: 3
+        title: "Homologa\xE7\xE3o caiu"
+        description: "O servidor de homologa\xE7\xE3o parou. Sem ele nada \xE9 aprovado: decida como reagir."
+        concept: 3
+        target: 0
+        injectCard:
+          id: 
+          title: 
+          detail: 
+          kind: 0
+          work: 
+          dueDays: 0
+        forced: 1
+        options:
+        - label: Pagar o conserto
+          outcome: 0
+          scoreDelta: 0
+          budgetDelta: -700
+          effect: 0
+          effectAmount: 0
+          columnId: 
+          explanation: "Menor dano. Custou R$ 700, mas o fluxo n\xE3o parou."
+        - label: Esperar o suporte
+          outcome: 1
+          scoreDelta: -40
+          budgetDelta: 0
+          effect: 2
+          effectAmount: 1
+          columnId: test
+          explanation: "Parcial. Economizou, mas cada cart\xE3o em Testes ganhou +1 dia."
+      - id: pes-hotfix-seguranca
+        day: 5
+        title: "Falha de seguran\xE7a em produ\xE7\xE3o"
+        description: "Sess\xF5es de alunos est\xE3o vazando. Corre\xE7\xE3o cr\xEDtica: entra agora e tem 4 dias de prazo."
+        concept: 4
+        target: 0
+        injectCard:
+          id: HF-01
+          title: "Corrigir vazamento de sess\xF5es"
+          detail: "Cr\xEDtico: bloqueia a entrada de outros cart\xF5es at\xE9 ser puxado"
+          kind: 3
+          work: 0100000001000000i
+          dueDays: 4
+        forced: 1
+        options:
+        - label: Colocar no topo do A Fazer
+          outcome: 0
+          scoreDelta: 0
+          budgetDelta: 0
+          effect: 3
+          effectAmount: 0
+          columnId: todo
+          explanation: "Ordem cumprida. Nada entra em Desenvolvimento antes de HF-01. Se perder o prazo, a multa \xE9 pesada."
+      - id: pes-ferias
+        day: 6
+        title: "Desenvolvedor saiu de f\xE9rias"
+        description: Sobraram menos pessoas para o resto do projeto. O que muda no quadro?
+        concept: 1
+        target: 0
+        injectCard:
+          id: 
+          title: 
+          detail: 
+          kind: 0
+          work: 
+          dueDays: 0
+        forced: 0
+        options:
+        - label: Reduzir o WIP para 2
+          outcome: 0
+          scoreDelta: 60
+          budgetDelta: 0
+          effect: 5
+          effectAmount: 1
+          columnId: dev
+          explanation: Acerto. O limite acompanha a capacidade real da equipe.
+        - label: "Contratar tempor\xE1rio"
+          outcome: 1
+          scoreDelta: 0
+          budgetDelta: -1500
+          effect: 0
+          effectAmount: 0
+          columnId: 
+          explanation: "Parcial. Mant\xE9m o ritmo, mas custa R$ 1.500."
+        - label: Fingir que nada mudou
+          outcome: 2
+          scoreDelta: -60
+          budgetDelta: 0
+          effect: 2
+          effectAmount: 1
+          columnId: dev
+          explanation: "Erro. O quadro mente sobre a capacidade: cada cart\xE3o em Desenvolvimento ganhou +1 dia."
+      - id: pes-demo
+        day: 8
+        title: "Diretoria quer uma demo amanh\xE3"
+        description: "A demo n\xE3o estava no plano. Parar para prepar\xE1-la atrasa o que est\xE1 em andamento."
+        concept: 0
+        target: 0
+        injectCard:
+          id: 
+          title: 
+          detail: 
+          kind: 0
+          work: 
+          dueDays: 0
+        forced: 0
+        options:
+        - label: "Mostrar o que est\xE1 pronto"
+          outcome: 0
+          scoreDelta: 60
+          budgetDelta: 0
+          effect: 0
+          effectAmount: 0
+          columnId: 
+          explanation: "Acerto. Quem est\xE1 no fluxo n\xE3o para: a demo mostra o que j\xE1 chegou em Pronto."
+        - label: Parar para preparar
+          outcome: 1
+          scoreDelta: -20
+          budgetDelta: 0
+          effect: 2
+          effectAmount: 1
+          columnId: dev
+          explanation: "Parcial. A demo ficou bonita, mas cada cart\xE3o em Desenvolvimento ganhou +1 dia."
+        - label: Fazer tela falsa
+          outcome: 2
+          scoreDelta: -80
+          budgetDelta: -600
+          effect: 0
+          effectAmount: 0
+          columnId: 
+          explanation: "Erro. Vendeu o que n\xE3o existe e agora h\xE1 R$ 600 de trabalho para sustentar a mentira."
+      - id: pes-auditoria
+        day: 10
+        title: Auditoria da reitoria
+        description: "A auditoria \xE9 obrigat\xF3ria e n\xE3o pode esperar. Escolha quem paga a conta."
+        concept: 3
+        target: 0
+        injectCard:
+          id: 
+          title: 
+          detail: 
+          kind: 0
+          work: 
+          dueDays: 0
+        forced: 1
+        options:
+        - label: Contratar consultoria
+          outcome: 0
+          scoreDelta: 0
+          budgetDelta: -800
+          effect: 0
+          effectAmount: 0
+          columnId: 
+          explanation: Menor dano. R$ 800 para a equipe seguir trabalhando.
+        - label: Equipe atende
+          outcome: 1
+          scoreDelta: -30
+          budgetDelta: 0
+          effect: 4
+          effectAmount: 1
+          columnId: 
+          explanation: "Parcial. Sem custo direto, mas todo cart\xE3o em andamento ganhou +1 dia."
+      - id: pes-hotfix-notas
+        day: 11
+        title: "Notas erradas em produ\xE7\xE3o"
+        description: "O fechamento do semestre publicou notas erradas. Corre\xE7\xE3o cr\xEDtica com 3 dias de prazo."
+        concept: 4
+        target: 0
+        injectCard:
+          id: HF-02
+          title: Republicar notas do semestre
+          detail: "Cr\xEDtico: bloqueia a entrada de outros cart\xF5es at\xE9 ser puxado"
+          kind: 3
+          work: 0100000001000000i
+          dueDays: 3
+        forced: 1
+        options:
+        - label: Colocar no topo do A Fazer
+          outcome: 0
+          scoreDelta: 0
+          budgetDelta: 0
+          effect: 3
+          effectAmount: 0
+          columnId: todo
+          explanation: "Ordem cumprida. HF-02 passa na frente de tudo que est\xE1 na fila."
+      - id: pes-fornecedor
+        day: 12
+        title: Fornecedor atrasou a API
+        description: "\"{card}\" depende de uma API que n\xE3o chegou. O que a equipe faz?"
+        concept: 3
+        target: 2
+        injectCard:
+          id: 
+          title: 
+          detail: 
+          kind: 0
+          work: 
+          dueDays: 0
+        forced: 0
+        options:
+        - label: Escalar o impedimento
+          outcome: 0
+          scoreDelta: 60
+          budgetDelta: -300
+          effect: 1
+          effectAmount: 1
+          columnId: 
+          explanation: "Acerto. Impedimento vis\xEDvel e cobrado: +1 dia e R$ 300."
+        - label: Esperar calado
+          outcome: 2
+          scoreDelta: -60
+          budgetDelta: 0
+          effect: 1
+          effectAmount: 3
+          columnId: 
+          explanation: "Erro. Ningu\xE9m sabia do bloqueio: +3 dias no cart\xE3o."
+      - id: pes-escopo
+        day: 13
+        title: Reitoria pediu mais uma tela
+        description: Faltando poucos dias, pediram um painel novo "bem simples".
+        concept: 4
+        target: 0
+        injectCard:
+          id: CR-01
+          title: Painel da reitoria
+          detail: Pedido fora do escopo
+          kind: 2
+          work: 0200000001000000i
+          dueDays: 0
+        forced: 0
+        options:
+        - label: Negociar para depois
+          outcome: 0
+          scoreDelta: 60
+          budgetDelta: 0
+          effect: 0
+          effectAmount: 0
+          columnId: 
+          explanation: "Acerto. O quadro mostra que n\xE3o cabe; o pedido vai para a pr\xF3xima entrega."
+        - label: Aceitar no Backlog
+          outcome: 2
+          scoreDelta: -40
+          budgetDelta: 0
+          effect: 3
+          effectAmount: 0
+          columnId: backlog
+          explanation: "Erro. Mais um cart\xE3o para entregar no mesmo prazo."
+      setbacks:
+      - title: BUG NOVO
+        text: 'Apareceu um bug em "{card}": +1 dia na etapa atual.'
+        kind: 0
+        amount: 1
+        columnId: 
+        weight: 5
+      - title: TESTE REPROVADO
+        text: "\"{card}\" reprovou nos testes de regress\xE3o: +1 dia em Testes."
+        kind: 1
+        amount: 1
+        columnId: 
+        weight: 3
+      - title: DESENVOLVEDOR DOENTE
+        text: "A equipe de desenvolvimento faltou: Desenvolvimento n\xE3o trabalha no pr\xF3ximo dia."
+        kind: 2
+        amount: 0
+        columnId: dev
+        weight: 2
+      - title: AMBIENTE FORA DO AR
+        text: "O ambiente de testes caiu: Testes n\xE3o trabalha no pr\xF3ximo dia."
+        kind: 2
+        amount: 0
+        columnId: test
+        weight: 2
+      - title: GASTO IMPREVISTO
+        text: "A licen\xE7a de uma ferramenta venceu: R$ 300 a menos no or\xE7amento."
+        kind: 3
+        amount: 300
+        columnId: 
+        weight: 2
+      - title: DEFEITO NO BACKLOG
+        text: 'Um defeito novo entrou no Backlog: "{card}".'
+        kind: 4
+        amount: 0
+        columnId: 
+        weight: 2
+      bugCards:
+      - id: BUG-01
+        title: Boletim soma faltas em dobro
+        detail: Encontrado por um aluno
+        kind: 1
+        work: 0100000001000000i
+        dueDays: 0
+      - id: BUG-02
+        title: Tela de turma trava no celular
+        detail: Relatado pela secretaria
+        kind: 1
+        work: 0200000001000000i
+        dueDays: 0
+      - id: BUG-03
+        title: E-mail de senha cai no spam
+        detail: Relatado pelo suporte
+        kind: 1
+        work: 0100000001000000i
+        dueDays: 0
+    seed: 0
+    setbackChance: 0
+    setbackRolls: 0
+    setbacks: []
+    bugCards: []
     columns:
     - id: backlog
       title: Backlog
@@ -62,46 +418,55 @@ MonoBehaviour:
       detail: "Autentica\xE7\xE3o com matr\xEDcula e senha"
       kind: 0
       work: 0200000001000000i
+      dueDays: 0
     - id: KF-02
       title: "Matr\xEDcula em disciplinas"
       detail: Escolha de turmas com checagem de vagas
       kind: 0
       work: 0300000002000000i
+      dueDays: 0
     - id: KF-03
       title: Cadastro de cursos
       detail: CRUD de cursos e grade curricular
       kind: 0
       work: 0100000001000000i
+      dueDays: 0
     - id: KF-04
       title: "Relat\xF3rio de notas por turma"
       detail: "Exportar notas e m\xE9dias da turma"
       kind: 0
       work: 0200000002000000i
+      dueDays: 0
     - id: KF-05
       title: Estoque da biblioteca
       detail: "Entrada, sa\xEDda e empr\xE9stimo de livros"
       kind: 0
       work: 0300000001000000i
+      dueDays: 0
     - id: KF-06
       title: "Recupera\xE7\xE3o de senha"
       detail: "Link de redefini\xE7\xE3o por e-mail"
       kind: 0
       work: 0100000001000000i
+      dueDays: 0
     - id: KF-07
       title: Corrigir arredondamento de nota
       detail: "M\xE9dia 6,95 aparece como reprovado"
       kind: 1
       work: 0100000001000000i
+      dueDays: 0
     - id: KF-08
       title: "Hist\xF3rico escolar em PDF"
       detail: Gerar documento assinado
       kind: 0
       work: 0200000001000000i
+      dueDays: 0
     - id: KF-09
       title: "Lan\xE7amento de frequ\xEAncia"
       detail: Chamada por aula, com faltas no boletim
       kind: 0
       work: 0200000002000000i
+      dueDays: 0
     events:
     - id: ev-defeito-critico
       day: 4
@@ -115,6 +480,8 @@ MonoBehaviour:
         detail: 
         kind: 0
         work: 
+        dueDays: 0
+      forced: 0
       options:
       - label: Investigar
         outcome: 0
@@ -152,6 +519,8 @@ MonoBehaviour:
         detail: 
         kind: 0
         work: 
+        dueDays: 0
+      forced: 0
       options:
       - label: Mostrar o quadro e negociar
         outcome: 0
@@ -189,6 +558,8 @@ MonoBehaviour:
         detail: Pedido urgente da reitoria
         kind: 2
         work: 0100000001000000i
+        dueDays: 0
+      forced: 0
       options:
       - label: Topo do A Fazer
         outcome: 0
@@ -233,3 +604,6 @@ MonoBehaviour:
       medalQuadroOrganizado: 100
       medalEntregaAntecipada: 100
       earlyDeliveryDay: 12
+      criticalOnTime: 100
+      criticalMissed: -200
+      criticalMissedBudget: -1500

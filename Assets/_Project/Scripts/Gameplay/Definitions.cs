@@ -100,7 +100,9 @@ namespace KanbanFactory.Gameplay
     {
         Funcionalidade,
         Defeito,
-        Urgente
+        Urgente,
+        /// <summary>Prioridade máxima: bloqueia a entrada de outros cartões no trabalho e tem prazo próprio.</summary>
+        Critico
     }
 
     [Serializable]
@@ -112,6 +114,8 @@ namespace KanbanFactory.Gameplay
         public CardKind kind;
         /// <summary>Dias de trabalho em cada coluna do tipo Work, na ordem do quadro.</summary>
         public int[] work;
+        /// <summary>Cartão crítico: dias para entregar a partir de quando entra no quadro.</summary>
+        public int dueDays;
 
         public CardDef() { }
 
@@ -142,7 +146,11 @@ namespace KanbanFactory.Gameplay
         /// <summary>Soma dias de trabalho a todos os cartões da coluna <c>columnId</c>.</summary>
         AddWorkToColumn,
         /// <summary>Coloca o cartão do evento no topo da coluna <c>columnId</c>.</summary>
-        InjectCard
+        InjectCard,
+        /// <summary>Soma dias de trabalho a todos os cartões das colunas de trabalho.</summary>
+        AddWorkToAllColumns,
+        /// <summary>Reduz o limite de WIP da coluna <c>columnId</c> (mínimo 1).</summary>
+        ReduceWip
     }
 
     public enum EventTarget
@@ -179,6 +187,8 @@ namespace KanbanFactory.Gameplay
         public EventTarget target;
         /// <summary>Cartão que entra no quadro quando uma opção usa InjectCard.</summary>
         public CardDef injectCard;
+        /// <summary>Decisão obrigatória: não há saída boa, só escolher o menor dano (ou cumprir a ordem).</summary>
+        public bool forced;
         public EventOptionDef[] options;
     }
 
@@ -210,13 +220,62 @@ namespace KanbanFactory.Gameplay
         public int medalEntregaAntecipada = 100;
         /// <summary>Último dia que ainda vale a medalha Entrega antecipada.</summary>
         public int earlyDeliveryDay = 12;
+        public int criticalOnTime = 100;
+        public int criticalMissed = -200;
+        public int criticalMissedBudget = -1500;
+    }
+
+    public enum SetbackKind
+    {
+        /// <summary>Bug em um cartão sorteado das colunas de trabalho: +dias na etapa atual.</summary>
+        BugInCard,
+        /// <summary>Teste reprovado: +dias em um cartão sorteado de Testes.</summary>
+        TestRegression,
+        /// <summary>A coluna <c>columnId</c> não trabalha no próximo dia.</summary>
+        ColumnStop,
+        /// <summary>Gasto imprevisto de <c>amount</c> reais.</summary>
+        BudgetHit,
+        /// <summary>Um defeito novo entra no Backlog.</summary>
+        NewBug
+    }
+
+    /// <summary>Contratempo sorteado ao virar o dia. Não pede decisão: acontece.</summary>
+    [Serializable]
+    public class SetbackDef
+    {
+        public string title;
+        /// <summary>Texto mostrado ao jogador; <c>{card}</c> vira o título do cartão.</summary>
+        public string text;
+        public SetbackKind kind;
+        public int amount;
+        public string columnId;
+        /// <summary>Peso no sorteio.</summary>
+        public int weight = 1;
+    }
+
+    /// <summary>Tudo o que o modo Pesadelo acrescenta à fase.</summary>
+    [Serializable]
+    public class NightmareDef
+    {
+        public int totalDays;
+        public int startBudget;
+        public int star2Score;
+        public int star3Score;
+        /// <summary>Chance de contratempo em cada um dos sorteios do dia.</summary>
+        public double setbackChance;
+        public int setbackRolls;
+        public EventDef[] events;
+        public SetbackDef[] setbacks;
+        /// <summary>Defeitos que os contratempos podem colocar no Backlog, na ordem.</summary>
+        public CardDef[] bugCards;
     }
 
     public enum Difficulty
     {
         Facil,
         Normal,
-        Dificil
+        Dificil,
+        Pesadelo
     }
 
     /// <summary>Prazo e orçamento de uma dificuldade.</summary>
@@ -237,7 +296,7 @@ namespace KanbanFactory.Gameplay
 
     public static class Difficulties
     {
-        public static readonly Difficulty[] All = { Difficulty.Facil, Difficulty.Normal, Difficulty.Dificil };
+        public static readonly Difficulty[] All = { Difficulty.Facil, Difficulty.Normal, Difficulty.Dificil, Difficulty.Pesadelo };
 
         public static string Name(Difficulty d)
         {
@@ -245,6 +304,7 @@ namespace KanbanFactory.Gameplay
             {
                 case Difficulty.Facil: return "Fácil";
                 case Difficulty.Dificil: return "Difícil";
+                case Difficulty.Pesadelo: return "Pesadelo";
                 default: return "Normal";
             }
         }
@@ -255,6 +315,7 @@ namespace KanbanFactory.Gameplay
             {
                 case Difficulty.Facil: return "facil";
                 case Difficulty.Dificil: return "dificil";
+                case Difficulty.Pesadelo: return "pesadelo";
                 default: return "normal";
             }
         }
@@ -262,6 +323,8 @@ namespace KanbanFactory.Gameplay
         /// <summary>Dias e orçamento da dificuldade. Normal usa os valores-base da fase.</summary>
         public static DifficultyDef Settings(PhaseDefinition def, Difficulty d)
         {
+            if (d == Difficulty.Pesadelo && HasNightmare(def))
+                return new DifficultyDef(def.nightmare.totalDays, def.nightmare.startBudget);
             var custom = d == Difficulty.Facil ? def.easy : d == Difficulty.Dificil ? def.hard : null;
             return custom != null && custom.totalDays > 0 ? custom : new DifficultyDef(def.totalDays, def.startBudget);
         }
@@ -273,7 +336,31 @@ namespace KanbanFactory.Gameplay
             def.totalDays = s.totalDays;
             def.startBudget = s.startBudget;
             def.difficulty = d;
+            if (d == Difficulty.Pesadelo && HasNightmare(def))
+            {
+                var n = def.nightmare;
+                def.star2Score = n.star2Score;
+                def.star3Score = n.star3Score;
+                def.setbackChance = n.setbackChance;
+                def.setbackRolls = n.setbackRolls;
+                def.setbacks = n.setbacks;
+                def.bugCards = n.bugCards;
+                var merged = new System.Collections.Generic.List<EventDef>(def.events ?? new EventDef[0]);
+                if (n.events != null) merged.AddRange(n.events);
+                merged.Sort((a, b) => a.day.CompareTo(b.day));
+                def.events = merged.ToArray();
+            }
             return def;
+        }
+
+        public static bool HasNightmare(PhaseDefinition def) => def.nightmare != null && def.nightmare.totalDays > 0;
+
+        /// <summary>Quantos eventos de decisão a fase tem nesta dificuldade.</summary>
+        public static int EventCount(PhaseDefinition def, Difficulty d)
+        {
+            int n = def.events?.Length ?? 0;
+            if (d == Difficulty.Pesadelo && HasNightmare(def)) n += def.nightmare.events?.Length ?? 0;
+            return n;
         }
     }
 
@@ -294,6 +381,15 @@ namespace KanbanFactory.Gameplay
         public Difficulty difficulty = Difficulty.Normal;
         public DifficultyDef easy;
         public DifficultyDef hard;
+        public NightmareDef nightmare;
+        /// <summary>Semente dos sorteios; 0 = uma nova a cada partida.</summary>
+        public int seed;
+
+        // Preenchidos por Difficulties.Apply no modo Pesadelo; vazios nos demais.
+        public double setbackChance;
+        public int setbackRolls;
+        public SetbackDef[] setbacks;
+        public CardDef[] bugCards;
         public ColumnDef[] columns;
         public CardDef[] cards;
         public EventDef[] events;

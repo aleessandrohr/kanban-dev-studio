@@ -184,6 +184,7 @@ namespace KanbanFactory.UI
             {
                 text += " Dia sem erro e sem cartão parado.";
                 bottom.ShowFeedback("DIA " + report.Day.ToString("00"), Theme.Ok, "DIA ORGANIZADO   +" + report.Bonus + " · CUSTO " + Theme.Money(report.Cost), text);
+                ShowSetbacks(report);
                 return;
             }
             if (report.Waiting.Count > 0)
@@ -191,6 +192,14 @@ namespace KanbanFactory.UI
             else if (report.Errors > 0)
                 text += " Houve erro hoje, então o dia não conta como organizado.";
             bottom.ShowFeedback("DIA " + report.Day.ToString("00"), Theme.Rule, "DIA ENCERRADO · CUSTO " + Theme.Money(report.Cost), text);
+            ShowSetbacks(report);
+        }
+
+        void ShowSetbacks(DayReport report)
+        {
+            if (report.Setbacks.Count == 0) return;
+            audioService.Play(Sfx.Error);
+            bottom.ShowSetbacks(report.Setbacks);
         }
 
         void OnHintShown(string hint)

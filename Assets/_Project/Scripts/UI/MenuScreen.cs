@@ -51,13 +51,13 @@ namespace KanbanFactory.UI
 
             var diffCap = Ui.Label("DifficultyCaption", root, "DIFICULDADE", Theme.MonoBold, 14, Theme.TextMuted);
             diffCap.rectTransform.HBand(true, 572, 20, left, 160);
-            const float diffGap = 10, diffWidth = (380 - 2 * diffGap) / 3;
+            const float diffGap = 10, diffWidth = 112;
             for (int i = 0; i < Difficulties.All.Length; i++)
             {
                 var d = Difficulties.All[i];
-                var b = Ui.Button("Difficulty" + i, root, Difficulties.Name(d).ToUpperInvariant(), Ui.ButtonStyle.Secondary, () => SelectDifficulty(d), 24);
+                var b = Ui.Button("Difficulty" + i, root, Difficulties.Name(d).ToUpperInvariant(), Ui.ButtonStyle.Secondary, () => SelectDifficulty(d), 22);
                 b.Rect.Place(new Vector2(0, 1), new Vector2(left + i * (diffWidth + diffGap), -596), new Vector2(diffWidth, 52));
-                var mark = Ui.Box("Mark", b.Background.transform, Theme.Safety);
+                var mark = Ui.Box("Mark", b.Background.transform, d == Difficulty.Pesadelo ? Theme.Error : Theme.Safety);
                 mark.rectTransform.HBand(false, 0, 5);
                 difficultyButtons[i] = b;
                 difficultyMarks[i] = mark;
@@ -123,12 +123,13 @@ namespace KanbanFactory.UI
             {
                 bool on = Difficulties.All[i] == d;
                 difficultyMarks[i].gameObject.SetActive(on);
-                difficultyButtons[i].Label.color = on ? Theme.Safety : Theme.TextMuted;
+                difficultyButtons[i].Label.color = !on ? Theme.TextMuted : Difficulties.All[i] == Difficulty.Pesadelo ? Theme.Error : Theme.Safety;
             }
             var phase = PhaseInfo();
             var s = Difficulties.Settings(phase, d);
-            phaseMeta.text = s.totalDays + " dias de projeto\n" + phase.cards.Length + " cartões no backlog + pedidos urgentes\n" +
-                             "WIP: Desenvolvimento 3 · Testes 2\nOrçamento inicial " + Theme.Money(s.startBudget) + "\n" + (phase.events?.Length ?? 0) + " eventos de decisão";
+            string extra = d == Difficulty.Pesadelo ? " + bugs, atrasos e hotfixes" : " no backlog + pedidos urgentes";
+            phaseMeta.text = s.totalDays + " dias de projeto\n" + phase.cards.Length + " cartões" + extra + "\n" +
+                             "WIP: Desenvolvimento 3 · Testes 2\nOrçamento inicial " + Theme.Money(s.startBudget) + "\n" + Difficulties.EventCount(phase, d) + " eventos de decisão";
         }
 
         RectTransform Panel(RectTransform root, string heading, string body)

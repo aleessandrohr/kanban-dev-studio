@@ -33,6 +33,7 @@ namespace KanbanFactory.Gameplay
                 star3Score = 2900,
                 easy = new DifficultyDef(26, 17000),
                 hard = new DifficultyDef(14, 8500),
+                nightmare = NightmareContent.Create(),
                 columns = new[]
                 {
                     new ColumnDef(Backlog, "Backlog", "BACKLOG", ColumnKind.Queue),

@@ -50,7 +50,7 @@ namespace KanbanFactory.Tests
         public void EveryDifficulty_CanBeWon_WithAllMedals_AndSameScore()
         {
             int? score = null;
-            foreach (var d in Difficulties.All)
+            foreach (var d in new[] { Difficulty.Facil, Difficulty.Normal, Difficulty.Dificil })
             {
                 var r = AutoPlayer.PlayToEnd(NewGame(d));
                 Assert.AreEqual(EndReason.AllDelivered, r.Reason, d.ToString());

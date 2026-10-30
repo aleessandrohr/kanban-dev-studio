@@ -16,7 +16,9 @@ namespace KanbanFactory.Gameplay
         Delivery,
         End,
         /// <summary>Bônus de organização: dia organizado ou medalha.</summary>
-        Reward
+        Reward,
+        /// <summary>Contratempo sorteado no modo Pesadelo.</summary>
+        Setback
     }
 
     public class LogEntry
@@ -61,6 +63,7 @@ namespace KanbanFactory.Gameplay
         public int HintsUsed { get; private set; }
         public int Errors { get; private set; }
         public int ValidMoves { get; private set; }
+        public int Setbacks { get; private set; }
 
         public ConceptTally Tally(Concept c) => tallies[c];
 
@@ -69,6 +72,7 @@ namespace KanbanFactory.Gameplay
             entries.Add(e);
             if (e.Kind == LogKind.Hint) HintsUsed++;
             if (e.Kind == LogKind.Error) Errors++;
+            if (e.Kind == LogKind.Setback) Setbacks++;
             if (e.Kind == LogKind.Move || e.Kind == LogKind.Delivery) ValidMoves++;
             if (e.HasConcept && e.Kind != LogKind.Hint)
             {
@@ -88,13 +92,15 @@ namespace KanbanFactory.Gameplay
         {
             var w = new JsonWriter();
             w.Begin();
-            w.Field("schema", "kanban-factory/session-v3");
+            w.Field("schema", "kanban-factory/session-v4");
             w.Field("session_id", sessionId);
             w.Field("timestamp", timestampIso);
             if (result != null)
             {
                 w.Field("phase_id", result.PhaseId);
                 w.Field("difficulty", Difficulties.Code(result.Difficulty));
+                w.Field("seed", result.Seed);
+                w.Field("setbacks", result.Setbacks);
                 w.Field("end_reason", result.Reason.ToString());
                 w.Field("score", result.Score);
                 w.Field("stars", result.Stars);

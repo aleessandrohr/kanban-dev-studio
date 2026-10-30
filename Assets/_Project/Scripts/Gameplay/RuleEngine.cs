@@ -10,7 +10,8 @@ namespace KanbanFactory.Gameplay
         Backward,
         SkippedStage,
         WorkUnfinished,
-        WipExceeded
+        WipExceeded,
+        CriticalFirst
     }
 
     /// <summary>Resultado da validação de um movimento: acerto ou erro, com o conceito e a explicação (Q1, Q3).</summary>
@@ -64,6 +65,15 @@ namespace KanbanFactory.Gameplay
                     $"{dst.Title} já tem {dst.Count}/{dst.WipLimit} cartões. Termine e puxe um cartão adiante antes de começar outro: " +
                     "pare de começar, comece a terminar.");
 
+            if (src.Kind == ColumnKind.Queue && dst.Kind == ColumnKind.Work && !card.IsCritical)
+            {
+                var critical = board.CriticalInQueue;
+                if (critical != null)
+                    return Fail(MoveError.CriticalFirst, Concept.Priorizacao, "Prioridade ignorada",
+                        $"\"{critical.Title}\" é crítico e está na fila. Nada entra em {dst.Title} antes dele: " +
+                        "um problema em produção passa na frente de qualquer tarefa planejada.");
+            }
+
             // Movimento válido: credita o conceito mais ligado a ele.
             if (dst.Kind == ColumnKind.Done)
                 return Pass(Concept.DefinicaoDePronto, "Entregue", $"\"{card.Title}\" passou por todas as etapas e chegou a {dst.Title}.");
@@ -108,7 +118,7 @@ namespace KanbanFactory.Gameplay
                     if (target != null)
                     {
                         var col = board.Columns[target.ColumnIndex];
-                        if (col.WorkStage >= 0) target.Remaining[col.WorkStage] += opt.effectAmount;
+                        if (col.WorkStage >= 0) target.AddWork(col.WorkStage, opt.effectAmount);
                     }
                     break;
                 case EventEffect.AddWorkToColumn:
@@ -117,7 +127,21 @@ namespace KanbanFactory.Gameplay
                     if (idx < 0) break;
                     var col = board.Columns[idx];
                     if (col.WorkStage < 0) break;
-                    foreach (var c in col.Cards) c.Remaining[col.WorkStage] += opt.effectAmount;
+                    foreach (var c in col.Cards) c.AddWork(col.WorkStage, opt.effectAmount);
+                    break;
+                }
+                case EventEffect.AddWorkToAllColumns:
+                    foreach (var col in board.Columns)
+                    {
+                        if (col.Kind != ColumnKind.Work) continue;
+                        foreach (var c in col.Cards) c.AddWork(col.WorkStage, opt.effectAmount);
+                    }
+                    break;
+                case EventEffect.ReduceWip:
+                {
+                    int idx = board.IndexOf(opt.columnId);
+                    if (idx < 0 || !board.Columns[idx].HasLimit) break;
+                    board.Columns[idx].WipLimit = Math.Max(1, board.Columns[idx].WipLimit - opt.effectAmount);
                     break;
                 }
                 case EventEffect.InjectCard:

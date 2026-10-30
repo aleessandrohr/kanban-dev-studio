@@ -50,6 +50,7 @@ namespace KanbanFactory.Core
             // -facil / -dificil (ou ?facil / ?dificil na URL) já abrem com a dificuldade escolhida.
             if (HasArg("-facil")) SelectedDifficulty = Gameplay.Difficulty.Facil;
             else if (HasArg("-dificil")) SelectedDifficulty = Gameplay.Difficulty.Dificil;
+            else if (HasArg("-pesadelo")) SelectedDifficulty = Gameplay.Difficulty.Pesadelo;
         }
     }
 }

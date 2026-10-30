@@ -40,9 +40,9 @@ namespace KanbanFactory.UI
             logo.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(Theme.Gutter, 0), new Vector2(300, 60));
 
             float x = 330;
-            project = Segment(top.transform, ref x, 330, "PROJETO", "");
-            day = Segment(top.transform, ref x, 150, "DIA", "");
-            budget = Segment(top.transform, ref x, 230, "ORÇAMENTO", "");
+            project = Segment(top.transform, ref x, 270, "PROJETO", "");
+            day = Segment(top.transform, ref x, 130, "DIA", "");
+            budget = Segment(top.transform, ref x, 200, "ORÇAMENTO", "");
             float scoreX = x;
             score = Segment(top.transform, ref x, 200, "PONTUAÇÃO", "");
             // Ritmo: acertos seguidos, ao lado da pontuação.
@@ -60,13 +60,14 @@ namespace KanbanFactory.UI
             stripBg.rectTransform.HBand(true, TopHeight, MetricsHeight);
             var strip = Ui.Rect("Metrics", rt);
             strip.HBand(true, TopHeight, MetricsHeight, Theme.Gutter, Theme.Gutter);
+            // Larguras proporcionais: a faixa acompanha a janela sem as métricas se encostarem.
             float mx = 0;
-            delivered = Metric(strip, ref mx, 240);
+            delivered = Metric(strip, ref mx, 0.13f);
             wip = new Text[2];
-            wip[0] = Metric(strip, ref mx, 260);
-            wip[1] = Metric(strip, ref mx, 250);
-            cycle = Metric(strip, ref mx, 470);
-            throughput = Metric(strip, ref mx, 260);
+            wip[0] = Metric(strip, ref mx, 0.15f);
+            wip[1] = Metric(strip, ref mx, 0.14f);
+            cycle = Metric(strip, ref mx, 0.24f);
+            throughput = Metric(strip, ref mx, 0.14f);
             var help = Ui.Label("Help", strip, "ARRASTE · DUPLO CLIQUE PUXA",
                 Theme.Mono, 13, Theme.TextMuted, TextAnchor.MiddleRight);
             help.rectTransform.Anchor(0, 0, 1, 1);
@@ -86,11 +87,11 @@ namespace KanbanFactory.UI
             return val;
         }
 
-        static Text Metric(RectTransform parent, ref float x, float width)
+        static Text Metric(RectTransform parent, ref float x, float fraction)
         {
             var t = Ui.Label("Metric", parent, "", Theme.Mono, 17, Theme.TextMuted);
-            t.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(x, 0), new Vector2(width, 30));
-            x += width;
+            t.rectTransform.Anchor(x, 0, x + fraction, 1);
+            x += fraction;
             return t;
         }
 
@@ -137,7 +138,7 @@ namespace KanbanFactory.UI
             var avg = state.AverageCycleTime;
             string cycleValue = state.Delivered == 0 ? "—" : Theme.Number(avg) + " d";
             string cycleColor = state.Delivered == 0 ? "#E9E6DF" : avg <= d.targetCycleTime ? "#5FA777" : "#D98E2B";
-            cycle.text = M("TEMPO DE CICLO MÉDIO", cycleValue, cycleColor) + "   meta " + d.targetCycleTime + " d";
+            cycle.text = M("CICLO MÉDIO", cycleValue, cycleColor) + "   meta " + d.targetCycleTime + " d";
             throughput.text = M("VAZÃO", Theme.Number(state.Throughput) + " /dia");
             hint.Label.text = "DICA · " + state.HintsUsed;
 

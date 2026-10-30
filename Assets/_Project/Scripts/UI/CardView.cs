@@ -13,9 +13,8 @@ namespace KanbanFactory.UI
     public class CardView : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler,
         IPointerEnterHandler, IPointerExitHandler
     {
-        public const float Width = 340f;
         public const float Height = 104f;
-        const int MaxBlocks = 4;
+        const int MaxBlocks = 5;
 
         public Card Card { get; private set; }
         public RectTransform Rect { get; private set; }
@@ -25,7 +24,7 @@ namespace KanbanFactory.UI
         Image shadow, body, stripe, readyEdge;
         Text idLabel, kindLabel, title, status;
         readonly List<Image>[] blocks = { new List<Image>(), new List<Image>() };
-        Text[] stageLabels;
+        Text[] stageLabels, stageCounts;
         Vector2 grabOffset;
         CanvasGroup group;
 
@@ -34,7 +33,7 @@ namespace KanbanFactory.UI
             var rt = Ui.Rect("Card " + card.Id, parent);
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
             rt.pivot = new Vector2(0.5f, 1f);
-            rt.sizeDelta = new Vector2(Width, Height);
+            rt.sizeDelta = new Vector2(280, Height);
             var v = rt.gameObject.AddComponent<CardView>();
             v.Build(board, card, rt);
             return v;
@@ -68,31 +67,39 @@ namespace KanbanFactory.UI
             kindLabel = Ui.Label("KindLabel", body.transform, Theme.KindLabel(card.Def.kind), Theme.MonoBold, 13, Theme.KindColor(card.Def.kind), TextAnchor.MiddleRight);
             kindLabel.rectTransform.HBand(true, 8, 18, 0, 16, 0.5f, 1);
 
-            title = Ui.Label("Title", body.transform, card.Title, Theme.BodyBold, 20, Theme.Ink, TextAnchor.UpperLeft, wrap: true);
-            title.rectTransform.HBand(true, 30, 46, 20, 16);
-            title.lineSpacing = 0.95f;
+            // O título tem altura reservada: nunca invade a linha de DEV/TST.
+            title = Ui.Label("Title", body.transform, card.Title, Theme.BodyBold, 19, Theme.Ink, TextAnchor.UpperLeft, wrap: true);
+            title.rectTransform.HBand(true, 28, 46, 20, 14);
+            title.lineSpacing = 0.92f;
+            title.verticalOverflow = VerticalWrapMode.Truncate;
+            title.resizeTextForBestFit = true;
+            title.resizeTextMinSize = 14;
+            title.resizeTextMaxSize = 19;
 
-            // Linha de progresso: blocos por etapa de trabalho.
+            // Linha de progresso: uma célula por etapa, cada uma com metade da largura do cartão.
             stageLabels = new Text[2];
+            stageCounts = new Text[2];
             string[] names = { "DEV", "TST" };
-            float x = 20;
             for (int s = 0; s < 2 && s < card.Remaining.Length; s++)
             {
-                var lbl = Ui.Label("Stage" + s, body.transform, names[s], Theme.MonoBold, 13, Theme.InkMuted);
-                lbl.rectTransform.Place(new Vector2(0, 0), new Vector2(x, 8), new Vector2(32, 18));
+                var cell = Ui.Rect("Stage" + s, body.transform);
+                cell.HBand(false, 7, 18, s == 0 ? 20 : 6, 4, s * 0.5f, (s + 1) * 0.5f);
+                var lbl = Ui.Label("Name", cell, names[s], Theme.MonoBold, 13, Theme.InkMuted);
+                lbl.rectTransform.Place(new Vector2(0, 0.5f), Vector2.zero, new Vector2(32, 18));
                 stageLabels[s] = lbl;
-                x += 32;
                 for (int b = 0; b < MaxBlocks; b++)
                 {
-                    var blk = Ui.Box("B" + s + b, body.transform, Theme.Ink);
-                    blk.rectTransform.Place(new Vector2(0, 0), new Vector2(x + b * 14, 12), new Vector2(11, 11));
+                    var blk = Ui.Box("B" + b, cell, Theme.Ink);
+                    blk.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(34 + b * 13, 0), new Vector2(10, 10));
                     blocks[s].Add(blk);
                 }
-                x += MaxBlocks * 14 + 10;
+                // Trabalho maior que os blocos disponíveis vira número, para nunca mostrar conta errada.
+                stageCounts[s] = Ui.Label("Count", cell, "", Theme.MonoBold, 13, Theme.Ink);
+                stageCounts[s].rectTransform.Place(new Vector2(0, 0.5f), new Vector2(34, 0), new Vector2(60, 18));
             }
 
             status = Ui.Label("Status", body.transform, "", Theme.MonoBold, 13, Theme.Ok, TextAnchor.MiddleRight);
-            status.rectTransform.HBand(false, 8, 18, 0, 16, 0.45f, 1);
+            status.rectTransform.HBand(true, 8, 18, 0, 16, 0.4f, 1);
 
             Refresh();
         }
@@ -106,17 +113,18 @@ namespace KanbanFactory.UI
 
             for (int s = 0; s < 2 && s < Card.Remaining.Length; s++)
             {
-                int total = Mathf.Min(MaxBlocks, Mathf.Max(Card.TotalWork(s), Card.Remaining[s]));
-                int remaining = Card.Remaining[s];
-                int done = Mathf.Max(0, total - remaining);
+                int total = Card.TotalWork(s);
+                int done = Card.WorkDone(s);
                 bool active = col.WorkStage == s;
+                bool numeric = total > MaxBlocks;
                 for (int b = 0; b < blocks[s].Count; b++)
                 {
                     var blk = blocks[s][b];
-                    blk.gameObject.SetActive(b < total);
-                    // Preenchido = trabalho feito; vazado (cinza claro) = falta fazer.
-                    blk.color = b < done ? (active ? Theme.Ok : Theme.Ink) : new Color(Theme.Ink.r, Theme.Ink.g, Theme.Ink.b, 0.16f);
+                    blk.gameObject.SetActive(!numeric && b < total);
+                    // Preenchido = trabalho feito; claro = falta fazer.
+                    blk.color = b < done ? (active ? Theme.Ok : Theme.Ink) : new Color(Theme.Ink.r, Theme.Ink.g, Theme.Ink.b, 0.28f);
                 }
+                stageCounts[s].text = numeric ? done + "/" + total + "D" : "";
                 stageLabels[s].color = active ? Theme.Ink : Theme.InkMuted;
             }
 
@@ -132,6 +140,16 @@ namespace KanbanFactory.UI
                 status.text = "PRONTO P/ PUXAR";
                 status.color = Theme.Ok;
             }
+            else if (Card.MissedDue)
+            {
+                status.text = "PRAZO PERDIDO";
+                status.color = Theme.Error;
+            }
+            else if (Card.DueDay >= 0)
+            {
+                status.text = "PRAZO DIA " + Card.DueDay.ToString("00");
+                status.color = Theme.Error;
+            }
             else if (col.Kind == ColumnKind.Work)
             {
                 int left = Card.Remaining[col.WorkStage];
@@ -142,7 +160,11 @@ namespace KanbanFactory.UI
             {
                 status.text = "";
             }
+            // O rótulo do tipo só sai quando há status: a cor da faixa continua mostrando o tipo.
+            kindLabel.enabled = status.text.Length == 0;
         }
+
+        public void SetWidth(float width) => Rect.sizeDelta = new Vector2(width, Height);
 
         /// <summary>Posição de destino atual na coluna (evita reiniciar animações já em curso).</summary>
         public Vector2 SlotTarget { get; set; }

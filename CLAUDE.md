@@ -12,7 +12,7 @@ Documentação da atividade (requisitos, decisões, Scrum, paper): `C:\Users\top
 
 ## Arquitetura (adaptada de `Documents\Codex\unity\GAME_STANDARD.md` §4)
 - `Assets/_Project/Scripts/Gameplay` (asmdef `KanbanFactory.Gameplay`, **sem referência à Unity**): `Board`, `Column`, `Card`,
-  `RuleEngine`, `GameState`, `FeedbackLog`, `Rewards` (ritmo, dia organizado, medalhas), `HintAdvisor`, `AutoPlayer`, `Phase1Content`. Toda regra nova nasce com teste.
+  `RuleEngine`, `GameState`, `FeedbackLog`, `Rewards` (ritmo, dia organizado, medalhas), `HintAdvisor`, `AutoPlayer`, `Phase1Content`, `NightmareContent` (modo Pesadelo). Toda regra nova nasce com teste.
 - `Scripts/Core`: `PhaseConfig` (ScriptableObject), `GameSession`, `SynthAudioService` (atrás de `IAudioService`), `SessionExporter`.
 - `Scripts/UI`: UGUI montada em código (`GameScreen`, `MenuScreen`, `BoardView`, `CardView`, `Hud`, `BottomBar`, `Overlays`, `Theme`).
   A UI **só** chama métodos públicos do `GameState` e reage aos eventos C# dele; nunca altera o modelo direto.
@@ -35,6 +35,6 @@ powershell -ExecutionPolicy Bypass -File Tools\serve-webgl.ps1   (servidor local
 Builds\Windows\KanbanFactory.exe -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -autoplay -autoshot <pasta>
 ```
 - O batchmode só roda com o Editor fechado para este projeto.
-- `-facil`/`-dificil` (ou `?facil`/`?dificil` na URL) abrem o jogo nessa dificuldade.
+- `-facil`/`-dificil`/`-pesadelo` (ou `?facil`/`?dificil`/`?pesadelo` na URL) abrem o jogo nessa dificuldade.
 - `-autoplay` (ou `?autoplay` na URL) faz o jogador automático jogar a fase; `-autoshot <pasta>` salva capturas e fecha; `-dragtest` exercita o arrasto (verificação do build).
 - Registros das partidas (JSON): `%USERPROFILE%\AppData\LocalLow\Equipe Kanban Factory\Kanban Factory\sessions\`.

@@ -1,5 +1,22 @@
 # Changelog — Kanban Factory
 
+## 2026-10-30 — Modo Pesadelo e quadro responsivo
+Realizado:
+- Cartões: largura acompanha a coluna; linha DEV/TST em células proporcionais e sempre visível; título com altura reservada; status no topo; `Card.TotalWork` conta os dias extras (a conta de blocos errava depois de eventos); acima de 5 dias o progresso vira número.
+- Colunas com `ScrollRect` e barra; a pilha comprimida saiu. Janela redimensionada reajusta cartões; faixa de métricas proporcional; botões de evento encolhem em janelas estreitas.
+- `NightmareContent`: Pesadelo com 18 dias, R$ 12.500, 9 eventos novos (4 obrigatórios), contratempos sorteados, cartões críticos com prazo que bloqueiam Desenvolvimento, estrelas em 2.600 e 4.300. Semente por partida.
+- Aviso de contratempo acima da barra inferior; carimbo OBRIGATÓRIO; coluna PARADA; `?pesadelo`/`-pesadelo`; JSON `session-v4` (`seed`, `setbacks`, `Setback`).
+- 14 testes novos (`NightmareTests`), 66 no total.
+
+Conferido:
+- Simulação com 4.000 sementes (ver KF-015 da atividade): sem erros, 7,0% com 3 estrelas; 5 erros, 1,5%.
+- 66/66 no Test Runner da Unity (batchmode).
+- WebGL em 800x600: roda do mouse rola o Backlog; arrasto com a coluna rolada pega o cartão certo; redimensionar para 1100x560 reajusta o quadro; `?pesadelo&autoplay` até a tela final sem erro no console.
+- Windows 1920x1080 e 1280x900 com `-autoplay -autoshot`: capturas revisadas.
+
+Limites:
+- Nenhuma pessoa jogou o Pesadelo até o fim. Os percentuais vêm do jogador automático.
+- O arrasto no WebGL foi testado com eventos sintéticos; rolagem por toque não foi testada.
 ## 2026-10-30 — Dificuldades
 Realizado:
 - `Difficulty`, `DifficultyDef` e `Difficulties` em `Definitions.cs`: Fácil (26 dias, R$ 17.000), Normal (valores-base) e Difícil (14 dias, R$ 8.500), em `PhaseDefinition.easy/hard`.
