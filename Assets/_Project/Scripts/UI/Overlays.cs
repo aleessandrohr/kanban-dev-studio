@@ -109,14 +109,15 @@ namespace KanbanFactory.UI
                 ("PRONTO", "Só avança o cartão que terminou o trabalho da coluna (blocos verdes)."),
                 ("DIA", "Encerrar o dia faz a equipe trabalhar e custa " + Theme.Money(def.dailyCost) + "."),
                 ("EVENTO", def.difficulty == Difficulty.Pesadelo
-                    ? "Bugs e atrasos surgem sozinhos. Há decisões obrigatórias, e cartão crítico passa na frente de tudo."
+                    ? "Contratempos surgem sozinhos. Há decisões obrigatórias, e cartão crítico passa na frente de tudo."
                     : "Imprevistos pedem uma decisão. Cada escolha tem consequência e explicação."),
-                ("BÔNUS", "Acertos seguidos dão ritmo. Dia sem erro e sem cartão pronto parado vale extra. Entregue tudo e ganhe medalhas.")
+                ("RISCO", Theme.RiskText(def.risk)),
+                ("BÔNUS", "Acertos seguidos dão ritmo. Dia sem erro e sem cartão parado vale extra. Tudo entregue dá medalhas.")
             };
             for (int i = 0; i < items.Count; i++)
             {
                 var row = Ui.Rect("Rule" + i, rules);
-                row.HBand(true, i * 54, 44);
+                row.HBand(true, i * 47, 44);
                 var tag = Ui.Box("Tag", row, Theme.PanelRaised);
                 tag.rectTransform.Place(new Vector2(0, 0.5f), Vector2.zero, new Vector2(120, 40));
                 var tagText = Ui.Label("TagText", tag.transform, items[i].tag, Theme.Display, 22, Theme.Safety, TextAnchor.MiddleCenter);
@@ -293,9 +294,11 @@ namespace KanbanFactory.UI
         void BindMedals(GameResult r)
         {
             rewardLine.text = "BÔNUS  <color=#F2B705><b>+" + Theme.Thousands(r.MedalBonus) + "</b></color>" +
-                              "   ·   RITMO MÁXIMO  <color=#E9E6DF><b>" + r.BestStreak + "</b></color>" +
-                              "   ·   DIAS ORGANIZADOS  <color=#E9E6DF><b>" + r.OrganizedDays + "/" + r.DaysPlayed + "</b></color>" +
-                              (r.Setbacks > 0 ? "   ·   CONTRATEMPOS  <color=#E0533D><b>" + r.Setbacks + "</b></color>" : "");
+                              "  ·  RITMO  <color=#E9E6DF><b>" + r.BestStreak + "</b></color>" +
+                              "  ·  ORGANIZADOS  <color=#E9E6DF><b>" + r.OrganizedDays + "/" + r.DaysPlayed + "</b></color>" +
+                              (r.Setbacks > 0 ? "  ·  CONTRATEMPOS  <color=#E0533D><b>" + r.Setbacks + "</b></color>" : "") +
+                              "  ·  ATRASOS  <color=#E0533D><b>" + r.Delays + "</b></color>" +
+                              "  ·  BUGS  <color=#E0533D><b>" + r.NewBugs + "</b></color>";
             medalsCaption.text = r.Reason == EndReason.AllDelivered
                 ? "MEDALHAS · " + r.MedalsEarned + "/" + r.Medals.Count
                 : "MEDALHAS · ENTREGUE TODOS OS CARTÕES PARA GANHAR";

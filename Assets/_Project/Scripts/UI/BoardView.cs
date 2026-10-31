@@ -243,6 +243,12 @@ namespace KanbanFactory.UI
         {
             foreach (var c in report.Finished)
                 if (cards.TryGetValue(c.Id, out var v)) Tween.Pop(v.Rect, 1.06f, 0.28f);
+            foreach (var c in report.Delayed)
+                if (cards.TryGetValue(c.Id, out var v))
+                {
+                    v.FlashBody(Theme.Error);
+                    Tween.Shake(v.Rect, 6f, 0.3f);
+                }
             foreach (var s in report.Setbacks)
                 if (s.Card != null && cards.TryGetValue(s.Card.Id, out var v))
                 {

@@ -116,6 +116,8 @@ namespace KanbanFactory.Gameplay
         public int[] work;
         /// <summary>Cartão crítico: dias para entregar a partir de quando entra no quadro.</summary>
         public int dueDays;
+        /// <summary>Bug gerado por uma entrega: conserto não vale os pontos de entrega.</summary>
+        public bool rework;
 
         public CardDef() { }
 
@@ -253,6 +255,27 @@ namespace KanbanFactory.Gameplay
         public int weight = 1;
     }
 
+    /// <summary>Chances de uma dificuldade: a etapa não terminar no dia previsto e a entrega trazer um bug.</summary>
+    [Serializable]
+    public class RiskDef
+    {
+        /// <summary>Chance de um cartão no último dia da etapa continuar sem terminar.</summary>
+        public double delayChance;
+        /// <summary>Chance de uma entrega colocar um bug novo no topo do Backlog.</summary>
+        public double bugChance;
+        /// <summary>Máximo de bugs novos na partida.</summary>
+        public int maxBugs;
+
+        public RiskDef() { }
+
+        public RiskDef(double delayChance, double bugChance, int maxBugs)
+        {
+            this.delayChance = delayChance;
+            this.bugChance = bugChance;
+            this.maxBugs = maxBugs;
+        }
+    }
+
     /// <summary>Tudo o que o modo Pesadelo acrescenta à fase.</summary>
     [Serializable]
     public class NightmareDef
@@ -264,6 +287,7 @@ namespace KanbanFactory.Gameplay
         /// <summary>Chance de contratempo em cada um dos sorteios do dia.</summary>
         public double setbackChance;
         public int setbackRolls;
+        public RiskDef risk;
         public EventDef[] events;
         public SetbackDef[] setbacks;
         /// <summary>Defeitos que os contratempos podem colocar no Backlog, na ordem.</summary>
@@ -278,19 +302,21 @@ namespace KanbanFactory.Gameplay
         Pesadelo
     }
 
-    /// <summary>Prazo e orçamento de uma dificuldade.</summary>
+    /// <summary>Prazo, orçamento e riscos de uma dificuldade.</summary>
     [Serializable]
     public class DifficultyDef
     {
         public int totalDays;
         public int startBudget;
+        public RiskDef risk;
 
         public DifficultyDef() { }
 
-        public DifficultyDef(int totalDays, int startBudget)
+        public DifficultyDef(int totalDays, int startBudget, RiskDef risk = null)
         {
             this.totalDays = totalDays;
             this.startBudget = startBudget;
+            this.risk = risk;
         }
     }
 
@@ -320,13 +346,13 @@ namespace KanbanFactory.Gameplay
             }
         }
 
-        /// <summary>Dias e orçamento da dificuldade. Normal usa os valores-base da fase.</summary>
+        /// <summary>Dias, orçamento e riscos da dificuldade. Normal usa os valores-base da fase.</summary>
         public static DifficultyDef Settings(PhaseDefinition def, Difficulty d)
         {
             if (d == Difficulty.Pesadelo && HasNightmare(def))
-                return new DifficultyDef(def.nightmare.totalDays, def.nightmare.startBudget);
+                return new DifficultyDef(def.nightmare.totalDays, def.nightmare.startBudget, def.nightmare.risk);
             var custom = d == Difficulty.Facil ? def.easy : d == Difficulty.Dificil ? def.hard : null;
-            return custom != null && custom.totalDays > 0 ? custom : new DifficultyDef(def.totalDays, def.startBudget);
+            return custom != null && custom.totalDays > 0 ? custom : new DifficultyDef(def.totalDays, def.startBudget, def.normalRisk);
         }
 
         /// <summary>Aplica a dificuldade a uma cópia da fase, antes de criar o GameState.</summary>
@@ -335,6 +361,7 @@ namespace KanbanFactory.Gameplay
             var s = Settings(def, d);
             def.totalDays = s.totalDays;
             def.startBudget = s.startBudget;
+            def.risk = s.risk;
             def.difficulty = d;
             if (d == Difficulty.Pesadelo && HasNightmare(def))
             {
@@ -381,9 +408,13 @@ namespace KanbanFactory.Gameplay
         public Difficulty difficulty = Difficulty.Normal;
         public DifficultyDef easy;
         public DifficultyDef hard;
+        public RiskDef normalRisk;
         public NightmareDef nightmare;
         /// <summary>Semente dos sorteios; 0 = uma nova a cada partida.</summary>
         public int seed;
+
+        /// <summary>Riscos da dificuldade escolhida; preenchido por Difficulties.Apply.</summary>
+        public RiskDef risk;
 
         // Preenchidos por Difficulties.Apply no modo Pesadelo; vazios nos demais.
         public double setbackChance;

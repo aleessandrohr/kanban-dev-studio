@@ -101,5 +101,13 @@ namespace KanbanFactory.UI
 
         public static string Number(double value, string format = "0.0") =>
             value.ToString(format, System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',');
+
+        static int Percent(double chance) => Mathf.RoundToInt((float)chance * 100);
+
+        public static string RiskShort(RiskDef r) =>
+            r == null ? "" : "Risco: " + Percent(r.delayChance) + "% de atraso · " + Percent(r.bugChance) + "% de bug";
+
+        public static string RiskText(RiskDef r) =>
+            r == null ? "" : "Etapa pode não terminar no dia (" + Percent(r.delayChance) + "%). Entrega pode gerar bug novo (" + Percent(r.bugChance) + "%).";
     }
 }

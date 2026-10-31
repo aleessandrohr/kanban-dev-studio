@@ -33,6 +33,8 @@ namespace KanbanFactory.Gameplay
         public int Streak;
         /// <summary>Parte de <see cref="ScoreDelta"/> que veio do ritmo.</summary>
         public int StreakBonus;
+        /// <summary>Bug que esta entrega colocou no Backlog.</summary>
+        public Card NewBug;
     }
 
     public class ActiveEvent
@@ -59,6 +61,8 @@ namespace KanbanFactory.Gameplay
         public int Progressed;
         /// <summary>Cartões que já tinham terminado a etapa e podiam avançar, mas ficaram parados.</summary>
         public readonly List<Card> Waiting = new List<Card>();
+        /// <summary>Cartões que deviam terminar a etapa hoje e não terminaram.</summary>
+        public readonly List<Card> Delayed = new List<Card>();
         public int Errors;
         /// <summary>Contratempos sorteados ao virar o dia e prazos críticos perdidos.</summary>
         public readonly List<SetbackResult> Setbacks = new List<SetbackResult>();
@@ -87,6 +91,8 @@ namespace KanbanFactory.Gameplay
         public Difficulty Difficulty;
         public int Seed;
         public int Setbacks;
+        public int Delays;
+        public int NewBugs;
         public EndReason Reason;
         public int Score;
         public int Stars;
@@ -162,6 +168,7 @@ namespace KanbanFactory.Gameplay
         public int Seed { get; private set; }
         Random rng;
         int nextBug;
+        int newBugs;
 
         readonly HashSet<string> firedEvents = new HashSet<string>();
 
@@ -196,7 +203,7 @@ namespace KanbanFactory.Gameplay
             Medals = new List<MedalResult>();
             Seed = Def.seed != 0 ? Def.seed : Math.Max(1, Environment.TickCount & int.MaxValue);
             rng = new Random(Seed);
-            nextBug = 0;
+            nextBug = newBugs = 0;
             firedEvents.Clear();
             Changed?.Invoke();
         }
@@ -255,12 +262,15 @@ namespace KanbanFactory.Gameplay
                 card.DoneDay = Day;
                 if (card.StartDay < 0) card.StartDay = Day;
                 outcome.Delivered = true;
-                delta += s.cardDelivered;
-                if (card.IsCritical && !card.MissedDue) delta += s.criticalOnTime;
-                if (card.CycleTime <= Def.targetCycleTime)
+                if (!card.Def.rework)
                 {
-                    outcome.FastCycle = true;
-                    delta += s.fastCycleBonus;
+                    delta += s.cardDelivered;
+                    if (card.IsCritical && !card.MissedDue) delta += s.criticalOnTime;
+                    if (card.CycleTime <= Def.targetCycleTime)
+                    {
+                        outcome.FastCycle = true;
+                        delta += s.fastCycleBonus;
+                    }
                 }
             }
             Streak++;
@@ -276,6 +286,7 @@ namespace KanbanFactory.Gameplay
                 Concept = check.Concept, Outcome = OutcomeKind.Correct,
                 CardId = card.Id, Title = check.Title, Message = check.Explanation, ScoreDelta = delta
             });
+            if (outcome.Delivered) outcome.NewBug = RollNewBug(card);
             MoveResolved?.Invoke(outcome);
             if (Board.AllDelivered) Finish(EndReason.AllDelivered);
             Changed?.Invoke();
@@ -302,6 +313,12 @@ namespace KanbanFactory.Gameplay
                 foreach (var card in col.Cards)
                 {
                     if (card.Remaining[col.WorkStage] <= 0) continue;
+                    if (RollDelay(card, col))
+                    {
+                        report.Delayed.Add(card);
+                        continue;
+                    }
+                    card.Delayed = false;
                     card.Remaining[col.WorkStage]--;
                     report.Progressed++;
                     if (card.Remaining[col.WorkStage] == 0) report.Finished.Add(card);
@@ -314,7 +331,8 @@ namespace KanbanFactory.Gameplay
                 Message = $"Dia {Day} encerrado: {report.Progressed} dia(s) de trabalho, {report.Finished.Count} etapa(s) concluída(s)."
             });
             DaysPlayed++;
-            report.Organized = errorsToday == 0 && report.Progressed > 0 && report.Waiting.Count == 0;
+            // A etapa atrasada também foi dia de trabalho: azar não tira o dia organizado.
+            report.Organized = errorsToday == 0 && report.Progressed + report.Delayed.Count > 0 && report.Waiting.Count == 0;
             if (report.Organized)
             {
                 OrganizedDays++;
@@ -324,6 +342,8 @@ namespace KanbanFactory.Gameplay
             }
             errorsToday = 0;
             Day++;
+            if (report.Delayed.Count > 0)
+                report.Setbacks.Add(new SetbackResult { Title = "ATRASO", Text = DelayText(report.Delayed) });
             CheckCriticalDeadlines(report);
             RollSetbacks(report);
             DayEnded?.Invoke(report);
@@ -333,6 +353,37 @@ namespace KanbanFactory.Gameplay
             else CheckEvents();
             Changed?.Invoke();
             return report;
+        }
+
+        /// <summary>Sorteia se o cartão, no último dia da etapa, deixa de terminar hoje.</summary>
+        bool RollDelay(Card card, Column col)
+        {
+            if (card.Remaining[col.WorkStage] != 1 || Def.risk == null || rng.NextDouble() >= Def.risk.delayChance) return false;
+            card.Delayed = true;
+            Log.Add(new LogEntry { Day = Day, Kind = LogKind.Delay, CardId = card.Id, Title = "Atraso", Message = $"\"{card.Title}\" não terminou {col.Title} no dia previsto." });
+            return true;
+        }
+
+        static string DelayText(List<Card> cards)
+        {
+            var ids = new List<string>();
+            foreach (var c in cards) ids.Add(c.Id);
+            return string.Join(", ", ids) + (cards.Count == 1 ? " não terminou hoje: falta 1 dia na etapa." : " não terminaram hoje: falta 1 dia na etapa.");
+        }
+
+        /// <summary>
+        /// Sorteia se a entrega trouxe um bug novo, que vai para o topo do Backlog.
+        /// Conserto de defeito não gera outro bug, senão o quadro poderia nunca fechar.
+        /// </summary>
+        Card RollNewBug(Card origin)
+        {
+            var risk = Def.risk;
+            if (risk == null || origin.Def.kind == CardKind.Defeito || newBugs >= risk.maxBugs || rng.NextDouble() >= risk.bugChance) return null;
+            newBugs++;
+            var def = new CardDef("BG-" + newBugs.ToString("00"), "Bug em " + origin.Title, "Apareceu depois da entrega de " + origin.Id, CardKind.Defeito, 1, 1) { rework = true };
+            var bug = Board.Add(def, 0, atTop: true);
+            Log.Add(new LogEntry { Day = Day, Kind = LogKind.NewBug, CardId = bug.Id, Title = "Bug novo", Message = $"A entrega de {origin.Id} gerou {bug.Id}." });
+            return bug;
         }
 
         /// <summary>Cartão crítico que passou do prazo: multa uma vez e continua obrigatório.</summary>
@@ -512,6 +563,8 @@ namespace KanbanFactory.Gameplay
                 Difficulty = Def.difficulty,
                 Seed = Seed,
                 Setbacks = Log.Setbacks,
+                Delays = Log.Delays,
+                NewBugs = Log.NewBugs,
                 Reason = EndReason,
                 Score = Score,
                 Stars = RuleEngine.Stars(Def, Score, EndReason),

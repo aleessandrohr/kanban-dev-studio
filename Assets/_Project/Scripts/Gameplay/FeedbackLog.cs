@@ -18,7 +18,11 @@ namespace KanbanFactory.Gameplay
         /// <summary>Bônus de organização: dia organizado ou medalha.</summary>
         Reward,
         /// <summary>Contratempo sorteado no modo Pesadelo.</summary>
-        Setback
+        Setback,
+        /// <summary>Etapa que devia terminar no dia e não terminou.</summary>
+        Delay,
+        /// <summary>Bug novo gerado por uma entrega.</summary>
+        NewBug
     }
 
     public class LogEntry
@@ -64,6 +68,8 @@ namespace KanbanFactory.Gameplay
         public int Errors { get; private set; }
         public int ValidMoves { get; private set; }
         public int Setbacks { get; private set; }
+        public int Delays { get; private set; }
+        public int NewBugs { get; private set; }
 
         public ConceptTally Tally(Concept c) => tallies[c];
 
@@ -73,6 +79,8 @@ namespace KanbanFactory.Gameplay
             if (e.Kind == LogKind.Hint) HintsUsed++;
             if (e.Kind == LogKind.Error) Errors++;
             if (e.Kind == LogKind.Setback) Setbacks++;
+            if (e.Kind == LogKind.Delay) Delays++;
+            if (e.Kind == LogKind.NewBug) NewBugs++;
             if (e.Kind == LogKind.Move || e.Kind == LogKind.Delivery) ValidMoves++;
             if (e.HasConcept && e.Kind != LogKind.Hint)
             {
@@ -92,7 +100,7 @@ namespace KanbanFactory.Gameplay
         {
             var w = new JsonWriter();
             w.Begin();
-            w.Field("schema", "kanban-factory/session-v4");
+            w.Field("schema", "kanban-factory/session-v5");
             w.Field("session_id", sessionId);
             w.Field("timestamp", timestampIso);
             if (result != null)
@@ -101,6 +109,8 @@ namespace KanbanFactory.Gameplay
                 w.Field("difficulty", Difficulties.Code(result.Difficulty));
                 w.Field("seed", result.Seed);
                 w.Field("setbacks", result.Setbacks);
+                w.Field("delays", result.Delays);
+                w.Field("new_bugs", result.NewBugs);
                 w.Field("end_reason", result.Reason.ToString());
                 w.Field("score", result.Score);
                 w.Field("stars", result.Stars);

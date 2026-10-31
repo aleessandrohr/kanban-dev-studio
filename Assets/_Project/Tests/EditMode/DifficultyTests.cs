@@ -6,7 +6,20 @@ namespace KanbanFactory.Tests
 {
     public class DifficultyTests
     {
-        static GameState NewGame(Difficulty d) => new GameState(Difficulties.Apply(Phase1Content.Create(), d));
+        static GameState NewGame(Difficulty d)
+        {
+            var def = Difficulties.Apply(Phase1Content.Create(), d);
+            def.seed = 7;
+            return new GameState(def);
+        }
+
+        /// <summary>Sem sorteios: a mesma sequência de jogadas rende o mesmo em toda dificuldade.</summary>
+        static GameState NoLuck(Difficulty d)
+        {
+            var s = NewGame(d);
+            s.Def.risk = null;
+            return s;
+        }
 
         [Test]
         public void Normal_KeepsBaseValues()
@@ -52,7 +65,7 @@ namespace KanbanFactory.Tests
             int? score = null;
             foreach (var d in new[] { Difficulty.Facil, Difficulty.Normal, Difficulty.Dificil })
             {
-                var r = AutoPlayer.PlayToEnd(NewGame(d));
+                var r = AutoPlayer.PlayToEnd(NoLuck(d));
                 Assert.AreEqual(EndReason.AllDelivered, r.Reason, d.ToString());
                 Assert.AreEqual(Rewards.All.Length, r.MedalsEarned, d.ToString());
                 Assert.AreEqual(3, r.Stars, d.ToString());

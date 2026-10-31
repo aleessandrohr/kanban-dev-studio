@@ -31,8 +31,9 @@ namespace KanbanFactory.Gameplay
                 targetCycleTime = 5,
                 star2Score = 1900,
                 star3Score = 2900,
-                easy = new DifficultyDef(26, 17000),
-                hard = new DifficultyDef(14, 8500),
+                easy = new DifficultyDef(26, 17000, new RiskDef(0.10, 0.10, 1)),
+                hard = new DifficultyDef(14, 8500, new RiskDef(0.25, 0.25, 3)),
+                normalRisk = new RiskDef(0.20, 0.20, 2),
                 nightmare = NightmareContent.Create(),
                 columns = new[]
                 {

@@ -1,5 +1,13 @@
 # Changelog — Kanban Factory
 
+## 2026-10-30 — Atraso de etapa e bug depois da entrega
+
+- `RiskDef` por dificuldade: atraso no último dia da etapa e bug `BG-nn` no topo do Backlog após a entrega. Fácil 10/10/1, Normal 20/20/2, Difícil 25/25/3, Pesadelo 35/40/4.
+- Conserto de `BG-nn` não vale pontos de entrega e não gera outro bug. Dia com atraso pode continuar organizado.
+- Pesadelo: 22 dias, R$ 16.000, contratempo em 35% dos sorteios, 3 estrelas em 3.800 pontos.
+- Cartão com status ATRASOU, aviso de bug na entrega, risco no menu, no briefing e no como jogar, ATRASOS e BUGS na tela final. JSON `session-v5`.
+- `RiskTests` (14 testes).
+
 ## 2026-10-30 — Erro de cache no site publicado
 Realizado:
 - `nameFilesAsHashes = true`: cada build tem nomes próprios em `Build/`.

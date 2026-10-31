@@ -101,7 +101,8 @@ namespace KanbanFactory.UI
                 "3. Encerre o dia para a equipe trabalhar. Blocos verdes = trabalho feito.\n" +
                 "4. Só avança quem terminou a etapa (borda verde: pronto para puxar).\n" +
                 "5. Eventos pedem decisão; toda escolha é explicada.\n" +
-                "6. O jogo termina quando tudo é entregue, o prazo acaba ou o dinheiro acaba.");
+                "6. Etapa pode atrasar e entrega pode gerar bug: a chance sobe com a dificuldade.\n" +
+                "7. O jogo termina quando tudo é entregue, o prazo acaba ou o dinheiro acaba.");
             credits = Panel(root, "CRÉDITOS",
                 "Kanban Factory · trabalho P2/T3 de Engenharia de Software (2026).\n" +
                 "Fontes: Big Shoulders, Work Sans e IBM Plex Mono, sob SIL Open Font License 1.1.\n" +
@@ -129,7 +130,7 @@ namespace KanbanFactory.UI
             var s = Difficulties.Settings(phase, d);
             string extra = d == Difficulty.Pesadelo ? " + bugs, atrasos e hotfixes" : " no backlog + pedidos urgentes";
             phaseMeta.text = s.totalDays + " dias de projeto\n" + phase.cards.Length + " cartões" + extra + "\n" +
-                             "WIP: Desenvolvimento 3 · Testes 2\nOrçamento inicial " + Theme.Money(s.startBudget) + "\n" + Difficulties.EventCount(phase, d) + " eventos de decisão";
+                             "Orçamento inicial " + Theme.Money(s.startBudget) + "\n" + Difficulties.EventCount(phase, d) + " eventos de decisão\n" + Theme.RiskShort(s.risk);
         }
 
         RectTransform Panel(RectTransform root, string heading, string body)

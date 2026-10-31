@@ -140,12 +140,22 @@ namespace KanbanFactory.UI
             if (c.Ok)
             {
                 string body = c.Explanation;
-                if (o.Delivered)
+                if (o.Delivered && o.Card.Def.rework)
+                    body += " Conserto de bug é retrabalho: não vale pontos de entrega.";
+                else if (o.Delivered)
                     body += " Tempo de ciclo: " + o.Card.CycleTime + " dia" + (o.Card.CycleTime > 1 ? "s" : "") +
                             (o.FastCycle ? " (dentro da meta, bônus)." : " (acima da meta de " + state.Def.targetCycleTime + ").");
                 string header = Concepts.Name(c.Concept).ToUpperInvariant() + " · " + c.Title.ToUpperInvariant() + "   +" + o.ScoreDelta;
                 if (o.StreakBonus > 0) header += "   RITMO " + o.Streak + " (+" + o.StreakBonus + ")";
                 bottom.ShowFeedback("ACERTO", Theme.Ok, header, body);
+                if (o.NewBug != null)
+                {
+                    audioService.Play(Sfx.Error);
+                    bottom.ShowSetbacks(new System.Collections.Generic.List<SetbackResult>
+                    {
+                        new SetbackResult { Title = "BUG NA ENTREGA", Text = o.Card.Id + " foi entregue, mas gerou " + o.NewBug.Id + ". Ele entrou no topo do Backlog e precisa ser entregue." }
+                    });
+                }
             }
             else
             {
@@ -175,10 +185,12 @@ namespace KanbanFactory.UI
         {
             audioService.Play(Sfx.Day);
             hud.PulseDay();
-            string text = report.Progressed == 0
+            string text = report.Progressed + report.Delayed.Count == 0
                 ? "Ninguém trabalhou: não havia cartões em Desenvolvimento ou Testes. Dia parado também custa."
                 : report.Finished.Count == 0
-                    ? report.Progressed + " dia(s) de trabalho avançaram nos cartões em andamento."
+                    ? report.Delayed.Count > 0 && report.Progressed == 0
+                        ? "A equipe trabalhou, mas a etapa não terminou. Acontece: o cartão precisa de mais um dia."
+                        : report.Progressed + " dia(s) de trabalho avançaram nos cartões em andamento."
                     : report.Finished.Count + " cartão(ões) terminaram a etapa e estão prontos para puxar (borda verde).";
             if (report.Organized)
             {

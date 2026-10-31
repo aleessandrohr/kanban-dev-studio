@@ -153,8 +153,8 @@ namespace KanbanFactory.UI
             else if (col.Kind == ColumnKind.Work)
             {
                 int left = Card.Remaining[col.WorkStage];
-                status.text = "FALTA" + (left > 1 ? "M " : " ") + left + "D";
-                status.color = Theme.InkMuted;
+                status.text = (Card.Delayed ? "ATRASOU · " : "") + "FALTA" + (left > 1 ? "M " : " ") + left + "D";
+                status.color = Card.Delayed ? Theme.Error : Theme.InkMuted;
             }
             else
             {

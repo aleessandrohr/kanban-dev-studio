@@ -19,6 +19,8 @@ namespace KanbanFactory.Gameplay
         /// <summary>Último dia para entregar um cartão crítico (-1 = sem prazo).</summary>
         public int DueDay = -1;
         public bool MissedDue;
+        /// <summary>A etapa devia ter terminado hoje e não terminou.</summary>
+        public bool Delayed;
 
         public Card(CardDef def, int workStages)
         {

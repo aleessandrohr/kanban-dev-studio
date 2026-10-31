@@ -3,7 +3,7 @@ namespace KanbanFactory.Gameplay
     /// <summary>
     /// Modo Pesadelo da Fase 1: projeto de verdade. Requisito muda, gente sai de férias, bug aparece todo dia
     /// e produção cai na pior hora. Alguns eventos são obrigatórios: não há saída boa, só o menor dano.
-    /// Valores balanceados por simulação (DECISIONS KF-015).
+    /// Valores balanceados por simulação (DECISIONS KF-015 e KF-018).
     /// </summary>
     public static class NightmareContent
     {
@@ -16,12 +16,13 @@ namespace KanbanFactory.Gameplay
         {
             return new NightmareDef
             {
-                totalDays = 18,
-                startBudget = 12500,
+                totalDays = 22,
+                startBudget = 16000,
                 star2Score = 2600,
-                star3Score = 4300,
-                setbackChance = 0.5,
+                star3Score = 3800,
+                setbackChance = 0.35,
                 setbackRolls = 2,
+                risk = new RiskDef(0.35, 0.40, 4),
                 bugCards = new[]
                 {
                     new CardDef("BUG-01", "Boletim soma faltas em dobro", "Encontrado por um aluno", CardKind.Defeito, 1, 1),

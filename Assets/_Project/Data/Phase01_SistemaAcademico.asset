@@ -27,16 +27,32 @@ MonoBehaviour:
     easy:
       totalDays: 26
       startBudget: 17000
+      risk:
+        delayChance: 0.1
+        bugChance: 0.1
+        maxBugs: 1
     hard:
       totalDays: 14
       startBudget: 8500
+      risk:
+        delayChance: 0.25
+        bugChance: 0.25
+        maxBugs: 3
+    normalRisk:
+      delayChance: 0.2
+      bugChance: 0.2
+      maxBugs: 2
     nightmare:
-      totalDays: 18
-      startBudget: 12500
+      totalDays: 22
+      startBudget: 16000
       star2Score: 2600
-      star3Score: 4300
-      setbackChance: 0.5
+      star3Score: 3800
+      setbackChance: 0.35
       setbackRolls: 2
+      risk:
+        delayChance: 0.35
+        bugChance: 0.4
+        maxBugs: 4
       events:
       - id: pes-requisito
         day: 2
@@ -51,6 +67,7 @@ MonoBehaviour:
           kind: 0
           work: 
           dueDays: 0
+          rework: 0
         forced: 0
         options:
         - label: Renegociar o escopo
@@ -90,6 +107,7 @@ MonoBehaviour:
           kind: 0
           work: 
           dueDays: 0
+          rework: 0
         forced: 1
         options:
         - label: Pagar o conserto
@@ -121,6 +139,7 @@ MonoBehaviour:
           kind: 3
           work: 0100000001000000i
           dueDays: 4
+          rework: 0
         forced: 1
         options:
         - label: Colocar no topo do A Fazer
@@ -144,6 +163,7 @@ MonoBehaviour:
           kind: 0
           work: 
           dueDays: 0
+          rework: 0
         forced: 0
         options:
         - label: Reduzir o WIP para 2
@@ -183,6 +203,7 @@ MonoBehaviour:
           kind: 0
           work: 
           dueDays: 0
+          rework: 0
         forced: 0
         options:
         - label: "Mostrar o que est\xE1 pronto"
@@ -222,6 +243,7 @@ MonoBehaviour:
           kind: 0
           work: 
           dueDays: 0
+          rework: 0
         forced: 1
         options:
         - label: Contratar consultoria
@@ -253,6 +275,7 @@ MonoBehaviour:
           kind: 3
           work: 0100000001000000i
           dueDays: 3
+          rework: 0
         forced: 1
         options:
         - label: Colocar no topo do A Fazer
@@ -276,6 +299,7 @@ MonoBehaviour:
           kind: 0
           work: 
           dueDays: 0
+          rework: 0
         forced: 0
         options:
         - label: Escalar o impedimento
@@ -307,6 +331,7 @@ MonoBehaviour:
           kind: 2
           work: 0200000001000000i
           dueDays: 0
+          rework: 0
         forced: 0
         options:
         - label: Negociar para depois
@@ -369,19 +394,26 @@ MonoBehaviour:
         kind: 1
         work: 0100000001000000i
         dueDays: 0
+        rework: 0
       - id: BUG-02
         title: Tela de turma trava no celular
         detail: Relatado pela secretaria
         kind: 1
         work: 0200000001000000i
         dueDays: 0
+        rework: 0
       - id: BUG-03
         title: E-mail de senha cai no spam
         detail: Relatado pelo suporte
         kind: 1
         work: 0100000001000000i
         dueDays: 0
+        rework: 0
     seed: 0
+    risk:
+      delayChance: 0
+      bugChance: 0
+      maxBugs: 0
     setbackChance: 0
     setbackRolls: 0
     setbacks: []
@@ -419,54 +451,63 @@ MonoBehaviour:
       kind: 0
       work: 0200000001000000i
       dueDays: 0
+      rework: 0
     - id: KF-02
       title: "Matr\xEDcula em disciplinas"
       detail: Escolha de turmas com checagem de vagas
       kind: 0
       work: 0300000002000000i
       dueDays: 0
+      rework: 0
     - id: KF-03
       title: Cadastro de cursos
       detail: CRUD de cursos e grade curricular
       kind: 0
       work: 0100000001000000i
       dueDays: 0
+      rework: 0
     - id: KF-04
       title: "Relat\xF3rio de notas por turma"
       detail: "Exportar notas e m\xE9dias da turma"
       kind: 0
       work: 0200000002000000i
       dueDays: 0
+      rework: 0
     - id: KF-05
       title: Estoque da biblioteca
       detail: "Entrada, sa\xEDda e empr\xE9stimo de livros"
       kind: 0
       work: 0300000001000000i
       dueDays: 0
+      rework: 0
     - id: KF-06
       title: "Recupera\xE7\xE3o de senha"
       detail: "Link de redefini\xE7\xE3o por e-mail"
       kind: 0
       work: 0100000001000000i
       dueDays: 0
+      rework: 0
     - id: KF-07
       title: Corrigir arredondamento de nota
       detail: "M\xE9dia 6,95 aparece como reprovado"
       kind: 1
       work: 0100000001000000i
       dueDays: 0
+      rework: 0
     - id: KF-08
       title: "Hist\xF3rico escolar em PDF"
       detail: Gerar documento assinado
       kind: 0
       work: 0200000001000000i
       dueDays: 0
+      rework: 0
     - id: KF-09
       title: "Lan\xE7amento de frequ\xEAncia"
       detail: Chamada por aula, com faltas no boletim
       kind: 0
       work: 0200000002000000i
       dueDays: 0
+      rework: 0
     events:
     - id: ev-defeito-critico
       day: 4
@@ -481,6 +522,7 @@ MonoBehaviour:
         kind: 0
         work: 
         dueDays: 0
+        rework: 0
       forced: 0
       options:
       - label: Investigar
@@ -520,6 +562,7 @@ MonoBehaviour:
         kind: 0
         work: 
         dueDays: 0
+        rework: 0
       forced: 0
       options:
       - label: Mostrar o quadro e negociar
@@ -559,6 +602,7 @@ MonoBehaviour:
         kind: 2
         work: 0100000001000000i
         dueDays: 0
+        rework: 0
       forced: 0
       options:
       - label: Topo do A Fazer
