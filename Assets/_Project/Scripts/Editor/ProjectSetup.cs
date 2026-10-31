@@ -155,7 +155,8 @@ namespace KanbanFactory.EditorTools
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
             PlayerSettings.WebGL.decompressionFallback = true;
             PlayerSettings.WebGL.dataCaching = true;
-            PlayerSettings.WebGL.nameFilesAsHashes = false;
+            // Nome pelo conteúdo: navegador com cache nunca junta wasm antigo com dados novos.
+            PlayerSettings.WebGL.nameFilesAsHashes = true;
             PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
             PlayerSettings.defaultWebScreenWidth = 1600;
             PlayerSettings.defaultWebScreenHeight = 900;

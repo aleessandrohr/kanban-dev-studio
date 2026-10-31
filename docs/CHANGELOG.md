@@ -1,5 +1,19 @@
 # Changelog — Kanban Factory
 
+## 2026-10-30 — Erro de cache no site publicado
+Realizado:
+- `nameFilesAsHashes = true`: cada build tem nomes próprios em `Build/`.
+- Template: em falha de início, mensagem curta e botão LIMPAR CACHE E RECARREGAR; também cobre arquivo não encontrado.
+
+Conferido:
+- As 5 posições do erro relatado caem no `.wasm` do commit `8e83e04`, não no atual; os arquivos publicados eram idênticos ao build local.
+- Erro reproduzido localmente com `.wasm` e framework antigos e `.data` novo.
+- Com a mesma mistura no template novo, aparece o botão; restaurado o arquivo certo, o botão limpa o cache e o jogo abre.
+- Build corrigido em servidor local: menu, briefing e `?pesadelo&autoplay` até a tela final, sem erro no console.
+
+Limites:
+- O site publicado ainda tem o build anterior; o teste no GitHub Pages depende de publicar o novo zip.
+- Build Windows não refeito: esta mudança só afeta o WebGL.
 ## 2026-10-30 — Modo Pesadelo e quadro responsivo
 Realizado:
 - Cartões: largura acompanha a coluna; linha DEV/TST em células proporcionais e sempre visível; título com altura reservada; status no topo; `Card.TotalWork` conta os dias extras (a conta de blocos errava depois de eventos); acima de 5 dias o progresso vira número.

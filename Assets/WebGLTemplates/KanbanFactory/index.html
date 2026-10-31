@@ -20,6 +20,7 @@
       #fill { width:0; height:100%; background:repeating-linear-gradient(45deg, var(--safety) 0 10px, #C99700 10px 20px); transition:width .15s; }
       #status { margin-top:14px; color:var(--muted); font-size:14px; }
       #tips { margin-top:28px; color:var(--muted); font-size:13px; line-height:1.6; max-width:640px; }
+      #retry { display:none; margin-top:18px; width:max-content; padding:12px 20px; border:0; background:var(--safety); color:#1E2227; font:700 20px "Big Shoulders", "Arial Narrow", sans-serif; cursor:pointer; }
       #warning { position:fixed; left:0; right:0; bottom:0; padding:10px 16px; background:var(--err); color:#fff; font:14px "Plex Mono", monospace; display:none; z-index:10; }
     </style>
   </head>
@@ -30,6 +31,7 @@
       <h1>Kanban<br>Factory</h1>
       <div id="bar"><div id="fill"></div></div>
       <div id="status">Carregando a fábrica…</div>
+      <button id="retry" type="button">LIMPAR CACHE E RECARREGAR</button>
       <div id="tips">Melhor em computador, com mouse e janela larga. F11 deixa em tela cheia.<br>Ao terminar a fase, baixe o registro da partida e responda ao formulário.</div>
     </div>
     <div id="warning"></div>
@@ -48,6 +50,25 @@
       if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
         unityShowBanner("O jogo foi feito para computador. No celular, use o modo paisagem; a experiência pode ser limitada.", "warning");
       }
+
+      // Falha ao iniciar costuma ser cache de uma versão anterior: oferece recomeçar limpo.
+      function showFailure(message) {
+        statusEl.textContent = "Não foi possível iniciar o jogo. Limpe o cache do jogo e tente de novo.";
+        document.querySelector("#retry").style.display = "block";
+        unityShowBanner(String(message).split("\n")[0].slice(0, 200), "error");
+      }
+
+      document.querySelector("#retry").addEventListener("click", function () {
+        var jobs = [];
+        if (window.caches) jobs.push(caches.keys().then(function (keys) {
+          return Promise.all(keys.map(function (key) { return caches.delete(key); }));
+        }));
+        if (window.indexedDB) jobs.push(new Promise(function (done) {
+          var request = indexedDB.deleteDatabase("UnityCache");
+          request.onsuccess = request.onerror = request.onblocked = function () { done(); };
+        }));
+        Promise.all(jobs).then(function () { location.reload(); }, function () { location.reload(); });
+      });
 
       var buildUrl = "Build";
       var loaderUrl = buildUrl + "/{{{ LOADER_FILENAME }}}";
@@ -85,9 +106,10 @@
           canvas.focus();
           window.kanbanFactory = unityInstance;
         }).catch(function (message) {
-          unityShowBanner("Não foi possível iniciar o jogo: " + message, "error");
+          showFailure(message);
         });
       };
+      script.onerror = function () { showFailure("Arquivos do jogo não encontrados."); };
       document.body.appendChild(script);
     </script>
   </body>
