@@ -21,7 +21,7 @@ namespace KanbanFactory.UI
         public bool Dragging { get; private set; }
 
         BoardView board;
-        Image shadow, body, stripe, readyEdge;
+        Image shadow, body, stripe, readyEdge, face;
         Text idLabel, kindLabel, title, status;
         readonly List<Image>[] blocks = { new List<Image>(), new List<Image>() };
         Text[] stageLabels, stageCounts;
@@ -101,6 +101,11 @@ namespace KanbanFactory.UI
             status = Ui.Label("Status", body.transform, "", Theme.MonoBold, 13, Theme.Ok, TextAnchor.MiddleRight);
             status.rectTransform.HBand(true, 8, 18, 0, 16, 0.4f, 1);
 
+            // Rosto de quem está trabalhando no cartão (o mesmo boneco da base da coluna).
+            face = Ui.Rect("Face", body.transform).gameObject.AddComponent<Image>();
+            face.raycastTarget = false;
+            face.rectTransform.Place(new Vector2(1, 1), new Vector2(-12, -32), new Vector2(36, 33));
+            face.enabled = false;
             Refresh();
         }
 
@@ -165,6 +170,18 @@ namespace KanbanFactory.UI
         }
 
         public void SetWidth(float width) => Rect.sizeDelta = new Vector2(width, Height);
+
+        /// <summary>Mostra (ou esconde, com -1) o rosto do integrante que está com o cartão.</summary>
+        public void SetWorker(int member)
+        {
+            bool on = member >= 0;
+            if (on) face.sprite = Crew.Head(member);
+            if (face.enabled == on) return;
+            face.enabled = on;
+            var r = title.rectTransform;
+            r.offsetMax = new Vector2(on ? -56 : -14, r.offsetMax.y);
+            if (on) Tween.Pop(face.transform, 1.2f, 0.25f);
+        }
 
         /// <summary>Posição de destino atual na coluna (evita reiniciar animações já em curso).</summary>
         public Vector2 SlotTarget { get; set; }

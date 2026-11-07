@@ -34,6 +34,17 @@ namespace KanbanFactory.UI
         public static readonly Color Partial = Hex("#D98E2B");
         public static readonly Color Steel = Hex("#4A7FA8");
 
+        // Equipe (Crew): só nos bonecos de pixel art
+        public static readonly Color[] CrewSkin = { Hex("#F1C9A5"), Hex("#C98E62"), Hex("#8A5636") };
+        public static readonly Color[] CrewHair = { Hex("#2B2118"), Hex("#6B3E1F"), Hex("#D9A441"), Hex("#151515"), Hex("#A0442A") };
+        public static readonly Color[] CrewShirt = { Steel, Ok, Partial, Hex("#7A5BA8"), Hex("#3E9C9A") };
+        public static readonly Color CrewDeskTop = Hex("#5A606A");
+        public static readonly Color CrewDesk = Hex("#3B414A");
+        public static readonly Color CrewLaptop = Hex("#A7AEB8");
+        public static readonly Color CrewChair = Hex("#4A505A");
+        public static readonly Color CrewChairDark = Hex("#363B43");
+        public static readonly Color CrewSweat = Hex("#8CC4EA");
+
         public static Color KindColor(CardKind k)
         {
             switch (k)

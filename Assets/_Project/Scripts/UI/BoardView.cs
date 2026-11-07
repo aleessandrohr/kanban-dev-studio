@@ -64,9 +64,12 @@ namespace KanbanFactory.UI
             cards.Clear();
 
             int n = State.Board.Columns.Count;
+            int member = 0;
             for (int i = 0; i < n; i++)
             {
-                var cv = ColumnView.Create(State.Board.Columns[i], rect);
+                var column = State.Board.Columns[i];
+                var cv = ColumnView.Create(column, rect, member);
+                if (column.Kind == ColumnKind.Work) member += Mathf.Max(1, column.Def.wipLimit);
                 float w = 1f / n;
                 cv.Rect.Anchor(i * w, 0, (i + 1) * w, 1, i == 0 ? 0 : Theme.Gap / 2, 0, i == n - 1 ? 0 : Theme.Gap / 2, 0);
                 columns.Add(cv);
@@ -119,6 +122,7 @@ namespace KanbanFactory.UI
             foreach (var col in columns)
             {
                 col.Refresh();
+                col.SyncCrew();
                 col.SetContentCount(col.Column.Count);
                 float width = col.CardWidth;
                 for (int i = 0; i < col.Column.Cards.Count; i++)
@@ -138,7 +142,11 @@ namespace KanbanFactory.UI
                         }
                     }
                     view.SetWidth(width);
-                    if (view.Dragging) continue;
+                    if (view.Dragging)
+                    {
+                        view.SetWorker(-1);
+                        continue;
+                    }
                     bool reparent = view.Rect.parent != col.CardArea;
                     if (reparent) view.Rect.SetParent(col.CardArea, true);
                     view.Rect.SetSiblingIndex(i);
@@ -149,6 +157,7 @@ namespace KanbanFactory.UI
                         Tween.Move(view.Rect, target, 0.24f, Ease.OutBack);
                     view.SlotTarget = target;
                     view.Refresh();
+                    view.SetWorker(col.MemberOf(card));
                 }
             }
         }
@@ -241,7 +250,7 @@ namespace KanbanFactory.UI
 
         void OnDayEnded(DayReport report)
         {
-            foreach (var c in report.Finished)
+            foreach (var col in columns) col.PulseCrew();            foreach (var c in report.Finished)
                 if (cards.TryGetValue(c.Id, out var v)) Tween.Pop(v.Rect, 1.06f, 0.28f);
             foreach (var c in report.Delayed)
                 if (cards.TryGetValue(c.Id, out var v))

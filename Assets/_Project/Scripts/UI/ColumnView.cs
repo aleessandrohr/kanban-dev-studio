@@ -9,7 +9,8 @@ namespace KanbanFactory.UI
     public class ColumnView : MonoBehaviour
     {
         public const float HeaderHeight = 72f;
-        const float CardGap = 10f, CardMargin = 12f;
+        /// <summary>Faixa da equipe, na base das colunas de trabalho.</summary>
+        public const float CrewHeight = 124f;        const float CardGap = 10f, CardMargin = 12f;
 
         public Column Column { get; private set; }
         public RectTransform Rect { get; private set; }
@@ -22,11 +23,16 @@ namespace KanbanFactory.UI
         readonly Image[] frame = new Image[4];
         Image dropTint;
         ScrollRect scroll;
-
-        public static ColumnView Create(Column column, Transform parent)
+        readonly List<WorkerView> workers = new List<WorkerView>();
+        /// <summary>Cartão com cada pessoa (estado só da tela; o modelo não sabe quem trabalha em quê).</summary>
+        string[] slotCard = new string[0];
+        int firstMember;
+        /// <param name="firstMember">Primeiro integrante da equipe desta coluna (as colunas de trabalho dividem a equipe).</param>
+        public static ColumnView Create(Column column, Transform parent, int firstMember = 0)
         {
             var rt = Ui.Rect("Column " + column.Id, parent);
             var v = rt.gameObject.AddComponent<ColumnView>();
+            v.firstMember = firstMember;
             v.Build(column, rt);
             return v;
         }
@@ -35,7 +41,7 @@ namespace KanbanFactory.UI
         {
             Column = column;
             Rect = rt;
-
+            float bottom = column.Kind == ColumnKind.Work ? CrewHeight : 0;
             bg = Ui.Box("Bg", rt, Theme.Panel);
             bg.rectTransform.Fill();
 
@@ -76,7 +82,7 @@ namespace KanbanFactory.UI
 
             // Área de cartões com rolagem: roda do mouse, arrasto no vazio ou barra à direita.
             var viewport = Ui.Box("Viewport", rt, new Color(0, 0, 0, 0), raycast: true).rectTransform;
-            viewport.Anchor(0, 0, 1, 1, 0, 8, 0, HeaderHeight + 8);
+            viewport.Anchor(0, 0, 1, 1, 0, 8 + bottom, 0, HeaderHeight + 8);
             viewport.gameObject.AddComponent<RectMask2D>();
             CardArea = Ui.Rect("Cards", viewport);
             CardArea.anchorMin = new Vector2(0, 1);
@@ -93,7 +99,7 @@ namespace KanbanFactory.UI
             scroll.scrollSensitivity = 40f;
 
             var track = Ui.Box("ScrollTrack", rt, Theme.Floor, raycast: true);
-            track.rectTransform.VBand(false, 2, 8, 8, HeaderHeight + 8);
+            track.rectTransform.VBand(false, 2, 8, 8 + bottom, HeaderHeight + 8);
             var handle = Ui.Box("ScrollHandle", track.transform, Theme.TextMuted, raycast: true);
             handle.rectTransform.Fill();
             var bar = track.gameObject.AddComponent<Scrollbar>();
@@ -115,7 +121,86 @@ namespace KanbanFactory.UI
             frame[2].rectTransform.VBand(true, 0, 3);
             frame[3].rectTransform.VBand(false, 0, 3);
 
+            if (column.Kind == ColumnKind.Work) BuildCrew(rt);
             Refresh();
+        }
+
+        /// <summary>Uma pessoa por vaga de WIP, sentada à mesa na base da coluna.</summary>
+        void BuildCrew(RectTransform rt)
+        {
+            var strip = Ui.Box("Crew", rt, Theme.Floor);
+            strip.rectTransform.HBand(false, 0, CrewHeight);
+            strip.transform.SetSiblingIndex(1);
+            var line = Ui.Box("Line", strip.transform, Theme.Rule);
+            line.rectTransform.HBand(true, 0, 2);
+            int n = Mathf.Max(1, Column.Def.wipLimit);
+            slotCard = new string[n];
+            for (int i = 0; i < n; i++)
+            {
+                var slot = Ui.Rect("Slot" + i, strip.transform);
+                slot.Anchor(i / (float)n, 0, (i + 1) / (float)n, 1);
+                var w = WorkerView.Create(slot, firstMember + i, 4, true);
+                w.Rect.Place(new Vector2(0.5f, 0), new Vector2(0, 2), w.Rect.sizeDelta);
+                workers.Add(w);
+            }
+        }
+
+        /// <summary>
+        /// Cada cartão fica com a mesma pessoa enquanto estiver na coluna; quem chega pega a primeira mesa livre.
+        /// Depois o boneco mostra o estado do cartão: digitando, pronto, travado, livre ou ausente.
+        /// </summary>
+        public void SyncCrew()
+        {
+            if (workers.Count == 0) return;
+            var cards = Column.Cards;
+            for (int i = 0; i < slotCard.Length; i++)
+                if (slotCard[i] != null && FindCard(slotCard[i]) == null) slotCard[i] = null;
+            foreach (var card in cards)
+            {
+                if (System.Array.IndexOf(slotCard, card.Id) >= 0) continue;
+                int free = -1;
+                for (int i = 0; i < slotCard.Length && free < 0; i++)
+                    if (slotCard[i] == null) free = i;
+                if (free >= 0) slotCard[free] = card.Id;
+            }
+            // WIP reduzido (férias): as mesas vazias de trás para a frente ficam sem ninguém.
+            int away = slotCard.Length - Column.WipLimit;
+            var onLeave = new bool[slotCard.Length];
+            for (int i = slotCard.Length - 1; i >= 0 && away > 0; i--)
+                if (slotCard[i] == null) { onLeave[i] = true; away--; }
+            int stage = Column.WorkStage;
+            for (int i = 0; i < workers.Count; i++)
+            {
+                var card = slotCard[i] != null ? FindCard(slotCard[i]) : null;
+                var w = workers[i];
+                if (onLeave[i]) w.Set(Pose.Absent, "FÉRIAS", Theme.TextMuted);
+                else if (Column.Stopped && stage == 0) w.Set(Pose.Absent, "FALTOU", Theme.Error);
+                else if (Column.Stopped) w.Set(Pose.Stuck, "SEM AMBIENTE", Theme.Error);
+                else if (card == null) w.Set(Pose.Idle, "LIVRE", Theme.TextMuted);
+                else if (card.Delayed) w.Set(Pose.Stuck, card.Id + " TRAVOU", Theme.Error);
+                else if (card.Remaining[stage] == 0) w.Set(Pose.Happy, card.Id + " PRONTO", Theme.Ok);
+                else w.Set(Pose.Work, card.Id, Theme.Text);
+            }
+        }
+
+        Card FindCard(string id)
+        {
+            foreach (var c in Column.Cards)
+                if (c.Id == id) return c;
+            return null;
+        }
+
+        /// <summary>Integrante com o cartão, ou -1 (coluna sem equipe ou todas as mesas ocupadas).</summary>
+        public int MemberOf(Card card)
+        {
+            int i = System.Array.IndexOf(slotCard, card.Id);
+            return i < 0 ? -1 : firstMember + i;
+        }
+
+        /// <summary>Fim do dia: a equipe se mexe junto.</summary>
+        public void PulseCrew()
+        {
+            foreach (var w in workers) w.Pulse();
         }
 
         static string Subtitle(Column c)

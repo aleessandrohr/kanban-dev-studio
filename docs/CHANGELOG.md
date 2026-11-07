@@ -1,5 +1,11 @@
 # Changelog — Kanban Factory
 
+## 2026-11-07 — Equipe em pixel art
+
+- `Crew`: 5 pessoas desenhadas em código (16x20 px, contorno grafite), 5 poses com 2 quadros de animação cada.
+- `WorkerView` na base das colunas de trabalho: uma pessoa por vaga de WIP, com nome e estado (código do cartão, PRONTO, TRAVOU, LIVRE, FALTOU, SEM AMBIENTE, FÉRIAS). O cartão mostra o rosto de quem está com ele.
+- Menu com a equipe abaixo da ficha da fase. Fim do dia anima a equipe.
+
 ## 2026-10-30 — Atraso de etapa e bug depois da entrega
 
 - `RiskDef` por dificuldade: atraso no último dia da etapa e bug `BG-nn` no topo do Backlog após a entrega. Fácil 10/10/1, Normal 20/20/2, Difícil 25/25/3, Pesadelo 35/40/4.

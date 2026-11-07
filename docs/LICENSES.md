@@ -6,6 +6,7 @@
 | Work Sans (Regular, Bold) — `.../Fonts/WorkSans-*.ttf` | Terceiro | The Work Sans Project Authors (github.com/weiweihuanghuang/Work-Sans) | SIL OFL 1.1 | `docs/licenses/WorkSans-OFL.txt` | Idem |
 | IBM Plex Mono (Regular, Bold) — `.../Fonts/IBMPlexMono-*.ttf` | Terceiro | IBM Corp. (nome reservado "Plex") | SIL OFL 1.1 | `docs/licenses/IBMPlexMono-OFL.txt` | Idem; não renomear a fonte se for modificada |
 | Sprites (branco, estrela, faixa zebrada, grade) | Autoral | Gerados em código: `Scripts/UI/Sprites.cs` | Da equipe | Código-fonte | Não |
+| Bonecos da equipe (5 pessoas, 5 poses, pixel art 16x20) | Autoral | Gerados em código: `Scripts/UI/Crew.cs` | Da equipe | Código-fonte | Não |
 | Efeitos sonoros (9 sons) | Autoral | Sintetizados em código: `Scripts/Core/AudioService.cs` | Da equipe | Código-fonte | Não |
 | Textos, cartões e eventos da Fase 1 | Autoral | `Scripts/Gameplay/Phase1Content.cs` | Da equipe | Código-fonte | Não |
 

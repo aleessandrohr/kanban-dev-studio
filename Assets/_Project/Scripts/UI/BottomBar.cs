@@ -83,11 +83,11 @@ namespace KanbanFactory.UI
             endDayCaption = Ui.Label("Caption", endDay.Background.transform, "", Theme.MonoBold, 14, Theme.Ink, TextAnchor.MiddleCenter);
             endDayCaption.rectTransform.HBand(false, 12, 18);
 
-            // Aviso de contratempo: fica acima da barra, porque um evento pode ocupar a barra logo depois.
+            // Aviso de contratempo: fica acima da barra e da equipe, porque um evento pode ocupar a barra logo depois.
             toast = Ui.Box("Toast", rt, Theme.Floor).rectTransform;
             toast.anchorMin = toast.anchorMax = new Vector2(1, 1);
             toast.pivot = new Vector2(1, 0);
-            toast.anchoredPosition = new Vector2(-Theme.Gutter, 8);
+            toast.anchoredPosition = new Vector2(-Theme.Gutter, Theme.Gap + ColumnView.CrewHeight + 8);
             toastGroup = toast.gameObject.AddComponent<CanvasGroup>();
             toastGroup.blocksRaycasts = false;
             var toastEdge = Ui.Box("Edge", toast, Theme.Error);

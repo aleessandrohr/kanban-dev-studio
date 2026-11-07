@@ -95,6 +95,7 @@ namespace KanbanFactory.UI
                 Theme.MonoBold, 12, Theme.Steel, TextAnchor.MiddleLeft, wrap: true);
             concepts.rectTransform.HBand(false, 26, 20, 40, 32);
 
+            BuildCrew(root);
             howTo = Panel(root, "COMO JOGAR",
                 "1. Arraste um cartão para a coluna seguinte. Duplo clique também puxa.\n" +
                 "2. Desenvolvimento e Testes têm limite de WIP: cheio, não entra.\n" +
@@ -111,6 +112,22 @@ namespace KanbanFactory.UI
                 "Validação baseada no questionário do GameES (SBIE 2013).");
 
             SelectDifficulty(GameSession.SelectedDifficulty);
+        }
+
+        /// <summary>A equipe do projeto, abaixo da ficha: os mesmos bonecos que trabalham no quadro.</summary>
+        void BuildCrew(RectTransform root)
+        {
+            var cap = Ui.Label("CrewCaption", root, "SUA EQUIPE · 3 NO DESENVOLVIMENTO, 2 NOS TESTES", Theme.MonoBold, 14, Theme.TextMuted);
+            cap.rectTransform.Place(new Vector2(1, 1), new Vector2(-160, -616), new Vector2(560, 20));
+            Pose[] poses = { Pose.Work, Pose.Work, Pose.Idle, Pose.Happy, Pose.Work };
+            string[] roles = { "DESENV.", "DESENV.", "DESENV.", "TESTES", "TESTES" };
+            const float slot = 112;
+            for (int i = 0; i < poses.Length; i++)
+            {
+                var w = WorkerView.Create(root, i, 5, true);
+                w.Rect.Place(new Vector2(1, 1), new Vector2(-160 - (poses.Length - 1 - i) * slot - (slot - w.Rect.sizeDelta.x) / 2, -648), w.Rect.sizeDelta);
+                w.Set(poses[i], roles[i], i < 3 ? Theme.Safety : Theme.Ok);
+            }
         }
 
         PhaseDefinition PhaseInfo() =>

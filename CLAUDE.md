@@ -14,7 +14,7 @@ Documentação da atividade (requisitos, decisões, Scrum, paper): `C:\Users\top
 - `Assets/_Project/Scripts/Gameplay` (asmdef `KanbanFactory.Gameplay`, **sem referência à Unity**): `Board`, `Column`, `Card`,
   `RuleEngine`, `GameState`, `FeedbackLog`, `Rewards` (ritmo, dia organizado, medalhas), `HintAdvisor`, `AutoPlayer`, `Phase1Content`, `NightmareContent` (modo Pesadelo). Toda regra nova nasce com teste.
 - `Scripts/Core`: `PhaseConfig` (ScriptableObject), `GameSession`, `SynthAudioService` (atrás de `IAudioService`), `SessionExporter`.
-- `Scripts/UI`: UGUI montada em código (`GameScreen`, `MenuScreen`, `BoardView`, `CardView`, `Hud`, `BottomBar`, `Overlays`, `Theme`).
+- `Scripts/UI`: UGUI montada em código (`GameScreen`, `MenuScreen`, `BoardView`, `CardView`, `Hud`, `BottomBar`, `Overlays`, `Theme`, `Crew`, `WorkerView`).
   A UI **só** chama métodos públicos do `GameState` e reage aos eventos C# dele; nunca altera o modelo direto.
 - `Scripts/Editor/ProjectSetup.cs`: recria o asset da fase, as cenas `01_Menu`/`02_Game`, Build Settings e Player Settings.
 - Fase nova = novo `PhaseConfig` em `Assets/_Project/Data/` (colunas, WIP, cartões, eventos, dias, orçamento, metas de estrela).
@@ -24,6 +24,7 @@ Documentação da atividade (requisitos, decisões, Scrum, paper): `C:\Users\top
 - Paleta em `Theme.cs` (grafite, papel manilha, amarelo de segurança, verde/vermelho de sinal). Nada de cor solta no código.
 - Fontes OFL em `Assets/_Project/Resources/Fonts` (Big Shoulders, Work Sans, IBM Plex Mono); licenças em `docs/licenses/`.
 - Cantos retos, sombra dura deslocada, faixa zebrada só para limite de WIP. Sem emoji, sem gradiente, sem ícones decorativos.
+- Equipe em pixel art 16x20 desenhada em `UI/Crew.cs` (escala inteira, filtro Point, contorno grafite): uma pessoa por vaga de WIP. O boneco sempre mostra um estado do jogo (trabalhando, livre, pronto, travado, ausente); nada de personagem só enfeite.
 - Todo asset novo entra em `docs/LICENSES.md`.
 
 ## Comandos

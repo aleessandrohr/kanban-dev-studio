@@ -1,0 +1,84 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace KanbanFactory.UI
+{
+    /// <summary>Um integrante da equipe na tela: boneco animado, nome e o que está fazendo.</summary>
+    public class WorkerView : MonoBehaviour
+    {
+        public RectTransform Rect { get; private set; }
+        public int Member { get; private set; }
+
+        Image figure;
+        Text nameLabel, stateLabel;
+        Pose pose = Pose.Idle;
+        int frame = -1;
+        float clock;
+        bool posed;
+
+        /// <param name="scale">Pixels de tela por pixel do desenho.</param>
+        public static WorkerView Create(Transform parent, int member, int scale, bool labels)
+        {
+            var rt = Ui.Rect("Worker " + Crew.Name(member), parent);
+            float h = Crew.H * scale + (labels ? 34 : 0);
+            rt.sizeDelta = new Vector2(Mathf.Max(Crew.W * scale, 96), h);
+            var v = rt.gameObject.AddComponent<WorkerView>();
+            v.Build(rt, member, scale, labels);
+            return v;
+        }
+
+        void Build(RectTransform rt, int member, int scale, bool labels)
+        {
+            Rect = rt;
+            Member = member;
+            // Cada um começa a animação num ponto diferente, para a equipe não piscar em coro.
+            clock = (member * 0.37f) % 1f;
+            var fr = Ui.Rect("Figure", rt);
+            fr.Place(new Vector2(0.5f, 1), Vector2.zero, new Vector2(Crew.W * scale, Crew.H * scale));
+            figure = fr.gameObject.AddComponent<Image>();
+            figure.raycastTarget = false;
+            if (labels)
+            {
+                nameLabel = Ui.Label("Name", rt, Crew.Name(member), Theme.MonoBold, 12, Theme.Text, TextAnchor.MiddleCenter);
+                nameLabel.rectTransform.HBand(false, 16, 16);
+                stateLabel = Ui.Label("State", rt, "", Theme.Mono, 12, Theme.TextMuted, TextAnchor.MiddleCenter);
+                stateLabel.rectTransform.HBand(false, 0, 16);
+            }
+            Apply();
+        }
+
+        /// <summary>Muda a pose; o boneco dá um pulinho quando o estado muda.</summary>
+        public void Set(Pose p, string state, Color stateColor)
+        {
+            if (stateLabel != null)
+            {
+                stateLabel.text = state;
+                stateLabel.color = stateColor;
+            }
+            if (posed && p == pose) return;
+            bool changed = posed;
+            pose = p;
+            posed = true;
+            frame = -1;
+            Apply();
+            if (changed) Tween.Pop(figure.transform, 1.15f, 0.25f);
+        }
+
+        public void Pulse() => Tween.Pop(figure.transform, 1.1f, 0.22f);
+
+        void Update()
+        {
+            clock += Time.unscaledDeltaTime;
+            Apply();
+        }
+
+        void Apply()
+        {
+            int f = Crew.FrameAt(pose, clock);
+            if (f == frame) return;
+            frame = f;
+            figure.sprite = Crew.Get(Member, pose, f);
+            figure.color = pose == Pose.Absent ? new Color(1, 1, 1, 0.7f) : Color.white;
+        }
+    }
+}
