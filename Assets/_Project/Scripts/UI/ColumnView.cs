@@ -10,7 +10,7 @@ namespace KanbanFactory.UI
     {
         public const float HeaderHeight = 72f;
         /// <summary>Faixa da equipe, na base das colunas de trabalho.</summary>
-        public const float CrewHeight = 124f;        const float CardGap = 10f, CardMargin = 12f;
+        public const float CrewHeight = 124f; const float CardGap = 10f, CardMargin = 12f;
 
         public Column Column { get; private set; }
         public RectTransform Rect { get; private set; }

@@ -35,8 +35,8 @@ namespace KanbanFactory.UI
                 var b = (Color32)Theme.Floor;
                 var px = new Color32[n * n];
                 for (int y = 0; y < n; y++)
-                for (int x = 0; x < n; x++)
-                    px[y * n + x] = ((x + y) % n) < n / 2 ? a : b;
+                    for (int x = 0; x < n; x++)
+                        px[y * n + x] = ((x + y) % n) < n / 2 ? a : b;
                 hazard.SetPixels32(px);
                 hazard.Apply();
                 return hazard;
@@ -53,13 +53,13 @@ namespace KanbanFactory.UI
                 grid = new Texture2D(n, n, TextureFormat.RGBA32, false) { name = "grid", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Point };
                 var px = new Color32[n * n];
                 for (int y = 0; y < n; y++)
-                for (int x = 0; x < n; x++)
-                {
-                    byte alpha = 0;
-                    if (x == 0 || y == 0) alpha = 26;
-                    else if (x % 32 == 0 || y % 32 == 0) alpha = 10;
-                    px[y * n + x] = new Color32(255, 255, 255, alpha);
-                }
+                    for (int x = 0; x < n; x++)
+                    {
+                        byte alpha = 0;
+                        if (x == 0 || y == 0) alpha = 26;
+                        else if (x % 32 == 0 || y % 32 == 0) alpha = 10;
+                        px[y * n + x] = new Color32(255, 255, 255, alpha);
+                    }
                 grid.SetPixels32(px);
                 grid.Apply();
                 return grid;
@@ -86,19 +86,19 @@ namespace KanbanFactory.UI
 
             var px = new Color32[n * n];
             for (int y = 0; y < n; y++)
-            for (int x = 0; x < n; x++)
-            {
-                int hits = 0;
-                for (int sy = 0; sy < 4; sy++)
-                for (int sx = 0; sx < 4; sx++)
+                for (int x = 0; x < n; x++)
                 {
-                    var p = new Vector2(x + (sx + 0.5f) / 4f, y + (sy + 0.5f) / 4f);
-                    bool inside = Inside(pts, p);
-                    if (outline && inside && Inside(inner, p)) inside = false;
-                    if (inside) hits++;
+                    int hits = 0;
+                    for (int sy = 0; sy < 4; sy++)
+                        for (int sx = 0; sx < 4; sx++)
+                        {
+                            var p = new Vector2(x + (sx + 0.5f) / 4f, y + (sy + 0.5f) / 4f);
+                            bool inside = Inside(pts, p);
+                            if (outline && inside && Inside(inner, p)) inside = false;
+                            if (inside) hits++;
+                        }
+                    px[y * n + x] = new Color32(255, 255, 255, (byte)(hits * 255 / 16));
                 }
-                px[y * n + x] = new Color32(255, 255, 255, (byte)(hits * 255 / 16));
-            }
             tex.SetPixels32(px);
             tex.Apply();
             return Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f);

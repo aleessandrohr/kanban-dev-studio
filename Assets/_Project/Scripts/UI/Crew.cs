@@ -100,9 +100,9 @@ namespace KanbanFactory.UI
         {
             var c32 = (Color32)c;
             for (int yy = y; yy < y + h; yy++)
-            for (int xx = x; xx < x + w; xx++)
-                if (xx >= 0 && xx < W && yy >= 0 && yy < H)
-                    px[(H - 1 - yy) * W + xx] = c32; // y cresce para baixo no desenho
+                for (int xx = x; xx < x + w; xx++)
+                    if (xx >= 0 && xx < W && yy >= 0 && yy < H)
+                        px[(H - 1 - yy) * W + xx] = c32; // y cresce para baixo no desenho
         }
 
         static Texture2D Render(Member m, Pose pose, int frame)
@@ -218,13 +218,13 @@ namespace KanbanFactory.UI
             var ink = (Color32)Theme.Ink;
             var copy = (Color32[])px.Clone();
             for (int y = 0; y < H; y++)
-            for (int x = 0; x < W; x++)
-            {
-                if (copy[y * W + x].a != 0) continue;
-                bool edge = (x > 0 && copy[y * W + x - 1].a != 0) || (x < W - 1 && copy[y * W + x + 1].a != 0) ||
-                            (y > 0 && copy[(y - 1) * W + x].a != 0) || (y < H - 1 && copy[(y + 1) * W + x].a != 0);
-                if (edge) px[y * W + x] = ink;
-            }
+                for (int x = 0; x < W; x++)
+                {
+                    if (copy[y * W + x].a != 0) continue;
+                    bool edge = (x > 0 && copy[y * W + x - 1].a != 0) || (x < W - 1 && copy[y * W + x + 1].a != 0) ||
+                                (y > 0 && copy[(y - 1) * W + x].a != 0) || (y < H - 1 && copy[(y + 1) * W + x].a != 0);
+                    if (edge) px[y * W + x] = ink;
+                }
         }
     }
 }

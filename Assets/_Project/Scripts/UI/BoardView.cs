@@ -250,7 +250,8 @@ namespace KanbanFactory.UI
 
         void OnDayEnded(DayReport report)
         {
-            foreach (var col in columns) col.PulseCrew();            foreach (var c in report.Finished)
+            foreach (var col in columns) col.PulseCrew();
+            foreach (var c in report.Finished)
                 if (cards.TryGetValue(c.Id, out var v)) Tween.Pop(v.Rect, 1.06f, 0.28f);
             foreach (var c in report.Delayed)
                 if (cards.TryGetValue(c.Id, out var v))
