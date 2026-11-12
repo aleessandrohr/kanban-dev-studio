@@ -7,7 +7,7 @@ Toda regra nova nasce com teste ([coding-standards](coding-standards.md)). Este 
 |---|---|---|---|
 | **Regras (EditMode)** | NUnit no Test Framework da Unity | Cada regra do núcleo `Gameplay`: validação de movimento, pontos, dia, riscos, eventos, recompensas, dificuldade | `Assets/_Project/Tests/EditMode/<Assunto>Tests.cs` |
 | **Golden master** | `GoldenMasterTests` + `Tools/Simulator` | O modo clássico inteiro: 25 partidas com semente fixa reproduzem o JSON gravado | `Tests/EditMode/Golden/`, `Tests/EditMode/Support/` |
-| **Fumaça (PlayMode)** | Test Framework, PlayMode | A cena abre, um cartão pode ser arrastado, a partida chega ao fim, telas novas abrem e fecham | `Assets/_Project/Tests/PlayMode/` (a criar com a primeira tela nova, Fase 5) |
+| **Fumaça (PlayMode)** | Test Framework, PlayMode | A cena abre, um cartão pode ser arrastado, a partida chega ao fim, telas novas abrem e fecham | `Assets/_Project/Tests/PlayMode/` (`MenuSmokeTests` desde a Fase 5) |
 | **Build** | `-autoplay`, `-autoshot`, `-dragtest`, `?autoplay` | O build roda do início ao fim no Windows e no navegador | [build-and-deployment](../operations/build-and-deployment.md) |
 | **Pessoas** | Rodadas de validação (Q1–Q8, MEEGA+, pré/pós) | Se ensina e se diverte | Fase 12, [ADR-0029](../decisions/ADR-0029-idioma-e-validacao.md) |
 
@@ -35,6 +35,7 @@ Lista detalhada por módulo em [domain-model](../architecture/domain-model.md#te
 | O quê | Comando | Tempo |
 |---|---|---|
 | Golden master sem a Unity | `dotnet run --project Tools/Simulator -- check` | segundos |
+| Fumaça PlayMode | mesmo comando com `-testPlatform PlayMode` | minutos (Editor fechado) |
 | Todos os testes EditMode | comando `-runTests -testPlatform EditMode` em [build-and-deployment](../operations/build-and-deployment.md) | minutos (Editor fechado) |
 | Verificação do build | `-autoplay -autoshot <pasta>` ou `?autoplay` no navegador | minutos |
 

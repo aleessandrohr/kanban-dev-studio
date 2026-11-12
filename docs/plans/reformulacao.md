@@ -1,7 +1,7 @@
 # Plano: reformulação do Kanban Factory
 
 ## Situação do plano
-Atualizado em **12/11/2026**. Fases 0, 1 e 2 concluídas e ADRs 0030–0042 aceitos. Fases 3 e 4 concluídas; próxima: Fase 5. O modo clássico continua jogável como Partida rápida ([ADR-0028](../decisions/ADR-0028-modos-tutorial-campanha-e-avulso.md)). Checkpoint da versão anterior: `C:\Users\topri\Documents\Unity\Kanban-checkpoint-2026-11-12` (tag `checkpoint-v1-2026-11-12`).
+Atualizado em **12/11/2026**. Fases 0, 1 e 2 concluídas e ADRs 0030–0042 aceitos. Fases 3, 4 e 5 concluídas; próxima: Fase 6. O modo clássico continua jogável como Partida rápida ([ADR-0028](../decisions/ADR-0028-modos-tutorial-campanha-e-avulso.md)). Checkpoint da versão anterior: `C:\Users\topri\Documents\Unity\Kanban-checkpoint-2026-11-12` (tag `checkpoint-v1-2026-11-12`).
 
 | Fase | Situação |
 |---|---|
@@ -10,7 +10,7 @@ Atualizado em **12/11/2026**. Fases 0, 1 e 2 concluídas e ADRs 0030–0042 acei
 | 2 — Modelagem e avaliação das ideias restantes | Concluída em 12/11/2026 |
 | 3 — Refatoração do modo clássico no padrão novo | Concluída em 12/11/2026 |
 | 4 — Guia de testes | Concluída em 12/11/2026 |
-| 5 — Persistência, histórico e créditos | Pendente |
+| 5 — Persistência, histórico e créditos | Concluída em 12/11/2026 |
 | 6 — Devs como entidades | Pendente |
 | 7 — Ritmo sustentável e daily | Pendente |
 | 8 — Campanha | Pendente |
@@ -86,7 +86,7 @@ Base técnica: hoje todo cartão numa coluna de trabalho avança 1 dia sozinho (
 ## Fases 5 a 12: funcionalidades (uma sprint cada, com ADR, testes e build)
 | Fase | Escopo |
 |---|---|
-| 5 | `IStorage` (localStorage pelo `.jslib` no navegador, arquivo no Windows), histórico e conquistas, tela de créditos |
+| 5 | `IStorage` (localStorage pelo `.jslib` no navegador, arquivo no Windows), histórico e conquistas, tela de créditos. **Concluída em 12/11/2026:** RF-20 a RF-23; EditMode 125/125, PlayMode 1/1; menu refeito em métodos curtos. Pendente da equipe: nomes nos créditos |
 | 6 | `Developer` atribuído a cartão; progresso depende de quem trabalha; realocação; senioridade; `Crew`/`WorkerView` com devs reais |
 | 7 | Stamina e descanso, moral, salário como custo do dia, daily percorrendo o quadro da direita para a esquerda |
 | 8 | Campanha: empresa, mural, contrato, banco, falência, ranking, contratação no escritório, dificuldade da campanha |

@@ -83,7 +83,7 @@ namespace KanbanFactory.UI
             }
         }
 
-        public void Bind(GameResult r, string jsonPath)
+        public void Bind(GameResult r, string jsonPath, IReadOnlyList<AchievementDef> unlocked = null)
         {
             caption.text = "RESULTADO DA FASE · DIFICULDADE " + Difficulties.Name(r.Difficulty).ToUpperInvariant();
             title.text = r.ReasonText.ToUpperInvariant();
@@ -146,6 +146,8 @@ namespace KanbanFactory.UI
                 savedPath.text = "Vai responder ao formulário?\nBaixe o registro e envie junto.";
             else
                 savedPath.text = jsonPath != null ? "Registro da partida salvo em\n" + jsonPath : "Registro da partida não pôde ser salvo.";
+            if (unlocked != null && unlocked.Count > 0)
+                savedPath.text = "<color=#F2B705><b>CONQUISTA NOVA: " + AchievementNames(unlocked) + "</b></color>\n" + savedPath.text;
 
             Show();
             Tween.Count(scoreValue, 0, r.Score, 1.2f, v => Theme.Thousands(v), 0.3f);
@@ -157,6 +159,13 @@ namespace KanbanFactory.UI
                 stars[i].rectTransform.localScale = Vector3.zero;
                 Tween.Scale(stars[i].rectTransform, 1f, 0.4f, Ease.OutBack, 0.5f + i * 0.25f);
             }
+        }
+
+        static string AchievementNames(IReadOnlyList<AchievementDef> unlocked)
+        {
+            var names = new List<string>();
+            foreach (var a in unlocked) names.Add(a.Name.ToUpperInvariant());
+            return string.Join(" · ", names);
         }
 
         void BindMedals(GameResult r)

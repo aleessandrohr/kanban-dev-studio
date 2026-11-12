@@ -1,5 +1,11 @@
 # Changelog — Kanban Factory
 
+## 2026-11-12 — Save, histórico, conquistas e créditos (Fase 5 da reformulação)
+
+- `IStorage` com `WebStorage` (localStorage pelo `.jslib`), `FileStorage` e `MemoryStorage`; registros JSON no navegador guardados (20 mais recentes).
+- Histórico de partidas, evolução por conceito e 11 conquistas (`History`, `Achievements`), salvos pelo `ProgressStore`; a tela final anuncia a conquista nova. A demonstração automática não entra no histórico.
+- Menu com HISTÓRICO e CRÉDITOS em painéis grandes; `MenuScreen` refeito em métodos curtos.
+- Testes: `HistoryTests`, `StorageTests`, `CreditsTests` e o primeiro PlayMode (`MenuSmokeTests`). EditMode 125/125, PlayMode 1/1, golden master 25/25.
 ## 2026-11-12 — Refatoração do modo clássico (Fase 3 da reformulação)
 
 - Golden master: 25 partidas com semente fixa precisam reproduzir o JSON gravado (`GoldenMasterTests`, `Tools/Simulator`).

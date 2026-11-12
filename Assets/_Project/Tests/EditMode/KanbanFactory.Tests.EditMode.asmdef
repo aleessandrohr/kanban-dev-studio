@@ -4,7 +4,8 @@
     "references": [
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
-        "KanbanFactory.Gameplay"
+        "KanbanFactory.Gameplay",
+        "KanbanFactory.Core"
     ],
     "includePlatforms": [
         "Editor"

@@ -10,7 +10,7 @@ namespace KanbanFactory.Core
 {
     /// <summary>
     /// Registro da partida em JSON. No desktop grava em %USERPROFILE%/AppData/LocalLow/&lt;empresa&gt;/&lt;produto&gt;/sessions;
-    /// no navegador (WebGL) guarda o texto para o jogador baixar pelo botão da tela final.
+    /// no navegador (WebGL) guarda no localStorage (<see cref="SessionArchive"/>) e oferece o download pelo botão da tela final.
     /// </summary>
     public static class SessionExporter
     {
@@ -31,7 +31,13 @@ namespace KanbanFactory.Core
             var result = state.Result ?? state.BuildResult();
             LastFileName = "kanban-factory_" + id + ".json";
             LastJson = state.Log.ToJson(result, id, now.ToString("yyyy-MM-ddTHH:mm:ssZ"));
-            if (IsWeb) return null;
+            if (IsWeb)
+            {
+                // No navegador o registro fica no localStorage (os 20 mais recentes) e pode ser baixado.
+                SessionArchive.Add(Storage.Current, id, LastJson);
+                return null;
+            }
+
             try
             {
                 var dir = Path.Combine(Application.persistentDataPath, "sessions");

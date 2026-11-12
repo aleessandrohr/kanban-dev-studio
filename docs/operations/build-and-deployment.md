@@ -45,7 +45,16 @@ Peça a cada participante que envie esse arquivo junto com o formulário (por ex
 - No celular o jogo abre, mas a interface foi pensada para tela grande; a página avisa isso.
 
 ## Comandos de build e teste
-O batchmode só roda com o Editor fechado para este projeto (se estiver aberto, ver [ADR-0013](../decisions/ADR-0013-builds-numa-copia-do-projeto-quando-o-editor-esta.md)).
+O batchmode só roda com o Editor fechado para este projeto. Com o Editor aberto, ou com o Acesso Controlado a Pastas do Windows bloqueando o build ([troubleshooting](troubleshooting.md)), use a cópia fora de `Documentos` ([ADR-0013](../decisions/ADR-0013-builds-numa-copia-do-projeto-quando-o-editor-esta.md)):
+
+```
+robocopy Assets C:\Users\<usuário>\AppData\Local\KanbanBuild\Assets /MIR   (idem Packages, ProjectSettings e docs)
+"...\Unity.exe" -batchmode -projectPath C:\Users\<usuário>\AppData\Local\KanbanBuild -runTests -testPlatform EditMode -testResults <arquivo>
+"...\Unity.exe" -batchmode -quit -projectPath C:\Users\<usuário>\AppData\Local\KanbanBuild -buildTarget WebGL -executeMethod KanbanFactory.EditorTools.ProjectSetup.SetupAndBuildWebGL
+robocopy C:\Users\<usuário>\AppData\Local\KanbanBuild\Builds\WebGL Builds\WebGL /MIR
+```
+
+Arquivo novo criado fora do Editor precisa do `.meta`: copie da cópia (onde a Unity o gerou) ou deixe o Editor importar antes do commit.
 
 ```
 "C:\Program Files\Unity\Hub\Editor\6000.6.5f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults TestResults-EditMode.xml

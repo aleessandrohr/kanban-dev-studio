@@ -32,6 +32,15 @@ Cada pergunta Q1–Q8 virou um requisito observável no jogo. A coluna "Verifica
 | RF-18 | Cartões responsivos: largura acompanha a coluna, linha DEV/TST sempre visível e com a conta certa (inclui dias extras), colunas com rolagem por roda, arrasto no vazio ou barra | `CardView`, `ColumnView`, `BoardView` | `ExtraWork_KeepsCardCountsRight`; captura em janela pequena |
 | RF-19 | Risco por dificuldade: etapa pode não terminar no último dia e entrega pode gerar bug novo obrigatório no topo do Backlog; chances maiores a cada dificuldade e visíveis no menu e no briefing (KF-018) | GameState, Definitions, CardView, BottomBar | RiskTests (15 testes) |
 
+## Requisitos da reformulação
+
+| ID | Requisito | Implementação | Verificação |
+|---|---|---|---|
+| RF-20 | Histórico das partidas (data, dificuldade, estrelas, pontos, entregas) e evolução por conceito nas últimas 10 partidas, no menu ([ADR-0041](../decisions/ADR-0041-historico-e-conquistas.md)) | `History`, `MatchSummary`, `HistoryPanel`, `ProgressStore` | `HistoryTests`, `MenuSmokeTests` |
+| RF-21 | 11 conquistas que duram entre partidas, com o critério visível; a tela final anuncia a conquista nova | `Achievements`, `ResultOverlay` | `HistoryTests` |
+| RF-22 | Progresso salvo no localStorage do navegador e em arquivos no Windows; registros JSON no navegador guardados (20 mais recentes) além do download ([ADR-0040](../decisions/ADR-0040-storage-e-save.md)) | `IStorage`, `WebStorage`, `FileStorage`, `SessionArchive`, `KanbanFactoryWeb.jslib` | `StorageTests`; conferência no build WebGL |
+| RF-23 | Tela de créditos com equipe, ferramentas, fontes, referências e uso de IA ([ADR-0042](../decisions/ADR-0042-creditos.md)) | `CreditsContent`, `CreditsPanel` | `CreditsTests` (todo asset de LICENSES.md aparece) |
+
 ## Requisitos não funcionais
 
 | ID | Requisito |

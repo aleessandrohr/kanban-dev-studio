@@ -25,6 +25,7 @@ namespace KanbanFactory.UI
         BriefingOverlay briefing;
         ResultOverlay result;
         string lastJson;
+        System.Collections.Generic.List<AchievementDef> newAchievements;
 
         void Start()
         {
@@ -230,6 +231,9 @@ namespace KanbanFactory.UI
         void OnEnded(GameResult r)
         {
             lastJson = SessionExporter.Save(state);
+            // A demonstração automática não entra no histórico de quem joga.
+            bool isDemo = GameSession.AutoPlay || GameSession.AutoShotDir != null;
+            newAchievements = isDemo ? null : ProgressStore.RecordMatch(r);
             StartCoroutine(ShowResultSoon(r));
         }
 
@@ -237,7 +241,7 @@ namespace KanbanFactory.UI
         {
             yield return new WaitForSeconds(0.7f);
             audioService.Play(r.Reason == EndReason.AllDelivered ? Sfx.Win : Sfx.Event);
-            result.Bind(r, lastJson);
+            result.Bind(r, lastJson, newAchievements);
         }
 
         // ---- Verificação do build: -autoplay / -autoshot <pasta> ---------------------------
