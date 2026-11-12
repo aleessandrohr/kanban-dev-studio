@@ -19,6 +19,9 @@ namespace KanbanFactory.Core
         /// <summary>O quadro joga o contrato aceito no escritório (ADR-0043); o fim volta para o escritório.</summary>
         public static bool OfficeRun;
 
+        /// <summary>O jogador pediu para pular as dailies (ADR-0036); vale até fechar o jogo.</summary>
+        public static bool SkipDaily;
+
         /// <summary>-autoplay: o jogador automático joga a fase (verificação do build).</summary>
         public static bool AutoPlay => HasArg("-autoplay");
 

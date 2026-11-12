@@ -7,7 +7,8 @@ namespace KanbanFactory.Gameplay
     [Serializable]
     public class CompanyData
     {
-        public const int CurrentVersion = 1;
+        /// <summary>2: verba do projeto vem do caixa (Fase 7). Save da versão 1 vira empresa nova.</summary>
+        public const int CurrentVersion = 2;
 
         public int version = CurrentVersion;
         public string name = "KANBAN FACTORY";
@@ -16,6 +17,8 @@ namespace KanbanFactory.Gameplay
         public int failed;
         public bool hasActive;
         public ProjectOffer active = new ProjectOffer();
+        /// <summary>Caixa com que o quadro do contrato começa (caixa + sinal).</summary>
+        public int projectBudget;
         public bool hasLast;
         public ContractSettlement last = new ContractSettlement();
 
@@ -24,11 +27,12 @@ namespace KanbanFactory.Gameplay
 
     /// <summary>
     /// A empresa no escritório (ADR-0043): caixa, contrato em andamento e o acerto do último.
-    /// Banco, salários, ranking e contratação entram nas Fases 7 e 8.
+    /// O quadro do contrato usa o caixa como verba: os salários saem da empresa (ADR-0035).
+    /// Banco, falência, ranking e contratação entram na Fase 8.
     /// </summary>
     public class Company
     {
-        public const int StartCash = 5000;
+        public const int StartCash = 10000;
 
         public CompanyData Data { get; }
 
@@ -57,19 +61,20 @@ namespace KanbanFactory.Gameplay
             Data.active = offer;
             Data.hasActive = true;
             Data.cash += offer.Deposit;
+            Data.projectBudget = Data.cash;
             return true;
         }
 
-        /// <summary>O quadro do contrato em andamento.</summary>
-        public PhaseDefinition CreateProject() => HasActive ? OfficeContent.ProjectFor(Data.active) : null;
+        /// <summary>O quadro do contrato em andamento, com o caixa da empresa como verba.</summary>
+        public PhaseDefinition CreateProject() => HasActive ? OfficeContent.ProjectFor(Data.active, Data.projectBudget) : null;
 
-        /// <summary>Fecha o contrato com o resultado do quadro e lança o acerto no caixa.</summary>
+        /// <summary>Fecha o contrato: o caixa vira o que sobrou da verba do quadro mais o acerto do cliente.</summary>
         public ContractSettlement Settle(GameResult result)
         {
             if (!HasActive || result == null) return null;
 
-            var s = Contract.Settle(Data.active, result);
-            Data.cash += s.Payment;
+            var s = Contract.Settle(Data.active, result, Data.projectBudget);
+            Data.cash = result.BudgetLeft + s.Payment;
             if (s.completed) Data.completed++;
             else Data.failed++;
             Data.hasActive = false;

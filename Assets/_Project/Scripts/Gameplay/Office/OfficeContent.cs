@@ -17,16 +17,20 @@ namespace KanbanFactory.Gameplay
         /// <summary>As 3 propostas abertas depois de <paramref name="contracts"/> contratos fechados.</summary>
         public static List<ProjectOffer> OffersFor(int contracts) => new List<ProjectOffer>
         {
-            Offer(contracts, OfferFit.Segura, SafeClients, Difficulty.Facil, 8000),
-            Offer(contracts, OfferFit.NoTamanho, FitClients, Difficulty.Normal, 12000),
-            Offer(contracts, OfferFit.Ambiciosa, BoldClients, Difficulty.Dificil, 18000)
+            Offer(contracts, OfferFit.Segura, SafeClients, Difficulty.Facil, 10000),
+            Offer(contracts, OfferFit.NoTamanho, FitClients, Difficulty.Normal, 15000),
+            Offer(contracts, OfferFit.Ambiciosa, BoldClients, Difficulty.Dificil, 22000)
         };
 
-        /// <summary>O quadro do projeto aceito: fase com equipe na dificuldade da proposta.</summary>
-        public static PhaseDefinition ProjectFor(ProjectOffer offer)
+        /// <summary>
+        /// O quadro do projeto aceito: fase com equipe na dificuldade da proposta. Com <paramref name="budget"/>,
+        /// a verba do quadro é o caixa da empresa: salários e multas saem dele (ADR-0035).
+        /// </summary>
+        public static PhaseDefinition ProjectFor(ProjectOffer offer, int budget = 0)
         {
             var def = Difficulties.Apply(TeamContent.Create(), offer.difficulty);
             def.id = PhaseId;
+            if (budget > 0) def.startBudget = budget;
             // O nome do cliente vai no briefing: no topo do quadro só cabe o nome curto do projeto.
             def.briefing = "Contrato com " + Titled(offer.client) + ". " + def.briefing;
             return def;

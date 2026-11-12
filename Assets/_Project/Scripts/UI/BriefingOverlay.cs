@@ -54,7 +54,9 @@ namespace KanbanFactory.UI
                 ("FLUXO", "Arraste cada cartão uma coluna por vez, da esquerda para a direita."),
                 ("WIP", WipText(def)),
                 ("PRONTO", "Só avança o cartão que terminou o trabalho da coluna (blocos verdes)."),
-                ("DIA", "Encerrar o dia faz a equipe trabalhar e custa " + Theme.Money(def.dailyCost) + "."),
+                ("DIA", def.HasTeam
+                    ? "Cada dia começa pela daily. Encerrar o dia paga os salários (" + Theme.Money(new TeamState(def.team).DailyCost()) + ") e cansa quem trabalhou."
+                    : "Encerrar o dia faz a equipe trabalhar e custa " + Theme.Money(def.dailyCost) + "."),
                 ("EVENTO", def.difficulty == Difficulty.Pesadelo
                     ? "Contratempos surgem sozinhos. Há decisões obrigatórias, e cartão crítico passa na frente de tudo."
                     : "Imprevistos pedem uma decisão. Cada escolha tem consequência e explicação."),

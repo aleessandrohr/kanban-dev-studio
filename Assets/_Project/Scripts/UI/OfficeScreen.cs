@@ -17,6 +17,7 @@ namespace KanbanFactory.UI
         const int WorkerScale = 6;
 
         Company company;
+        int payroll;
         Text cashLabel, contractsLabel, lastLabel, message;
         RectTransform doorAction, noProject, muralNotes;
         Button muralButton;
@@ -111,7 +112,7 @@ namespace KanbanFactory.UI
             var tape = Ui.Hazard("Tape", plaque);
             tape.rectTransform.VBand(true, 0, 16);
             Ui.SetHazardTiling(tape, 16, 48);
-            Ui.Label("Body", plaque, "EM OBRA: banco · contratação · ranking · sala da daily", Theme.MonoBold, 15, Theme.TextMuted)
+            Ui.Label("Body", plaque, "EM OBRA: banco · contratação · ranking", Theme.MonoBold, 15, Theme.TextMuted)
                 .rectTransform.Fill().offsetMin = new Vector2(32, 0);
         }
 
@@ -133,6 +134,7 @@ namespace KanbanFactory.UI
         void BuildTeam(RectTransform root)
         {
             var team = TeamContent.CreateTeam();
+            payroll = new TeamState(team).DailyCost();
             // Desenvolvimento preso à esquerda e Testes à direita: cabe de 4:3 a 16:9.
             BuildZone(root, "DESENVOLVIMENTO", 0, Margin, 760);
             BuildZone(root, "TESTES", 1, -Margin, 520);
@@ -178,7 +180,7 @@ namespace KanbanFactory.UI
         {
             cashLabel.text = Theme.Money(company.Cash);
             cashLabel.color = company.Cash < 0 ? Theme.Error : Theme.Text;
-            contractsLabel.text = company.Data.completed + " ENTREGUE(S)\n" + company.Data.failed + " COM MULTA";
+            contractsLabel.text = company.Data.completed + " ENTREGUE(S)\n" + company.Data.failed + " COM MULTA\nFOLHA " + Theme.Money(payroll) + "/DIA";
             doorAction.gameObject.SetActive(company.HasActive);
             noProject.gameObject.SetActive(!company.HasActive);
             RefreshNotes();
@@ -218,9 +220,9 @@ namespace KanbanFactory.UI
 
             lastLabel.text = s.client + "\n" +
                              (s.completed ? "Entregue: " : "Não concluído: ") + s.delivered + " de " + s.total + " cartões\n" +
-                             "Recebido pelos cartões " + Theme.Money(s.earned) + "\n" +
-                             (s.fine > 0 ? "Multa " + Theme.Money(-s.fine) + "\n" : "") +
-                             "Resultado do contrato " + Theme.Money(s.Net);
+                             "Receita " + Theme.Money(s.earned) + (s.fine > 0 ? " · multa " + Theme.Money(-s.fine) : "") + "\n" +
+                             "Custo do projeto " + Theme.Money(-s.cost) + "\n" +
+                             "<b>Lucro " + Theme.Money(s.Profit) + "</b>";
         }
 
         void RefreshTeam()

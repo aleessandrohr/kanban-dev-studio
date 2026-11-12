@@ -141,6 +141,7 @@ namespace KanbanFactory.Gameplay
             Budget += s.moveErrorBudget;
             Streak = 0;
             errorsToday++;
+            ChangeMorale(MoraleDeltas.MoveError);
             Log.Add(new LogEntry
             {
                 Day = Day, Kind = LogKind.Error, HasConcept = true, Concept = outcome.Check.Concept, Outcome = OutcomeKind.Wrong,
@@ -177,7 +178,12 @@ namespace KanbanFactory.Gameplay
                 Concept = outcome.Check.Concept, Outcome = OutcomeKind.Correct,
                 CardId = card.Id, Title = outcome.Check.Title, Message = outcome.Check.Explanation, ScoreDelta = delta
             });
-            if (outcome.Delivered) outcome.NewBug = RollNewBug(card);
+            if (outcome.Delivered)
+            {
+                ScoreDeliveryMorale(card, outcome);
+                outcome.NewBug = RollNewBug(card);
+                if (outcome.NewBug != null) ChangeMorale(MoraleDeltas.NewBug);
+            }
 
             // Avisos
             MoveResolved?.Invoke(outcome);

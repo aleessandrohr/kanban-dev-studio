@@ -9,8 +9,8 @@ namespace KanbanFactory.Tests
     {
         static ProjectOffer OfferOf(int value) => new ProjectOffer { id = "x", client = "C", projectName = "P", value = value };
 
-        static GameResult ResultOf(int delivered, int total, EndReason reason) =>
-            new GameResult { Delivered = delivered, TotalCards = total, Reason = reason };
+        static GameResult ResultOf(int delivered, int total, EndReason reason, int budgetLeft = 0) =>
+            new GameResult { Delivered = delivered, TotalCards = total, Reason = reason, BudgetLeft = budgetLeft };
 
         [Test]
         public void Offers_AreSafeFitAndBold_WithGrowingValue()
@@ -84,7 +84,7 @@ namespace KanbanFactory.Tests
             Assert.AreEqual(Company.StartCash + offer.Deposit, c.Cash);
             Assert.IsTrue(c.HasActive);
             Assert.AreEqual(offer.client, c.Active.client);
-            Assert.IsNotNull(c.CreateProject());
+            Assert.AreEqual(c.Cash, c.CreateProject().startBudget, "O quadro usa o caixa da empresa como verba.");
         }
 
         [Test]
@@ -106,10 +106,13 @@ namespace KanbanFactory.Tests
             var offer = c.Offers[1];
             c.Accept(offer.id);
 
-            var s = c.Settle(ResultOf(12, 12, EndReason.AllDelivered));
+            int budget = c.Cash;
+            var s = c.Settle(ResultOf(12, 12, EndReason.AllDelivered, budgetLeft: budget - 8000));
 
             Assert.IsTrue(s.completed);
-            Assert.AreEqual(Company.StartCash + offer.value, c.Cash);
+            Assert.AreEqual(8000, s.cost, "Gasto = verba inicial − o que sobrou.");
+            Assert.AreEqual(offer.value - 8000, s.Profit);
+            Assert.AreEqual(Company.StartCash + offer.value - 8000, c.Cash);
             Assert.IsFalse(c.HasActive);
             Assert.AreEqual(1, c.Data.completed);
             Assert.AreSame(s, c.Last);
@@ -123,6 +126,17 @@ namespace KanbanFactory.Tests
 
             Assert.IsNull(c.Settle(ResultOf(1, 1, EndReason.AllDelivered)));
             Assert.AreEqual(Company.StartCash, c.Cash);
+        }
+
+        [Test]
+        public void Forecast_ReportsCostAndProfit()
+        {
+            var fit = OfficeContent.OffersFor(0)[1];
+
+            var f = Forecast.Of(fit, Company.StartCash + fit.Deposit, 1);
+
+            Assert.Greater(f.AverageCost, 0);
+            Assert.Less(f.AverageProfit, fit.value, "O lucro desconta os salários.");
         }
 
         [Test]
@@ -144,8 +158,8 @@ namespace KanbanFactory.Tests
         {
             var safe = OfficeContent.OffersFor(0)[0];
 
-            var a = Forecast.Of(safe, 2);
-            var b = Forecast.Of(safe, 2);
+            var a = Forecast.Of(safe, 0, 2);
+            var b = Forecast.Of(safe, 0, 2);
 
             Assert.AreEqual(a.AverageDays, b.AverageDays);
             Assert.AreEqual(2, a.OnTime, "A proposta segura cabe no prazo da equipe.");

@@ -83,11 +83,40 @@ namespace KanbanFactory.Gameplay
         public DeveloperDef[] members;
         public SeniorityDef[] levels = DefaultLevels();
 
+        // Ritmo sustentável (ADR-0033): stamina de 0 a 100 por pessoa.
+        public int staminaWorkCost = 5;
+        public int staminaOvertimeCost = 20;
+        public int staminaFreeGain = 15;
+        public int staminaRestGain = 25;
+        /// <summary>Rendimento abaixo de 50 de stamina (cansado), em %.</summary>
+        public int tiredPercent = 80;
+        /// <summary>Rendimento abaixo de 25 de stamina (exausto), em %.</summary>
+        public int exhaustedPercent = 60;
+        public double exhaustedBugModifier = 1.5;
+        public int overtimePercent = 150;
+        /// <summary>Hora extra paga o dia da pessoa com este acréscimo, em %.</summary>
+        public int overtimeSalaryPercent = 150;
+
+        // Moral da equipe (ADR-0034).
+        public int moraleStart = 60;
+        public int highMoralePercent = 110;
+        public int lowMoralePercent = 90;
+        public double lowMoraleBugModifier = 1.2;
+        /// <summary>Chance, com moral abaixo de 20, de alguém faltar no dia seguinte.</summary>
+        public double absenceChance = 0.25;
+
+        // Custo do dia (ADR-0035): salários + custo fixo do escritório.
+        public int officeCostPerDay;
+
+        /// <summary>
+        /// Salários por dia em R$. A equipe inicial (2 JR, 2 PL, 1 SR) soma R$ 500, o mesmo custo do dia do
+        /// modo clássico: o orçamento das dificuldades continua valendo (ADR-0035, valores balanceados na Fase 7).
+        /// </summary>
         public static SeniorityDef[] DefaultLevels() => new[]
         {
-            new SeniorityDef(Seniority.Junior, 7, 2, 1.5, 200),
-            new SeniorityDef(Seniority.Pleno, 10, 3, 1.0, 300),
-            new SeniorityDef(Seniority.Senior, 13, 3, 0.6, 450)
+            new SeniorityDef(Seniority.Junior, 7, 2, 1.5, 80),
+            new SeniorityDef(Seniority.Pleno, 10, 3, 1.0, 100),
+            new SeniorityDef(Seniority.Senior, 13, 3, 0.6, 140)
         };
 
         public SeniorityDef Level(Seniority s)

@@ -35,8 +35,8 @@ O cartão mostra o rosto de quem está com ele.
 | Atributo | Sinal | Onde |
 |---|---|---|
 | Senioridade (júnior, pleno, sênior) | Sigla JR, PL ou SR ao lado do nome (Fase 6); marcas no crachá ficam para a arte da Fase 11 | Boneco e ficha |
-| Stamina | Barra curta sob o boneco; pose "cansado" (ombros caídos) abaixo do limite | Quadro e escritório |
-| Moral | Ícone de rosto em 3 níveis na ficha (sem emoji: desenhado em pixel) | Ficha e daily |
+| Stamina | Barra curta sob o boneco, verde/laranja/vermelha (Fase 7); pose "cansado" (ombros caídos) fica para a Fase 11 | Quadro e daily |
+| Moral | Número colorido no topo do quadro e na daily (Fase 7); ícone de rosto em pixel fica para a Fase 11 | Quadro e daily |
 | Usando IA | Brilho de tela no notebook, cor de aço | Boneco |
 
 Pose nova só entra se representar um estado que muda decisão do jogador.

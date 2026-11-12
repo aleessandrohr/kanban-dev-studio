@@ -1,6 +1,6 @@
 # ADR-0036: Daily no início de cada dia
 
-- **Status:** Aceito
+- **Status:** Aceito; implementado na Fase 7 (12/11/2026)
 - **Data:** 2026-11-12
 - **Origem:** usuário (ideia 2: desenvolver melhor a daily para discutir as tarefas)
 - **Relacionado a:** [ADR-0030](ADR-0030-dev-como-entidade.md), [ADR-0038](ADR-0038-caixa-de-dialogo.md), Fase 7
@@ -11,6 +11,7 @@
 - Cada pessoa aparece com cartão, stamina e um alerta quando cabe ("cansado", "parado há 2 dias", "fora da especialidade").
 - Na daily o jogador **atribui, realoca, dá descanso ou hora extra**. Depois vai para o quadro.
 - Botão "pular daily" para quem já sabe o que fazer (as atribuições do dia anterior continuam).
+- **Implementação (Fase 7):** em vez de um estado novo na máquina da partida, a daily é uma consulta pura (`GameState.BuildDaily` → `DailyBrief`) mais as escolhas do dia (`SetOvertime`, `SetRest`), mostrada pela UI (`DailyOverlay`) no começo de cada dia. Assim eventos, jogador automático e golden master não mudam de fluxo. Atribuir e realocar continuam no quadro. Se um evento abre no começo do dia, a daily aparece depois da decisão.
 
 ## Conceito de Kanban
 Ciclo de feedback diário focado no fluxo, não nas pessoas: começar pelo trabalho mais perto de ser entregue.

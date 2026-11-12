@@ -44,6 +44,7 @@ namespace KanbanFactory.Gameplay
         void CreateTeam()
         {
             Team = Def.HasTeam ? new TeamState(Def.team) : null;
+            workedToday.Clear();
         }
 
         /// <summary>Quando o cartão anda: quem estava nele fica livre; na coluna de trabalho nova, entra alguém livre da área.</summary>
@@ -76,7 +77,7 @@ namespace KanbanFactory.Gameplay
             }
 
             foreach (var d in Team.Members)
-                if (!d.IsFree) d.SwitchedContext = false;
+                if (!d.IsFree && d.WorksToday) d.SwitchedContext = false;
         }
 
         void WorkCardWithTeam(Card card, Column col, DayReport report)
@@ -84,12 +85,13 @@ namespace KanbanFactory.Gameplay
             int stage = col.WorkStage;
             if (card.Remaining[stage] <= 0) return;
 
-            var devs = Team.On(card);
+            var devs = Team.WorkingOn(card);
             if (devs.Count == 0)
             {
                 report.Unstaffed.Add(card);
                 return;
             }
+            workedToday.AddRange(devs);
 
             int points = GetTeamOutput(devs, card);
             int perDay = Team.Def.pointsPerDay;

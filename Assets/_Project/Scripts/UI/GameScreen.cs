@@ -23,7 +23,9 @@ namespace KanbanFactory.UI
         BoardView board;
         BottomBar bottom;
         BriefingOverlay briefing;
+        DailyOverlay daily;
         ResultOverlay result;
+        bool dailyPending;
         string lastJson;
         System.Collections.Generic.List<AchievementDef> newAchievements;
 
@@ -86,6 +88,8 @@ namespace KanbanFactory.UI
             bottom = BottomBar.Create(root, OnEndDay, OnOption);
 
             briefing = BriefingOverlay.Create(root, OnBegin);
+            daily = DailyOverlay.Create(root, CloseDaily, SkipDailies);
+            daily.Hide();
             if (IsOfficeRun)
             {
                 result = ResultOverlay.Create(root, GoToOffice, GoToMainMenu);
@@ -123,7 +127,7 @@ namespace KanbanFactory.UI
         void RefreshChrome()
         {
             hud.Refresh();
-            bottom.SetDayInfo(Mathf.Min(state.Day, state.Def.totalDays), state.Def.dailyCost, state.CanAct);
+            bottom.SetDayInfo(Mathf.Min(state.Day, state.Def.totalDays), state.DailyCost, state.CanAct);
         }
 
         // ---- Intenções do jogador ------------------------------------------------------------
@@ -132,9 +136,49 @@ namespace KanbanFactory.UI
         {
             briefing.Hide();
             state.Begin();
+            RequestDaily();
         }
 
-        void OnEndDay() => state.EndDay();
+        void OnEndDay()
+        {
+            state.EndDay();
+            RequestDaily();
+        }
+
+        // ---- Daily (ADR-0036) ------------------------------------------------------------------
+
+        /// <summary>Com equipe, cada dia começa pela daily; se um evento abriu antes, ela espera a decisão.</summary>
+        void RequestDaily()
+        {
+            bool isDemo = GameSession.AutoPlay || GameSession.AutoShotDir != null;
+            if (!state.HasTeam || GameSession.SkipDaily || isDemo) return;
+
+            dailyPending = true;
+            ShowPendingDaily();
+        }
+
+        void ShowPendingDaily()
+        {
+            if (!dailyPending || state.Phase != GamePhase.Playing) return;
+
+            dailyPending = false;
+            daily.Bind(state);
+            daily.Show();
+        }
+
+        void CloseDaily()
+        {
+            daily.Hide();
+            RefreshChrome();
+        }
+
+        void SkipDailies()
+        {
+            GameSession.SkipDaily = true;
+            CloseDaily();
+            bottom.ShowFeedback("DAILY", Theme.Rule, "DAILIES PULADAS",
+                "Os próximos dias começam direto no quadro, sem hora extra nem descanso. Recarregue o jogo para ver a daily de novo.");
+        }
 
         void OnOption(int index) => state.ChooseOption(index);
 
@@ -217,6 +261,7 @@ namespace KanbanFactory.UI
             bottom.ShowFeedback(Theme.OutcomeLabel(o.outcome), Theme.OutcomeColor(o.outcome),
                 Concepts.Name(r.Event.Def.concept).ToUpperInvariant() + " · " + o.label.ToUpperInvariant() + "   " + delta,
                 o.explanation, shake: o.outcome == OutcomeKind.Wrong);
+            ShowPendingDaily();
         }
 
         void OnDayEnded(DayReport report)
@@ -281,7 +326,7 @@ namespace KanbanFactory.UI
             var s = CompanyStore.Current.Settle(r);
             CompanyStore.Save();
             string body = (s.completed ? "Entregue: o cliente pagou o restante, " : "Não concluído: recebeu pelos cartões entregues e pagou multa de " + Theme.Money(s.fine) + ". Acerto no caixa: ") +
-                          Theme.Money(s.Payment) + ". Resultado do contrato: " + Theme.Money(s.Net) + ".";
+                          Theme.Money(s.Payment) + ". Receita " + Theme.Money(s.Net) + " − custo do projeto " + Theme.Money(s.cost) + " = lucro " + Theme.Money(s.Profit) + ".";
             bottom.ShowFeedback("CONTRATO", s.completed ? Theme.Ok : Theme.Error, "ACERTO · " + s.client, body);
         }
 

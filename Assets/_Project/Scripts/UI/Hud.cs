@@ -14,7 +14,7 @@ namespace KanbanFactory.UI
 
         GameState state;
         Text day, budget, score, project, streak;
-        Text delivered, cycle, throughput;
+        Text delivered, cycle, throughput, help;
         Text[] wip;
         Column[] wipColumns;
         Ui.UiButton hint;
@@ -68,7 +68,7 @@ namespace KanbanFactory.UI
             wip[1] = Metric(strip, ref mx, 0.14f);
             cycle = Metric(strip, ref mx, 0.24f);
             throughput = Metric(strip, ref mx, 0.14f);
-            var help = Ui.Label("Help", strip, "ARRASTE · DUPLO CLIQUE PUXA",
+            help = Ui.Label("Help", strip, "ARRASTE · DUPLO CLIQUE PUXA",
                 Theme.Mono, 13, Theme.TextMuted, TextAnchor.MiddleRight);
             help.rectTransform.Anchor(0, 0, 1, 1);
             var under = Ui.Box("Under", strip, Theme.Rule);
@@ -140,6 +140,7 @@ namespace KanbanFactory.UI
             string cycleColor = state.Delivered == 0 ? "#E9E6DF" : avg <= d.targetCycleTime ? "#5FA777" : "#D98E2B";
             cycle.text = M("CICLO MÉDIO", cycleValue, cycleColor) + "   meta " + d.targetCycleTime + " d";
             throughput.text = M("VAZÃO", Theme.Number(state.Throughput) + " /dia");
+            if (state.HasTeam) help.text = TeamText();
             hint.Label.text = "DICA · " + state.HintsUsed;
 
             int tier = state.StreakTier;
@@ -147,6 +148,14 @@ namespace KanbanFactory.UI
             streak.color = tier > 0 ? Theme.Safety : Theme.TextMuted;
             if (tier > shownTier) Tween.Pop(streak.transform, 1.3f, 0.3f);
             shownTier = tier;
+        }
+
+        /// <summary>Com equipe, a ponta da faixa mostra moral (ADR-0034) e o custo do próximo dia (ADR-0035).</summary>
+        string TeamText()
+        {
+            int morale = state.Team.Morale;
+            string color = morale < TeamState.LowMoraleBelow ? "#E0533D" : morale > TeamState.HighMoraleAbove ? "#5FA777" : "#E9E6DF";
+            return M("MORAL", morale.ToString(), color) + "    " + M("CUSTO/DIA", Theme.Money(state.DailyCost));
         }
 
         public void PulseDay() => Tween.Pop(day.transform, 1.15f, 0.3f);

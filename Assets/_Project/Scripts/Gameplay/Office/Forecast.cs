@@ -9,6 +9,10 @@ namespace KanbanFactory.Gameplay
         public int TotalDays;
         /// <summary>Fração média dos cartões entregues (0 a 1).</summary>
         public double DeliveredRate;
+        /// <summary>Gasto médio do projeto (salários e imprevistos).</summary>
+        public int AverageCost;
+        /// <summary>Lucro médio: receita do contrato menos o gasto.</summary>
+        public int AverageProfit;
 
         public double SuccessRate => Runs == 0 ? 0 : (double)OnTime / Runs;
     }
@@ -22,23 +26,31 @@ namespace KanbanFactory.Gameplay
         public const int DefaultRuns = 5;
         const int SeedBase = 7100;
 
-        public static OfferForecast Of(ProjectOffer offer, int runs = DefaultRuns)
+        /// <param name="budget">Verba do quadro (caixa da empresa com o sinal); 0 usa a da dificuldade.</param>
+        public static OfferForecast Of(ProjectOffer offer, int budget = 0, int runs = DefaultRuns)
         {
             var f = new OfferForecast { Runs = runs };
-            int days = 0;
+            if (runs <= 0) return f;
+
+            long days = 0, cost = 0, profit = 0;
             double delivered = 0;
             for (int i = 0; i < runs; i++)
             {
-                var def = OfficeContent.ProjectFor(offer);
+                var def = OfficeContent.ProjectFor(offer, budget);
                 def.seed = SeedBase + i;
                 f.TotalDays = def.totalDays;
                 var r = AutoPlayer.PlayToEnd(new GameState(def));
+                var s = Contract.Settle(offer, r, def.startBudget);
                 days += r.DaysUsed;
+                cost += s.cost;
+                profit += s.Profit;
                 delivered += r.TotalCards == 0 ? 0 : (double)r.Delivered / r.TotalCards;
                 if (r.Reason == EndReason.AllDelivered) f.OnTime++;
             }
-            f.AverageDays = runs == 0 ? 0 : (double)days / runs;
-            f.DeliveredRate = runs == 0 ? 0 : delivered / runs;
+            f.AverageDays = (double)days / runs;
+            f.DeliveredRate = delivered / runs;
+            f.AverageCost = (int)(cost / runs);
+            f.AverageProfit = (int)(profit / runs);
             return f;
         }
     }

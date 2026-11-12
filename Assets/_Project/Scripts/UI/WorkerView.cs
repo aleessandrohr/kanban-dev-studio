@@ -17,7 +17,7 @@ namespace KanbanFactory.UI
         /// <summary>Clique no boneco; só chega quando <see cref="SetClickable"/> está ligado.</summary>
         public event Action Clicked;
 
-        Image figure, hitArea, selection;
+        Image figure, hitArea, selection, staminaBar;
         Text nameLabel, stateLabel;
         Pose pose = Pose.Idle;
         int frame = -1;
@@ -87,6 +87,21 @@ namespace KanbanFactory.UI
         }
 
         public void SetClickable(bool on) => hitArea.raycastTarget = on;
+
+        /// <summary>Barra curta de stamina sob o boneco (ADR-0033); só aparece no modo com equipe.</summary>
+        public void SetStamina(int stamina)
+        {
+            if (staminaBar == null)
+            {
+                var bg = Ui.Box("Stamina", Rect, Theme.Rule).rectTransform;
+                bg.HBand(false, nameLabel != null ? 32 : 0, 3, Rect.sizeDelta.x * 0.2f, Rect.sizeDelta.x * 0.2f);
+                staminaBar = Ui.Box("Fill", bg, Theme.Ok);
+                staminaBar.rectTransform.Fill();
+            }
+            float f = Mathf.Clamp01(stamina / 100f);
+            staminaBar.rectTransform.anchorMax = new Vector2(f, 1);
+            staminaBar.color = DailyOverlay.StaminaColor(stamina);
+        }
 
         public void SetSelected(bool on)
         {

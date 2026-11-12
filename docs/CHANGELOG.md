@@ -1,5 +1,13 @@
 # Changelog — Kanban Factory
 
+## 2026-11-12 — Ritmo sustentável e daily (Fase 7 da reformulação)
+
+- Stamina por pessoa, hora extra e descanso; moral da equipe ligada à qualidade do fluxo; salários como custo do dia (R$ 80/100/140 por nível, R$ 500 a equipe inicial).
+- Daily no começo de cada dia com equipe: o quadro da direita para a esquerda, alertas por pessoa e as escolhas do dia; botão de pular.
+- Topo do quadro com MORAL e CUSTO/DIA; barra de stamina sob cada boneco; estados CANSADO, EXAUSTO, DESCANSO, FALTOU e HORA EXTRA.
+- Escritório: a verba do quadro é o caixa da empresa (R$ 10.000 + sinal); acerto e último contrato mostram receita, custo e lucro; mural mostra custo e lucro previstos. Save da empresa passa para a versão 2.
+- `GameState.Wellbeing`, `MoraleDeltas`, `DailyBrief`, `DailyOverlay`. Testes: `WellbeingTests` e `DailySmokeTests`. Modo clássico idêntico (25/25); 6 das 8 partidas de referência com equipe mudaram com a stamina e foram regravadas de propósito.
+
 ## 2026-11-12 — Escritório como hub da campanha (Fase 6.5 da reformulação)
 
 - Cena `03_Office` (menu → ESCRITÓRIO, ou `?escritorio`): parede com mural de propostas, quadro do último contrato, placa do que vem e porta da sala do projeto; chão com as 5 pessoas nas mesas de Desenvolvimento e Testes; caixa da empresa no topo.

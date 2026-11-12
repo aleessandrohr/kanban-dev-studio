@@ -56,7 +56,7 @@ namespace KanbanFactory.UI
             Ui.Box("Rule", panel, Theme.Safety).rectTransform.HBand(true, 0, 4);
             Ui.Label("Heading", panel, "MURAL DE PROPOSTAS", Theme.Display, 40, Theme.Text).rectTransform.HBand(true, 22, 46, 52, 240);
             var sub = Ui.Label("Sub", panel,
-                "Aceitar paga 30% de sinal. No fim, você recebe pelos cartões entregues; se não concluir, devolve o que passou do entregue e paga multa de 30%.",
+                "Aceitar paga 30% de sinal. Os salários saem do caixa a cada dia do projeto. No fim, você recebe pelos cartões entregues; se não concluir, paga multa de 30%.",
                 Theme.Body, 18, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true);
             sub.rectTransform.HBand(true, 76, 50, 52, 240);
             var close = Ui.Button("Close", panel, "FECHAR", Ui.ButtonStyle.Secondary, Hide, 24);
@@ -103,28 +103,33 @@ namespace KanbanFactory.UI
             accept.Rect.HBand(false, 24, 60, 28, 28);
         }
 
-        static void BuildForecast(RectTransform card, ProjectOffer offer)
+        void BuildForecast(RectTransform card, ProjectOffer offer)
         {
             var f = ForecastOf(offer);
             var box = Ui.Box("Forecast", card, Theme.PaperDone).rectTransform;
             box.HBand(true, 292, 100, 20, 20);
             Ui.Label("Caption", box, "PREVISÃO DA SUA EQUIPE · " + f.Runs + " SIMULAÇÕES", Theme.MonoBold, 12, Theme.InkMuted)
                 .rectTransform.HBand(true, 12, 16, 16, 16);
-            string text = f.OnTime == f.Runs
-                ? "Termina em ~" + Theme.Number(f.AverageDays) + " de " + f.TotalDays + " dias.\nCabe no fluxo da equipe."
+            string head = f.OnTime == f.Runs
+                ? "Termina em ~" + Theme.Number(f.AverageDays) + " de " + f.TotalDays + " dias."
                 : f.OnTime == 0
-                    ? "Não fecha no prazo: entrega ~" + Mathf.RoundToInt((float)f.DeliveredRate * 100) + "%.\nAcima da capacidade atual."
-                    : "Arriscado: " + f.OnTime + " de " + f.Runs + " terminam no prazo.\nPede fluxo sem desperdício.";
+                    ? "Não fecha no prazo: entrega ~" + Mathf.RoundToInt((float)f.DeliveredRate * 100) + "%."
+                    : "Arriscado: " + f.OnTime + " de " + f.Runs + " no prazo.";
+            // ADR-0035: custo dos salários e lucro esperado ao lado do preço.
+            string text = head + "\nCusto ~" + Theme.Money(f.AverageCost) + " · lucro ~" + Theme.Money(f.AverageProfit);
             Ui.Label("Text", box, text, Theme.Body, 17, Theme.Ink, TextAnchor.UpperLeft, wrap: true)
                 .rectTransform.HBand(true, 34, 56, 16, 16);
         }
 
-        static OfferForecast ForecastOf(ProjectOffer offer)
+        /// <summary>Previsão com o caixa de hoje mais o sinal como verba (o mesmo quadro que o jogador vai jogar).</summary>
+        OfferForecast ForecastOf(ProjectOffer offer)
         {
-            if (!forecasts.TryGetValue(offer.id, out var f))
+            int budget = company.Cash + offer.Deposit;
+            string key = offer.id + "@" + budget;
+            if (!forecasts.TryGetValue(key, out var f))
             {
-                f = Forecast.Of(offer);
-                forecasts[offer.id] = f;
+                f = Forecast.Of(offer, budget);
+                forecasts[key] = f;
             }
             return f;
         }

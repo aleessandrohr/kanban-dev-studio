@@ -83,14 +83,19 @@ namespace KanbanFactory.UI
         {
             w.SetName(d.Name + " · " + SeniorityTag(d.Def.seniority));
             w.SetSelected(selected);
+            w.SetStamina(d.Stamina);
 
             var card = d.IsFree ? null : board.Find(d.CardId);
             bool offSkill = card != null && team.HomeColumn(d, board) != Column;
             int stage = Column.WorkStage;
 
             if (selected) w.Set(Pose.Idle, "ESCOLHA O CARTÃO", Theme.Safety);
+            else if (d.Absent) w.Set(Pose.Absent, "FALTOU", Theme.Error);
+            else if (d.Resting) w.Set(Pose.Idle, "DESCANSO", Theme.Ok);
             else if (Column.Stopped) w.Set(Pose.Stuck, "SEM AMBIENTE", Theme.Error);
             else if (card == null) w.Set(Pose.Idle, "LIVRE", Theme.TextMuted);
+            else if (d.IsTired && card.Remaining[stage] > 0) w.Set(Pose.Work, card.Id + (d.IsExhausted ? " · EXAUSTO" : " · CANSADO"), Theme.Partial);
+            else if (d.Overtime && card.Remaining[stage] > 0) w.Set(Pose.Work, card.Id + " · HORA EXTRA", Theme.Safety);
             else if (card.Delayed) w.Set(Pose.Stuck, card.Id + " TRAVOU", Theme.Error);
             else if (card.Remaining[stage] == 0) w.Set(Pose.Happy, card.Id + " PRONTO", Theme.Ok);
             else w.Set(Pose.Work, card.Id + (offSkill ? " · FORA" : ""), offSkill ? Theme.Partial : Theme.Text);

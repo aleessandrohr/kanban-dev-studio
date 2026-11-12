@@ -32,6 +32,7 @@ namespace KanbanFactory.Gameplay
                 if (!card.IsCritical || card.IsDelivered || card.MissedDue || card.DueDay < 0 || Day <= card.DueDay) continue;
 
                 card.MissedDue = true;
+                ChangeMorale(MoraleDeltas.CriticalMissed);
                 Score += s.criticalMissed;
                 Budget += s.criticalMissedBudget;
                 var text = $"\"{card.Title}\" passou do prazo em produção: {Math.Abs(s.criticalMissed)} pontos e multa de R$ {Math.Abs(s.criticalMissedBudget)}. Ele continua obrigatório.";

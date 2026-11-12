@@ -10,25 +10,29 @@ namespace KanbanFactory.Gameplay
         {
             if (!CanAct) return null;
 
-            var report = new DayReport { Day = Day, Cost = Def.dailyCost, Errors = errorsToday };
+            // Com equipe, o custo do dia são os salários de hoje (com a hora extra escolhida na daily).
+            int cost = DailyCost;
+            var report = new DayReport { Day = Day, Cost = cost, Errors = errorsToday };
 
             // Antes de trabalhar: algum cartão pronto podia ter sido puxado e ficou esquecido?
             CollectWaitingCards(report);
+            TrackWaitingCards(report);
 
             // Trabalho do dia
             if (HasTeam) WorkColumnsWithTeam(report);
             else WorkColumns(report);
 
             // Custo e recompensa
-            Budget -= Def.dailyCost;
+            Budget -= cost;
             Log.Add(new LogEntry
             {
-                Day = Day, Kind = LogKind.Day, BudgetDelta = -Def.dailyCost,
+                Day = Day, Kind = LogKind.Day, BudgetDelta = -cost,
                 Message = $"Dia {Day} encerrado: {report.Progressed} dia(s) de trabalho, {report.Finished.Count} etapa(s) concluída(s)."
             });
             DaysPlayed++;
             ScoreOrganizedDay(report);
             errorsToday = 0;
+            EndDayForTeam(report);
             Day++;
 
             // Imprevistos
@@ -100,6 +104,7 @@ namespace KanbanFactory.Gameplay
             if (!report.Organized) return;
 
             OrganizedDays++;
+            ChangeMorale(MoraleDeltas.OrganizedDay);
             report.Bonus = Def.scoring.organizedDay;
             Score += report.Bonus;
             Log.Add(new LogEntry { Day = Day, Kind = LogKind.Reward, Title = "dia_organizado", Message = "Dia organizado.", ScoreDelta = report.Bonus });

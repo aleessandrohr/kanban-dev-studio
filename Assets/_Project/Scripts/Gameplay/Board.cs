@@ -25,6 +25,8 @@ namespace KanbanFactory.Gameplay
         public readonly int[] Points;
         /// <summary>Modo com equipe: multiplicador da chance de bug na entrega, vindo de quem desenvolveu.</summary>
         public double BugModifier = 1.0;
+        /// <summary>Modo com equipe: dias seguidos pronto para puxar e parado (custa moral a partir de 3).</summary>
+        public int WaitingDays;
 
         public Card(CardDef def, int workStages)
         {

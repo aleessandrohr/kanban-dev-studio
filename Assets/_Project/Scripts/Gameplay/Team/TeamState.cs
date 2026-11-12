@@ -13,6 +13,18 @@ namespace KanbanFactory.Gameplay
         /// <summary>Trocou de cartão no meio de uma etapa: rende menos no próximo dia de trabalho.</summary>
         public bool SwitchedContext { get; internal set; }
 
+        /// <summary>0 a 100 (ADR-0033). Trabalhar gasta; ficar livre ou descansar recupera.</summary>
+        public int Stamina { get; internal set; } = 100;
+
+        /// <summary>Escolhido na daily: rende 150% hoje, cansa mais e custa mais.</summary>
+        public bool Overtime { get; internal set; }
+
+        /// <summary>Escolhido na daily: não trabalha hoje e recupera stamina; o cartão fica parado.</summary>
+        public bool Resting { get; internal set; }
+
+        /// <summary>Faltou hoje (moral muito baixa, ADR-0034).</summary>
+        public bool Absent { get; internal set; }
+
         public Developer(DeveloperDef def)
         {
             Def = def;
@@ -21,6 +33,9 @@ namespace KanbanFactory.Gameplay
         public string Id => Def.id;
         public string Name => Def.name;
         public bool IsFree => CardId == null;
+        public bool WorksToday => !Resting && !Absent;
+        public bool IsTired => Stamina < TeamState.TiredBelow;
+        public bool IsExhausted => Stamina < TeamState.ExhaustedBelow;
     }
 
     public enum AssignResult
@@ -40,15 +55,48 @@ namespace KanbanFactory.Gameplay
     public class TeamState
     {
         public const int MaxPerCard = 2;
+        public const int TiredBelow = 50, ExhaustedBelow = 25;
+        public const int HighMoraleAbove = 75, LowMoraleBelow = 40, CrisisMoraleBelow = 20;
 
         public readonly TeamDef Def;
         public readonly List<Developer> Members = new List<Developer>();
 
+        /// <summary>Moral da equipe, 0 a 100 (ADR-0034).</summary>
+        public int Morale { get; private set; }
+
         public TeamState(TeamDef def)
         {
             Def = def;
+            Morale = def.moraleStart;
             foreach (var m in def.members) Members.Add(new Developer(m));
         }
+
+        internal void ChangeMorale(int delta) => Morale = Clamp(Morale + delta);
+
+        internal static int Clamp(int value) => value < 0 ? 0 : value > 100 ? 100 : value;
+
+        /// <summary>Rendimento pela stamina, em %.</summary>
+        public int StaminaPercent(Developer d) => d.IsExhausted ? Def.exhaustedPercent : d.IsTired ? Def.tiredPercent : 100;
+
+        /// <summary>Rendimento pela moral da equipe, em %.</summary>
+        public int MoralePercent => Morale > HighMoraleAbove ? Def.highMoralePercent : Morale < LowMoraleBelow ? Def.lowMoralePercent : 100;
+
+        public int SalaryOf(Developer d)
+        {
+            int salary = LevelOf(d).salaryPerDay;
+            return d.Overtime ? salary * Def.overtimeSalaryPercent / 100 : salary;
+        }
+
+        /// <summary>Custo do dia com equipe (ADR-0035): salários, com o acréscimo da hora extra, e o custo fixo.</summary>
+        public int DailyCost()
+        {
+            int total = Def.officeCostPerDay;
+            foreach (var d in Members) total += SalaryOf(d);
+            return total;
+        }
+
+        /// <summary>Quem está no cartão e trabalha hoje (sem quem descansa ou faltou).</summary>
+        public List<Developer> WorkingOn(Card card) => Members.FindAll(d => d.CardId == card.Id && d.WorksToday);
 
         public Developer Find(string id) => Members.Find(d => d.Id == id);
 
@@ -92,10 +140,12 @@ namespace KanbanFactory.Gameplay
 
         /// <summary>
         /// Pontos que a pessoa produz hoje no cartão: base da senioridade × especialidade × complexidade
-        /// × troca de contexto × par. Contas inteiras, para o replay ser determinístico.
+        /// × troca de contexto × par × stamina × moral × hora extra. Contas inteiras, para o replay ser determinístico.
         /// </summary>
         public int GetOutput(Developer dev, Card card, Board board, bool isSecondOnCard)
         {
+            if (!dev.WorksToday) return 0;
+
             var level = LevelOf(dev);
             int output = level.output;
 
@@ -104,6 +154,9 @@ namespace KanbanFactory.Gameplay
             if (card.Def.Complexity > level.maxComplexity) output = output * Def.overComplexityPercent / 100;
             if (dev.SwitchedContext) output = output * Def.contextSwitchPercent / 100;
             if (isSecondOnCard) output = output * Def.pairPercent / 100;
+            output = output * StaminaPercent(dev) / 100;
+            output = output * MoralePercent / 100;
+            if (dev.Overtime) output = output * Def.overtimePercent / 100;
             return output;
         }
 
@@ -122,9 +175,10 @@ namespace KanbanFactory.Gameplay
                 var level = LevelOf(d);
                 double m = d.Def.seniority == Seniority.Junior && hasSenior ? 1.0 : level.bugModifier;
                 if (card.Def.Complexity > level.maxComplexity) m *= Def.overComplexityBugModifier;
+                if (d.IsExhausted) m *= Def.exhaustedBugModifier;
                 if (m > worst) worst = m;
             }
-            return worst;
+            return Morale < LowMoraleBelow ? worst * Def.lowMoraleBugModifier : worst;
         }
 
         static bool IsStageDone(Card card, Board board)

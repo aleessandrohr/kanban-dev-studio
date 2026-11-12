@@ -38,12 +38,17 @@ namespace KanbanFactory.Gameplay
         public int earned;
         public int deposit;
         public int fine;
+        /// <summary>Gasto do projeto pago pelo caixa: salários, multas e imprevistos do quadro (ADR-0035).</summary>
+        public int cost;
 
         /// <summary>O que entra (ou sai) do caixa agora: o sinal já tinha entrado ao aceitar.</summary>
         public int Payment => earned - deposit - fine;
 
-        /// <summary>Resultado do contrato inteiro, somando o sinal.</summary>
+        /// <summary>Receita do contrato inteiro, somando o sinal e tirando a multa.</summary>
         public int Net => earned - fine;
+
+        /// <summary>Lucro do projeto: receita menos o que o projeto gastou.</summary>
+        public int Profit => Net - cost;
     }
 
     /// <summary>Regras do contrato (ADR-0024 e ADR-0043): sinal de 30%, pagamento proporcional e multa de 30% se não concluir.</summary>
@@ -74,7 +79,12 @@ namespace KanbanFactory.Gameplay
             };
         }
 
-        public static ContractSettlement Settle(ProjectOffer offer, GameResult r) =>
-            Settle(offer, r.Delivered, r.TotalCards, r.Reason == EndReason.AllDelivered);
+        /// <param name="budget">Verba com que o quadro começou; o que faltar no fim foi gasto pelo projeto.</param>
+        public static ContractSettlement Settle(ProjectOffer offer, GameResult r, int budget)
+        {
+            var s = Settle(offer, r.Delivered, r.TotalCards, r.Reason == EndReason.AllDelivered);
+            s.cost = budget - r.BudgetLeft;
+            return s;
+        }
     }
 }
