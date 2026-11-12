@@ -1,0 +1,139 @@
+using System.Collections.Generic;
+
+namespace KanbanFactory.Gameplay
+{
+    public enum GamePhase
+    {
+        Briefing,
+        Playing,
+        Event,
+        Result
+    }
+
+    public enum EndReason
+    {
+        None,
+        AllDelivered,
+        OutOfDays,
+        OutOfBudget
+    }
+
+    /// <summary>O que aconteceu numa tentativa de mover um cartão.</summary>
+    public class MoveOutcome
+    {
+        public Card Card;
+        public int From;
+        public int To;
+        public MoveCheck Check;
+        public int ScoreDelta;
+        public int BudgetDelta;
+        public bool Delivered;
+        public bool FastCycle;
+        /// <summary>Movimentos certos seguidos, contando este.</summary>
+        public int Streak;
+        /// <summary>Parte de <see cref="ScoreDelta"/> que veio do ritmo.</summary>
+        public int StreakBonus;
+        /// <summary>Bug que esta entrega colocou no Backlog.</summary>
+        public Card NewBug;
+    }
+
+    public class ActiveEvent
+    {
+        public EventDef Def;
+        public Card Target;
+
+        public string Description => Target != null ? Def.description.Replace("{card}", Target.Title) : Def.description;
+    }
+
+    public class EventResolution
+    {
+        public ActiveEvent Event;
+        public EventOptionDef Option;
+        public string Explanation => Option.explanation;
+    }
+
+    public class DayReport
+    {
+        public int Day;
+        public int Cost;
+        /// <summary>Cartões que terminaram o trabalho de uma coluna neste dia.</summary>
+        public readonly List<Card> Finished = new List<Card>();
+        public int Progressed;
+        /// <summary>Cartões que já tinham terminado a etapa e podiam avançar, mas ficaram parados.</summary>
+        public readonly List<Card> Waiting = new List<Card>();
+        /// <summary>Cartões que deviam terminar a etapa hoje e não terminaram.</summary>
+        public readonly List<Card> Delayed = new List<Card>();
+        public int Errors;
+        /// <summary>Contratempos sorteados ao virar o dia e prazos críticos perdidos.</summary>
+        public readonly List<SetbackResult> Setbacks = new List<SetbackResult>();
+        /// <summary>Sem erro, com a equipe trabalhando e sem cartão pronto esquecido.</summary>
+        public bool Organized;
+        public int Bonus;
+    }
+
+    public class SetbackResult
+    {
+        public string Title;
+        public string Text;
+        public Card Card;
+    }
+
+    public class ConceptResult
+    {
+        public Concept Concept;
+        public ConceptTally Tally;
+        public string Verdict;
+    }
+
+    public class GameResult
+    {
+        public string PhaseId;
+        public Difficulty Difficulty;
+        public int Seed;
+        public int Setbacks;
+        public int Delays;
+        public int NewBugs;
+        public EndReason Reason;
+        public int Score;
+        public int Stars;
+        public int Delivered;
+        public int TotalCards;
+        public int DaysUsed;
+        public int BudgetLeft;
+        public double AverageCycleTime;
+        public int HintsUsed;
+        public int Errors;
+        public int ValidMoves;
+        public int TargetCycleTime;
+        public int BestStreak;
+        public int OrganizedDays;
+        public int DaysPlayed;
+        public int MedalBonus;
+        public readonly List<ConceptResult> Concepts = new List<ConceptResult>();
+        public readonly List<MedalResult> Medals = new List<MedalResult>();
+
+        public int MedalsEarned
+        {
+            get
+            {
+                int n = 0;
+                foreach (var m in Medals) if (m.Earned) n++;
+                return n;
+            }
+        }
+
+        public string ReasonText
+        {
+            get
+            {
+                switch (Reason)
+                {
+                    case EndReason.AllDelivered: return "Todos os cartões entregues";
+                    case EndReason.OutOfDays: return "Prazo encerrado";
+                    case EndReason.OutOfBudget: return "Orçamento esgotado";
+                    default: return "";
+                }
+            }
+        }
+    }
+}

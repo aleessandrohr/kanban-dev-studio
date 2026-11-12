@@ -1,0 +1,137 @@
+using System;
+using System.Collections.Generic;
+
+namespace KanbanFactory.Gameplay
+{
+    // Riscos: bug depois da entrega, prazo crítico perdido e contratempos do modo Pesadelo.
+    public partial class GameState
+    {
+        /// <summary>
+        /// Sorteia se a entrega trouxe um bug novo, que vai para o topo do Backlog.
+        /// Conserto de defeito não gera outro bug, senão o quadro poderia nunca fechar.
+        /// </summary>
+        Card RollNewBug(Card origin)
+        {
+            var risk = Def.risk;
+            if (risk == null || origin.Def.kind == CardKind.Defeito || newBugs >= risk.maxBugs || rng.NextDouble() >= risk.bugChance) return null;
+
+            newBugs++;
+            var def = new CardDef("BG-" + newBugs.ToString("00"), "Bug em " + origin.Title, "Apareceu depois da entrega de " + origin.Id, CardKind.Defeito, 1, 1) { rework = true };
+            var bug = Board.Add(def, 0, atTop: true);
+            Log.Add(new LogEntry { Day = Day, Kind = LogKind.NewBug, CardId = bug.Id, Title = "Bug novo", Message = $"A entrega de {origin.Id} gerou {bug.Id}." });
+            return bug;
+        }
+
+        /// <summary>Cartão crítico que passou do prazo: multa uma vez e continua obrigatório.</summary>
+        void CheckCriticalDeadlines(DayReport report)
+        {
+            var s = Def.scoring;
+            foreach (var card in Board.AllCards)
+            {
+                if (!card.IsCritical || card.IsDelivered || card.MissedDue || card.DueDay < 0 || Day <= card.DueDay) continue;
+
+                card.MissedDue = true;
+                Score += s.criticalMissed;
+                Budget += s.criticalMissedBudget;
+                var text = $"\"{card.Title}\" passou do prazo em produção: {Math.Abs(s.criticalMissed)} pontos e multa de R$ {Math.Abs(s.criticalMissedBudget)}. Ele continua obrigatório.";
+                Log.Add(new LogEntry
+                {
+                    Day = Day, Kind = LogKind.Setback, HasConcept = true, Concept = Concept.Priorizacao, Outcome = OutcomeKind.Wrong,
+                    CardId = card.Id, Title = "Prazo crítico perdido", Message = text,
+                    ScoreDelta = s.criticalMissed, BudgetDelta = s.criticalMissedBudget
+                });
+                report.Setbacks.Add(new SetbackResult { Title = "PRAZO CRÍTICO PERDIDO", Text = text, Card = card });
+            }
+        }
+
+        /// <summary>Modo Pesadelo: sorteia os contratempos do dia. Nas outras dificuldades não há o que sortear.</summary>
+        void RollSetbacks(DayReport report)
+        {
+            var defs = Def.setbacks;
+            if (defs == null || defs.Length == 0) return;
+
+            int total = 0;
+            foreach (var d in defs) total += Math.Max(0, d.weight);
+
+            for (int i = 0; i < Def.setbackRolls; i++)
+            {
+                if (rng.NextDouble() >= Def.setbackChance) continue;
+
+                var result = ApplySetback(PickSetback(defs, rng.Next(total)));
+                if (result != null) report.Setbacks.Add(result);
+            }
+        }
+
+        /// <summary>Escolhe o contratempo pelo peso, a partir de um número sorteado entre 0 e o peso total.</summary>
+        static SetbackDef PickSetback(SetbackDef[] defs, int pick)
+        {
+            foreach (var d in defs)
+            {
+                pick -= Math.Max(0, d.weight);
+                if (pick < 0) return d;
+            }
+            return null;
+        }
+
+        /// <summary>Aplica um contratempo. Devolve null quando não há o que atingir (ex.: Testes vazio).</summary>
+        SetbackResult ApplySetback(SetbackDef d)
+        {
+            if (d == null) return null;
+
+            Card card = null;
+            int budget = 0;
+            switch (d.kind)
+            {
+                case SetbackKind.BugInCard:
+                case SetbackKind.TestRegression:
+                    card = AddWorkToRandomCard(d);
+                    if (card == null) return null;
+                    break;
+                case SetbackKind.ColumnStop:
+                    if (!TryStopColumn(d.columnId)) return null;
+                    break;
+                case SetbackKind.BudgetHit:
+                    budget = -d.amount;
+                    Budget += budget;
+                    break;
+                case SetbackKind.NewBug:
+                    if (Def.bugCards == null || nextBug >= Def.bugCards.Length) return null;
+                    card = Board.Add(Def.bugCards[nextBug++], 0);
+                    break;
+                default:
+                    break;
+            }
+
+            var text = card != null ? d.text.Replace("{card}", card.Title) : d.text;
+            Log.Add(new LogEntry { Day = Day, Kind = LogKind.Setback, CardId = card?.Id, Title = d.title, Message = text, BudgetDelta = budget });
+            return new SetbackResult { Title = d.title, Text = text, Card = card };
+        }
+
+        /// <summary>Soma trabalho a um cartão sorteado em trabalho (só em Testes, para teste reprovado).</summary>
+        Card AddWorkToRandomCard(SetbackDef d)
+        {
+            var pool = new List<Card>();
+            foreach (var col in Board.Columns)
+            {
+                if (col.Kind != ColumnKind.Work) continue;
+                if (d.kind == SetbackKind.TestRegression && col != Board.LastWorkColumn) continue;
+
+                pool.AddRange(col.Cards);
+            }
+            if (pool.Count == 0) return null;
+
+            var card = pool[rng.Next(pool.Count)];
+            card.AddWork(Board.Columns[card.ColumnIndex].WorkStage, d.amount);
+            return card;
+        }
+
+        bool TryStopColumn(string columnId)
+        {
+            int idx = Board.IndexOf(columnId);
+            if (idx < 0 || Board.Columns[idx].Count == 0) return false;
+
+            Board.Columns[idx].Stopped = true;
+            return true;
+        }
+    }
+}

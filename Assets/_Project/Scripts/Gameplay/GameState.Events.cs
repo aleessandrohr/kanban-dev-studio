@@ -1,0 +1,67 @@
+namespace KanbanFactory.Gameplay
+{
+    // Eventos de decisão: disparo pelo dia e escolha de uma opção.
+    public partial class GameState
+    {
+        public EventResolution ChooseOption(int index)
+        {
+            if (Phase != GamePhase.Event || PendingEvent == null) return null;
+
+            var ev = PendingEvent;
+            if (index < 0 || index >= ev.Def.options.Length) return null;
+
+            // Efeito
+            var opt = ev.Def.options[index];
+            Rules.ApplyEffect(Board, ev.Def, opt, ev.Target);
+            SetInjectedCardDeadline(ev.Def, opt);
+            Score += opt.scoreDelta;
+            Budget += opt.budgetDelta;
+            if (opt.outcome == OutcomeKind.Wrong) errorsToday++;
+            Log.Add(new LogEntry
+            {
+                Day = Day, Kind = LogKind.Event, HasConcept = true, Concept = ev.Def.concept, Outcome = opt.outcome,
+                CardId = ev.Target?.Id, Title = ev.Def.title + " → " + opt.label, Message = opt.explanation,
+                ScoreDelta = opt.scoreDelta, BudgetDelta = opt.budgetDelta
+            });
+
+            // Volta ao jogo
+            PendingEvent = null;
+            Phase = GamePhase.Playing;
+            var res = new EventResolution { Event = ev, Option = opt };
+
+            // Avisos
+            EventResolved?.Invoke(res);
+            if (Budget <= 0) Finish(EndReason.OutOfBudget);
+            else CheckEvents();
+            Changed?.Invoke();
+            return res;
+        }
+
+        void SetInjectedCardDeadline(EventDef ev, EventOptionDef opt)
+        {
+            if (opt.effect != EventEffect.InjectCard || ev.injectCard == null || ev.injectCard.dueDays <= 0) return;
+
+            var injected = Board.Find(ev.injectCard.id);
+            if (injected != null) injected.DueDay = Day + ev.injectCard.dueDays;
+        }
+
+        void CheckEvents()
+        {
+            if (Def.events == null || Phase != GamePhase.Playing) return;
+
+            foreach (var ev in Def.events)
+            {
+                if (ev == null || string.IsNullOrEmpty(ev.id) || firedEvents.Contains(ev.id) || ev.day > Day) continue;
+
+                var target = Rules.PickTarget(Board, ev.target);
+                if (ev.target != EventTarget.None && target == null) continue; // espera haver um cartão afetado
+
+                firedEvents.Add(ev.id);
+                PendingEvent = new ActiveEvent { Def = ev, Target = target };
+                Phase = GamePhase.Event;
+                EventRaised?.Invoke(PendingEvent);
+                return;
+            }
+        }
+    }
+}

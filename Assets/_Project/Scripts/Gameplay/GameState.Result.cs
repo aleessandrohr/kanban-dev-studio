@@ -1,0 +1,90 @@
+using System;
+
+namespace KanbanFactory.Gameplay
+{
+    // Fim da partida: bônus de prazo, medalhas e o resultado por conceito.
+    public partial class GameState
+    {
+        void Finish(EndReason reason)
+        {
+            if (Phase == GamePhase.Result) return;
+
+            // Bônus de prazo
+            EndReason = reason;
+            int bonus = 0;
+            if (reason == EndReason.AllDelivered)
+            {
+                bonus = Math.Max(0, Def.scoring.bonusDeadlineDay - Day) * Def.scoring.dayLeftBonus;
+                Score += bonus;
+            }
+
+            Phase = GamePhase.Result;
+            PendingEvent = null;
+            Log.Add(new LogEntry { Day = Day, Kind = LogKind.End, Message = reason.ToString(), ScoreDelta = bonus });
+
+            // Medalhas
+            Medals = Rewards.Evaluate(this);
+            foreach (var m in Medals)
+            {
+                if (!m.Earned) continue;
+
+                Score += m.Bonus;
+                Log.Add(new LogEntry { Day = Day, Kind = LogKind.Reward, Title = Rewards.Code(m.Medal), Message = "Medalha: " + m.Name + ".", ScoreDelta = m.Bonus });
+            }
+
+            // Avisos
+            Result = BuildResult();
+            Ended?.Invoke(Result);
+        }
+
+        public GameResult BuildResult()
+        {
+            var r = new GameResult
+            {
+                PhaseId = Def.id,
+                Difficulty = Def.difficulty,
+                Seed = Seed,
+                Setbacks = Log.Setbacks,
+                Delays = Log.Delays,
+                NewBugs = Log.NewBugs,
+                Reason = EndReason,
+                Score = Score,
+                Stars = RuleEngine.Stars(Def, Score, EndReason),
+                Delivered = Board.DeliveredCount,
+                TotalCards = Board.CardCount,
+                DaysUsed = Math.Min(Day, Def.totalDays),
+                BudgetLeft = Budget,
+                AverageCycleTime = Board.AverageCycleTime,
+                HintsUsed = Log.HintsUsed,
+                Errors = Log.Errors,
+                ValidMoves = Log.ValidMoves,
+                TargetCycleTime = Def.targetCycleTime,
+                BestStreak = BestStreak,
+                OrganizedDays = OrganizedDays,
+                DaysPlayed = DaysPlayed
+            };
+
+            foreach (var m in Medals)
+            {
+                r.Medals.Add(m);
+                if (m.Earned) r.MedalBonus += m.Bonus;
+            }
+
+            foreach (var c in Concepts.All)
+            {
+                var t = Log.Tally(c);
+                r.Concepts.Add(new ConceptResult { Concept = c, Tally = t, Verdict = Verdict(c, t) });
+            }
+
+            return r;
+        }
+
+        static string Verdict(Concept c, ConceptTally t)
+        {
+            if (t.Total == 0) return "Não apareceu nesta partida.";
+            if (t.Wrong == 0 && t.Partial == 0) return "Dominado.";
+            if (t.Ratio >= 0.7) return "Bom, com deslizes. " + Concepts.Lesson(c);
+            return "Revise: " + Concepts.Lesson(c);
+        }
+    }
+}

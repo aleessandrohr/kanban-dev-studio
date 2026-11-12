@@ -1,0 +1,125 @@
+using System.Collections.Generic;
+
+namespace KanbanFactory.Gameplay
+{
+    // Fim do dia: a equipe trabalha, o custo é pago e os imprevistos do dia seguinte são sorteados.
+    public partial class GameState
+    {
+        /// <summary>Encerra o dia: a equipe trabalha nos cartões das colunas de trabalho, o custo diário é pago.</summary>
+        public DayReport EndDay()
+        {
+            if (!CanAct) return null;
+
+            var report = new DayReport { Day = Day, Cost = Def.dailyCost, Errors = errorsToday };
+
+            // Antes de trabalhar: algum cartão pronto podia ter sido puxado e ficou esquecido?
+            CollectWaitingCards(report);
+
+            // Trabalho do dia
+            WorkColumns(report);
+
+            // Custo e recompensa
+            Budget -= Def.dailyCost;
+            Log.Add(new LogEntry
+            {
+                Day = Day, Kind = LogKind.Day, BudgetDelta = -Def.dailyCost,
+                Message = $"Dia {Day} encerrado: {report.Progressed} dia(s) de trabalho, {report.Finished.Count} etapa(s) concluída(s)."
+            });
+            DaysPlayed++;
+            ScoreOrganizedDay(report);
+            errorsToday = 0;
+            Day++;
+
+            // Imprevistos
+            if (report.Delayed.Count > 0)
+                report.Setbacks.Add(new SetbackResult { Title = "ATRASO", Text = DelayText(report.Delayed) });
+            CheckCriticalDeadlines(report);
+            RollSetbacks(report);
+
+            // Avisos
+            DayEnded?.Invoke(report);
+            if (Budget <= 0) Finish(EndReason.OutOfBudget);
+            else if (Day > Def.totalDays) Finish(EndReason.OutOfDays);
+            else CheckEvents();
+            Changed?.Invoke();
+            return report;
+        }
+
+        void CollectWaitingCards(DayReport report)
+        {
+            foreach (var col in Board.Columns)
+            {
+                if (col.Kind != ColumnKind.Work || col.Index + 1 >= Board.Columns.Count) continue;
+
+                foreach (var card in col.Cards)
+                    if (card.Remaining[col.WorkStage] == 0 && Rules.Validate(Board, card, col.Index + 1).Ok)
+                        report.Waiting.Add(card);
+            }
+        }
+
+        void WorkColumns(DayReport report)
+        {
+            foreach (var col in Board.Columns)
+            {
+                if (col.Kind != ColumnKind.Work) continue;
+
+                if (col.Stopped)
+                {
+                    col.Stopped = false;
+                    continue;
+                }
+
+                foreach (var card in col.Cards)
+                    WorkCard(card, col, report);
+            }
+        }
+
+        void WorkCard(Card card, Column col, DayReport report)
+        {
+            if (card.Remaining[col.WorkStage] <= 0) return;
+
+            if (RollDelay(card, col))
+            {
+                report.Delayed.Add(card);
+                return;
+            }
+
+            card.Delayed = false;
+            card.Remaining[col.WorkStage]--;
+            report.Progressed++;
+            if (card.Remaining[col.WorkStage] == 0) report.Finished.Add(card);
+        }
+
+        void ScoreOrganizedDay(DayReport report)
+        {
+            // A etapa atrasada também foi dia de trabalho: azar não tira o dia organizado.
+            bool worked = report.Progressed + report.Delayed.Count > 0;
+            report.Organized = errorsToday == 0 && worked && report.Waiting.Count == 0;
+            if (!report.Organized) return;
+
+            OrganizedDays++;
+            report.Bonus = Def.scoring.organizedDay;
+            Score += report.Bonus;
+            Log.Add(new LogEntry { Day = Day, Kind = LogKind.Reward, Title = "dia_organizado", Message = "Dia organizado.", ScoreDelta = report.Bonus });
+        }
+
+        /// <summary>Sorteia se o cartão, no último dia da etapa, deixa de terminar hoje.</summary>
+        bool RollDelay(Card card, Column col)
+        {
+            if (card.Remaining[col.WorkStage] != 1 || Def.risk == null || rng.NextDouble() >= Def.risk.delayChance) return false;
+
+            card.Delayed = true;
+            Log.Add(new LogEntry { Day = Day, Kind = LogKind.Delay, CardId = card.Id, Title = "Atraso", Message = $"\"{card.Title}\" não terminou {col.Title} no dia previsto." });
+            return true;
+        }
+
+        static string DelayText(List<Card> cards)
+        {
+            var ids = new List<string>();
+            foreach (var c in cards) ids.Add(c.Id);
+
+            string verb = cards.Count == 1 ? " não terminou hoje: falta 1 dia na etapa." : " não terminaram hoje: falta 1 dia na etapa.";
+            return string.Join(", ", ids) + verb;
+        }
+    }
+}
