@@ -107,8 +107,18 @@ namespace KanbanFactory.Gameplay
         /// <summary>Chance, com moral abaixo de 20, de alguém faltar no dia seguinte.</summary>
         public double absenceChance = 0.25;
 
-        // Custo do dia (ADR-0035): salários + custo fixo do escritório.
+        // Custo do dia (ADR-0035): salários + custo fixo do escritório + licenças de IA.
         public int officeCostPerDay;
+
+        // IA no desenvolvimento (ADR-0037).
+        /// <summary>A licença de IA está disponível neste projeto.</summary>
+        public bool aiAvailable;
+        public int aiLicensePerDay = 40;
+        public int aiDevPercent = 140;
+        public int aiTestPercent = 120;
+        public double aiUnreviewedBugModifier = 1.8;
+        public double aiReviewedBugModifier = 1.1;
+        public double aiJuniorBugModifier = 1.5;
 
         /// <summary>
         /// Salários por dia em R$. A equipe inicial (2 JR, 2 PL, 1 SR) soma R$ 500, o mesmo custo do dia do

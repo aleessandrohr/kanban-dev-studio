@@ -59,7 +59,7 @@ namespace KanbanFactory.Gameplay
                 {
                     if (card.Remaining[col.WorkStage] == 0 || team.On(card).Count > 0) continue;
 
-                    var dev = team.Members.Find(d => d.IsFree && team.HomeColumn(d, board) == col) ?? team.Members.Find(d => d.IsFree);
+                    var dev = team.Members.Find(d => d.IsFree && team.IsHome(d, col)) ?? team.Members.Find(d => d.IsFree);
                     if (dev != null && s.Assign(dev.Id, card.Id) == AssignResult.Assigned) return true;
                 }
             }
@@ -68,8 +68,13 @@ namespace KanbanFactory.Gameplay
             {
                 if (!dev.IsFree) continue;
 
-                foreach (var card in team.HomeColumn(dev, board).Cards)
-                    if (team.On(card).Count == 1 && s.Assign(dev.Id, card.Id) == AssignResult.Assigned) return true;
+                foreach (var col in board.Columns)
+                {
+                    if (!team.IsHome(dev, col)) continue;
+
+                    foreach (var card in col.Cards)
+                        if (team.On(card).Count == 1 && s.Assign(dev.Id, card.Id) == AssignResult.Assigned) return true;
+                }
             }
             return false;
         }

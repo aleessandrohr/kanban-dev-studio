@@ -111,7 +111,7 @@ namespace KanbanFactory.Gameplay
         {
             var card = d.IsFree ? null : s.Board.Find(d.CardId);
             var p = new DailyPerson { Developer = d, Card = card, StaminaPercent = s.Team.StaminaPercent(d) };
-            bool offSkill = card != null && s.Board.Columns[card.ColumnIndex] != s.Team.HomeColumn(d, s.Board);
+            bool offSkill = card != null && !s.Team.IsHome(d, s.Board.Columns[card.ColumnIndex]);
             if (d.Absent) Set(p, "FALTOU HOJE", true);
             else if (d.Resting) Set(p, "DESCANSANDO", false);
             else if (d.IsExhausted) Set(p, "EXAUSTO · RENDE " + p.StaminaPercent + "%", true);

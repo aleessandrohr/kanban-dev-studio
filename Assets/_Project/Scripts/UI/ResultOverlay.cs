@@ -177,6 +177,14 @@ namespace KanbanFactory.UI
             return string.Join(" · ", names);
         }
 
+        /// <summary>ADR-0037: quantos dos bugs novos vieram de cartões feitos com IA.</summary>
+        public void ShowAiBugs(int aiBugs)
+        {
+            if (aiBugs <= 0) return;
+
+            rewardLine.text += "  ·  <color=#E0533D><b>" + aiBugs + "</b></color> DELES COM IA";
+        }
+
         void BindMedals(GameResult r)
         {
             rewardLine.text = "BÔNUS  <color=#F2B705><b>+" + Theme.Thousands(r.MedalBonus) + "</b></color>" +

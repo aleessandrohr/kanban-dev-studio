@@ -73,7 +73,12 @@ namespace KanbanFactory.Gameplay
         // ---- Equipe ------------------------------------------------------------------------
 
         /// <summary>A equipe da empresa com os salários da dificuldade da campanha.</summary>
-        public TeamDef BuildTeamDef() => new TeamDef { members = Data.team.ToArray(), levels = Hiring.LevelsFor(Settings) };
+        public TeamDef BuildTeamDef() => new TeamDef
+        {
+            members = Data.team.ToArray(),
+            levels = Hiring.LevelsFor(Settings),
+            aiAvailable = ProjectTemplates.AiUnlocked(Data.Contracts)
+        };
 
         public int Payroll => new TeamState(BuildTeamDef()).DailyCost();
 

@@ -25,6 +25,12 @@ namespace KanbanFactory.Gameplay
         public ColumnKind kind;
         /// <summary>0 = sem limite.</summary>
         public int wipLimit;
+        /// <summary>Área de quem trabalha aqui sem perder rendimento. Auto: a 1ª coluna de trabalho é Desenvolvimento, as outras Testes.</summary>
+        public ColumnArea area;
+        /// <summary>Coluna de revisão de código (Code Review): reduz o risco do trabalho feito com IA (ADR-0037).</summary>
+        public bool review;
+        /// <summary>Sigla da etapa no cartão (ex.: "REV"); vazio usa DEV para a 1ª e TST para a última.</summary>
+        public string stageTag;
 
         public ColumnDef() { }
 
@@ -36,6 +42,13 @@ namespace KanbanFactory.Gameplay
             this.kind = kind;
             this.wipLimit = wipLimit;
         }
+    }
+
+    public enum ColumnArea
+    {
+        Auto,
+        Development,
+        Testing
     }
 
     public enum CardKind

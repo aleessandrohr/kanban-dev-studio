@@ -49,7 +49,7 @@ namespace KanbanFactory.UI
             go.Rect.Place(new Vector2(0, 0), new Vector2(56, 40), new Vector2(360, 68));
             var skip = Ui.Button("SkipDaily", Panel, "PULAR AS PRÓXIMAS DAILIES", Ui.ButtonStyle.Ghost, () => onSkipAll?.Invoke(), 22);
             skip.Rect.Place(new Vector2(0, 0), new Vector2(56 + 360 + 16, 40), new Vector2(380, 68));
-            Ui.Label("Tip", Panel, "Hora extra: rende 150%, cansa e custa mais.\nDescanso: não trabalha hoje e recupera.", Theme.Body, 16, Theme.TextMuted, TextAnchor.MiddleRight, wrap: true)
+            Ui.Label("Tip", Panel, "Hora extra: rende 150%, cansa e custa mais. Descanso: não trabalha hoje e recupera.\nIA: rende mais, paga licença; sem Code Review o código volta como bug.", Theme.Body, 15, Theme.TextMuted, TextAnchor.MiddleRight, wrap: true)
                 .rectTransform.HBand(false, 40, 68, 860, 56);
         }
 
@@ -116,17 +116,23 @@ namespace KanbanFactory.UI
                 .rectTransform.Place(new Vector2(0, 1), new Vector2(64, -8), new Vector2(300, 22));
             BuildStaminaBar(row, d.Stamina);
             Ui.Label("Alert", row, p.Alert, Theme.MonoBold, 12, p.IsWarning ? Theme.Partial : Theme.TextMuted)
-                .rectTransform.Place(new Vector2(0, 0), new Vector2(64 + 132, 6), new Vector2(168, 24));
+                .rectTransform.Place(new Vector2(0, 0), new Vector2(64 + 132, 6), new Vector2(148, 24));
 
             if (d.Absent) return;
 
             // A escolha ligada fica amarela (estilo primário): um sinal só, sem glifo que a fonte pode não ter.
             var overtime = Ui.Button("Overtime" + index, row, "HORA EXTRA", d.Overtime ? Ui.ButtonStyle.Primary : Ui.ButtonStyle.Secondary,
-                () => Toggle(() => state.SetOvertime(d.Id, !d.Overtime)), 18);
-            overtime.Rect.Place(new Vector2(1, 0.5f), new Vector2(-148, 0), new Vector2(150, 44));
+                () => Toggle(() => state.SetOvertime(d.Id, !d.Overtime)), 17);
+            overtime.Rect.Place(new Vector2(1, 0.5f), new Vector2(-126, 0), new Vector2(124, 44));
             var rest = Ui.Button("Rest" + index, row, "DESCANSO", d.Resting ? Ui.ButtonStyle.Primary : Ui.ButtonStyle.Secondary,
-                () => Toggle(() => state.SetRest(d.Id, !d.Resting)), 18);
-            rest.Rect.Place(new Vector2(1, 0.5f), new Vector2(-8, 0), new Vector2(132, 44));
+                () => Toggle(() => state.SetRest(d.Id, !d.Resting)), 17);
+            rest.Rect.Place(new Vector2(1, 0.5f), new Vector2(-8, 0), new Vector2(112, 44));
+            if (!state.AiAvailable) return;
+
+            // ADR-0037: a IA fica ligada até desligar e paga licença por dia.
+            var ai = Ui.Button("Ai" + index, row, "IA", d.UsingAi ? Ui.ButtonStyle.Primary : Ui.ButtonStyle.Secondary,
+                () => Toggle(() => state.SetAi(d.Id, !d.UsingAi)), 17);
+            ai.Rect.Place(new Vector2(1, 0.5f), new Vector2(-256, 0), new Vector2(60, 44));
         }
 
         static void BuildStaminaBar(RectTransform row, int stamina)

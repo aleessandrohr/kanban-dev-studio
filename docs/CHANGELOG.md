@@ -1,5 +1,13 @@
 # Changelog — Kanban Factory
 
+## 2026-11-12 — IA, Code Review, Deploy e projetos finais (Fase 10 da reformulação)
+
+- IA por pessoa na daily (botão IA): rende mais e paga licença; código feito com IA sem Code Review volta como bug com mais frequência; a tela final separa os bugs vindos de IA.
+- Colunas novas com área própria: Code Review (Desenvolvimento) e Deploy (Testes); cartões com uma célula por etapa (DEV, REV, TST, DPL).
+- Campanha na curva: Portal do aluno com Code Review depois de 2 contratos, App de matrícula com Code Review e Deploy depois de 4; licenças de IA chegam junto.
+- Pesadelo da campanha com o caixa da Partida rápida (R$ 16.000) e metade dos contratempos. `Tools/Simulator -- diag` mostra o que pesou numa partida.
+- `ProjectTemplates`, `GameState.Ai`, `TeamState.IsHome/AiBugModifier`. Testes: `AiTests`. Golden master 33/33.
+
 ## 2026-11-12 — Tutorial com mentor e semente de validação (Fase 9 da reformulação)
 
 - Menu com TUTORIAL, PARTIDA RÁPIDA e CAMPANHA; no primeiro acesso o Tutorial fica em destaque. Botão SEMENTE na Partida rápida (2026 para a validação; `?semente=N`).

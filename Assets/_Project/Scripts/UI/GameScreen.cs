@@ -412,6 +412,7 @@ namespace KanbanFactory.UI
             yield return new WaitForSeconds(0.7f);
             audioService.Play(r.Reason == EndReason.AllDelivered ? Sfx.Win : Sfx.Event);
             result.Bind(r, lastJson, newAchievements);
+            result.ShowAiBugs(state.AiBugs);
         }
 
         // ---- Verificação do build: -autoplay / -autoshot <pasta> ---------------------------

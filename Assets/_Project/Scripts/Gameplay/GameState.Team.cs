@@ -30,7 +30,7 @@ namespace KanbanFactory.Gameplay
             var card = Board.Find(cardId);
             Team.Assign(dev, card, Board);
             var col = Board.Columns[card.ColumnIndex];
-            bool offSkill = col != Team.HomeColumn(dev, Board);
+            bool offSkill = !Team.IsHome(dev, col);
             Log.Add(new LogEntry
             {
                 Day = Day, Kind = LogKind.Assign, CardId = card.Id, Title = dev.Name,
@@ -55,7 +55,7 @@ namespace KanbanFactory.Gameplay
             if (from.Kind == ColumnKind.Work) Team.ReleaseAll(card);
             if (to.Kind != ColumnKind.Work) return;
 
-            var dev = Team.Members.Find(d => d.IsFree && Team.HomeColumn(d, Board) == to);
+            var dev = Team.Members.Find(d => d.IsFree && Team.IsHome(d, to));
             if (dev != null) Team.Assign(dev, card, Board);
         }
 
@@ -92,6 +92,7 @@ namespace KanbanFactory.Gameplay
                 return;
             }
             workedToday.AddRange(devs);
+            MarkAiWork(card, devs, col);
 
             int points = GetTeamOutput(devs, card);
             int perDay = Team.Def.pointsPerDay;
@@ -110,7 +111,8 @@ namespace KanbanFactory.Gameplay
                 card.Remaining[stage]--;
             }
             report.Progressed++;
-            if (col != Board.LastWorkColumn) card.BugModifier = System.Math.Max(card.BugModifier, Team.GetBugModifier(devs, card));
+            // Quem desenvolve (ou revisa) define o risco de bug; teste e deploy não acrescentam.
+            if (col.Area == Skill.Development) card.BugModifier = System.Math.Max(card.BugModifier, Team.GetBugModifier(devs, card, Board));
             if (card.Remaining[stage] > 0) return;
 
             card.Points[stage] = 0;

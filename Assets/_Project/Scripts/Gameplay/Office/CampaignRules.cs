@@ -13,6 +13,8 @@ namespace KanbanFactory.Gameplay
         public int salaryPercent;
         /// <summary>Previsão do mural visível (Fácil e Normal) ou oculta (Difícil e Pesadelo).</summary>
         public bool forecastVisible;
+        /// <summary>Chance dos contratempos do Pesadelo na campanha, em % da Partida rápida (a empresa vive vários projetos).</summary>
+        public int setbackPercent = 100;
 
         public double DailyRate => dailyInterestPermille / 1000.0;
     }
@@ -33,7 +35,11 @@ namespace KanbanFactory.Gameplay
             {
                 case Difficulty.Facil: return Settings(d, 14000, 5, 4000, 200, 80, true);
                 case Difficulty.Dificil: return Settings(d, 8000, 15, 2500, 120, 120, false);
-                case Difficulty.Pesadelo: return Settings(d, 9000, 20, 2500, 100, 120, false);
+                case Difficulty.Pesadelo:
+                    // Mesmo caixa do Pesadelo na Partida rápida: os 16 eventos do modo pesam em qualquer escopo.
+                    var s = Settings(d, 16000, 20, 4000, 100, 120, false);
+                    s.setbackPercent = 50;
+                    return s;
                 default: return Settings(Difficulty.Normal, 10000, 10, 3000, 150, 100, true);
             }
         }

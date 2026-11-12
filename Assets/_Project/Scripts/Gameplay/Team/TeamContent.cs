@@ -17,8 +17,10 @@ namespace KanbanFactory.Gameplay
             return def;
         }
 
+        /// <summary>Equipe inicial. Na Partida rápida com equipe a IA fica disponível (sem Code Review, ADR-0037).</summary>
         public static TeamDef CreateTeam() => new TeamDef
         {
+            aiAvailable = true,
             members = new[]
             {
                 new DeveloperDef("ana", "ANA", Seniority.Pleno, Skill.Development, 0),

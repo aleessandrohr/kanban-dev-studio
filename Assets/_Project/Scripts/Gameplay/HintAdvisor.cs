@@ -26,7 +26,7 @@ namespace KanbanFactory.Gameplay
             }
 
             var test = board.LastWorkColumn;
-            if (free != null && test != null && test.IsFull && team.HomeColumn(free, board) != test)
+            if (free != null && test != null && test.IsFull && !team.IsHome(free, test))
                 return $"{test.Title} está cheio e {free.Name} está livre. Em vez de começar outro cartão, ajude a terminar o que já está em {test.Title}.";
             return null;
         }

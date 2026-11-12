@@ -83,6 +83,7 @@ namespace KanbanFactory.Gameplay
             Seed = Def.seed != 0 ? Def.seed : Math.Max(1, Environment.TickCount & int.MaxValue);
             rng = new Random(Seed);
             nextBug = newBugs = 0;
+            AiBugs = 0;
             firedEvents.Clear();
             CreateTeam();
 
@@ -183,6 +184,7 @@ namespace KanbanFactory.Gameplay
                 ScoreDeliveryMorale(card, outcome);
                 outcome.NewBug = RollNewBug(card);
                 if (outcome.NewBug != null) ChangeMorale(MoraleDeltas.NewBug);
+                CountAiBug(card, outcome.NewBug);
             }
 
             // Avisos

@@ -16,12 +16,22 @@ namespace KanbanFactory.Gameplay
         static readonly string[] BoldClients = { "UNIVERSIDADE ATLAS", "REDE EDUCAR BRASIL", "GRUPO SABER INTEGRADO" };
 
         /// <summary>As 3 propostas abertas depois de <paramref name="contracts"/> contratos, com o valor pela reputação.</summary>
-        public static List<ProjectOffer> OffersFor(int contracts, int reputation = CampaignRules.StartReputation) => new List<ProjectOffer>
+        /// <remarks>
+        /// A segura é sempre o sistema acadêmico pequeno. As outras duas usam o projeto mais avançado liberado
+        /// (curva P1–P6): mais etapas pedem mais dias e pagam mais.
+        /// </remarks>
+        public static List<ProjectOffer> OffersFor(int contracts, int reputation = CampaignRules.StartReputation)
         {
-            Offer(contracts, OfferFit.Segura, SafeClients, 6, 18, 10000, reputation),
-            Offer(contracts, OfferFit.NoTamanho, FitClients, 9, 20, 15000, reputation),
-            Offer(contracts, OfferFit.Ambiciosa, BoldClients, 9, 14, 22000, reputation)
-        };
+            int t = ProjectTemplates.UnlockedFor(contracts);
+            int extraDays = t * 5;
+            int pay = 100 + t * 30;
+            return new List<ProjectOffer>
+            {
+                Offer(contracts, OfferFit.Segura, SafeClients, ProjectTemplates.Academic, 6, 18, 10000, reputation),
+                Offer(contracts, OfferFit.NoTamanho, FitClients, t, 9, 20 + extraDays, 15000 * pay / 100, reputation),
+                Offer(contracts, OfferFit.Ambiciosa, BoldClients, t, 9, 14 + extraDays * 3 / 4, 22000 * pay / 100, reputation)
+            };
+        }
 
         /// <summary>
         /// O quadro do projeto aceito: fase com equipe, riscos da dificuldade da campanha e o escopo da proposta.
@@ -29,8 +39,9 @@ namespace KanbanFactory.Gameplay
         /// </summary>
         public static PhaseDefinition ProjectFor(ProjectOffer offer, int budget = 0, Difficulty difficulty = Difficulty.Normal, TeamDef team = null)
         {
-            var def = Difficulties.Apply(TeamContent.Create(), difficulty);
+            var def = Difficulties.Apply(ProjectTemplates.Create(offer.template), difficulty);
             def.id = PhaseId;
+            def.setbackChance = def.setbackChance * CampaignRules.For(difficulty).setbackPercent / 100;
             if (team != null) def.team = team;
             if (offer.cards > 0 && offer.cards < def.cards.Length)
             {
@@ -55,11 +66,12 @@ namespace KanbanFactory.Gameplay
             }
         }
 
-        static ProjectOffer Offer(int contracts, OfferFit fit, string[] clients, int cards, int days, int value, int reputation) => new ProjectOffer
+        static ProjectOffer Offer(int contracts, OfferFit fit, string[] clients, int template, int cards, int days, int value, int reputation) => new ProjectOffer
         {
             id = PhaseId + "-" + contracts + "-" + (int)fit,
             client = clients[contracts % clients.Length],
-            projectName = "Sistema acadêmico",
+            projectName = ProjectTemplates.NameOf(template),
+            template = template,
             fit = fit,
             cards = cards,
             days = days,

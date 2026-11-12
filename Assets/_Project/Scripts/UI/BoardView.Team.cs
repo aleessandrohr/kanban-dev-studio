@@ -39,7 +39,7 @@ namespace KanbanFactory.UI
         void ExplainAssignment(Developer dev, Card card)
         {
             var col = State.Board.Columns[card.ColumnIndex];
-            bool offSkill = State.Team.HomeColumn(dev, State.Board) != col;
+            bool offSkill = !State.Team.IsHome(dev, col);
             string text = dev.Name + " foi para \"" + card.Title + "\".";
             if (offSkill) text += " Fora da especialidade rende 60%, mas ajudar o gargalo vale mais que começar outro cartão.";
             if (dev.SwitchedContext) text += " Trocou no meio da etapa: amanhã rende metade (troca de contexto).";

@@ -25,6 +25,9 @@ namespace KanbanFactory.Gameplay
         /// <summary>Faltou hoje (moral muito baixa, ADR-0034).</summary>
         public bool Absent { get; internal set; }
 
+        /// <summary>Trabalha com IA (ADR-0037): ligado na daily e mantido até desligar; paga licença por dia.</summary>
+        public bool UsingAi { get; internal set; }
+
         public Developer(DeveloperDef def)
         {
             Def = def;
@@ -91,7 +94,7 @@ namespace KanbanFactory.Gameplay
         public int DailyCost()
         {
             int total = Def.officeCostPerDay;
-            foreach (var d in Members) total += SalaryOf(d);
+            foreach (var d in Members) total += SalaryOf(d) + (d.UsingAi ? Def.aiLicensePerDay : 0);
             return total;
         }
 
@@ -136,7 +139,10 @@ namespace KanbanFactory.Gameplay
 
         /// <summary>Coluna de trabalho onde a pessoa rende 100% (a primeira para Desenvolvimento, a última para Testes).</summary>
         public Column HomeColumn(Developer dev, Board board) =>
-            dev.Def.skill == Skill.Testing ? board.LastWorkColumn : board.FirstWorkColumn;
+            board.FirstColumnOf(dev.Def.skill) ?? (dev.Def.skill == Skill.Testing ? board.LastWorkColumn : board.FirstWorkColumn);
+
+        /// <summary>A coluna é da área da pessoa (Code Review é de Desenvolvimento; Deploy, de Testes).</summary>
+        public bool IsHome(Developer dev, Column col) => col.Kind == ColumnKind.Work && col.Area == dev.Def.skill;
 
         /// <summary>
         /// Pontos que a pessoa produz hoje no cartão: base da senioridade × especialidade × complexidade
@@ -150,13 +156,14 @@ namespace KanbanFactory.Gameplay
             int output = level.output;
 
             var col = board.Columns[card.ColumnIndex];
-            if (col != HomeColumn(dev, board)) output = output * Def.offSkillPercent / 100;
+            if (!IsHome(dev, col)) output = output * Def.offSkillPercent / 100;
             if (card.Def.Complexity > level.maxComplexity) output = output * Def.overComplexityPercent / 100;
             if (dev.SwitchedContext) output = output * Def.contextSwitchPercent / 100;
             if (isSecondOnCard) output = output * Def.pairPercent / 100;
             output = output * StaminaPercent(dev) / 100;
             output = output * MoralePercent / 100;
             if (dev.Overtime) output = output * Def.overtimePercent / 100;
+            if (dev.UsingAi) output = output * (col.Area == Skill.Development ? Def.aiDevPercent : Def.aiTestPercent) / 100;
             return output;
         }
 
@@ -164,7 +171,7 @@ namespace KanbanFactory.Gameplay
         /// Multiplicador de bug que o cartão leva de quem trabalhou nele: o pior entre as pessoas, mas júnior
         /// acompanhado de sênior não piora (ADR-0032). Cartão acima da complexidade de alguém dobra.
         /// </summary>
-        public double GetBugModifier(List<Developer> devs, Card card)
+        public double GetBugModifier(List<Developer> devs, Card card, Board board = null)
         {
             if (devs.Count == 0) return 1.0;
 
@@ -176,9 +183,21 @@ namespace KanbanFactory.Gameplay
                 double m = d.Def.seniority == Seniority.Junior && hasSenior ? 1.0 : level.bugModifier;
                 if (card.Def.Complexity > level.maxComplexity) m *= Def.overComplexityBugModifier;
                 if (d.IsExhausted) m *= Def.exhaustedBugModifier;
+                if (d.UsingAi) m *= AiBugModifier(d, hasSenior, board);
                 if (m > worst) worst = m;
             }
             return Morale < LowMoraleBelow ? worst * Def.lowMoraleBugModifier : worst;
+        }
+
+        /// <summary>
+        /// Risco extra do trabalho com IA (ADR-0037): ×1,8 sem Code Review no quadro, ×1,1 com; júnior sem sênior
+        /// no cartão leva ×1,5 a mais; sênior não leva extra.
+        /// </summary>
+        public double AiBugModifier(Developer d, bool pairedWithSenior, Board board)
+        {
+            double m = board != null && board.HasReview ? Def.aiReviewedBugModifier : Def.aiUnreviewedBugModifier;
+            if (d.Def.seniority == Seniority.Junior && !pairedWithSenior) m *= Def.aiJuniorBugModifier;
+            return m;
         }
 
         static bool IsStageDone(Card card, Board board)

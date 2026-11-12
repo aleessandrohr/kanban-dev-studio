@@ -18,6 +18,8 @@ namespace KanbanFactory.Gameplay
         public string client;
         public string projectName;
         public OfferFit fit;
+        /// <summary>Projeto da curva (ver <see cref="ProjectTemplates"/>).</summary>
+        public int template;
         /// <summary>Escopo: quantos cartões do backlog e em quantos dias.</summary>
         public int cards;
         public int days;

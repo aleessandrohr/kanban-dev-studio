@@ -86,7 +86,7 @@ namespace KanbanFactory.UI
             w.SetStamina(d.Stamina);
 
             var card = d.IsFree ? null : board.Find(d.CardId);
-            bool offSkill = card != null && team.HomeColumn(d, board) != Column;
+            bool offSkill = card != null && !team.IsHome(d, Column);
             int stage = Column.WorkStage;
 
             if (selected) w.Set(Pose.Idle, "ESCOLHA O CARTÃO", Theme.Safety);
@@ -98,7 +98,7 @@ namespace KanbanFactory.UI
             else if (d.Overtime && card.Remaining[stage] > 0) w.Set(Pose.Work, card.Id + " · HORA EXTRA", Theme.Safety);
             else if (card.Delayed) w.Set(Pose.Stuck, card.Id + " TRAVOU", Theme.Error);
             else if (card.Remaining[stage] == 0) w.Set(Pose.Happy, card.Id + " PRONTO", Theme.Ok);
-            else w.Set(Pose.Work, card.Id + (offSkill ? " · FORA" : ""), offSkill ? Theme.Partial : Theme.Text);
+            else w.Set(Pose.Work, card.Id + (offSkill ? " · FORA" : "") + (d.UsingAi ? " · IA" : ""), offSkill ? Theme.Partial : d.UsingAi ? Theme.Steel : Theme.Text);
         }
 
         int TeamMemberOf(Card card)

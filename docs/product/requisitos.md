@@ -58,6 +58,9 @@ Cada pergunta Q1–Q8 virou um requisito observável no jogo. A coluna "Verifica
 | RF-40 | Tutorial com o mentor: 3 lições curtas (fluxo, limite de WIP, equipe e gargalo), sem risco nem evento; cada passo só avança depois da ação pedida, e o erro de WIP faz parte da lição | `TutorialContent`, `TutorialRun`, `GameScreen` | `TutorialTests`, `TutorialSmokeTests` |
 | RF-41 | Caixa de diálogo estilo RPG: retrato, nome, texto letra a letra, clique completa; eventos mostram quem traz o problema ([ADR-0038](../decisions/ADR-0038-caixa-de-dialogo.md)) | `DialogueBox`, `EventDef.Speaker`, `BottomBar` | `TutorialSmokeTests` |
 | RF-42 | Partida rápida com semente fixa para a validação em sala (`SEMENTE 2026` no menu, `?semente=N`), gravada no JSON ([ADR-0029](../decisions/ADR-0029-idioma-e-validacao.md)) | `GameSession.FixedSeed`, `GameScreen` | golden master |
+| RF-43 | IA por pessoa na daily: rende ×1,4 em Desenvolvimento e ×1,2 em Testes, paga licença por dia; o risco de bug depende do Code Review e da senioridade; a tela final mostra os bugs vindos de IA ([ADR-0037](../decisions/ADR-0037-ia-no-desenvolvimento.md)) | `GameState.Ai`, `TeamState.AiBugModifier`, `DailyOverlay`, `ResultOverlay` | `AiTests` |
+| RF-44 | Colunas novas: Code Review (de quem desenvolve) e Deploy (de quem testa); a área de cada coluna define quem rende 100%; o cartão mostra uma célula por etapa | `ColumnDef.area/review/stageTag`, `TeamState.IsHome`, `CardView` | `AiTests` |
+| RF-45 | Projetos da curva na campanha: Portal do aluno (P5, Code Review) depois de 2 contratos e App de matrícula (P6, Code Review e Deploy) depois de 4; a proposta segura continua no Sistema Acadêmico | `ProjectTemplates`, `OfficeContent` | `AiTests` |
 | RF-23 | Tela de créditos com equipe, ferramentas, fontes, referências e uso de IA ([ADR-0042](../decisions/ADR-0042-creditos.md)) | `CreditsContent`, `CreditsPanel` | `CreditsTests` (todo asset de LICENSES.md aparece) |
 
 ## Requisitos não funcionais

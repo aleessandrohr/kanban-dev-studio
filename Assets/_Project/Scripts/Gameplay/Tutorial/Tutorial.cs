@@ -156,7 +156,7 @@ namespace KanbanFactory.Gameplay
                 if (d.IsFree) continue;
 
                 var card = state.Board.Find(d.CardId);
-                if (card != null && state.Board.Columns[card.ColumnIndex] != state.Team.HomeColumn(d, state.Board)) return true;
+                if (card != null && !state.Team.IsHome(d, state.Board.Columns[card.ColumnIndex])) return true;
             }
             return false;
         }

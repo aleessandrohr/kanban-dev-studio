@@ -21,9 +21,34 @@ namespace KanbanFactory.Simulator
             if (command == "write") return Write(dir);
             if (command == "check") return Check(dir);
             if (command == "forecast") return PrintForecasts();
+            if (command == "diag") return Diagnose(args.Length > 1 ? args[1] : "Pesadelo");
 
             Console.Error.WriteLine("Uso: dotnet run --project Tools/Simulator -- [write|check|forecast] [pasta]");
             return 2;
+        }
+
+        /// <summary>Uma partida da proposta segura na dificuldade pedida, com o motivo do fim e o que mais pesou no log.</summary>
+        static int Diagnose(string difficulty)
+        {
+            var d = (Gameplay.Difficulty)Enum.Parse(typeof(Gameplay.Difficulty), difficulty);
+            var company = Gameplay.Company.New(d);
+            var offer = company.Offers[0];
+            company.Accept(offer.id);
+            var def = company.CreateProject();
+            def.seed = 7100;
+            var s = new Gameplay.GameState(def);
+            s.UseCredit(company.CreateCredit());
+            var r = Gameplay.AutoPlayer.PlayToEnd(s);
+            Console.WriteLine($"{d}: {r.Reason}, dia {r.DaysUsed}/{def.totalDays}, {r.Delivered}/{r.TotalCards} entregues, caixa {r.BudgetLeft}, dívida {s.Credit.Debt}, bugs {r.NewBugs}, contratempos {r.Setbacks}");
+            var kinds = new System.Collections.Generic.Dictionary<string, int>();
+            foreach (var e in s.Log.Entries)
+            {
+                if (e.Kind != Gameplay.LogKind.Setback && e.Kind != Gameplay.LogKind.Event && e.Kind != Gameplay.LogKind.Error) continue;
+                string key = e.Kind + ": " + e.Title;
+                kinds[key] = kinds.TryGetValue(key, out int n) ? n + 1 : 1;
+            }
+            foreach (var kv in kinds) Console.WriteLine($"   {kv.Value}x {kv.Key}");
+            return 0;
         }
 
         /// <summary>Previsão das 3 propostas do mural (ADR-0043), para balancear valores e prazos.</summary>
@@ -31,13 +56,17 @@ namespace KanbanFactory.Simulator
         {
             foreach (var d in Gameplay.Difficulties.All)
             {
-                var company = Gameplay.Company.New(d);
-                Console.WriteLine($"-- campanha {d}: caixa {company.Cash}, folha {company.Payroll}/dia, crédito {company.CreditLimit}");
-                foreach (var offer in company.Offers)
+                foreach (int contracts in new[] { 0, 2, 4 })
                 {
-                    var f = company.ForecastOf(offer, 20);
-                    Console.WriteLine($"   {offer.fit,-10} {offer.cards} cartões/{offer.days} dias R$ {offer.value}: {f.OnTime}/{f.Runs} no prazo, " +
-                                      $"média {f.AverageDays:0.0} dias, {f.DeliveredRate:P0} entregue, custo {f.AverageCost}, lucro {f.AverageProfit}");
+                    var company = Gameplay.Company.New(d);
+                    company.Data.completed = contracts;
+                    Console.WriteLine($"-- campanha {d}, contrato {contracts}: caixa {company.Cash}, folha {company.Payroll}/dia, crédito {company.CreditLimit}");
+                    foreach (var offer in company.Offers)
+                    {
+                        var f = company.ForecastOf(offer, 20);
+                        Console.WriteLine($"   {offer.fit,-10} {offer.projectName,-18} {offer.cards} cartões/{offer.days} dias R$ {offer.value}: {f.OnTime}/{f.Runs} no prazo, " +
+                                          $"média {f.AverageDays:0.0} dias, {f.DeliveredRate:P0} entregue, lucro {f.AverageProfit}");
+                    }
                 }
             }
             return 0;

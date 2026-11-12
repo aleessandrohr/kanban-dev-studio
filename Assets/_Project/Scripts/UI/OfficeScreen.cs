@@ -313,6 +313,8 @@ namespace KanbanFactory.UI
             var s = company.Last;
             if (s == null)
                 return "Bem-vindo ao escritório. Clique no mural para ver as propostas, ou passe no RH e no banco antes do primeiro projeto.";
+            if (company.Data.Contracts == 2)
+                return "A empresa cresceu: chegaram projetos com Code Review e licenças de IA. Na daily, ligue a IA por pessoa e veja o risco de código sem revisão.";
             if (company.Data.debt > 0)
                 return "A dívida rende " + Theme.Money(company.DailyInterest) + " de juros por dia de projeto. Pague no banco quando sobrar caixa.";
             return s.completed

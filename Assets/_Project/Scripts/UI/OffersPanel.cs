@@ -83,7 +83,7 @@ namespace KanbanFactory.UI
 
             var color = FitColor(offer.fit);
             Ui.Box("Fit", card, color).rectTransform.HBand(true, 0, 8);
-            Ui.Label("FitName", card, "PROPOSTA " + OfficeContent.FitName(offer.fit), Theme.MonoBold, 14, color)
+            Ui.Label("FitName", card, "PROPOSTA " + OfficeContent.FitName(offer.fit) + ProjectTemplates.TagOf(offer.template), Theme.MonoBold, 14, color)
                 .rectTransform.HBand(true, 24, 20, 28, 28);
             Ui.Label("Client", card, offer.client, Theme.Display, 34, Theme.Ink, TextAnchor.UpperLeft, wrap: true)
                 .rectTransform.HBand(true, 50, 84, 28, 28);

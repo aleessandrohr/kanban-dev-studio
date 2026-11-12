@@ -23,8 +23,10 @@ namespace KanbanFactory.UI
         BoardView board;
         Image shadow, body, stripe, readyEdge, face;
         Text idLabel, kindLabel, title, status;
-        readonly List<Image>[] blocks = { new List<Image>(), new List<Image>() };
+        List<Image>[] blocks;
         Text[] stageLabels, stageCounts;
+        int stageCount;
+        bool compactStages;
         Vector2 grabOffset;
         CanvasGroup group;
 
@@ -76,27 +78,7 @@ namespace KanbanFactory.UI
             title.resizeTextMinSize = 14;
             title.resizeTextMaxSize = 19;
 
-            // Linha de progresso: uma célula por etapa, cada uma com metade da largura do cartão.
-            stageLabels = new Text[2];
-            stageCounts = new Text[2];
-            string[] names = { "DEV", "TST" };
-            for (int s = 0; s < 2 && s < card.Remaining.Length; s++)
-            {
-                var cell = Ui.Rect("Stage" + s, body.transform);
-                cell.HBand(false, 7, 18, s == 0 ? 20 : 6, 4, s * 0.5f, (s + 1) * 0.5f);
-                var lbl = Ui.Label("Name", cell, names[s], Theme.MonoBold, 13, Theme.InkMuted);
-                lbl.rectTransform.Place(new Vector2(0, 0.5f), Vector2.zero, new Vector2(32, 18));
-                stageLabels[s] = lbl;
-                for (int b = 0; b < MaxBlocks; b++)
-                {
-                    var blk = Ui.Box("B" + b, cell, Theme.Ink);
-                    blk.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(34 + b * 13, 0), new Vector2(10, 10));
-                    blocks[s].Add(blk);
-                }
-                // Trabalho maior que os blocos disponíveis vira número, para nunca mostrar conta errada.
-                stageCounts[s] = Ui.Label("Count", cell, "", Theme.MonoBold, 13, Theme.Ink);
-                stageCounts[s].rectTransform.Place(new Vector2(0, 0.5f), new Vector2(34, 0), new Vector2(60, 18));
-            }
+            BuildStages(card);
 
             status = Ui.Label("Status", body.transform, "", Theme.MonoBold, 13, Theme.Ok, TextAnchor.MiddleRight);
             status.rectTransform.HBand(true, 8, 18, 0, 16, 0.4f, 1);
@@ -109,6 +91,55 @@ namespace KanbanFactory.UI
             Refresh();
         }
 
+        /// <summary>
+        /// Linha de progresso: uma célula por etapa. Com 2 etapas, blocos (um por dia); com 3 ou 4 (Code Review,
+        /// Deploy), a célula fica estreita e mostra feito/total, com a sigla da coluna.
+        /// </summary>
+        void BuildStages(Card card)
+        {
+            int n = Mathf.Clamp(card.Remaining.Length, 0, 4);
+            stageCount = n;
+            compactStages = n > 2;
+            blocks = new List<Image>[n];
+            stageLabels = new Text[n];
+            stageCounts = new Text[n];
+            var names = StageTags(n);
+            for (int s = 0; s < n; s++)
+            {
+                blocks[s] = new List<Image>();
+                var cell = Ui.Rect("Stage" + s, body.transform);
+                cell.HBand(false, 7, 18, s == 0 ? 20 : 4, 2, s / (float)n, (s + 1) / (float)n);
+                var lbl = Ui.Label("Name", cell, names[s], Theme.MonoBold, compactStages ? 11 : 13, Theme.InkMuted);
+                lbl.rectTransform.Place(new Vector2(0, 0.5f), Vector2.zero, new Vector2(compactStages ? 26 : 32, 18));
+                stageLabels[s] = lbl;
+                float x = compactStages ? 26 : 34;
+                for (int b = 0; b < (compactStages ? 0 : MaxBlocks); b++)
+                {
+                    var blk = Ui.Box("B" + b, cell, Theme.Ink);
+                    blk.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(x + b * 13, 0), new Vector2(10, 10));
+                    blocks[s].Add(blk);
+                }
+                // Trabalho maior que os blocos disponíveis vira número, para nunca mostrar conta errada.
+                stageCounts[s] = Ui.Label("Count", cell, "", Theme.MonoBold, compactStages ? 11 : 13, Theme.Ink);
+                stageCounts[s].rectTransform.Place(new Vector2(0, 0.5f), new Vector2(x, 0), new Vector2(60, 18));
+            }
+        }
+
+        /// <summary>Siglas das etapas, da coluna (<c>stageTag</c>) ou DEV/TST no quadro clássico.</summary>
+        string[] StageTags(int n)
+        {
+            var tags = new string[n];
+            int s = 0;
+            foreach (var col in board.State.Board.Columns)
+            {
+                if (col.Kind != ColumnKind.Work || s >= n) continue;
+
+                tags[s] = !string.IsNullOrEmpty(col.Def.stageTag) ? col.Def.stageTag : s == 0 ? "DEV" : "TST";
+                s++;
+            }
+            return tags;
+        }
+
         /// <summary>Atualiza a aparência a partir do modelo.</summary>
         public void Refresh()
         {
@@ -116,12 +147,12 @@ namespace KanbanFactory.UI
             bool delivered = Card.IsDelivered;
             body.color = delivered ? Theme.PaperDone : Theme.Paper;
 
-            for (int s = 0; s < 2 && s < Card.Remaining.Length; s++)
+            for (int s = 0; s < stageCount; s++)
             {
                 int total = Card.TotalWork(s);
                 int done = Card.WorkDone(s);
                 bool active = col.WorkStage == s;
-                bool numeric = total > MaxBlocks;
+                bool numeric = compactStages || total > MaxBlocks;
                 for (int b = 0; b < blocks[s].Count; b++)
                 {
                     var blk = blocks[s][b];
@@ -129,7 +160,8 @@ namespace KanbanFactory.UI
                     // Preenchido = trabalho feito; claro = falta fazer.
                     blk.color = b < done ? (active ? Theme.Ok : Theme.Ink) : new Color(Theme.Ink.r, Theme.Ink.g, Theme.Ink.b, 0.28f);
                 }
-                stageCounts[s].text = numeric ? done + "/" + total + "D" : "";
+                stageCounts[s].text = !numeric ? "" : compactStages ? done + "/" + total : done + "/" + total + "D";
+                stageCounts[s].color = active ? Theme.Ok : Theme.Ink;
                 stageLabels[s].color = active ? Theme.Ink : Theme.InkMuted;
             }
 

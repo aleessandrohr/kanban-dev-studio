@@ -27,6 +27,8 @@ namespace KanbanFactory.Gameplay
         public double BugModifier = 1.0;
         /// <summary>Modo com equipe: dias seguidos pronto para puxar e parado (custa moral a partir de 3).</summary>
         public int WaitingDays;
+        /// <summary>Desenvolvido com IA por alguém (ADR-0037).</summary>
+        public bool AiTouched;
 
         public Card(CardDef def, int workStages)
         {
@@ -69,13 +71,19 @@ namespace KanbanFactory.Gameplay
         /// <summary>A coluna não trabalha no próximo dia.</summary>
         public bool Stopped;
 
+        /// <summary>Especialidade que rende 100% aqui (só colunas de trabalho).</summary>
+        public readonly Skill Area;
+
         public Column(ColumnDef def, int index, int workStage)
         {
             Def = def;
             Index = index;
             WorkStage = workStage;
             WipLimit = def.wipLimit;
+            Area = def.area == ColumnArea.Testing || (def.area == ColumnArea.Auto && workStage > 0) ? Skill.Testing : Skill.Development;
         }
+
+        public bool IsReview => Def.review;
 
         public string Id => Def.id;
         public string Title => Def.title;
@@ -120,6 +128,12 @@ namespace KanbanFactory.Gameplay
 
         public Column FirstWorkColumn => Columns.Find(c => c.Kind == ColumnKind.Work);
         public Column LastWorkColumn => Columns.FindLast(c => c.Kind == ColumnKind.Work);
+
+        /// <summary>O quadro tem coluna de Code Review (política "IA só com revisão", ADR-0037).</summary>
+        public bool HasReview => Columns.Exists(c => c.Kind == ColumnKind.Work && c.IsReview);
+
+        /// <summary>Primeira coluna de trabalho da área: onde a pessoa livre aparece e recebe cartão.</summary>
+        public Column FirstColumnOf(Skill area) => Columns.Find(c => c.Kind == ColumnKind.Work && c.Area == area);
 
         /// <summary>Cartão crítico ainda na fila; enquanto existir, nada mais entra em trabalho.</summary>
         public Card CriticalInQueue
