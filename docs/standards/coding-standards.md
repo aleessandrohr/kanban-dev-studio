@@ -3,7 +3,7 @@
 Regras de qualidade que valem para todo C#. A ordem e os blocos estão em [code-structure](code-structure.md); os nomes, em [naming-conventions](naming-conventions.md).
 
 ## Regras do jogo
-- **Toda regra nova nasce com teste EditMode** (guia `testing-guidelines.md` na Fase 4 do plano).
+- **Toda regra nova nasce com teste EditMode** ([testing-guidelines](testing-guidelines.md)).
 - **Regra no núcleo, nunca na UI.** Se a UI precisa saber se algo pode acontecer, o `GameState` expõe um método (`Preview`, `CanAct`).
 - **Sem número mágico.** Valores de balanceamento vivem nos dados da fase (`ScoringDef`, `RiskDef`, `DifficultyDef`, `PhaseConfig`), não espalhados no código. Constante técnica ganha nome (`const int CardsPerColumnVisible = 6;`).
 - **Sorteio reprodutível.** Só o `Random` da partida, criado com a semente registrada no JSON.

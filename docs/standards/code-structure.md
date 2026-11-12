@@ -62,7 +62,7 @@ public DayReport EndDay()
 
 ## 4. Tamanho e responsabilidade
 - **Um método faz uma coisa**, e o nome diz qual. Passou de ~40 linhas ou de dois níveis de aninhamento, extraia.
-- **Uma classe, uma responsabilidade.** Classe de regra passou de ~300 linhas, divida por assunto (dia, risco, eventos, pontuação). `GameState` é o caso conhecido; ver a Fase 3 do [plano](../plans/reformulacao.md).
+- **Uma classe, uma responsabilidade.** Classe de regra passou de ~300 linhas, divida por assunto (dia, risco, eventos, pontuação). `GameState` foi dividido assim na Fase 3: `partial class` com um arquivo por assunto (`GameState.Day`, `.Risk`, `.Events`, `.Result`).
 - **Um arquivo, um tipo principal.** Tipos pequenos de resultado (`MoveOutcome`, `DayReport`) podem ficar junto do tipo que os produz.
 - **Núcleo sem Unity.** Regra de jogo vive em `Scripts/Gameplay` (C# puro). A UI não decide regra; só mostra e chama métodos públicos ([system-architecture](../architecture/system-architecture.md)).
 

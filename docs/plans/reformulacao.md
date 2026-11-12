@@ -1,15 +1,15 @@
 # Plano: reformulação do Kanban Factory
 
 ## Situação do plano
-Atualizado em **12/11/2026**. Fases 0, 1 e 2 concluídas e ADRs 0030–0042 aceitos. Fase 3 em andamento. O modo clássico continua jogável como Partida rápida ([ADR-0028](../decisions/ADR-0028-modos-tutorial-campanha-e-avulso.md)). Checkpoint da versão anterior: `C:\Users\topri\Documents\Unity\Kanban-checkpoint-2026-11-12` (tag `checkpoint-v1-2026-11-12`).
+Atualizado em **12/11/2026**. Fases 0, 1 e 2 concluídas e ADRs 0030–0042 aceitos. Fases 3 e 4 concluídas; próxima: Fase 5. O modo clássico continua jogável como Partida rápida ([ADR-0028](../decisions/ADR-0028-modos-tutorial-campanha-e-avulso.md)). Checkpoint da versão anterior: `C:\Users\topri\Documents\Unity\Kanban-checkpoint-2026-11-12` (tag `checkpoint-v1-2026-11-12`).
 
 | Fase | Situação |
 |---|---|
 | 0 — Documentação no molde do portfólio | Concluída em 12/11/2026 |
 | 1 — Padrões de código, de jogo e de arte | Concluída em 12/11/2026 |
 | 2 — Modelagem e avaliação das ideias restantes | Concluída em 12/11/2026 |
-| 3 — Refatoração do modo clássico no padrão novo | Em andamento |
-| 4 — Guia de testes | Pendente |
+| 3 — Refatoração do modo clássico no padrão novo | Concluída em 12/11/2026 |
+| 4 — Guia de testes | Concluída em 12/11/2026 |
 | 5 — Persistência, histórico e créditos | Pendente |
 | 6 — Devs como entidades | Pendente |
 | 7 — Ritmo sustentável e daily | Pendente |
@@ -71,9 +71,17 @@ Base técnica: hoje todo cartão numa coluna de trabalho avança 1 dia sozinho (
 - Quebrar `Gameplay/GameState.cs` (610 linhas) em resolução do dia, risco e contratempos, eventos e pontuação/fim; `GameState` segue como fachada da UI.
 - Aplicar o padrão da Fase 1 e `dotnet format`, com commits `refactor`/`style` separados.
 - **Pronto quando:** testes EditMode e golden master verdes, build WebGL igual ao publicado.
+- **Entregue em 12/11/2026:**
+  - Golden master: 25 partidas com semente fixa (4 dificuldades × 3 sementes × jogador automático e jogador com erros, mais a fase sem dificuldade) em `Tests/EditMode/Golden`, conferidas pela Unity e pelo `Tools/Simulator` (.NET, sem a Unity).
+  - `GameState` em `partial class` por assunto; tipos de resultado em `GameResults.cs`; `Concepts.cs` e `Difficulties.cs` separados de `Definitions.cs`; overlays e `PressFeedback` um tipo por arquivo.
+  - `dotnet format` aplicado; EditMode 106/106.
+- **Dívida registrada (refatorar quando a tela for mexida):** métodos `Build` longos da UI montada em código (`MenuScreen`, `ColumnView`, `CardView`, `ResultOverlay`, `BottomBar`, `Hud`) e `Crew.Render` (desenho de pixel art). Entram nas Fases 5, 9 e 11, que refazem essas telas.
+- **Achado para balancear:** no Pesadelo, o jogador automático com boas práticas termina sem orçamento nas 3 sementes do golden master. Avaliar na Fase 8 (dificuldade da campanha).
+- **Retro:** manter o golden master como rede de segurança; mudar: rodar o simulador .NET a cada passo (segundos) e a Unity só no fim (minutos).
 
 ## Fase 4: guia de testes
 - `standards/testing-guidelines.md`: EditMode para regras (`Metodo_Condicao_Resultado`), PlayMode de fumaça (cena, arrasto, fim de partida), golden master; lista de testes por módulo novo.
+- **Entregue em 12/11/2026:** guia escrito. O assembly PlayMode nasce com a primeira tela nova (Fase 5), para ter o que testar.
 
 ## Fases 5 a 12: funcionalidades (uma sprint cada, com ADR, testes e build)
 | Fase | Escopo |

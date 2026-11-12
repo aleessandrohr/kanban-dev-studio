@@ -55,6 +55,7 @@ powershell -ExecutionPolicy Bypass -File Tools\serve-webgl.ps1
 Builds\Windows\KanbanFactory.exe -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -autoplay -autoshot <pasta>
 ```
 
+- Golden master e simulações sem a Unity: `dotnet run --project Tools/Simulator -- check` (compara) ou `-- write` (regrava os arquivos de `Assets/_Project/Tests/EditMode/Golden`, só para mudança de regra intencional).
 - O servidor local abre em http://localhost:8137/ (`?autoplay` para a demonstração). Confira no navegador antes de desligar o servidor.
 - Parâmetros: `-facil`/`-dificil`/`-pesadelo` (ou `?facil`/`?dificil`/`?pesadelo`) abrem nessa dificuldade; `-autoplay` faz o jogador automático jogar; `-autoshot <pasta>` salva capturas e fecha; `-dragtest` exercita o arrasto.
 - Registros das partidas (JSON) no Windows: `%USERPROFILE%\AppData\LocalLow\Equipe Kanban Factory\Kanban Factory\sessions\`.

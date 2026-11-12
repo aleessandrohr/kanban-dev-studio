@@ -22,4 +22,4 @@ Estado atual (versão da Fase 1). O modelo de domínio da reformulação entra e
 - Zero `Find`/`GetComponent` em `Update`. Tweens em `UI/Tween.cs` ([ADR-0005](../decisions/ADR-0005-sem-primetween-tween-proprio.md)).
 
 ## Fluxo de uma partida
-`GameState` é uma máquina de estados: Briefing → Playing (⇄ Event) → Result. `TryMove` valida no `RuleEngine` e pontua; `EndDay` faz a equipe trabalhar, cobra o custo, sorteia riscos e contratempos e checa eventos; `Finish` aplica bônus e medalhas e monta o `GameResult`. O `FeedbackLog` registra tudo e vira o JSON da partida.
+`GameState` (dividido em `GameState.cs`, `.Day`, `.Risk`, `.Events`, `.Result`) é uma máquina de estados: Briefing → Playing (⇄ Event) → Result. `TryMove` valida no `RuleEngine` e pontua; `EndDay` faz a equipe trabalhar, cobra o custo, sorteia riscos e contratempos e checa eventos; `Finish` aplica bônus e medalhas e monta o `GameResult`. O `FeedbackLog` registra tudo e vira o JSON da partida.

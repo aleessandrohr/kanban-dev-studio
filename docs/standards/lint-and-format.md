@@ -19,5 +19,5 @@ dotnet format whitespace Assets/_Project --folder
 
 - O primeiro só verifica (é o que entra na [definição de pronto](../development/definition-of-done.md)); o segundo corrige.
 - O modo `--folder` não compila o projeto, por isso funciona sem a Unity aberta. Ele cobre espaços, recuo e quebras. Regras de estilo que precisam de compilação (nomes, `var`) ficam no IDE e na revisão ([code-structure](code-structure.md#10-checklist-de-revisão)).
-- O `.editorconfig` foi calibrado com o código atual: em 12/11/2026 a verificação acusa só 41 ajustes pequenos em 10 dos 36 arquivos (recuo em `Sprites.cs` e `Crew.cs`, quebra final em 7 arquivos). Eles entram no primeiro commit `style` da Fase 3.
+- O `.editorconfig` foi calibrado com o código atual; os 41 ajustes que ele apontava foram aplicados no commit `style: apply editorconfig whitespace rules` (Fase 3). Desde então a verificação passa limpa.
 - Formatação geral vai num commit `style` separado ([git-and-commit-conventions](../development/git-and-commit-conventions.md)).

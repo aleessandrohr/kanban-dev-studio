@@ -8,7 +8,7 @@ Estrutura-alvo da pasta `docs/` e situação de cada documento. Um documento só
 - 🔀 **Incorporado**: o conteúdo vive em outro documento.
 - ➖ **Não se aplica**: o projeto não tem esse aspecto hoje.
 
-**Situação em 12/11/2026:** Fases 0, 1 e 2 do plano concluídas (ADRs 0030–0042 aceitos); Fase 3 em andamento; próximo ⏳: Fase 4 (testes).
+**Situação em 12/11/2026:** Fases 0 a 4 do plano concluídas; próximo: Fase 5 (save, histórico e créditos).
 
 ## Estrutura
 
@@ -37,7 +37,7 @@ docs/
 │   ├── naming-conventions.md              ✅
 │   ├── file-and-folder-conventions.md     ✅
 │   ├── lint-and-format.md                 ✅
-│   └── testing-guidelines.md              ⏳ Fase 4
+│   └── testing-guidelines.md              ✅
 ├── development/
 │   ├── development-workflow.md            ✅
 │   ├── definition-of-done.md              ✅

@@ -1,5 +1,10 @@
 # Changelog — Kanban Factory
 
+## 2026-11-12 — Refatoração do modo clássico (Fase 3 da reformulação)
+
+- Golden master: 25 partidas com semente fixa precisam reproduzir o JSON gravado (`GoldenMasterTests`, `Tools/Simulator`).
+- `GameState` dividido por assunto (`partial class`); `GameResults.cs`, `Concepts.cs`, `Difficulties.cs`, `Overlay.cs`, `BriefingOverlay.cs`, `ResultOverlay.cs`, `PressFeedback.cs`.
+- Formatação do `.editorconfig` aplicada. Nenhuma regra mudou: golden master 25/25 e EditMode 106/106.
 ## 2026-11-12 — Modelo de domínio e avaliação das ideias (Fase 2 da reformulação)
 
 - `architecture/domain-model.md`: diagrama de classes (Mermaid), máquinas de estado da partida e da campanha, ordem de resolução do dia com equipe, onde cada parte mora e testes previstos.
