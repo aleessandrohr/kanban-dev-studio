@@ -1,5 +1,12 @@
 # Changelog — Kanban Factory
 
+## 2026-11-12 — Campanha: banco, falência, ranking e RH (Fase 8 da reformulação)
+
+- Nova campanha com dificuldade fixa (caixa, juros, salários, previsão no mural); riscos do quadro pela dificuldade; propostas com escopo próprio e valor pela reputação.
+- Banco: limite pela reputação, juros por dia no quadro, empréstimo de emergência quando o caixa zera, pegar e pagar na mesa do banco, metade do lucro abate a dívida.
+- Falência definitiva com resumo; ranking de mercado com 5 concorrentes fictícios; RH para contratar, demitir e promover; a equipe da empresa vai para o quadro.
+- `CampaignRules`, `CreditLine`, `GameState.Credit`, `Ranking`, `Hiring`, `OfficePanels`; save da empresa na versão 3. Testes: `CampaignTests` e fumaça do escritório com banco e RH. Partida rápida e modo clássico sem mudança (golden 33/33).
+
 ## 2026-11-12 — Ritmo sustentável e daily (Fase 7 da reformulação)
 
 - Stamina por pessoa, hora extra e descanso; moral da equipe ligada à qualidade do fluxo; salários como custo do dia (R$ 80/100/140 por nível, R$ 500 a equipe inicial).

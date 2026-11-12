@@ -1,7 +1,7 @@
 # Plano: reformulação do Kanban Factory
 
 ## Situação do plano
-Atualizado em **12/11/2026**. Fases 0, 1 e 2 concluídas e ADRs 0030–0042 aceitos. Fases 3 a 7 concluídas; próxima: Fase 8. O jogo agora tem duas camadas: o **escritório 2D** (hub gerencial da campanha) e o **quadro Kanban** (operação do projeto), ligados pelas mesmas pessoas ([ADR-0043](../decisions/ADR-0043-escritorio-como-hub.md)). As Fases 7 e 8 acrescentam objetos e números ao escritório. O modo clássico continua jogável como Partida rápida ([ADR-0028](../decisions/ADR-0028-modos-tutorial-campanha-e-avulso.md)). Checkpoint da versão anterior: `C:\Users\topri\Documents\Unity\Kanban-checkpoint-2026-11-12` (tag `checkpoint-v1-2026-11-12`).
+Atualizado em **12/11/2026**. Fases 0, 1 e 2 concluídas e ADRs 0030–0042 aceitos. Fases 3 a 8 concluídas; próxima: Fase 9. O jogo agora tem duas camadas: o **escritório 2D** (hub gerencial da campanha) e o **quadro Kanban** (operação do projeto), ligados pelas mesmas pessoas ([ADR-0043](../decisions/ADR-0043-escritorio-como-hub.md)). As Fases 7 e 8 acrescentam objetos e números ao escritório. O modo clássico continua jogável como Partida rápida ([ADR-0028](../decisions/ADR-0028-modos-tutorial-campanha-e-avulso.md)). Checkpoint da versão anterior: `C:\Users\topri\Documents\Unity\Kanban-checkpoint-2026-11-12` (tag `checkpoint-v1-2026-11-12`).
 
 | Fase | Situação |
 |---|---|
@@ -14,7 +14,7 @@ Atualizado em **12/11/2026**. Fases 0, 1 e 2 concluídas e ADRs 0030–0042 acei
 | 6 — Devs como entidades | Concluída em 12/11/2026 |
 | 6.5 — Escritório mínimo (hub 2D) | Concluída em 12/11/2026 |
 | 7 — Ritmo sustentável e daily | Concluída em 12/11/2026 |
-| 8 — Campanha | Pendente |
+| 8 — Campanha | Concluída em 12/11/2026 |
 | 9 — Tutorial com mentor e modo avulso | Pendente |
 | 10 — IA no desenvolvimento e projetos finais | Pendente |
 | 11 — Escritório e preparação para distribuição | Pendente |
@@ -91,7 +91,7 @@ Base técnica: hoje todo cartão numa coluna de trabalho avança 1 dia sozinho (
 | 6 | `Developer` atribuído a cartão; progresso depende de quem trabalha; realocação; senioridade; `Crew`/`WorkerView` com devs reais. **Concluída em 12/11/2026:** RF-24 a RF-26, modo com equipe na Partida rápida (`MODO: COM EQUIPE`), dica de equipe, 8 partidas de referência novas; EditMode 147/147, PlayMode 2/2. Achado: com a equipe inicial, Testes vira o gargalo (júnior + pleno) e o Normal só fecha no dia 20; é a situação que a realocação ensina, mas rever na Fase 7 com salários |
 | 6.5 | Escritório mínimo ([ADR-0043](../decisions/ADR-0043-escritorio-como-hub.md)): cena `03_Office` com a equipe nas mesas, caixa, mural de 3 propostas com previsão por simulação, contrato com sinal e multa, volta do quadro com o acerto. **Concluída em 12/11/2026:** RF-27 a RF-29 |
 | 7 | Stamina e descanso, moral, salário como custo do dia, daily percorrendo o quadro da direita para a esquerda. **No escritório:** stamina e moral aparecem na pose e no estado de cada mesa; salários saem do caixa da empresa; a daily ganha a sala de reunião. **Concluída em 12/11/2026:** RF-30 a RF-33; daily no quadro (a sala de reunião no escritório fica para a arte da Fase 11); salários de R$ 80/100/140 e caixa como verba do projeto. Achado: sem descanso, o jogador automático termina a proposta no tamanho no prazo em 17 de 20 simulações |
-| 8 | Campanha: banco, falência, ranking, contratação, dificuldade da campanha e propostas com escopo diferente, todos como objetos do escritório (mesa do banco, porta de contratação, quadro de ranking) |
+| 8 | Campanha: banco, falência, ranking, contratação, dificuldade da campanha e propostas com escopo diferente, todos como objetos do escritório (mesa do banco, porta de contratação, quadro de ranking). **Concluída em 12/11/2026:** RF-34 a RF-38; escritório com mesa do banco, RH e quadro do ranking; nova campanha e falência. Achado: no Pesadelo o jogador automático não fecha nenhuma proposta; rebalancear com os projetos finais (Fase 10) |
 | 9 | Tutorial com mentor em diálogo estilo RPG, modo Avulso com semente fixa |
 | 10 | IA no desenvolvimento, colunas Code Review e Deploy, projetos finais |
 | 11 | Arte final do escritório (pessoas andando, mais objetos, estados de IA), menu de opções, versão, política de privacidade, textos em tabelas |

@@ -27,8 +27,39 @@ namespace KanbanFactory.Tests
         }
 
         [UnityTest]
+        public IEnumerator Office_StartsACampaign_UsesBankAndHr()
+        {
+            SceneManager.LoadScene(GameSession.OfficeScene);
+            yield return null;
+            yield return null;
+            Assert.IsTrue(IsActive("Campaign"), "Sem campanha salva, o escritório pede a dificuldade.");
+
+            Click("Start0");
+            yield return null;
+            yield return null;
+            Assert.IsTrue(CompanyStore.HasCampaign);
+            Assert.AreEqual(Gameplay.Difficulty.Facil, CompanyStore.Current.Data.difficulty);
+            Assert.IsFalse(IsActive("Campaign"));
+
+            Click("BankDesk");
+            yield return null;
+            Click("Borrow1000");
+            yield return null;
+            Assert.AreEqual(1000, CompanyStore.Current.Data.debt, "Pegou R$ 1.000 no banco.");
+            Click("Close");
+            yield return null;
+
+            Click("HrDesk");
+            yield return null;
+            Click("Hire0");
+            yield return null;
+            Assert.AreEqual(6, CompanyStore.Current.Data.team.Count, "Contratou um candidato.");
+        }
+
+        [UnityTest]
         public IEnumerator Office_OpensMuralAndAcceptsAContract()
         {
+            CompanyStore.StartNew(Gameplay.Difficulty.Normal);
             SceneManager.LoadScene(GameSession.OfficeScene);
             yield return null;
             yield return null;

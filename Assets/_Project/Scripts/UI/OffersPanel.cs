@@ -77,7 +77,7 @@ namespace KanbanFactory.UI
 
         void BuildCard(ProjectOffer offer, int index)
         {
-            var def = OfficeContent.ProjectFor(offer);
+            var def = OfficeContent.ProjectFor(offer, 0, company.Data.difficulty, company.BuildTeamDef());
             var card = Ui.Box("Offer" + index, cards, Theme.Paper).rectTransform;
             card.Place(new Vector2(0, 1), new Vector2(index * (CardWidth + CardGap), 0), new Vector2(CardWidth, CardHeight));
 
@@ -87,7 +87,7 @@ namespace KanbanFactory.UI
                 .rectTransform.HBand(true, 24, 20, 28, 28);
             Ui.Label("Client", card, offer.client, Theme.Display, 34, Theme.Ink, TextAnchor.UpperLeft, wrap: true)
                 .rectTransform.HBand(true, 50, 84, 28, 28);
-            Ui.Label("Scope", card, offer.projectName + " · " + def.cards.Length + " cartões\nPrazo: " + def.totalDays + " dias · " + Difficulties.Name(offer.difficulty),
+            Ui.Label("Scope", card, offer.projectName + " · " + def.cards.Length + " cartões\nPrazo: " + def.totalDays + " dias · riscos " + Difficulties.Name(company.Data.difficulty),
                 Theme.Body, 18, Theme.Ink, TextAnchor.UpperLeft, wrap: true).rectTransform.HBand(true, 136, 52, 28, 28);
             var money = Ui.Label("Money", card,
                 "VALOR  " + Theme.Money(offer.value) + "\nSINAL  " + Theme.Money(offer.Deposit) + " ao aceitar\nMULTA  " + Theme.Money(offer.Fine) + " se não concluir",
@@ -105,9 +105,17 @@ namespace KanbanFactory.UI
 
         void BuildForecast(RectTransform card, ProjectOffer offer)
         {
-            var f = ForecastOf(offer);
             var box = Ui.Box("Forecast", card, Theme.PaperDone).rectTransform;
             box.HBand(true, 292, 100, 20, 20);
+            if (!company.Settings.forecastVisible)
+            {
+                // ADR-0022: no Difícil e no Pesadelo, quem estima é o jogador.
+                Ui.Label("Hidden", box, "PREVISÃO OCULTA NESTA DIFICULDADE\nCompare o escopo e o prazo com a vazão da sua equipe.",
+                    Theme.MonoBold, 13, Theme.InkMuted, TextAnchor.MiddleLeft, wrap: true).rectTransform.Fill(16);
+                return;
+            }
+
+            var f = ForecastOf(offer);
             Ui.Label("Caption", box, "PREVISÃO DA SUA EQUIPE · " + f.Runs + " SIMULAÇÕES", Theme.MonoBold, 12, Theme.InkMuted)
                 .rectTransform.HBand(true, 12, 16, 16, 16);
             string head = f.OnTime == f.Runs
@@ -121,17 +129,24 @@ namespace KanbanFactory.UI
                 .rectTransform.HBand(true, 34, 56, 16, 16);
         }
 
-        /// <summary>Previsão com o caixa de hoje mais o sinal como verba (o mesmo quadro que o jogador vai jogar).</summary>
+        /// <summary>Previsão com o caixa, a equipe e a dificuldade de hoje (o mesmo quadro que o jogador vai jogar).</summary>
         OfferForecast ForecastOf(ProjectOffer offer)
         {
-            int budget = company.Cash + offer.Deposit;
-            string key = offer.id + "@" + budget;
+            var d = company.Data;
+            string key = offer.id + "@" + d.cash + "/" + d.debt + "/" + d.difficulty + "/" + TeamKey(d.team);
             if (!forecasts.TryGetValue(key, out var f))
             {
-                f = Forecast.Of(offer, budget);
+                f = company.ForecastOf(offer);
                 forecasts[key] = f;
             }
             return f;
+        }
+
+        static string TeamKey(List<DeveloperDef> team)
+        {
+            var parts = new List<string>();
+            foreach (var m in team) parts.Add(m.id + ":" + (int)m.seniority);
+            return string.Join(",", parts);
         }
 
         public static Color FitColor(OfferFit fit) =>

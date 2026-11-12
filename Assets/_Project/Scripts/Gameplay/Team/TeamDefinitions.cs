@@ -50,6 +50,8 @@ namespace KanbanFactory.Gameplay
         public Skill skill;
         /// <summary>Índice do desenho em <c>UI/Crew.cs</c>.</summary>
         public int appearance;
+        /// <summary>Campanha: projetos feitos na empresa (experiência para promoção).</summary>
+        public int projects;
 
         public DeveloperDef() { }
 

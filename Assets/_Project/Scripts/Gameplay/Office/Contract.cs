@@ -18,7 +18,9 @@ namespace KanbanFactory.Gameplay
         public string client;
         public string projectName;
         public OfferFit fit;
-        public Difficulty difficulty;
+        /// <summary>Escopo: quantos cartões do backlog e em quantos dias.</summary>
+        public int cards;
+        public int days;
         public int value;
 
         public int Deposit => Contract.DepositOf(value);
@@ -40,6 +42,12 @@ namespace KanbanFactory.Gameplay
         public int fine;
         /// <summary>Gasto do projeto pago pelo caixa: salários, multas e imprevistos do quadro (ADR-0035).</summary>
         public int cost;
+        /// <summary>Campanha: emprestado e juros pagos durante o projeto, e o que o lucro abateu da dívida.</summary>
+        public int borrowed;
+        public int interest;
+        public int repaid;
+        public int reputationBefore;
+        public int reputationAfter;
 
         /// <summary>O que entra (ou sai) do caixa agora: o sinal já tinha entrado ao aceitar.</summary>
         public int Payment => earned - deposit - fine;

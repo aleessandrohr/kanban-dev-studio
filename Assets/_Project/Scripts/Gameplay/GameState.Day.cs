@@ -29,6 +29,7 @@ namespace KanbanFactory.Gameplay
                 Day = Day, Kind = LogKind.Day, BudgetDelta = -cost,
                 Message = $"Dia {Day} encerrado: {report.Progressed} dia(s) de trabalho, {report.Finished.Count} etapa(s) concluída(s)."
             });
+            ChargeInterest(report);
             DaysPlayed++;
             ScoreOrganizedDay(report);
             errorsToday = 0;
@@ -43,7 +44,7 @@ namespace KanbanFactory.Gameplay
 
             // Avisos
             DayEnded?.Invoke(report);
-            if (Budget <= 0) Finish(EndReason.OutOfBudget);
+            if (IsBroke()) Finish(EndReason.OutOfBudget);
             else if (Day > Def.totalDays) Finish(EndReason.OutOfDays);
             else CheckEvents();
             Changed?.Invoke();

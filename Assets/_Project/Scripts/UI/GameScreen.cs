@@ -36,6 +36,8 @@ namespace KanbanFactory.UI
 
             var def = CreateDefinition();
             state = new GameState(def);
+            // Campanha: o banco cobre o caixa e cobra juros por dia (ADR-0025).
+            if (IsOfficeRun) state.UseCredit(CompanyStore.Current.CreateCredit());
 
             BuildUi();
             Wire();
@@ -110,6 +112,21 @@ namespace KanbanFactory.UI
             state.DayEnded += OnDayEnded;
             state.HintShown += OnHintShown;
             state.Ended += OnEnded;
+            state.LoanGranted += OnLoanGranted;
+        }
+
+        void OnLoanGranted(int amount)
+        {
+            audioService.Play(Sfx.Event);
+            bottom.ShowSetbacks(new System.Collections.Generic.List<SetbackResult>
+            {
+                new SetbackResult
+                {
+                    Title = "EMPRÉSTIMO DE EMERGÊNCIA",
+                    Text = "O caixa zerou e o banco cobriu " + Theme.Money(amount) + ". A dívida agora é " + Theme.Money(state.Credit.Debt) +
+                           " e rende " + Theme.Money(state.Credit.DailyInterest) + " de juros por dia. Fluxo parado custa caro."
+                }
+            });
         }
 
         void OnDestroy()
@@ -122,6 +139,7 @@ namespace KanbanFactory.UI
             state.DayEnded -= OnDayEnded;
             state.HintShown -= OnHintShown;
             state.Ended -= OnEnded;
+            state.LoanGranted -= OnLoanGranted;
         }
 
         void RefreshChrome()
@@ -323,10 +341,13 @@ namespace KanbanFactory.UI
 
         void SettleContract(GameResult r)
         {
-            var s = CompanyStore.Current.Settle(r);
+            var company = CompanyStore.Current;
+            var s = company.Settle(r, state.Credit);
             CompanyStore.Save();
             string body = (s.completed ? "Entregue: o cliente pagou o restante, " : "Não concluído: recebeu pelos cartões entregues e pagou multa de " + Theme.Money(s.fine) + ". Acerto no caixa: ") +
-                          Theme.Money(s.Payment) + ". Receita " + Theme.Money(s.Net) + " − custo do projeto " + Theme.Money(s.cost) + " = lucro " + Theme.Money(s.Profit) + ".";
+                          Theme.Money(s.Payment) + ". Receita " + Theme.Money(s.Net) + " − custo do projeto " + Theme.Money(s.cost) + " = lucro " + Theme.Money(s.Profit) + "." +
+                          (s.repaid > 0 ? " Metade do lucro abateu " + Theme.Money(s.repaid) + " da dívida." : "") +
+                          (company.IsBankrupt ? " Sem caixa e sem crédito: a empresa faliu." : "");
             bottom.ShowFeedback("CONTRATO", s.completed ? Theme.Ok : Theme.Error, "ACERTO · " + s.client, body);
         }
 

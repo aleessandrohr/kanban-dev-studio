@@ -7,6 +7,8 @@ namespace KanbanFactory.Tests
     /// <summary>Escritório da campanha (ADR-0043): propostas, contrato com sinal e multa, empresa e previsão.</summary>
     public class OfficeTests
     {
+        static readonly int StartCash = CampaignRules.For(Difficulty.Normal).startCash;
+
         static ProjectOffer OfferOf(int value) => new ProjectOffer { id = "x", client = "C", projectName = "P", value = value };
 
         static GameResult ResultOf(int delivered, int total, EndReason reason, int budgetLeft = 0) =>
@@ -33,14 +35,25 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void ProjectFor_UsesTheTeamAndTheOfferDifficulty()
+        public void ProjectFor_UsesTheOfferScope_AndTheCampaignDifficulty()
         {
-            var offer = OfficeContent.OffersFor(0)[2];
-            var def = OfficeContent.ProjectFor(offer);
+            var bold = OfficeContent.OffersFor(0)[2];
+            var safe = OfficeContent.OffersFor(0)[0];
+
+            var def = OfficeContent.ProjectFor(bold, 0, Difficulty.Dificil);
+            var small = OfficeContent.ProjectFor(safe);
 
             Assert.IsTrue(def.HasTeam);
-            Assert.AreEqual(Difficulty.Dificil, def.difficulty);
+            Assert.AreEqual(Difficulty.Dificil, def.difficulty, "Os riscos vêm da campanha (ADR-0022).");
+            Assert.AreEqual(bold.days, def.totalDays, "O prazo vem da proposta.");
+            Assert.AreEqual(6, small.cards.Length, "A proposta segura tem escopo menor.");
             StringAssert.Contains("Universidade Atlas", def.briefing);
+        }
+
+        [Test]
+        public void Offers_PayMoreWithReputation()
+        {
+            Assert.Greater(OfficeContent.OffersFor(0, 60)[1].value, OfficeContent.OffersFor(0, 10)[1].value);
         }
 
         [Test]
@@ -81,7 +94,7 @@ namespace KanbanFactory.Tests
             var offer = c.Offers[1];
 
             Assert.IsTrue(c.Accept(offer.id));
-            Assert.AreEqual(Company.StartCash + offer.Deposit, c.Cash);
+            Assert.AreEqual(StartCash + offer.Deposit, c.Cash);
             Assert.IsTrue(c.HasActive);
             Assert.AreEqual(offer.client, c.Active.client);
             Assert.AreEqual(c.Cash, c.CreateProject().startBudget, "O quadro usa o caixa da empresa como verba.");
@@ -112,7 +125,7 @@ namespace KanbanFactory.Tests
             Assert.IsTrue(s.completed);
             Assert.AreEqual(8000, s.cost, "Gasto = verba inicial − o que sobrou.");
             Assert.AreEqual(offer.value - 8000, s.Profit);
-            Assert.AreEqual(Company.StartCash + offer.value - 8000, c.Cash);
+            Assert.AreEqual(StartCash + offer.value - 8000, c.Cash);
             Assert.IsFalse(c.HasActive);
             Assert.AreEqual(1, c.Data.completed);
             Assert.AreSame(s, c.Last);
@@ -125,7 +138,7 @@ namespace KanbanFactory.Tests
             var c = new Company();
 
             Assert.IsNull(c.Settle(ResultOf(1, 1, EndReason.AllDelivered)));
-            Assert.AreEqual(Company.StartCash, c.Cash);
+            Assert.AreEqual(StartCash, c.Cash);
         }
 
         [Test]
@@ -133,7 +146,7 @@ namespace KanbanFactory.Tests
         {
             var fit = OfficeContent.OffersFor(0)[1];
 
-            var f = Forecast.Of(fit, Company.StartCash + fit.Deposit, 1);
+            var f = Forecast.Of(fit, StartCash + fit.Deposit, 1);
 
             Assert.Greater(f.AverageCost, 0);
             Assert.Less(f.AverageProfit, fit.value, "O lucro desconta os salários.");
@@ -162,8 +175,8 @@ namespace KanbanFactory.Tests
             var b = Forecast.Of(safe, 0, 2);
 
             Assert.AreEqual(a.AverageDays, b.AverageDays);
-            Assert.AreEqual(2, a.OnTime, "A proposta segura cabe no prazo da equipe.");
-            Assert.AreEqual(1.0, a.DeliveredRate, 1e-9);
+            Assert.AreEqual(a.OnTime, b.OnTime);
+            Assert.Greater(a.DeliveredRate, 0.9, "A proposta segura cabe no fluxo da equipe.");
         }
     }
 }

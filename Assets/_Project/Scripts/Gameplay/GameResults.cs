@@ -56,6 +56,8 @@ namespace KanbanFactory.Gameplay
     {
         public int Day;
         public int Cost;
+        /// <summary>Campanha: juros do dia sobre a dívida do banco (ADR-0025).</summary>
+        public int Interest;
         /// <summary>Cartões que terminaram o trabalho de uma coluna neste dia.</summary>
         public readonly List<Card> Finished = new List<Card>();
         public int Progressed;

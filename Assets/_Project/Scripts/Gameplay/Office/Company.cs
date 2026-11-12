@@ -7,12 +7,17 @@ namespace KanbanFactory.Gameplay
     [Serializable]
     public class CompanyData
     {
-        /// <summary>2: verba do projeto vem do caixa (Fase 7). Save da versão 1 vira empresa nova.</summary>
-        public const int CurrentVersion = 2;
+        /// <summary>3: campanha com dificuldade, banco, ranking e equipe própria (Fase 8). Saves antigos viram empresa nova.</summary>
+        public const int CurrentVersion = 3;
 
         public int version = CurrentVersion;
         public string name = "KANBAN FACTORY";
-        public int cash = Company.StartCash;
+        public Difficulty difficulty = Difficulty.Normal;
+        public int cash;
+        public int reputation = CampaignRules.StartReputation;
+        public int debt;
+        public int interestPaid;
+        public bool bankrupt;
         public int completed;
         public int failed;
         public bool hasActive;
@@ -21,39 +26,137 @@ namespace KanbanFactory.Gameplay
         public int projectBudget;
         public bool hasLast;
         public ContractSettlement last = new ContractSettlement();
+        public List<DeveloperDef> team = new List<DeveloperDef>();
+        public List<Competitor> competitors = new List<Competitor>();
+        /// <summary>Candidatos da rodada atual já contratados (somem da lista).</summary>
+        public List<string> hired = new List<string>();
 
         public int Contracts => completed + failed;
     }
 
     /// <summary>
-    /// A empresa no escritório (ADR-0043): caixa, contrato em andamento e o acerto do último.
-    /// O quadro do contrato usa o caixa como verba: os salários saem da empresa (ADR-0035).
-    /// Banco, falência, ranking e contratação entram na Fase 8.
+    /// A empresa da campanha (ADR-0021 a ADR-0027, ADR-0043): caixa, reputação, dívida, equipe, ranking e o
+    /// contrato em andamento. O quadro do contrato usa o caixa como verba e o crédito do banco quando o caixa zera.
     /// </summary>
     public class Company
     {
-        public const int StartCash = 10000;
-
         public CompanyData Data { get; }
 
-        public Company() : this(new CompanyData()) { }
+        /// <summary>Empresa nova na dificuldade Normal (testes e primeira abertura).</summary>
+        public Company() : this(NewData(Difficulty.Normal)) { }
 
         public Company(CompanyData data)
         {
-            Data = data ?? new CompanyData();
+            Data = data ?? NewData(Difficulty.Normal);
         }
 
+        /// <summary>Nova campanha: a dificuldade fica fixa até a falência ou um recomeço.</summary>
+        public static Company New(Difficulty difficulty) => new Company(NewData(difficulty));
+
+        static CompanyData NewData(Difficulty difficulty) => new CompanyData
+        {
+            difficulty = difficulty,
+            cash = CampaignRules.For(difficulty).startCash,
+            team = new List<DeveloperDef>(TeamContent.CreateTeam().members),
+            competitors = Gameplay.Ranking.Start()
+        };
+
+        public CampaignSettings Settings => CampaignRules.For(Data.difficulty);
         public int Cash => Data.cash;
         public bool HasActive => Data.hasActive;
+        public bool IsBankrupt => Data.bankrupt;
         public ProjectOffer Active => Data.hasActive ? Data.active : null;
         public ContractSettlement Last => Data.hasLast ? Data.last : null;
 
-        public List<ProjectOffer> Offers => OfficeContent.OffersFor(Data.Contracts);
+        public List<ProjectOffer> Offers => OfficeContent.OffersFor(Data.Contracts, Data.reputation);
 
-        /// <summary>Aceita a proposta e recebe o sinal. Falha se já há contrato ou a proposta não está no mural.</summary>
+        // ---- Equipe ------------------------------------------------------------------------
+
+        /// <summary>A equipe da empresa com os salários da dificuldade da campanha.</summary>
+        public TeamDef BuildTeamDef() => new TeamDef { members = Data.team.ToArray(), levels = Hiring.LevelsFor(Settings) };
+
+        public int Payroll => new TeamState(BuildTeamDef()).DailyCost();
+
+        public List<DeveloperDef> Candidates => Hiring.CandidatesFor(Data.Contracts).FindAll(c => !Data.hired.Contains(c.id));
+
+        public bool CanChangeTeam => !HasActive && !IsBankrupt;
+
+        public bool Hire(string candidateId)
+        {
+            var c = Candidates.Find(d => d.id == candidateId);
+            if (c == null || !CanChangeTeam || Data.team.Count >= CampaignRules.MaxTeam) return false;
+
+            int cost = Hiring.HireCost(c.seniority, Settings);
+            if (Data.cash < cost) return false;
+
+            Data.cash -= cost;
+            Data.team.Add(c);
+            Data.hired.Add(c.id);
+            return true;
+        }
+
+        /// <summary>Demite pagando a multa. Precisa sobrar ao menos uma pessoa de cada especialidade.</summary>
+        public bool Fire(string id)
+        {
+            var d = Data.team.Find(m => m.id == id);
+            if (d == null || !CanChangeTeam || Data.team.FindAll(m => m.skill == d.skill).Count <= 1) return false;
+
+            Data.cash -= Hiring.FireCost(d.seniority, Settings);
+            Data.team.Remove(d);
+            return true;
+        }
+
+        public bool Promote(string id)
+        {
+            var d = Data.team.Find(m => m.id == id);
+            if (d == null || !CanChangeTeam || !Hiring.CanPromote(d)) return false;
+
+            d.seniority = d.seniority == Seniority.Junior ? Seniority.Pleno : Seniority.Senior;
+            d.projects = 0;
+            return true;
+        }
+
+        // ---- Banco -------------------------------------------------------------------------
+
+        /// <summary>Limite de crédito pela reputação (ADR-0025).</summary>
+        public int CreditLimit => Settings.creditBase + Data.reputation * Settings.creditPerReputation;
+
+        public int CreditAvailable => Math.Max(0, CreditLimit - Data.debt);
+
+        public int DailyInterest => (int)Math.Ceiling(Data.debt * Settings.DailyRate);
+
+        public CreditLine CreateCredit() => new CreditLine { Limit = CreditLimit, DailyRate = Settings.DailyRate, Debt = Data.debt };
+
+        public int Borrow(int amount)
+        {
+            if (IsBankrupt) return 0;
+
+            int a = Math.Max(0, Math.Min(amount, CreditAvailable));
+            Data.debt += a;
+            Data.cash += a;
+            return a;
+        }
+
+        public int Repay(int amount)
+        {
+            int a = Math.Max(0, Math.Min(amount, Math.Min(Data.debt, Data.cash)));
+            Data.debt -= a;
+            Data.cash -= a;
+            return a;
+        }
+
+        // ---- Ranking -----------------------------------------------------------------------
+
+        public List<RankingEntry> Ranking => Gameplay.Ranking.Of(Data.name, Data.reputation, Data.competitors);
+
+        public int Position => Gameplay.Ranking.PositionOf(Ranking);
+
+        // ---- Contrato ----------------------------------------------------------------------
+
+        /// <summary>Aceita a proposta e recebe o sinal. Falha se já há contrato, se faliu ou se a proposta não está no mural.</summary>
         public bool Accept(string offerId)
         {
-            if (HasActive) return false;
+            if (HasActive || IsBankrupt) return false;
 
             var offer = Offers.Find(o => o.id == offerId);
             if (offer == null) return false;
@@ -65,23 +168,65 @@ namespace KanbanFactory.Gameplay
             return true;
         }
 
-        /// <summary>O quadro do contrato em andamento, com o caixa da empresa como verba.</summary>
-        public PhaseDefinition CreateProject() => HasActive ? OfficeContent.ProjectFor(Data.active, Data.projectBudget) : null;
+        /// <summary>O quadro do contrato: escopo da proposta, riscos da campanha, equipe da empresa, caixa como verba.</summary>
+        public PhaseDefinition CreateProject() =>
+            HasActive ? OfficeContent.ProjectFor(Data.active, Data.projectBudget, Data.difficulty, BuildTeamDef()) : null;
 
-        /// <summary>Fecha o contrato: o caixa vira o que sobrou da verba do quadro mais o acerto do cliente.</summary>
-        public ContractSettlement Settle(GameResult result)
+        /// <summary>Previsão de uma proposta com o caixa, a equipe e a dificuldade de agora.</summary>
+        public OfferForecast ForecastOf(ProjectOffer offer, int runs = Forecast.DefaultRuns) =>
+            Forecast.Of(offer, Data.cash + offer.Deposit, runs, Data.difficulty, BuildTeamDef(), CreateCredit);
+
+        /// <summary>
+        /// Fecha o contrato: caixa = o que sobrou da verba + acerto do cliente; a dívida vem do crédito usado;
+        /// metade do lucro abate a dívida; caixa negativo pede ao banco; sem limite, falência (ADR-0026).
+        /// </summary>
+        public ContractSettlement Settle(GameResult result, CreditLine credit = null)
         {
             if (!HasActive || result == null) return null;
 
             var s = Contract.Settle(Data.active, result, Data.projectBudget);
+            if (credit != null) ApplyCredit(s, credit);
             Data.cash = result.BudgetLeft + s.Payment;
+            AutoRepay(s);
+            CoverNegativeCash();
+
+            s.reputationBefore = Data.reputation;
+            Data.reputation = CampaignRules.ReputationAfter(Data.reputation, s.completed, result.Stars);
+            s.reputationAfter = Data.reputation;
             if (s.completed) Data.completed++;
             else Data.failed++;
+            foreach (var d in Data.team) d.projects++;
+            Gameplay.Ranking.Evolve(Data.competitors, Data.Contracts);
+
             Data.hasActive = false;
             Data.active = new ProjectOffer();
+            Data.hired.Clear();
             Data.last = s;
             Data.hasLast = true;
+            Data.bankrupt = Data.cash < 0;
             return s;
+        }
+
+        void ApplyCredit(ContractSettlement s, CreditLine credit)
+        {
+            s.borrowed = credit.Borrowed;
+            s.interest = credit.InterestPaid;
+            s.cost += credit.Borrowed;
+            Data.debt = credit.Debt;
+            Data.interestPaid += credit.InterestPaid;
+        }
+
+        void AutoRepay(ContractSettlement s)
+        {
+            if (s.Profit <= 0 || Data.debt <= 0) return;
+
+            int share = s.Profit * CampaignRules.AutoRepayPercent / 100;
+            s.repaid = Repay(share);
+        }
+
+        void CoverNegativeCash()
+        {
+            if (Data.cash < 0) Borrow(-Data.cash);
         }
     }
 }

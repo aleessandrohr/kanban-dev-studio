@@ -29,11 +29,16 @@ namespace KanbanFactory.Simulator
         /// <summary>Previsão das 3 propostas do mural (ADR-0043), para balancear valores e prazos.</summary>
         static int PrintForecasts()
         {
-            foreach (var offer in Gameplay.OfficeContent.OffersFor(0))
+            foreach (var d in Gameplay.Difficulties.All)
             {
-                var f = Gameplay.Forecast.Of(offer, Gameplay.Company.StartCash + offer.Deposit, 20);
-                Console.WriteLine($"{offer.fit,-10} {offer.difficulty,-8} {f.OnTime}/{f.Runs} no prazo, média {f.AverageDays:0.0} de {f.TotalDays} dias, " +
-                                  $"{f.DeliveredRate:P0} entregue, custo {f.AverageCost}, lucro {f.AverageProfit}");
+                var company = Gameplay.Company.New(d);
+                Console.WriteLine($"-- campanha {d}: caixa {company.Cash}, folha {company.Payroll}/dia, crédito {company.CreditLimit}");
+                foreach (var offer in company.Offers)
+                {
+                    var f = company.ForecastOf(offer, 20);
+                    Console.WriteLine($"   {offer.fit,-10} {offer.cards} cartões/{offer.days} dias R$ {offer.value}: {f.OnTime}/{f.Runs} no prazo, " +
+                                      $"média {f.AverageDays:0.0} dias, {f.DeliveredRate:P0} entregue, custo {f.AverageCost}, lucro {f.AverageProfit}");
+                }
             }
             return 0;
         }

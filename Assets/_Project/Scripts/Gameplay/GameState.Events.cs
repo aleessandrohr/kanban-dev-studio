@@ -31,7 +31,7 @@ namespace KanbanFactory.Gameplay
 
             // Avisos
             EventResolved?.Invoke(res);
-            if (Budget <= 0) Finish(EndReason.OutOfBudget);
+            if (IsBroke()) Finish(EndReason.OutOfBudget);
             else CheckEvents();
             Changed?.Invoke();
             return res;

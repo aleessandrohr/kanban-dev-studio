@@ -150,7 +150,7 @@ namespace KanbanFactory.Gameplay
             });
 
             MoveResolved?.Invoke(outcome);
-            if (Budget <= 0) Finish(EndReason.OutOfBudget);
+            if (IsBroke()) Finish(EndReason.OutOfBudget);
         }
 
         void ApplyValidMove(MoveOutcome outcome)

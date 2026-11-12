@@ -1,10 +1,11 @@
+using System;
 using System.Collections.Generic;
 
 namespace KanbanFactory.Gameplay
 {
     /// <summary>
-    /// Propostas do mural na Fase 6.5 (ADR-0043): o projeto da fase 1 com equipe, em três tamanhos de risco.
-    /// Clientes fictícios, sem marca real (ADR-0027). A Fase 8 troca por projetos de escopo diferente.
+    /// Propostas do mural (ADR-0023): o mesmo sistema acadêmico em três escopos (cartões e prazo).
+    /// A dificuldade da campanha muda os riscos, não o escopo (ADR-0022). Clientes fictícios (ADR-0027).
     /// </summary>
     public static class OfficeContent
     {
@@ -14,22 +15,30 @@ namespace KanbanFactory.Gameplay
         static readonly string[] FitClients = { "FACULDADE HORIZONTE", "INSTITUTO VALE NOVO", "CENTRO UNIVERSITÁRIO SERRA" };
         static readonly string[] BoldClients = { "UNIVERSIDADE ATLAS", "REDE EDUCAR BRASIL", "GRUPO SABER INTEGRADO" };
 
-        /// <summary>As 3 propostas abertas depois de <paramref name="contracts"/> contratos fechados.</summary>
-        public static List<ProjectOffer> OffersFor(int contracts) => new List<ProjectOffer>
+        /// <summary>As 3 propostas abertas depois de <paramref name="contracts"/> contratos, com o valor pela reputação.</summary>
+        public static List<ProjectOffer> OffersFor(int contracts, int reputation = CampaignRules.StartReputation) => new List<ProjectOffer>
         {
-            Offer(contracts, OfferFit.Segura, SafeClients, Difficulty.Facil, 10000),
-            Offer(contracts, OfferFit.NoTamanho, FitClients, Difficulty.Normal, 15000),
-            Offer(contracts, OfferFit.Ambiciosa, BoldClients, Difficulty.Dificil, 22000)
+            Offer(contracts, OfferFit.Segura, SafeClients, 6, 18, 10000, reputation),
+            Offer(contracts, OfferFit.NoTamanho, FitClients, 9, 20, 15000, reputation),
+            Offer(contracts, OfferFit.Ambiciosa, BoldClients, 9, 14, 22000, reputation)
         };
 
         /// <summary>
-        /// O quadro do projeto aceito: fase com equipe na dificuldade da proposta. Com <paramref name="budget"/>,
-        /// a verba do quadro é o caixa da empresa: salários e multas saem dele (ADR-0035).
+        /// O quadro do projeto aceito: fase com equipe, riscos da dificuldade da campanha e o escopo da proposta.
+        /// Com <paramref name="budget"/>, a verba do quadro é o caixa da empresa (ADR-0035).
         /// </summary>
-        public static PhaseDefinition ProjectFor(ProjectOffer offer, int budget = 0)
+        public static PhaseDefinition ProjectFor(ProjectOffer offer, int budget = 0, Difficulty difficulty = Difficulty.Normal, TeamDef team = null)
         {
-            var def = Difficulties.Apply(TeamContent.Create(), offer.difficulty);
+            var def = Difficulties.Apply(TeamContent.Create(), difficulty);
             def.id = PhaseId;
+            if (team != null) def.team = team;
+            if (offer.cards > 0 && offer.cards < def.cards.Length)
+            {
+                var cards = new CardDef[offer.cards];
+                Array.Copy(def.cards, cards, offer.cards);
+                def.cards = cards;
+            }
+            if (offer.days > 0) def.totalDays = offer.days;
             if (budget > 0) def.startBudget = budget;
             // O nome do cliente vai no briefing: no topo do quadro só cabe o nome curto do projeto.
             def.briefing = "Contrato com " + Titled(offer.client) + ". " + def.briefing;
@@ -46,17 +55,18 @@ namespace KanbanFactory.Gameplay
             }
         }
 
-        static ProjectOffer Offer(int contracts, OfferFit fit, string[] clients, Difficulty d, int value) => new ProjectOffer
+        static ProjectOffer Offer(int contracts, OfferFit fit, string[] clients, int cards, int days, int value, int reputation) => new ProjectOffer
         {
             id = PhaseId + "-" + contracts + "-" + (int)fit,
             client = clients[contracts % clients.Length],
             projectName = "Sistema acadêmico",
             fit = fit,
-            difficulty = d,
-            value = value
+            cards = cards,
+            days = days,
+            value = CampaignRules.ValueWithReputation(value, reputation)
         };
 
-        /// <summary>"FACULDADE HORIZONTE" → "Faculdade Horizonte", para o título do quadro.</summary>
+        /// <summary>"FACULDADE HORIZONTE" → "Faculdade Horizonte", para o briefing.</summary>
         static string Titled(string upper)
         {
             var words = upper.ToLowerInvariant().Split(' ');

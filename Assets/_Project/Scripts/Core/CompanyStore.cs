@@ -33,6 +33,34 @@ namespace KanbanFactory.Core
             return new Company();
         }
 
+        /// <summary>Existe campanha salva e válida (senão o escritório pede a dificuldade).</summary>
+        public static bool HasCampaign
+        {
+            get
+            {
+                string json = Storage.Current.Read(CompanyKey);
+                if (string.IsNullOrEmpty(json)) return false;
+
+                try
+                {
+                    var data = JsonUtility.FromJson<CompanyData>(json);
+                    return data != null && data.version == CompanyData.CurrentVersion;
+                }
+                catch (Exception)
+                {
+                    return false;
+                }
+            }
+        }
+
+        /// <summary>Começa uma campanha nova (substitui a anterior, inclusive a falida) e salva.</summary>
+        public static Company StartNew(Difficulty difficulty)
+        {
+            cached = Company.New(difficulty);
+            Save();
+            return cached;
+        }
+
         public static bool Save() => Save(Storage.Current, Current);
 
         public static bool Save(IStorage storage, Company company) => storage.Write(CompanyKey, JsonUtility.ToJson(company.Data));
