@@ -22,7 +22,9 @@ namespace KanbanFactory.Gameplay
         /// <summary>Etapa que devia terminar no dia e não terminou.</summary>
         Delay,
         /// <summary>Bug novo gerado por uma entrega.</summary>
-        NewBug
+        NewBug,
+        /// <summary>Pessoa colocada num cartão (modo com equipe).</summary>
+        Assign
     }
 
     public class LogEntry

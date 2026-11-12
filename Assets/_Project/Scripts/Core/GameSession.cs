@@ -12,6 +12,9 @@ namespace KanbanFactory.Core
         public static PhaseConfig SelectedPhase;
         public static Gameplay.Difficulty SelectedDifficulty = Gameplay.Difficulty.Normal;
 
+        /// <summary>Joga a fase com equipe de verdade (ADR-0030) em vez do modo clássico. <c>?equipe</c> na URL também liga.</summary>
+        public static bool TeamMode;
+
         /// <summary>-autoplay: o jogador automático joga a fase (verificação do build).</summary>
         public static bool AutoPlay => HasArg("-autoplay");
 
@@ -51,6 +54,7 @@ namespace KanbanFactory.Core
             if (HasArg("-facil")) SelectedDifficulty = Gameplay.Difficulty.Facil;
             else if (HasArg("-dificil")) SelectedDifficulty = Gameplay.Difficulty.Dificil;
             else if (HasArg("-pesadelo")) SelectedDifficulty = Gameplay.Difficulty.Pesadelo;
+            if (HasArg("-equipe")) TeamMode = true;
         }
     }
 }

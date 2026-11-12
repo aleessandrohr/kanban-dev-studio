@@ -13,7 +13,8 @@ namespace KanbanFactory.Gameplay
         Card RollNewBug(Card origin)
         {
             var risk = Def.risk;
-            if (risk == null || origin.Def.kind == CardKind.Defeito || newBugs >= risk.maxBugs || rng.NextDouble() >= risk.bugChance) return null;
+            // No modo com equipe, quem desenvolveu muda a chance (BugModifier); no clássico ele é sempre 1.
+            if (risk == null || origin.Def.kind == CardKind.Defeito || newBugs >= risk.maxBugs || rng.NextDouble() >= risk.bugChance * origin.BugModifier) return null;
 
             newBugs++;
             var def = new CardDef("BG-" + newBugs.ToString("00"), "Bug em " + origin.Title, "Apareceu depois da entrega de " + origin.Id, CardKind.Defeito, 1, 1) { rework = true };

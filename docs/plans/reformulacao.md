@@ -1,7 +1,7 @@
 # Plano: reformulação do Kanban Factory
 
 ## Situação do plano
-Atualizado em **12/11/2026**. Fases 0, 1 e 2 concluídas e ADRs 0030–0042 aceitos. Fases 3, 4 e 5 concluídas; próxima: Fase 6. O modo clássico continua jogável como Partida rápida ([ADR-0028](../decisions/ADR-0028-modos-tutorial-campanha-e-avulso.md)). Checkpoint da versão anterior: `C:\Users\topri\Documents\Unity\Kanban-checkpoint-2026-11-12` (tag `checkpoint-v1-2026-11-12`).
+Atualizado em **12/11/2026**. Fases 0, 1 e 2 concluídas e ADRs 0030–0042 aceitos. Fases 3 a 6 concluídas; próxima: Fase 7. O modo clássico continua jogável como Partida rápida ([ADR-0028](../decisions/ADR-0028-modos-tutorial-campanha-e-avulso.md)). Checkpoint da versão anterior: `C:\Users\topri\Documents\Unity\Kanban-checkpoint-2026-11-12` (tag `checkpoint-v1-2026-11-12`).
 
 | Fase | Situação |
 |---|---|
@@ -11,7 +11,7 @@ Atualizado em **12/11/2026**. Fases 0, 1 e 2 concluídas e ADRs 0030–0042 acei
 | 3 — Refatoração do modo clássico no padrão novo | Concluída em 12/11/2026 |
 | 4 — Guia de testes | Concluída em 12/11/2026 |
 | 5 — Persistência, histórico e créditos | Concluída em 12/11/2026 |
-| 6 — Devs como entidades | Pendente |
+| 6 — Devs como entidades | Concluída em 12/11/2026 |
 | 7 — Ritmo sustentável e daily | Pendente |
 | 8 — Campanha | Pendente |
 | 9 — Tutorial com mentor e modo avulso | Pendente |
@@ -87,7 +87,7 @@ Base técnica: hoje todo cartão numa coluna de trabalho avança 1 dia sozinho (
 | Fase | Escopo |
 |---|---|
 | 5 | `IStorage` (localStorage pelo `.jslib` no navegador, arquivo no Windows), histórico e conquistas, tela de créditos. **Concluída em 12/11/2026:** RF-20 a RF-23; EditMode 125/125, PlayMode 1/1; menu refeito em métodos curtos. Pendente da equipe: nomes nos créditos |
-| 6 | `Developer` atribuído a cartão; progresso depende de quem trabalha; realocação; senioridade; `Crew`/`WorkerView` com devs reais |
+| 6 | `Developer` atribuído a cartão; progresso depende de quem trabalha; realocação; senioridade; `Crew`/`WorkerView` com devs reais. **Concluída em 12/11/2026:** RF-24 a RF-26, modo com equipe na Partida rápida (`MODO: COM EQUIPE`), dica de equipe, 8 partidas de referência novas; EditMode 147/147, PlayMode 2/2. Achado: com a equipe inicial, Testes vira o gargalo (júnior + pleno) e o Normal só fecha no dia 20; é a situação que a realocação ensina, mas rever na Fase 7 com salários |
 | 7 | Stamina e descanso, moral, salário como custo do dia, daily percorrendo o quadro da direita para a esquerda |
 | 8 | Campanha: empresa, mural, contrato, banco, falência, ranking, contratação no escritório, dificuldade da campanha |
 | 9 | Tutorial com mentor em diálogo estilo RPG, modo Avulso com semente fixa |

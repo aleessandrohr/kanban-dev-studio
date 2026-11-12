@@ -63,6 +63,8 @@ namespace KanbanFactory.Gameplay
         public readonly List<Card> Waiting = new List<Card>();
         /// <summary>Cartões que deviam terminar a etapa hoje e não terminaram.</summary>
         public readonly List<Card> Delayed = new List<Card>();
+        /// <summary>Modo com equipe: cartões em trabalho que ficaram sem ninguém hoje.</summary>
+        public readonly List<Card> Unstaffed = new List<Card>();
         public int Errors;
         /// <summary>Contratempos sorteados ao virar o dia e prazos críticos perdidos.</summary>
         public readonly List<SetbackResult> Setbacks = new List<SetbackResult>();

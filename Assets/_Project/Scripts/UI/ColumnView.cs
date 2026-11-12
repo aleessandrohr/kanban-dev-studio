@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace KanbanFactory.UI
 {
     /// <summary>Coluna do quadro: cabeçalho com WIP (medidor + faixa zebrada no limite) e área de cartões.</summary>
-    public class ColumnView : MonoBehaviour
+    public partial class ColumnView : MonoBehaviour
     {
         public const float HeaderHeight = 72f;
         /// <summary>Faixa da equipe, na base das colunas de trabalho.</summary>
@@ -129,6 +129,7 @@ namespace KanbanFactory.UI
         void BuildCrew(RectTransform rt)
         {
             var strip = Ui.Box("Crew", rt, Theme.Floor);
+            crewStrip = strip.rectTransform;
             strip.rectTransform.HBand(false, 0, CrewHeight);
             strip.transform.SetSiblingIndex(1);
             var line = Ui.Box("Line", strip.transform, Theme.Rule);
@@ -151,6 +152,11 @@ namespace KanbanFactory.UI
         /// </summary>
         public void SyncCrew()
         {
+            if (team != null)
+            {
+                SyncTeamCrew();
+                return;
+            }
             if (workers.Count == 0) return;
             var cards = Column.Cards;
             for (int i = 0; i < slotCard.Length; i++)
@@ -193,6 +199,7 @@ namespace KanbanFactory.UI
         /// <summary>Integrante com o cartão, ou -1 (coluna sem equipe ou todas as mesas ocupadas).</summary>
         public int MemberOf(Card card)
         {
+            if (team != null) return TeamMemberOf(card);
             int i = System.Array.IndexOf(slotCard, card.Id);
             return i < 0 ? -1 : firstMember + i;
         }

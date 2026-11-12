@@ -11,6 +11,7 @@ namespace KanbanFactory.Tests
     {
         const double RandomMoveChance = 0.15;
         const double HintChance = 0.05;
+        const double ReassignChance = 0.10;
 
         /// <summary>Joga até o fim e devolve o resultado (ou o parcial, se passar do limite de passos).</summary>
         public static GameResult PlayToEnd(GameState s, int seed, int maxSteps = 3000)
@@ -42,9 +43,25 @@ namespace KanbanFactory.Tests
                 }
 
                 if (roll < HintChance + RandomMoveChance && TryRandomMove(s, rng)) return true;
+
+                // Só no modo com equipe, para não mudar os sorteios do modo clássico.
+                bool reassign = s.HasTeam && roll >= HintChance + RandomMoveChance && roll < HintChance + RandomMoveChance + ReassignChance;
+                if (reassign && TryRandomAssign(s, rng)) return true;
             }
 
             return AutoPlayer.Step(s);
+        }
+
+        /// <summary>Realoca uma pessoa ao acaso para um cartão em trabalho (pode ser inválido ou fora da área).</summary>
+        static bool TryRandomAssign(GameState s, Random rng)
+        {
+            var dev = s.Team.Members[rng.Next(s.Team.Members.Count)];
+            var work = s.Board.Columns.FindAll(c => c.Kind == ColumnKind.Work && c.Count > 0);
+            if (work.Count == 0) return false;
+
+            var col = work[rng.Next(work.Count)];
+            s.Assign(dev.Id, col.Cards[rng.Next(col.Count)].Id);
+            return true;
         }
 
         static bool TryRandomMove(GameState s, Random rng)

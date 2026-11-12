@@ -231,6 +231,12 @@ namespace KanbanFactory.UI
 
         public void OnPointerClick(PointerEventData e)
         {
+            // Modo com equipe: com alguém selecionado, o clique realoca em vez de puxar.
+            if (board.HasSelectedDeveloper && !Dragging)
+            {
+                board.AssignSelectedTo(this);
+                return;
+            }
             if (e.clickCount == 2 && CanDrag && !Dragging) board.PullNext(this);
         }
 

@@ -18,7 +18,7 @@ Regras para desenhar e escrever as pessoas do jogo. Base técnica: `UI/Crew.cs` 
 | DUDA | coque | 3 |
 | ELI | curto | 4 |
 
-Uma pessoa por vaga de WIP; acima de 5, "PESSOA N". Na Fase 6, cada dev vira uma entidade com dados próprios.
+Modo clássico: uma pessoa por vaga de WIP; acima de 5, "PESSOA N". Modo com equipe (Fase 6): cada pessoa é um `Developer` com senioridade e especialidade (ANA PL e CAIO SR e BETO JR em Desenvolvimento; DUDA PL e ELI JR em Testes). A faixa da coluna mostra quem está em cartão dela ou livre da área; o nome fica amarelo quando a pessoa está selecionada para realocar; "· FORA" marca quem trabalha fora da especialidade.
 
 ## Poses (estado → pose)
 | Estado do jogo | Pose | Animação |
@@ -34,7 +34,7 @@ O cartão mostra o rosto de quem está com ele.
 ## Atributos novos (Fases 6 e 7): sinais planejados
 | Atributo | Sinal | Onde |
 |---|---|---|
-| Senioridade (júnior, pleno, sênior) | 1 a 3 marcas no crachá | Boneco e ficha |
+| Senioridade (júnior, pleno, sênior) | Sigla JR, PL ou SR ao lado do nome (Fase 6); marcas no crachá ficam para a arte da Fase 11 | Boneco e ficha |
 | Stamina | Barra curta sob o boneco; pose "cansado" (ombros caídos) abaixo do limite | Quadro e escritório |
 | Moral | Ícone de rosto em 3 níveis na ficha (sem emoji: desenhado em pixel) | Ficha e daily |
 | Usando IA | Brilho de tela no notebook, cor de aço | Boneco |

@@ -20,6 +20,8 @@ namespace KanbanFactory.Tests
             public Difficulty? Difficulty;
             public int Seed;
             public bool Scripted;
+            /// <summary>Joga a fase com equipe (ADR-0030) em vez do modo clássico.</summary>
+            public bool Team;
 
             public override string ToString() => Name;
         }
@@ -37,12 +39,19 @@ namespace KanbanFactory.Tests
                     yield return new Scenario { Name = $"{code}_s{seed}_scripted", Difficulty = d, Seed = seed, Scripted = true };
                 }
             }
+
+            foreach (var d in Difficulties.All)
+            {
+                string code = Difficulties.Code(d);
+                yield return new Scenario { Name = $"equipe_{code}_s7_auto", Difficulty = d, Seed = 7, Team = true };
+                yield return new Scenario { Name = $"equipe_{code}_s7_scripted", Difficulty = d, Seed = 7, Scripted = true, Team = true };
+            }
         }
 
         /// <summary>Joga o cenário e devolve o JSON completo da partida.</summary>
         public static string Play(Scenario scenario)
         {
-            var def = Phase1Content.Create();
+            var def = scenario.Team ? TeamContent.Create() : Phase1Content.Create();
             if (scenario.Difficulty.HasValue) def = Difficulties.Apply(def, scenario.Difficulty.Value);
             def.seed = scenario.Seed;
 

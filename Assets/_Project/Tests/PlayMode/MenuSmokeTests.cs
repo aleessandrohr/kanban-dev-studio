@@ -37,6 +37,19 @@ namespace KanbanFactory.Tests
             Assert.IsFalse(IsActive("CRÉDITOS"), "Fechar esconde o painel.");
         }
 
+        [UnityTest]
+        public IEnumerator ModeButton_TogglesTheTeamMode()
+        {
+            GameSession.TeamMode = false;
+            yield return LoadMenu();
+
+            Click("Mode");
+            yield return null;
+
+            Assert.IsTrue(GameSession.TeamMode);
+            GameSession.TeamMode = false;
+        }
+
         static IEnumerator LoadMenu()
         {
             SceneManager.LoadScene(GameSession.MenuScene);

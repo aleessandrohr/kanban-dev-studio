@@ -1,0 +1,43 @@
+namespace KanbanFactory.Gameplay
+{
+    /// <summary>
+    /// A fase 1 com equipe de verdade (Fase 6 do plano): os mesmos cartões e eventos do modo clássico,
+    /// com 5 pessoas de senioridade e especialidade diferentes e complexidade nos cartões.
+    /// </summary>
+    public static class TeamContent
+    {
+        public const string PhaseId = "fase1-equipe";
+
+        public static PhaseDefinition Create()
+        {
+            var def = Phase1Content.Create();
+            def.id = PhaseId;
+            def.team = CreateTeam();
+            foreach (var c in def.cards) c.complexity = ComplexityOf(c);
+            return def;
+        }
+
+        public static TeamDef CreateTeam() => new TeamDef
+        {
+            members = new[]
+            {
+                new DeveloperDef("ana", "ANA", Seniority.Pleno, Skill.Development, 0),
+                new DeveloperDef("beto", "BETO", Seniority.Junior, Skill.Development, 1),
+                new DeveloperDef("caio", "CAIO", Seniority.Senior, Skill.Development, 2),
+                new DeveloperDef("duda", "DUDA", Seniority.Pleno, Skill.Testing, 3),
+                new DeveloperDef("eli", "ELI", Seniority.Junior, Skill.Testing, 4)
+            }
+        };
+
+        /// <summary>Complexidade pelo tamanho do cartão: até 3 dias = 1, até 4 = 2, mais = 3.</summary>
+        public static int ComplexityOf(CardDef c)
+        {
+            int days = 0;
+            if (c.work != null)
+                foreach (int w in c.work) days += w;
+
+            if (days <= 3) return 1;
+            return days <= 4 ? 2 : 3;
+        }
+    }
+}

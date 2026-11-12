@@ -1,6 +1,6 @@
 # ADR-0031: Realocação entre Desenvolvimento e Testes, com especialidade
 
-- **Status:** Aceito
+- **Status:** Aceito; implementado na Fase 6 (12/11/2026)
 - **Data:** 2026-11-12
 - **Origem:** usuário (ideia 1: "poder realocar devs para teste ou dev")
 - **Relacionado a:** [ADR-0030](ADR-0030-dev-como-entidade.md), Fase 6

@@ -10,7 +10,7 @@ namespace KanbanFactory.UI
     /// Quadro: monta colunas e cartões a partir do modelo e repassa intenções (arrastar, duplo clique) ao GameState.
     /// Reage aos eventos do GameState para animar acertos e erros.
     /// </summary>
-    public class BoardView : MonoBehaviour
+    public partial class BoardView : MonoBehaviour
     {
         public GameState State { get; private set; }
 
@@ -62,6 +62,7 @@ namespace KanbanFactory.UI
             foreach (Transform child in rect) Destroy(child.gameObject);
             columns.Clear();
             cards.Clear();
+            selectedDeveloper = null;
 
             int n = State.Board.Columns.Count;
             int member = 0;
@@ -69,6 +70,7 @@ namespace KanbanFactory.UI
             {
                 var column = State.Board.Columns[i];
                 var cv = ColumnView.Create(column, rect, member);
+                if (State.HasTeam && column.Kind == ColumnKind.Work) cv.UseTeam(State.Team, State.Board, SelectDeveloper, () => selectedDeveloper);
                 if (column.Kind == ColumnKind.Work) member += Mathf.Max(1, column.Def.wipLimit);
                 float w = 1f / n;
                 cv.Rect.Anchor(i * w, 0, (i + 1) * w, 1, i == 0 ? 0 : Theme.Gap / 2, 0, i == n - 1 ? 0 : Theme.Gap / 2, 0);

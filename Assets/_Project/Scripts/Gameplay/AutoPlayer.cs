@@ -36,8 +36,42 @@ namespace KanbanFactory.Gameplay
                     return true;
                 }
             }
+            if (s.HasTeam && StaffOneCard(s)) return true;
+
             s.EndDay();
             return s.Phase != GamePhase.Result;
+        }
+
+        /// <summary>
+        /// Modo com equipe: põe uma pessoa livre num cartão parado, da direita para a esquerda, preferindo quem é
+        /// da área; sem cartão parado, a pessoa livre ajuda (swarming) um cartão da própria área. Devolve se agiu.
+        /// </summary>
+        static bool StaffOneCard(GameState s)
+        {
+            var board = s.Board;
+            var team = s.Team;
+            for (int i = board.Columns.Count - 1; i >= 0; i--)
+            {
+                var col = board.Columns[i];
+                if (col.Kind != ColumnKind.Work) continue;
+
+                foreach (var card in col.Cards)
+                {
+                    if (card.Remaining[col.WorkStage] == 0 || team.On(card).Count > 0) continue;
+
+                    var dev = team.Members.Find(d => d.IsFree && team.HomeColumn(d, board) == col) ?? team.Members.Find(d => d.IsFree);
+                    if (dev != null && s.Assign(dev.Id, card.Id) == AssignResult.Assigned) return true;
+                }
+            }
+
+            foreach (var dev in team.Members)
+            {
+                if (!dev.IsFree) continue;
+
+                foreach (var card in team.HomeColumn(dev, board).Cards)
+                    if (team.On(card).Count == 1 && s.Assign(dev.Id, card.Id) == AssignResult.Assigned) return true;
+            }
+            return false;
         }
 
         public static GameResult PlayToEnd(GameState s, int maxSteps = 2000)

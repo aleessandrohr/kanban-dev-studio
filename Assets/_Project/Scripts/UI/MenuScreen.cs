@@ -19,6 +19,7 @@ namespace KanbanFactory.UI
         RectTransform howTo, credits;
         HistoryPanel history;
         Text phaseMeta;
+        Ui.UiButton modeButton;
         readonly Ui.UiButton[] difficultyButtons = new Ui.UiButton[Difficulties.All.Length];
         readonly Image[] difficultyMarks = new Image[Difficulties.All.Length];
 
@@ -92,6 +93,9 @@ namespace KanbanFactory.UI
         {
             var play = Ui.Button("Play", root, "JOGAR · FASE 1", Ui.ButtonStyle.Primary, Play, 36);
             play.Rect.Place(new Vector2(0, 1), new Vector2(Left, -664), new Vector2(380, 80));
+            modeButton = Ui.Button("Mode", root, "", Ui.ButtonStyle.Secondary, ToggleMode, 22);
+            modeButton.Rect.Place(new Vector2(0, 1), new Vector2(Left + 380 + ActionGap, -664), new Vector2(ActionWidth, 80));
+            RefreshMode();
 
             string[] labels = { "COMO JOGAR", "HISTÓRICO", "CRÉDITOS" };
             System.Action[] actions = { () => Show(howTo), ShowHistory, () => Show(credits) };
@@ -197,6 +201,19 @@ namespace KanbanFactory.UI
             t.rectTransform.HBand(true, 70, 250, 32, 32);
             p.gameObject.SetActive(false);
             return p;
+        }
+
+        /// <summary>Partida rápida no modo clássico ou com equipe de verdade (ADR-0028, ADR-0030).</summary>
+        void ToggleMode()
+        {
+            GameSession.TeamMode = !GameSession.TeamMode;
+            RefreshMode();
+        }
+
+        void RefreshMode()
+        {
+            modeButton.Label.text = GameSession.TeamMode ? "MODO: COM EQUIPE" : "MODO: CLÁSSICO";
+            modeButton.Label.color = GameSession.TeamMode ? Theme.Safety : Theme.Text;
         }
 
         void ShowHistory()

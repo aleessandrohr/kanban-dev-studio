@@ -1,6 +1,6 @@
 # ADR-0032: Senioridade dos devs
 
-- **Status:** Aceito
+- **Status:** Aceito; implementado na Fase 6 (12/11/2026)
 - **Data:** 2026-11-12
 - **Origem:** usuário (ideia 9: capacidade, complexidade e probabilidade de bug)
 - **Relacionado a:** [ADR-0030](ADR-0030-dev-como-entidade.md), [ADR-0035](ADR-0035-salario-e-custo-do-dia.md), Fase 6
@@ -18,6 +18,7 @@ Três níveis, com valores iniciais a balancear:
 - Cartão acima da complexidade máxima da pessoa **pode** ser atribuído, mas rende metade e dobra a chance de bug; o jogo avisa antes.
 - Júnior que trabalha em par com sênior no mesmo cartão (swarming) não sofre o aumento de bug.
 - Promoção acontece no escritório, entre projetos (Fase 8), por experiência acumulada.
+- **Implementação (Fase 6):** complexidade dos cartões da fase 1 pelo tamanho (até 3 dias = 1, 4 = 2, mais = 3, em `TeamContent.ComplexityOf`). O multiplicador de bug fica no cartão (`Card.BugModifier`) e vale só para quem trabalhou em Desenvolvimento.
 
 ## Conceito de Kanban
 Capacidade real do time: o limite de WIP e o compromisso dependem de quem está no time, não só de quantas pessoas.

@@ -1,6 +1,6 @@
 # ADR-0030: Dev como entidade atribuída a cartões
 
-- **Status:** Aceito
+- **Status:** Aceito; implementado na Fase 6 (12/11/2026)
 - **Data:** 2026-11-12
 - **Origem:** usuário (ideias 1, 2, 9–12 dependem disso) + IA (modelo)
 - **Relacionado a:** [modelo de domínio](../architecture/domain-model.md), Fase 6

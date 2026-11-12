@@ -8,7 +8,7 @@ Estrutura-alvo da pasta `docs/` e situação de cada documento. Um documento só
 - 🔀 **Incorporado**: o conteúdo vive em outro documento.
 - ➖ **Não se aplica**: o projeto não tem esse aspecto hoje.
 
-**Situação em 12/11/2026:** Fases 0 a 5 do plano concluídas; próximo: Fase 6 (devs como entidades).
+**Situação em 12/11/2026:** Fases 0 a 6 do plano concluídas; próximo: Fase 7 (stamina, moral, salário e daily).
 
 ## Estrutura
 

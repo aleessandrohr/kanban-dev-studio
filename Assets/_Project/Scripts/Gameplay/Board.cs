@@ -21,12 +21,17 @@ namespace KanbanFactory.Gameplay
         public bool MissedDue;
         /// <summary>A etapa devia ter terminado hoje e não terminou.</summary>
         public bool Delayed;
+        /// <summary>Modo com equipe: pontos acumulados rumo ao próximo dia de trabalho de cada etapa.</summary>
+        public readonly int[] Points;
+        /// <summary>Modo com equipe: multiplicador da chance de bug na entrega, vindo de quem desenvolveu.</summary>
+        public double BugModifier = 1.0;
 
         public Card(CardDef def, int workStages)
         {
             Def = def;
             Remaining = new int[workStages];
             ExtraWork = new int[workStages];
+            Points = new int[workStages];
             for (int i = 0; i < workStages; i++)
                 Remaining[i] = def.work != null && i < def.work.Length ? Math.Max(0, def.work[i]) : 0;
         }

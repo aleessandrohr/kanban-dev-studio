@@ -1,5 +1,11 @@
 # Changelog — Kanban Factory
 
+## 2026-11-12 — Equipe de verdade (Fase 6 da reformulação)
+
+- Modo com equipe na Partida rápida (`MODO: COM EQUIPE` no menu ou `?equipe`): 5 pessoas com senioridade e especialidade; cartão em trabalho só anda com alguém nele; trabalho em pontos (pleno = 10 por dia).
+- Realocação clicando na pessoa e depois no cartão; fora da especialidade rende 60%; par no mesmo cartão; troca de contexto custa meio dia; complexidade dos cartões e risco de bug por quem desenvolveu.
+- `TeamState`, `GameState.Team`, `TeamContent`, `ColumnView.Team`, `BoardView.Team`; `AutoPlayer` atribui pessoas; dica de equipe no `HintAdvisor`.
+- Testes: `TeamTests` (14) e 8 partidas de referência `equipe_*`; o modo clássico segue idêntico ao golden master. EditMode 147/147, PlayMode 2/2.
 ## 2026-11-12 — Save, histórico, conquistas e créditos (Fase 5 da reformulação)
 
 - `IStorage` com `WebStorage` (localStorage pelo `.jslib`), `FileStorage` e `MemoryStorage`; registros JSON no navegador guardados (20 mais recentes).

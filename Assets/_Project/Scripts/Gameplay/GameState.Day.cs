@@ -16,7 +16,8 @@ namespace KanbanFactory.Gameplay
             CollectWaitingCards(report);
 
             // Trabalho do dia
-            WorkColumns(report);
+            if (HasTeam) WorkColumnsWithTeam(report);
+            else WorkColumns(report);
 
             // Custo e recompensa
             Budget -= Def.dailyCost;
@@ -94,7 +95,8 @@ namespace KanbanFactory.Gameplay
         {
             // A etapa atrasada também foi dia de trabalho: azar não tira o dia organizado.
             bool worked = report.Progressed + report.Delayed.Count > 0;
-            report.Organized = errorsToday == 0 && worked && report.Waiting.Count == 0;
+            // Com equipe, cartão começado e sem ninguém também desorganiza: é WIP sem capacidade.
+            report.Organized = errorsToday == 0 && worked && report.Waiting.Count == 0 && report.Unstaffed.Count == 0;
             if (!report.Organized) return;
 
             OrganizedDays++;

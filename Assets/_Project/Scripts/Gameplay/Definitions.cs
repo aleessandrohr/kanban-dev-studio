@@ -60,6 +60,10 @@ namespace KanbanFactory.Gameplay
         public int dueDays;
         /// <summary>Bug gerado por uma entrega: conserto não vale os pontos de entrega.</summary>
         public bool rework;
+        /// <summary>Complexidade 1 a 3 (ADR-0032). Só pesa no modo com equipe; 0 conta como 1.</summary>
+        public int complexity;
+
+        public int Complexity => Math.Max(1, complexity);
 
         public CardDef() { }
 
@@ -270,5 +274,9 @@ namespace KanbanFactory.Gameplay
         public CardDef[] cards;
         public EventDef[] events;
         public ScoringDef scoring = new ScoringDef();
+        /// <summary>Equipe da fase (ADR-0030). Null = modo clássico, sem pessoas.</summary>
+        public TeamDef team;
+
+        public bool HasTeam => team != null && team.members != null && team.members.Length > 0;
     }
 }

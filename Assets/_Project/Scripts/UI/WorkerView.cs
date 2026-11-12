@@ -1,15 +1,23 @@
+using System;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace KanbanFactory.UI
 {
-    /// <summary>Um integrante da equipe na tela: boneco animado, nome e o que está fazendo.</summary>
-    public class WorkerView : MonoBehaviour
+    /// <summary>
+    /// Um integrante da equipe na tela: boneco animado, nome e o que está fazendo.
+    /// No modo com equipe pode ser clicado (escolher quem realocar) e mostra a seleção.
+    /// </summary>
+    public class WorkerView : MonoBehaviour, IPointerClickHandler
     {
         public RectTransform Rect { get; private set; }
         public int Member { get; private set; }
 
-        Image figure;
+        /// <summary>Clique no boneco; só chega quando <see cref="SetClickable"/> está ligado.</summary>
+        public event Action Clicked;
+
+        Image figure, hitArea, selection;
         Text nameLabel, stateLabel;
         Pose pose = Pose.Idle;
         int frame = -1;
@@ -33,6 +41,14 @@ namespace KanbanFactory.UI
             Member = member;
             // Cada um começa a animação num ponto diferente, para a equipe não piscar em coro.
             clock = (member * 0.37f) % 1f;
+
+            hitArea = rt.gameObject.AddComponent<Image>();
+            hitArea.color = new Color(1, 1, 1, 0);
+            hitArea.raycastTarget = false;
+            selection = Ui.Box("Selection", rt, Theme.Safety);
+            selection.rectTransform.HBand(false, 0, 3);
+            selection.gameObject.SetActive(false);
+
             var fr = Ui.Rect("Figure", rt);
             fr.Place(new Vector2(0.5f, 1), Vector2.zero, new Vector2(Crew.W * scale, Crew.H * scale));
             figure = fr.gameObject.AddComponent<Image>();
@@ -56,6 +72,7 @@ namespace KanbanFactory.UI
                 stateLabel.color = stateColor;
             }
             if (posed && p == pose) return;
+
             bool changed = posed;
             pose = p;
             posed = true;
@@ -64,7 +81,22 @@ namespace KanbanFactory.UI
             if (changed) Tween.Pop(figure.transform, 1.15f, 0.25f);
         }
 
+        public void SetName(string text)
+        {
+            if (nameLabel != null) nameLabel.text = text;
+        }
+
+        public void SetClickable(bool on) => hitArea.raycastTarget = on;
+
+        public void SetSelected(bool on)
+        {
+            selection.gameObject.SetActive(on);
+            if (nameLabel != null) nameLabel.color = on ? Theme.Safety : Theme.Text;
+        }
+
         public void Pulse() => Tween.Pop(figure.transform, 1.1f, 0.22f);
+
+        public void OnPointerClick(PointerEventData e) => Clicked?.Invoke();
 
         void Update()
         {
@@ -76,6 +108,7 @@ namespace KanbanFactory.UI
         {
             int f = Crew.FrameAt(pose, clock);
             if (f == frame) return;
+
             frame = f;
             figure.sprite = Crew.Get(Member, pose, f);
             figure.color = pose == Pose.Absent ? new Color(1, 1, 1, 0.7f) : Color.white;

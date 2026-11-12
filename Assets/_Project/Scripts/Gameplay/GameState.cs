@@ -84,6 +84,7 @@ namespace KanbanFactory.Gameplay
             rng = new Random(Seed);
             nextBug = newBugs = 0;
             firedEvents.Clear();
+            CreateTeam();
 
             Changed?.Invoke();
         }
@@ -158,6 +159,7 @@ namespace KanbanFactory.Gameplay
             Board.Move(card, outcome.To);
             var dst = Board.Columns[outcome.To];
             if (dst.Kind == ColumnKind.Work && card.StartDay < 0) card.StartDay = Day;
+            UpdateStaffing(card, Board.Columns[outcome.From], dst);
 
             // Pontos
             int delta = Def.scoring.validMove;

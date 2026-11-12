@@ -33,7 +33,8 @@ namespace KanbanFactory.UI
             Ui.EnsureEventSystem();
 
             var phase = GameSession.SelectedPhase != null ? GameSession.SelectedPhase : defaultPhase;
-            var def = Difficulties.Apply(phase != null ? phase.CreateDefinition() : Phase1Content.Create(), GameSession.SelectedDifficulty);
+            var baseDef = GameSession.TeamMode ? TeamContent.Create() : phase != null ? phase.CreateDefinition() : Phase1Content.Create();
+            var def = Difficulties.Apply(baseDef, GameSession.SelectedDifficulty);
             state = new GameState(def);
 
             BuildUi();
@@ -43,7 +44,10 @@ namespace KanbanFactory.UI
             briefing.Bind(def);
             briefing.Show();
             RefreshChrome();
-            bottom.ShowFeedback("PRONTO", Theme.Rule, "COMO JOGAR", "Arraste um cartão do Backlog para A Fazer. Depois puxe-o para Desenvolvimento.");
+            if (state.HasTeam)
+                bottom.ShowFeedback("EQUIPE", Theme.Rule, "COMO JOGAR COM EQUIPE", "Cartão em trabalho só anda com alguém nele. Clique numa pessoa e depois num cartão para realocar.");
+            else
+                bottom.ShowFeedback("PRONTO", Theme.Rule, "COMO JOGAR", "Arraste um cartão do Backlog para A Fazer. Depois puxe-o para Desenvolvimento.");
 
             if (GameSession.AutoPlay || GameSession.AutoShotDir != null) StartCoroutine(AutoRun());
         }
@@ -75,6 +79,7 @@ namespace KanbanFactory.UI
 
         void Wire()
         {
+            board.Feedback += (stamp, color, head, body) => bottom.ShowFeedback(stamp, color, head, body);
             state.Changed += RefreshChrome;
             state.MoveResolved += OnMoveResolved;
             state.EventRaised += OnEventRaised;
@@ -233,7 +238,7 @@ namespace KanbanFactory.UI
             lastJson = SessionExporter.Save(state);
             // A demonstração automática não entra no histórico de quem joga.
             bool isDemo = GameSession.AutoPlay || GameSession.AutoShotDir != null;
-            newAchievements = isDemo ? null : ProgressStore.RecordMatch(r);
+            newAchievements = isDemo ? null : ProgressStore.RecordMatch(r, state.HasTeam ? ProgressStore.TeamMode : ProgressStore.ClassicMode);
             StartCoroutine(ShowResultSoon(r));
         }
 
