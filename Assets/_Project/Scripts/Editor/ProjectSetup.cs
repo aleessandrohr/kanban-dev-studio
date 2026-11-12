@@ -23,6 +23,8 @@ namespace KanbanFactory.EditorTools
         const string PhasePath = Root + "/Data/Phase01_SistemaAcademico.asset";
         const string MenuPath = Root + "/Scenes/" + GameSession.MenuScene + ".unity";
         const string GamePath = Root + "/Scenes/" + GameSession.GameScene + ".unity";
+        const string OfficePath = Root + "/Scenes/" + GameSession.OfficeScene + ".unity";
+        static readonly string[] Scenes = { MenuPath, GamePath, OfficePath };
         public const string BuildPath = "Builds/Windows/KanbanFactory.exe";
         public const string WebGLPath = "Builds/WebGL";
 
@@ -32,11 +34,8 @@ namespace KanbanFactory.EditorTools
             var phase = CreateOrUpdatePhase();
             CreateGameScene(phase);
             CreateMenuScene(phase);
-            EditorBuildSettings.scenes = new[]
-            {
-                new EditorBuildSettingsScene(MenuPath, true),
-                new EditorBuildSettingsScene(GamePath, true)
-            };
+            CreateOfficeScene();
+            EditorBuildSettings.scenes = System.Array.ConvertAll(Scenes, p => new EditorBuildSettingsScene(p, true));
             ConfigurePlayer();
             AssetDatabase.SaveAssets();
             Debug.Log("[KanbanFactory] Projeto configurado.");
@@ -47,7 +46,7 @@ namespace KanbanFactory.EditorTools
         {
             var options = new BuildPlayerOptions
             {
-                scenes = new[] { MenuPath, GamePath },
+                scenes = Scenes,
                 locationPathName = BuildPath,
                 target = BuildTarget.StandaloneWindows64,
                 options = BuildOptions.None
@@ -69,7 +68,7 @@ namespace KanbanFactory.EditorTools
         {
             var options = new BuildPlayerOptions
             {
-                scenes = new[] { MenuPath, GamePath },
+                scenes = Scenes,
                 locationPathName = WebGLPath,
                 target = BuildTarget.WebGL,
                 options = BuildOptions.None
@@ -133,6 +132,14 @@ namespace KanbanFactory.EditorTools
             var go = new GameObject("MenuScreen");
             go.AddComponent<MenuScreen>().phases = new[] { phase };
             EditorSceneManager.SaveScene(scene, MenuPath);
+        }
+
+        static void CreateOfficeScene()
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            AddCamera();
+            new GameObject("OfficeScreen").AddComponent<OfficeScreen>();
+            EditorSceneManager.SaveScene(scene, OfficePath);
         }
 
         static void ConfigurePlayer()

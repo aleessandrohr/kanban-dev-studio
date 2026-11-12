@@ -1,7 +1,7 @@
 # Plano: reformulação do Kanban Factory
 
 ## Situação do plano
-Atualizado em **12/11/2026**. Fases 0, 1 e 2 concluídas e ADRs 0030–0042 aceitos. Fases 3 a 6 concluídas; próxima: Fase 7. O modo clássico continua jogável como Partida rápida ([ADR-0028](../decisions/ADR-0028-modos-tutorial-campanha-e-avulso.md)). Checkpoint da versão anterior: `C:\Users\topri\Documents\Unity\Kanban-checkpoint-2026-11-12` (tag `checkpoint-v1-2026-11-12`).
+Atualizado em **12/11/2026**. Fases 0, 1 e 2 concluídas e ADRs 0030–0042 aceitos. Fases 3 a 6.5 concluídas; próxima: Fase 7. O jogo agora tem duas camadas: o **escritório 2D** (hub gerencial da campanha) e o **quadro Kanban** (operação do projeto), ligados pelas mesmas pessoas ([ADR-0043](../decisions/ADR-0043-escritorio-como-hub.md)). As Fases 7 e 8 acrescentam objetos e números ao escritório. O modo clássico continua jogável como Partida rápida ([ADR-0028](../decisions/ADR-0028-modos-tutorial-campanha-e-avulso.md)). Checkpoint da versão anterior: `C:\Users\topri\Documents\Unity\Kanban-checkpoint-2026-11-12` (tag `checkpoint-v1-2026-11-12`).
 
 | Fase | Situação |
 |---|---|
@@ -12,6 +12,7 @@ Atualizado em **12/11/2026**. Fases 0, 1 e 2 concluídas e ADRs 0030–0042 acei
 | 4 — Guia de testes | Concluída em 12/11/2026 |
 | 5 — Persistência, histórico e créditos | Concluída em 12/11/2026 |
 | 6 — Devs como entidades | Concluída em 12/11/2026 |
+| 6.5 — Escritório mínimo (hub 2D) | Concluída em 12/11/2026 |
 | 7 — Ritmo sustentável e daily | Pendente |
 | 8 — Campanha | Pendente |
 | 9 — Tutorial com mentor e modo avulso | Pendente |
@@ -30,7 +31,7 @@ Transformar a fase única da P2/T3 numa campanha de projetos com equipe de verda
 | 3 | Histórico de partidas, conquistas | [ADR-0041](../decisions/ADR-0041-historico-e-conquistas.md) → Fase 5 |
 | 4 | Caixa de diálogo estilo RPG | Mentor e eventos ([ADR-0028](../decisions/ADR-0028-modos-tutorial-campanha-e-avulso.md)); [ADR-0038](../decisions/ADR-0038-caixa-de-dialogo.md) → Fase 9 |
 | 5 | Storage no navegador, arquivo no Windows | [ADR-0040](../decisions/ADR-0040-storage-e-save.md) → Fase 5 |
-| 6 | Escritório estilo tycoon | [ADR-0039](../decisions/ADR-0039-escritorio.md) → Fases 8 e 11 |
+| 6 | Escritório estilo tycoon | [ADR-0039](../decisions/ADR-0039-escritorio.md), [ADR-0043](../decisions/ADR-0043-escritorio-como-hub.md) → Fases 6.5, 8 e 11 |
 | 7 | Níveis em vez de dificuldade | [ADR-0021](../decisions/ADR-0021-campanha-de-projetos.md) |
 | 8 | IA para os devs | [ADR-0037](../decisions/ADR-0037-ia-no-desenvolvimento.md) → Fase 10 |
 | 9 | Senioridade | [ADR-0032](../decisions/ADR-0032-senioridade.md) → Fase 6 |
@@ -88,11 +89,12 @@ Base técnica: hoje todo cartão numa coluna de trabalho avança 1 dia sozinho (
 |---|---|
 | 5 | `IStorage` (localStorage pelo `.jslib` no navegador, arquivo no Windows), histórico e conquistas, tela de créditos. **Concluída em 12/11/2026:** RF-20 a RF-23; EditMode 125/125, PlayMode 1/1; menu refeito em métodos curtos. Pendente da equipe: nomes nos créditos |
 | 6 | `Developer` atribuído a cartão; progresso depende de quem trabalha; realocação; senioridade; `Crew`/`WorkerView` com devs reais. **Concluída em 12/11/2026:** RF-24 a RF-26, modo com equipe na Partida rápida (`MODO: COM EQUIPE`), dica de equipe, 8 partidas de referência novas; EditMode 147/147, PlayMode 2/2. Achado: com a equipe inicial, Testes vira o gargalo (júnior + pleno) e o Normal só fecha no dia 20; é a situação que a realocação ensina, mas rever na Fase 7 com salários |
-| 7 | Stamina e descanso, moral, salário como custo do dia, daily percorrendo o quadro da direita para a esquerda |
-| 8 | Campanha: empresa, mural, contrato, banco, falência, ranking, contratação no escritório, dificuldade da campanha |
+| 6.5 | Escritório mínimo ([ADR-0043](../decisions/ADR-0043-escritorio-como-hub.md)): cena `03_Office` com a equipe nas mesas, caixa, mural de 3 propostas com previsão por simulação, contrato com sinal e multa, volta do quadro com o acerto. **Concluída em 12/11/2026:** RF-27 a RF-29 |
+| 7 | Stamina e descanso, moral, salário como custo do dia, daily percorrendo o quadro da direita para a esquerda. **No escritório:** stamina e moral aparecem na pose e no estado de cada mesa; salários saem do caixa da empresa; a daily ganha a sala de reunião |
+| 8 | Campanha: banco, falência, ranking, contratação, dificuldade da campanha e propostas com escopo diferente, todos como objetos do escritório (mesa do banco, porta de contratação, quadro de ranking) |
 | 9 | Tutorial com mentor em diálogo estilo RPG, modo Avulso com semente fixa |
 | 10 | IA no desenvolvimento, colunas Code Review e Deploy, projetos finais |
-| 11 | Escritório completo, menu de opções, versão, política de privacidade, textos em tabelas |
+| 11 | Arte final do escritório (pessoas andando, mais objetos, estados de IA), menu de opções, versão, política de privacidade, textos em tabelas |
 | 12 | Validação (Q1–Q8 + MEEGA+ + pré/pós-teste) e paper SBC com dados reais |
 
 ## Pendências fora do jogo

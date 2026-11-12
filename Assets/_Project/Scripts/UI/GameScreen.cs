@@ -32,9 +32,7 @@ namespace KanbanFactory.UI
             audioService = SynthAudioService.Instance;
             Ui.EnsureEventSystem();
 
-            var phase = GameSession.SelectedPhase != null ? GameSession.SelectedPhase : defaultPhase;
-            var baseDef = GameSession.TeamMode ? TeamContent.Create() : phase != null ? phase.CreateDefinition() : Phase1Content.Create();
-            var def = Difficulties.Apply(baseDef, GameSession.SelectedDifficulty);
+            var def = CreateDefinition();
             state = new GameState(def);
 
             BuildUi();
@@ -44,12 +42,27 @@ namespace KanbanFactory.UI
             briefing.Bind(def);
             briefing.Show();
             RefreshChrome();
-            if (state.HasTeam)
+            if (IsOfficeRun)
+                bottom.ShowFeedback("CONTRATO", Theme.Rule, "CONTRATO · " + CompanyStore.Current.Active.client,
+                    "Entregue tudo no prazo para receber o valor cheio. Cartão em trabalho só anda com alguém nele: clique numa pessoa e depois num cartão para realocar.");
+            else if (state.HasTeam)
                 bottom.ShowFeedback("EQUIPE", Theme.Rule, "COMO JOGAR COM EQUIPE", "Cartão em trabalho só anda com alguém nele. Clique numa pessoa e depois num cartão para realocar.");
             else
                 bottom.ShowFeedback("PRONTO", Theme.Rule, "COMO JOGAR", "Arraste um cartão do Backlog para A Fazer. Depois puxe-o para Desenvolvimento.");
 
             if (GameSession.AutoPlay || GameSession.AutoShotDir != null) StartCoroutine(AutoRun());
+        }
+
+        /// <summary>Contrato aceito no escritório (ADR-0043): o fim volta para o escritório com o acerto.</summary>
+        static bool IsOfficeRun => GameSession.OfficeRun && CompanyStore.Current.HasActive;
+
+        PhaseDefinition CreateDefinition()
+        {
+            if (IsOfficeRun) return CompanyStore.Current.CreateProject();
+
+            var phase = GameSession.SelectedPhase != null ? GameSession.SelectedPhase : defaultPhase;
+            var baseDef = GameSession.TeamMode ? TeamContent.Create() : phase != null ? phase.CreateDefinition() : Phase1Content.Create();
+            return Difficulties.Apply(baseDef, GameSession.SelectedDifficulty);
         }
 
         void BuildUi()
@@ -73,7 +86,13 @@ namespace KanbanFactory.UI
             bottom = BottomBar.Create(root, OnEndDay, OnOption);
 
             briefing = BriefingOverlay.Create(root, OnBegin);
-            result = ResultOverlay.Create(root, Replay, GoToMenu);
+            if (IsOfficeRun)
+            {
+                result = ResultOverlay.Create(root, GoToOffice, GoToMainMenu);
+                result.UseOfficeActions();
+            }
+            else
+                result = ResultOverlay.Create(root, Replay, GoToMenu);
             result.Hide();
         }
 
@@ -136,7 +155,20 @@ namespace KanbanFactory.UI
             RefreshChrome();
         }
 
-        void GoToMenu() => SceneManager.LoadScene(GameSession.MenuScene);
+        /// <summary>Botão MENU do topo: no contrato do escritório volta ao escritório (o contrato continua aberto).</summary>
+        void GoToMenu()
+        {
+            if (GameSession.OfficeRun) GoToOffice();
+            else GoToMainMenu();
+        }
+
+        void GoToOffice() => SceneManager.LoadScene(GameSession.OfficeScene);
+
+        void GoToMainMenu()
+        {
+            GameSession.OfficeRun = false;
+            SceneManager.LoadScene(GameSession.MenuScene);
+        }
 
         // ---- Reações ao modelo ----------------------------------------------------------------
 
@@ -238,8 +270,19 @@ namespace KanbanFactory.UI
             lastJson = SessionExporter.Save(state);
             // A demonstração automática não entra no histórico de quem joga.
             bool isDemo = GameSession.AutoPlay || GameSession.AutoShotDir != null;
-            newAchievements = isDemo ? null : ProgressStore.RecordMatch(r, state.HasTeam ? ProgressStore.TeamMode : ProgressStore.ClassicMode);
+            string mode = IsOfficeRun ? ProgressStore.OfficeMode : state.HasTeam ? ProgressStore.TeamMode : ProgressStore.ClassicMode;
+            if (IsOfficeRun) SettleContract(r);
+            newAchievements = isDemo ? null : ProgressStore.RecordMatch(r, mode);
             StartCoroutine(ShowResultSoon(r));
+        }
+
+        void SettleContract(GameResult r)
+        {
+            var s = CompanyStore.Current.Settle(r);
+            CompanyStore.Save();
+            string body = (s.completed ? "Entregue: o cliente pagou o restante, " : "Não concluído: recebeu pelos cartões entregues e pagou multa de " + Theme.Money(s.fine) + ". Acerto no caixa: ") +
+                          Theme.Money(s.Payment) + ". Resultado do contrato: " + Theme.Money(s.Net) + ".";
+            bottom.ShowFeedback("CONTRATO", s.completed ? Theme.Ok : Theme.Error, "ACERTO · " + s.client, body);
         }
 
         IEnumerator ShowResultSoon(GameResult r)

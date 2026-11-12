@@ -1,0 +1,155 @@
+using KanbanFactory.Gameplay;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace KanbanFactory.Tests
+{
+    /// <summary>Escritório da campanha (ADR-0043): propostas, contrato com sinal e multa, empresa e previsão.</summary>
+    public class OfficeTests
+    {
+        static ProjectOffer OfferOf(int value) => new ProjectOffer { id = "x", client = "C", projectName = "P", value = value };
+
+        static GameResult ResultOf(int delivered, int total, EndReason reason) =>
+            new GameResult { Delivered = delivered, TotalCards = total, Reason = reason };
+
+        [Test]
+        public void Offers_AreSafeFitAndBold_WithGrowingValue()
+        {
+            var offers = OfficeContent.OffersFor(0);
+
+            Assert.AreEqual(3, offers.Count);
+            Assert.AreEqual(OfferFit.Segura, offers[0].fit);
+            Assert.AreEqual(OfferFit.NoTamanho, offers[1].fit);
+            Assert.AreEqual(OfferFit.Ambiciosa, offers[2].fit);
+            Assert.Less(offers[0].value, offers[1].value);
+            Assert.Less(offers[1].value, offers[2].value);
+        }
+
+        [Test]
+        public void Offers_ChangeClientsAfterEachContract()
+        {
+            Assert.AreNotEqual(OfficeContent.OffersFor(0)[1].client, OfficeContent.OffersFor(1)[1].client);
+            Assert.AreNotEqual(OfficeContent.OffersFor(0)[1].id, OfficeContent.OffersFor(1)[1].id);
+        }
+
+        [Test]
+        public void ProjectFor_UsesTheTeamAndTheOfferDifficulty()
+        {
+            var offer = OfficeContent.OffersFor(0)[2];
+            var def = OfficeContent.ProjectFor(offer);
+
+            Assert.IsTrue(def.HasTeam);
+            Assert.AreEqual(Difficulty.Dificil, def.difficulty);
+            StringAssert.Contains("Universidade Atlas", def.briefing);
+        }
+
+        [Test]
+        public void Settle_Completed_PaysTheRestWithoutFine()
+        {
+            var s = Contract.Settle(OfferOf(10000), 12, 12, true);
+
+            Assert.AreEqual(3000, s.deposit);
+            Assert.AreEqual(0, s.fine);
+            Assert.AreEqual(7000, s.Payment);
+            Assert.AreEqual(10000, s.Net);
+        }
+
+        [Test]
+        public void Settle_NotCompleted_PaysProportionalMinusDepositAndFine()
+        {
+            var s = Contract.Settle(OfferOf(10000), 6, 12, false);
+
+            Assert.AreEqual(5000, s.earned);
+            Assert.AreEqual(3000, s.fine);
+            Assert.AreEqual(-1000, s.Payment, "Devolve o sinal que passou do entregue e paga a multa.");
+            Assert.AreEqual(2000, s.Net);
+        }
+
+        [Test]
+        public void Settle_NothingDelivered_ReturnsDepositAndPaysFine()
+        {
+            var s = Contract.Settle(OfferOf(10000), 0, 12, false);
+
+            Assert.AreEqual(-6000, s.Payment);
+            Assert.AreEqual(-3000, s.Net);
+        }
+
+        [Test]
+        public void Accept_AddsTheDepositAndOpensTheContract()
+        {
+            var c = new Company();
+            var offer = c.Offers[1];
+
+            Assert.IsTrue(c.Accept(offer.id));
+            Assert.AreEqual(Company.StartCash + offer.Deposit, c.Cash);
+            Assert.IsTrue(c.HasActive);
+            Assert.AreEqual(offer.client, c.Active.client);
+            Assert.IsNotNull(c.CreateProject());
+        }
+
+        [Test]
+        public void Accept_WithActiveContractOrUnknownOffer_Fails()
+        {
+            var c = new Company();
+
+            Assert.IsFalse(c.Accept("nao-existe"));
+            Assert.IsTrue(c.Accept(c.Offers[0].id));
+            int cash = c.Cash;
+            Assert.IsFalse(c.Accept(c.Offers[1].id), "Um contrato por vez.");
+            Assert.AreEqual(cash, c.Cash);
+        }
+
+        [Test]
+        public void Settle_ClosesTheContractAndRefreshesTheMural()
+        {
+            var c = new Company();
+            var offer = c.Offers[1];
+            c.Accept(offer.id);
+
+            var s = c.Settle(ResultOf(12, 12, EndReason.AllDelivered));
+
+            Assert.IsTrue(s.completed);
+            Assert.AreEqual(Company.StartCash + offer.value, c.Cash);
+            Assert.IsFalse(c.HasActive);
+            Assert.AreEqual(1, c.Data.completed);
+            Assert.AreSame(s, c.Last);
+            Assert.AreNotEqual(offer.id, c.Offers[1].id);
+        }
+
+        [Test]
+        public void Settle_WithoutContract_DoesNothing()
+        {
+            var c = new Company();
+
+            Assert.IsNull(c.Settle(ResultOf(1, 1, EndReason.AllDelivered)));
+            Assert.AreEqual(Company.StartCash, c.Cash);
+        }
+
+        [Test]
+        public void CompanyData_SurvivesJsonRoundTrip()
+        {
+            var c = new Company();
+            c.Accept(c.Offers[2].id);
+
+            var copy = new Company(JsonUtility.FromJson<CompanyData>(JsonUtility.ToJson(c.Data)));
+
+            Assert.AreEqual(c.Cash, copy.Cash);
+            Assert.IsTrue(copy.HasActive);
+            Assert.AreEqual(OfferFit.Ambiciosa, copy.Active.fit);
+            Assert.IsNull(copy.Last);
+        }
+
+        [Test]
+        public void Forecast_IsDeterministic_AndSafeOfferFinishes()
+        {
+            var safe = OfficeContent.OffersFor(0)[0];
+
+            var a = Forecast.Of(safe, 2);
+            var b = Forecast.Of(safe, 2);
+
+            Assert.AreEqual(a.AverageDays, b.AverageDays);
+            Assert.AreEqual(2, a.OnTime, "A proposta segura cabe no prazo da equipe.");
+            Assert.AreEqual(1.0, a.DeliveredRate, 1e-9);
+        }
+    }
+}

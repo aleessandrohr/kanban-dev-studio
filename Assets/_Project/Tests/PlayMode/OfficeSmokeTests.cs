@@ -1,0 +1,69 @@
+using System.Collections;
+using KanbanFactory.Core;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+
+namespace KanbanFactory.Tests
+{
+    /// <summary>Fumaça do escritório (ADR-0043): o mural abre e aceitar um contrato leva ao quadro.</summary>
+    public class OfficeSmokeTests
+    {
+        [SetUp]
+        public void UseMemoryStorage()
+        {
+            Storage.Use(new MemoryStorage());
+            CompanyStore.ResetCache();
+            GameSession.OfficeRun = false;
+        }
+
+        [TearDown]
+        public void Clear()
+        {
+            GameSession.OfficeRun = false;
+            CompanyStore.ResetCache();
+        }
+
+        [UnityTest]
+        public IEnumerator Office_OpensMuralAndAcceptsAContract()
+        {
+            SceneManager.LoadScene(GameSession.OfficeScene);
+            yield return null;
+            yield return null;
+
+            Click("Mural");
+            yield return null;
+            Assert.IsTrue(IsActive("Offers"), "O mural abre as propostas.");
+
+            int cash = CompanyStore.Current.Cash;
+            Click("Accept1");
+            yield return null;
+            yield return null;
+
+            Assert.IsTrue(CompanyStore.Current.HasActive, "O contrato fica aberto.");
+            Assert.Greater(CompanyStore.Current.Cash, cash, "O sinal entra no caixa.");
+            Assert.IsTrue(GameSession.OfficeRun);
+            Assert.AreEqual(GameSession.GameScene, SceneManager.GetActiveScene().name);
+        }
+
+        static void Click(string buttonName)
+        {
+            foreach (var b in Object.FindObjectsByType<Button>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            {
+                if (b.name != buttonName) continue;
+
+                b.onClick.Invoke();
+                return;
+            }
+            Assert.Fail("Botão não encontrado: " + buttonName);
+        }
+
+        static bool IsActive(string objectName)
+        {
+            var go = GameObject.Find(objectName);
+            return go != null && go.activeInHierarchy;
+        }
+    }
+}

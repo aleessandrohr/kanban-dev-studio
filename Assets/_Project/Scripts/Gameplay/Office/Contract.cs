@@ -1,0 +1,80 @@
+using System;
+
+namespace KanbanFactory.Gameplay
+{
+    /// <summary>Encaixe da proposta na capacidade da equipe (ADR-0023).</summary>
+    public enum OfferFit
+    {
+        Segura,
+        NoTamanho,
+        Ambiciosa
+    }
+
+    /// <summary>Proposta de um cliente no mural do escritório.</summary>
+    [Serializable]
+    public class ProjectOffer
+    {
+        public string id;
+        public string client;
+        public string projectName;
+        public OfferFit fit;
+        public Difficulty difficulty;
+        public int value;
+
+        public int Deposit => Contract.DepositOf(value);
+        public int Fine => Contract.FineOf(value);
+    }
+
+    /// <summary>Acerto de um contrato no fim do projeto.</summary>
+    [Serializable]
+    public class ContractSettlement
+    {
+        public string client;
+        public string projectName;
+        public bool completed;
+        public int delivered;
+        public int total;
+        public int value;
+        public int earned;
+        public int deposit;
+        public int fine;
+
+        /// <summary>O que entra (ou sai) do caixa agora: o sinal já tinha entrado ao aceitar.</summary>
+        public int Payment => earned - deposit - fine;
+
+        /// <summary>Resultado do contrato inteiro, somando o sinal.</summary>
+        public int Net => earned - fine;
+    }
+
+    /// <summary>Regras do contrato (ADR-0024 e ADR-0043): sinal de 30%, pagamento proporcional e multa de 30% se não concluir.</summary>
+    public static class Contract
+    {
+        public const double DepositRate = 0.3;
+        public const double FineRate = 0.3;
+
+        public static int DepositOf(int value) => (int)Math.Round(value * DepositRate);
+
+        public static int FineOf(int value) => (int)Math.Round(value * FineRate);
+
+        public static ContractSettlement Settle(ProjectOffer offer, int delivered, int total, bool completed)
+        {
+            int safeTotal = Math.Max(1, total);
+            int done = Math.Max(0, Math.Min(delivered, safeTotal));
+            return new ContractSettlement
+            {
+                client = offer.client,
+                projectName = offer.projectName,
+                completed = completed,
+                delivered = done,
+                total = total,
+                value = offer.value,
+                earned = completed ? offer.value : (int)Math.Round((double)offer.value * done / safeTotal),
+                deposit = offer.Deposit,
+                fine = completed ? 0 : offer.Fine
+            };
+        }
+
+        public static ContractSettlement Settle(ProjectOffer offer, GameResult r) =>
+            Settle(offer, r.Delivered, r.TotalCards, r.Reason == EndReason.AllDelivered);
+    }
+}

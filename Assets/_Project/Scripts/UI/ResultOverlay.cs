@@ -14,6 +14,15 @@ namespace KanbanFactory.UI
         readonly Image[] stars = new Image[3];
         RectTransform stats, concepts, medals;
         Action onReplay, onMenu;
+        Ui.UiButton replay, menu;
+
+        /// <summary>Contrato do escritório (ADR-0043): não dá para jogar de novo, só voltar ao escritório.</summary>
+        public void UseOfficeActions()
+        {
+            replay.Label.text = "VOLTAR AO ESCRITÓRIO";
+            replay.Label.fontSize = 26;
+            menu.Label.text = "MENU";
+        }
 
         public static ResultOverlay Create(Transform parent, Action onReplay, Action onMenu)
         {
@@ -66,9 +75,9 @@ namespace KanbanFactory.UI
             concepts = Ui.Rect("Concepts", Panel);
             concepts.HBand(true, 572, 320, 56, 56);
 
-            var replay = Ui.Button("Replay", Panel, "JOGAR DE NOVO", Ui.ButtonStyle.Primary, () => onReplay?.Invoke(), 32);
+            replay = Ui.Button("Replay", Panel, "JOGAR DE NOVO", Ui.ButtonStyle.Primary, () => onReplay?.Invoke(), 32);
             replay.Rect.Place(new Vector2(0, 0), new Vector2(56, 44), new Vector2(330, 68));
-            var menu = Ui.Button("Menu", Panel, "MENU", Ui.ButtonStyle.Secondary, () => onMenu?.Invoke(), 28);
+            menu = Ui.Button("Menu", Panel, "MENU", Ui.ButtonStyle.Secondary, () => onMenu?.Invoke(), 28);
             menu.Rect.Place(new Vector2(0, 0), new Vector2(56 + 330 + 16, 44), new Vector2(180, 68));
             savedPath = Ui.Label("Saved", Panel, "", Theme.Mono, 13, Theme.TextMuted, TextAnchor.MiddleRight, wrap: true);
             if (SessionExporter.IsWeb)

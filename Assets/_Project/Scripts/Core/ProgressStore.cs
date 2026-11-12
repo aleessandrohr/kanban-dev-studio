@@ -11,6 +11,7 @@ namespace KanbanFactory.Core
         public const string HistoryKey = "history";
         public const string ClassicMode = "classico";
         public const string TeamMode = "equipe";
+        public const string OfficeMode = "escritorio";
 
         static History cached;
 

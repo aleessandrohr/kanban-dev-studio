@@ -1,5 +1,12 @@
 # Changelog — Kanban Factory
 
+## 2026-11-12 — Escritório como hub da campanha (Fase 6.5 da reformulação)
+
+- Cena `03_Office` (menu → ESCRITÓRIO, ou `?escritorio`): parede com mural de propostas, quadro do último contrato, placa do que vem e porta da sala do projeto; chão com as 5 pessoas nas mesas de Desenvolvimento e Testes; caixa da empresa no topo.
+- Mural com 3 propostas (segura, no tamanho, ambiciosa) com valor, sinal, multa, prazo, risco e previsão da equipe por simulação. Contrato com sinal de 30%, pagamento pelos cartões entregues e multa de 30% se não concluir; o fim do quadro volta ao escritório com o acerto. Empresa salva sozinha (`CompanyStore`).
+- `Company`, `Contract`, `OfficeContent`, `Forecast` no núcleo puro; `OfficeScreen` e `OffersPanel` na UI; `Tools/Simulator -- forecast` para balancear propostas.
+- Testes: `OfficeTests` (12) e `OfficeSmokeTests`. Modo clássico e modo com equipe sem mudança (golden master 33/33).
+
 ## 2026-11-12 — Equipe de verdade (Fase 6 da reformulação)
 
 - Modo com equipe na Partida rápida (`MODO: COM EQUIPE` no menu ou `?equipe`): 5 pessoas com senioridade e especialidade; cartão em trabalho só anda com alguém nele; trabalho em pontos (pleno = 10 por dia).

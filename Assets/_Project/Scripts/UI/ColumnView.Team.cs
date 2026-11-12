@@ -102,7 +102,7 @@ namespace KanbanFactory.UI
             return devs.Count > 0 ? devs[0].Def.appearance : -1;
         }
 
-        static string SeniorityTag(Seniority s)
+        internal static string SeniorityTag(Seniority s)
         {
             switch (s)
             {

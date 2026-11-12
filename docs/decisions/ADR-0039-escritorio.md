@@ -1,6 +1,6 @@
 # ADR-0039: Escritório em duas etapas
 
-- **Status:** Aceito
+- **Status:** Aceito; revisado pelo [ADR-0043](ADR-0043-escritorio-como-hub.md) (escritório mínimo em 2D já na Fase 6.5)
 - **Data:** 2026-11-12
 - **Origem:** usuário (ideia 6: visão geral dos jogadores numa mesa, como num tycoon, com mais opções de gerenciamento)
 - **Relacionado a:** [ADR-0021](ADR-0021-campanha-de-projetos.md), Fases 8 e 11

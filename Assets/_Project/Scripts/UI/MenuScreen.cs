@@ -16,6 +16,8 @@ namespace KanbanFactory.UI
 
         public PhaseConfig[] phases;
 
+        static bool openedOffice;
+
         RectTransform howTo, credits;
         HistoryPanel history;
         Text phaseMeta;
@@ -27,6 +29,14 @@ namespace KanbanFactory.UI
         {
             Ui.EnsureEventSystem();
             Build();
+            // ?escritorio na URL (ou -escritorio) abre direto o hub da campanha. Troca de cena só depois do
+            // primeiro quadro: trocar dentro do Start deixou a cena nova sem desenhar parte da UI no WebGL.
+            if (GameSession.HasArg("-escritorio") && !openedOffice)
+            {
+                openedOffice = true;
+                StartCoroutine(OpenOfficeNextFrame());
+                return;
+            }
             if (GameSession.AutoShotDir != null || GameSession.AutoPlay) StartCoroutine(AutoRun());
         }
 
@@ -96,6 +106,9 @@ namespace KanbanFactory.UI
             modeButton = Ui.Button("Mode", root, "", Ui.ButtonStyle.Secondary, ToggleMode, 22);
             modeButton.Rect.Place(new Vector2(0, 1), new Vector2(Left + 380 + ActionGap, -664), new Vector2(ActionWidth, 80));
             RefreshMode();
+            var office = Ui.Button("Office", root, "ESCRITÓRIO\nCAMPANHA", Ui.ButtonStyle.Secondary, OpenOffice, 22);
+            office.Rect.Place(new Vector2(0, 1), new Vector2(Left + 380 + ActionWidth + 2 * ActionGap, -664), new Vector2(ActionWidth, 80));
+            office.Label.color = Theme.Safety;
 
             string[] labels = { "COMO JOGAR", "HISTÓRICO", "CRÉDITOS" };
             System.Action[] actions = { () => Show(howTo), ShowHistory, () => Show(credits) };
@@ -238,8 +251,22 @@ namespace KanbanFactory.UI
             history.gameObject.SetActive(false);
         }
 
+        /// <summary>Hub da campanha (ADR-0043).</summary>
+        static void OpenOffice()
+        {
+            GameSession.OfficeRun = false;
+            SceneManager.LoadScene(GameSession.OfficeScene);
+        }
+
+        static IEnumerator OpenOfficeNextFrame()
+        {
+            yield return null;
+            OpenOffice();
+        }
+
         void Play()
         {
+            GameSession.OfficeRun = false;
             GameSession.SelectedPhase = phases != null && phases.Length > 0 ? phases[0] : null;
             SceneManager.LoadScene(GameSession.GameScene);
         }

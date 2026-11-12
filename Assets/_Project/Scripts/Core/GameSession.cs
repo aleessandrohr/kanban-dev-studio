@@ -8,12 +8,16 @@ namespace KanbanFactory.Core
     {
         public const string MenuScene = "01_Menu";
         public const string GameScene = "02_Game";
+        public const string OfficeScene = "03_Office";
 
         public static PhaseConfig SelectedPhase;
         public static Gameplay.Difficulty SelectedDifficulty = Gameplay.Difficulty.Normal;
 
         /// <summary>Joga a fase com equipe de verdade (ADR-0030) em vez do modo clássico. <c>?equipe</c> na URL também liga.</summary>
         public static bool TeamMode;
+
+        /// <summary>O quadro joga o contrato aceito no escritório (ADR-0043); o fim volta para o escritório.</summary>
+        public static bool OfficeRun;
 
         /// <summary>-autoplay: o jogador automático joga a fase (verificação do build).</summary>
         public static bool AutoPlay => HasArg("-autoplay");
