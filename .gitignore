@@ -35,3 +35,8 @@ TestResults*.xml
 # SO
 .DS_Store
 Thumbs.db
+
+# Simulador .NET (Tools/Simulator): versionar o projeto, não o build
+!Tools/Simulator/Simulator.csproj
+Tools/Simulator/bin/
+Tools/Simulator/obj/
