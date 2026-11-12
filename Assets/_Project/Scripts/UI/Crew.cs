@@ -84,6 +84,28 @@ namespace KanbanFactory.UI
             return s;
         }
 
+        /// <summary>Mentor do Tutorial (personagens.md): cabelo cacheado claro e camisa cor de aço, fora da equipe.</summary>
+        static readonly Member Mentor = new Member { Name = "TÉO", Skin = 2, HairColor = 2, Shirt = 0, Style = Hair.Curly };
+
+        static Sprite mentorHead;
+
+        /// <summary>Rosto do mentor para a caixa de diálogo.</summary>
+        public static Sprite MentorHead()
+        {
+            if (mentorHead != null) return mentorHead;
+            var tex = Render(Mentor, Pose.Idle, 0);
+            mentorHead = Sprite.Create(tex, new Rect(2, H - 11, 12, 11), new Vector2(0.5f, 0.5f), 100f);
+            return mentorHead;
+        }
+
+        /// <summary>Rosto de quem fala nos eventos (ADR-0038): um desenho fixo por papel, fora da equipe.</summary>
+        public static Sprite SpeakerHead(string speaker)
+        {
+            int n = 0;
+            foreach (char c in speaker ?? "") n = (n * 31 + c) & 0xFFFF;
+            return Head(members.Length * 2 + n % 7);
+        }
+
         static Member Of(int member)
         {
             if (member < members.Length) return members[member];

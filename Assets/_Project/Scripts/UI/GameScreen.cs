@@ -24,6 +24,8 @@ namespace KanbanFactory.UI
         BottomBar bottom;
         BriefingOverlay briefing;
         DailyOverlay daily;
+        DialogueBox dialogue;
+        TutorialRun tutorial;
         ResultOverlay result;
         bool dailyPending;
         string lastJson;
@@ -46,6 +48,11 @@ namespace KanbanFactory.UI
             briefing.Bind(def);
             briefing.Show();
             RefreshChrome();
+            if (Lesson != null)
+            {
+                StartTutorial();
+                return;
+            }
             if (IsOfficeRun)
                 bottom.ShowFeedback("CONTRATO", Theme.Rule, "CONTRATO · " + CompanyStore.Current.Active.client,
                     "Entregue tudo no prazo para receber o valor cheio. Cartão em trabalho só anda com alguém nele: clique numa pessoa e depois num cartão para realocar.");
@@ -60,13 +67,54 @@ namespace KanbanFactory.UI
         /// <summary>Contrato aceito no escritório (ADR-0043): o fim volta para o escritório com o acerto.</summary>
         static bool IsOfficeRun => GameSession.OfficeRun && CompanyStore.Current.HasActive;
 
+        /// <summary>Lição do Tutorial em jogo (ADR-0028), ou null.</summary>
+        static TutorialLesson Lesson => GameSession.OfficeRun ? null : TutorialContent.Lesson(GameSession.TutorialLesson);
+
         PhaseDefinition CreateDefinition()
         {
             if (IsOfficeRun) return CompanyStore.Current.CreateProject();
+            if (Lesson != null) return Lesson.create();
 
             var phase = GameSession.SelectedPhase != null ? GameSession.SelectedPhase : defaultPhase;
             var baseDef = GameSession.TeamMode ? TeamContent.Create() : phase != null ? phase.CreateDefinition() : Phase1Content.Create();
-            return Difficulties.Apply(baseDef, GameSession.SelectedDifficulty);
+            var def = Difficulties.Apply(baseDef, GameSession.SelectedDifficulty);
+            // Validação em sala: mesma semente, mesma partida (ADR-0028), registrada no JSON da sessão.
+            if (GameSession.FixedSeed > 0) def.seed = GameSession.FixedSeed;
+            return def;
+        }
+
+        // ---- Tutorial (ADR-0028, ADR-0038) ---------------------------------------------------
+
+        void StartTutorial()
+        {
+            briefing.Hide();
+            tutorial = new TutorialRun(Lesson, state);
+            tutorial.StepStarted += ShowMentor;
+            tutorial.Completed += OnLessonCompleted;
+            state.Begin();
+            ShowMentor(tutorial.Current);
+        }
+
+        void ShowMentor(TutorialStep step) => dialogue.Mentor(step, () => tutorial.Continue());
+
+        void OnLessonCompleted()
+        {
+            int index = GameSession.TutorialLesson;
+            TutorialStore.MarkDone(index);
+            bool hasNext = TutorialContent.Lesson(index + 1) != null;
+            string[] lines = hasNext
+                ? new[] { "Lição concluída! Quando quiser, seguimos para a próxima." }
+                : new[] { "Tutorial concluído! Agora é com você: a Partida rápida cobra o quadro e a Campanha cobra a empresa inteira." };
+            dialogue.Say(Speakers.Mentor, Crew.MentorHead(), true, lines, null, () =>
+            {
+                if (!hasNext)
+                {
+                    GoToMainMenu();
+                    return;
+                }
+                GameSession.TutorialLesson = index + 1;
+                SceneManager.LoadScene(GameSession.GameScene);
+            });
         }
 
         void BuildUi()
@@ -92,6 +140,9 @@ namespace KanbanFactory.UI
             briefing = BriefingOverlay.Create(root, OnBegin);
             daily = DailyOverlay.Create(root, CloseDaily, SkipDailies);
             daily.Hide();
+            // Sobre a área de retorno da barra inferior: o ENCERRAR DIA continua livre à direita.
+            dialogue = DialogueBox.Create(root, BottomBar.EndDayWidth + Theme.Gutter * 2, BottomBar.Height);
+            dialogue.Hide();
             if (IsOfficeRun)
             {
                 result = ResultOverlay.Create(root, GoToOffice, GoToMainMenu);
@@ -131,6 +182,7 @@ namespace KanbanFactory.UI
 
         void OnDestroy()
         {
+            tutorial?.Detach();
             if (state == null) return;
             state.Changed -= RefreshChrome;
             state.MoveResolved -= OnMoveResolved;
@@ -169,7 +221,7 @@ namespace KanbanFactory.UI
         void RequestDaily()
         {
             bool isDemo = GameSession.AutoPlay || GameSession.AutoShotDir != null;
-            if (!state.HasTeam || GameSession.SkipDaily || isDemo) return;
+            if (!state.HasTeam || GameSession.SkipDaily || isDemo || Lesson != null) return;
 
             dailyPending = true;
             ShowPendingDaily();
@@ -229,6 +281,7 @@ namespace KanbanFactory.UI
         void GoToMainMenu()
         {
             GameSession.OfficeRun = false;
+            GameSession.TutorialLesson = -1;
             SceneManager.LoadScene(GameSession.MenuScene);
         }
 
@@ -330,6 +383,9 @@ namespace KanbanFactory.UI
 
         void OnEnded(GameResult r)
         {
+            // No Tutorial quem fecha a lição é o mentor; a partida guiada não entra no histórico.
+            if (Lesson != null) return;
+
             lastJson = SessionExporter.Save(state);
             // A demonstração automática não entra no histórico de quem joga.
             bool isDemo = GameSession.AutoPlay || GameSession.AutoShotDir != null;

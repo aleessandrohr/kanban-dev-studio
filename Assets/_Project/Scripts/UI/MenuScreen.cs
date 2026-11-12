@@ -21,7 +21,7 @@ namespace KanbanFactory.UI
         RectTransform howTo, credits;
         HistoryPanel history;
         Text phaseMeta;
-        Ui.UiButton modeButton;
+        Ui.UiButton modeButton, seedButton;
         readonly Ui.UiButton[] difficultyButtons = new Ui.UiButton[Difficulties.All.Length];
         readonly Image[] difficultyMarks = new Image[Difficulties.All.Length];
 
@@ -99,30 +99,44 @@ namespace KanbanFactory.UI
             }
         }
 
+        /// <summary>
+        /// Os três modos da escada (ADR-0028): Tutorial → Partida rápida → Campanha. No primeiro acesso o
+        /// Tutorial fica em destaque; os outros continuam liberados.
+        /// </summary>
         void BuildActions(RectTransform root)
         {
-            var play = Ui.Button("Play", root, "JOGAR · FASE 1", Ui.ButtonStyle.Primary, Play, 36);
-            play.Rect.Place(new Vector2(0, 1), new Vector2(Left, -664), new Vector2(380, 80));
-            modeButton = Ui.Button("Mode", root, "", Ui.ButtonStyle.Secondary, ToggleMode, 22);
-            modeButton.Rect.Place(new Vector2(0, 1), new Vector2(Left + 380 + ActionGap, -664), new Vector2(ActionWidth, 80));
+            bool firstTime = TutorialStore.Completed == 0 && ProgressStore.Current.Data.matches.Count == 0;
+            // Tudo à esquerda de x = 940: a ficha da fase e a equipe ocupam a direita até em telas 4:3.
+            const float modeWidth = 248;
+            var tutorial = Ui.Button("Tutorial", root, "TUTORIAL\n<size=16>COM O MENTOR</size>", firstTime ? Ui.ButtonStyle.Primary : Ui.ButtonStyle.Secondary, OpenTutorial, 30);
+            tutorial.Rect.Place(new Vector2(0, 1), new Vector2(Left, -664), new Vector2(modeWidth, 80));
+            var play = Ui.Button("Play", root, "PARTIDA RÁPIDA\n<size=16>UM PROJETO · FASE 1</size>", firstTime ? Ui.ButtonStyle.Secondary : Ui.ButtonStyle.Primary, Play, 30);
+            play.Rect.Place(new Vector2(0, 1), new Vector2(Left + modeWidth + ActionGap, -664), new Vector2(modeWidth, 80));
+            var office = Ui.Button("Office", root, "CAMPANHA\n<size=16>A EMPRESA NO ESCRITÓRIO</size>", Ui.ButtonStyle.Secondary, OpenOffice, 30);
+            office.Rect.Place(new Vector2(0, 1), new Vector2(Left + 2 * (modeWidth + ActionGap), -664), new Vector2(modeWidth, 80));
+            if (firstTime) office.Label.color = Theme.Text;
+
+            modeButton = Ui.Button("Mode", root, "", Ui.ButtonStyle.Secondary, ToggleMode, 20);
+            modeButton.Rect.Place(new Vector2(0, 1), new Vector2(Left, -760), new Vector2(ActionWidth, 56));
             RefreshMode();
-            var office = Ui.Button("Office", root, "ESCRITÓRIO\nCAMPANHA", Ui.ButtonStyle.Secondary, OpenOffice, 22);
-            office.Rect.Place(new Vector2(0, 1), new Vector2(Left + 380 + ActionWidth + 2 * ActionGap, -664), new Vector2(ActionWidth, 80));
-            office.Label.color = Theme.Safety;
+            seedButton = Ui.Button("Seed", root, "", Ui.ButtonStyle.Secondary, ToggleSeed, 20);
+            seedButton.Rect.Place(new Vector2(0, 1), new Vector2(Left + ActionWidth + ActionGap, -760), new Vector2(ActionWidth, 56));
+            RefreshSeed();
 
             string[] labels = { "COMO JOGAR", "HISTÓRICO", "CRÉDITOS" };
             System.Action[] actions = { () => Show(howTo), ShowHistory, () => Show(credits) };
             string[] names = { "How", "History", "Credits" };
             for (int i = 0; i < labels.Length; i++)
             {
-                var b = Ui.Button(names[i], root, labels[i], Ui.ButtonStyle.Secondary, actions[i], 26);
-                b.Rect.Place(new Vector2(0, 1), new Vector2(Left + i * (ActionWidth + ActionGap), -760), new Vector2(ActionWidth, 56));
+                int slot = i + 2;
+                var b = Ui.Button(names[i], root, labels[i], Ui.ButtonStyle.Secondary, actions[i], 24);
+                b.Rect.Place(new Vector2(0, 1), new Vector2(Left + (slot % 3) * (ActionWidth + ActionGap), -760 - (slot / 3) * 72), new Vector2(ActionWidth, 56));
             }
 
             if (Application.platform == RuntimePlatform.WebGLPlayer) return;
 
             var quit = Ui.Button("Quit", root, "SAIR", Ui.ButtonStyle.Ghost, Application.Quit, 24);
-            quit.Rect.Place(new Vector2(0, 1), new Vector2(Left, -832), new Vector2(120, 48));
+            quit.Rect.Place(new Vector2(0, 1), new Vector2(Left + 2 * (ActionWidth + ActionGap), -832), new Vector2(120, 48));
         }
 
         /// <summary>Ficha da fase, à direita.</summary>
@@ -229,6 +243,29 @@ namespace KanbanFactory.UI
             modeButton.Label.color = GameSession.TeamMode ? Theme.Safety : Theme.Text;
         }
 
+        /// <summary>Partida rápida com a semente da validação em sala (mesma partida para toda a turma) ou sorteada.</summary>
+        void ToggleSeed()
+        {
+            GameSession.FixedSeed = GameSession.FixedSeed > 0 ? 0 : GameSession.ValidationSeed;
+            RefreshSeed();
+        }
+
+        void RefreshSeed()
+        {
+            bool fixedSeed = GameSession.FixedSeed > 0;
+            seedButton.Label.text = fixedSeed ? "SEMENTE " + GameSession.FixedSeed : "SEMENTE SORTEADA";
+            seedButton.Label.color = fixedSeed ? Theme.Safety : Theme.Text;
+        }
+
+        /// <summary>Continua da próxima lição não feita; depois de todas, recomeça da primeira.</summary>
+        static void OpenTutorial()
+        {
+            int next = TutorialStore.Completed;
+            GameSession.TutorialLesson = TutorialContent.Lesson(next) != null ? next : 0;
+            GameSession.OfficeRun = false;
+            SceneManager.LoadScene(GameSession.GameScene);
+        }
+
         void ShowHistory()
         {
             history.Refresh();
@@ -255,6 +292,7 @@ namespace KanbanFactory.UI
         static void OpenOffice()
         {
             GameSession.OfficeRun = false;
+            GameSession.TutorialLesson = -1;
             SceneManager.LoadScene(GameSession.OfficeScene);
         }
 
@@ -267,6 +305,7 @@ namespace KanbanFactory.UI
         void Play()
         {
             GameSession.OfficeRun = false;
+            GameSession.TutorialLesson = -1;
             GameSession.SelectedPhase = phases != null && phases.Length > 0 ? phases[0] : null;
             SceneManager.LoadScene(GameSession.GameScene);
         }

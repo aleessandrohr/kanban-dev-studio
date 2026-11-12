@@ -138,6 +138,31 @@ namespace KanbanFactory.Gameplay
         /// <summary>Decisão obrigatória: não há saída boa, só escolher o menor dano (ou cumprir a ordem).</summary>
         public bool forced;
         public EventOptionDef[] options;
+        /// <summary>Quem traz o problema na caixa de diálogo (ADR-0038). Vazio usa o padrão do conceito.</summary>
+        public string speaker;
+
+        public string Speaker => !string.IsNullOrEmpty(speaker) ? speaker : Speakers.For(concept);
+    }
+
+    /// <summary>Quem fala nos eventos, por padrão (ADR-0038): o papel que costuma trazer aquele tipo de problema.</summary>
+    public static class Speakers
+    {
+        public const string Mentor = "TÉO · COACH DE AGILIDADE";
+        public const string Client = "CLIENTE";
+        public const string Manager = "GESTÃO DO PROJETO";
+        public const string Team = "EQUIPE";
+        public const string Quality = "QUALIDADE";
+
+        public static string For(Concept c)
+        {
+            switch (c)
+            {
+                case Concept.Priorizacao: return Client;
+                case Concept.Impedimentos: return Team;
+                case Concept.DefinicaoDePronto: return Quality;
+                default: return Manager;
+            }
+        }
     }
 
     [Serializable]

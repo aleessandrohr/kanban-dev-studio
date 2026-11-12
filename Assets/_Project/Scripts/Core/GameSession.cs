@@ -22,6 +22,15 @@ namespace KanbanFactory.Core
         /// <summary>O jogador pediu para pular as dailies (ADR-0036); vale até fechar o jogo.</summary>
         public static bool SkipDaily;
 
+        /// <summary>Lição do Tutorial em jogo (ADR-0028); -1 fora do tutorial.</summary>
+        public static int TutorialLesson = -1;
+
+        /// <summary>Semente usada na validação em sala (ADR-0028/0029): mesma semente, mesma partida.</summary>
+        public const int ValidationSeed = 2026;
+
+        /// <summary>Partida rápida com semente fixa; 0 = sorteada. <c>-semente N</c> ou <c>?semente=N</c> escolhem outra.</summary>
+        public static int FixedSeed;
+
         /// <summary>-autoplay: o jogador automático joga a fase (verificação do build).</summary>
         public static bool AutoPlay => HasArg("-autoplay");
 
@@ -62,6 +71,24 @@ namespace KanbanFactory.Core
             else if (HasArg("-dificil")) SelectedDifficulty = Gameplay.Difficulty.Dificil;
             else if (HasArg("-pesadelo")) SelectedDifficulty = Gameplay.Difficulty.Pesadelo;
             if (HasArg("-equipe")) TeamMode = true;
+            FixedSeed = SeedArg();
+        }
+
+        /// <summary><c>-semente 123</c> na linha de comando ou <c>?semente=123</c> na URL; só <c>?semente</c> usa a de validação.</summary>
+        static int SeedArg()
+        {
+            if (int.TryParse(ArgValue("-semente"), out int n) && n > 0) return n;
+
+            string url = Application.absoluteURL;
+            int at = string.IsNullOrEmpty(url) ? -1 : url.IndexOf("semente", StringComparison.Ordinal);
+            if (at < 0) return 0;
+
+            int eq = at + "semente".Length;
+            if (eq >= url.Length || url[eq] != '=') return ValidationSeed;
+
+            int end = url.IndexOf('&', eq);
+            string value = end < 0 ? url.Substring(eq + 1) : url.Substring(eq + 1, end - eq - 1);
+            return int.TryParse(value, out n) && n > 0 ? n : ValidationSeed;
         }
     }
 }

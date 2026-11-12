@@ -1,5 +1,12 @@
 # Changelog — Kanban Factory
 
+## 2026-11-12 — Tutorial com mentor e semente de validação (Fase 9 da reformulação)
+
+- Menu com TUTORIAL, PARTIDA RÁPIDA e CAMPANHA; no primeiro acesso o Tutorial fica em destaque. Botão SEMENTE na Partida rápida (2026 para a validação; `?semente=N`).
+- Tutorial com o mentor Téo: 3 lições (fluxo, limite de WIP, equipe e gargalo); cada passo espera a ação pedida e o progresso fica salvo.
+- `DialogueBox` estilo RPG (retrato, nome, texto letra a letra); eventos mostram quem traz o problema.
+- `TutorialContent`, `TutorialRun`, `TutorialStore`, `EventDef.speaker`. Testes: `TutorialTests` e `TutorialSmokeTests`. Golden master 33/33.
+
 ## 2026-11-12 — Campanha: banco, falência, ranking e RH (Fase 8 da reformulação)
 
 - Nova campanha com dificuldade fixa (caixa, juros, salários, previsão no mural); riscos do quadro pela dificuldade; propostas com escopo próprio e valor pela reputação.

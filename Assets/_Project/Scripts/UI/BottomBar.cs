@@ -15,13 +15,13 @@ namespace KanbanFactory.UI
     public class BottomBar : MonoBehaviour
     {
         public const float Height = 168f;
-        const float EndDayWidth = 360f;
+        public const float EndDayWidth = 360f;
 
         RectTransform feedback, eventArea;
         Image stamp;
         Text stampText, heading, message;
         Text eventTitle, eventDesc, eventStampText;
-        Image eventStamp;
+        Image eventStamp, eventSpeakerFace;
         RectTransform toast;
         CanvasGroup toastGroup;
         Text toastText;
@@ -68,6 +68,13 @@ namespace KanbanFactory.UI
             eventStamp.rectTransform.Place(new Vector2(0, 1), Vector2.zero, new Vector2(128, 44));
             eventStampText = Ui.Label("Text", eventStamp.transform, "EVENTO", Theme.Display, 24, Theme.Ink, TextAnchor.MiddleCenter);
             eventStampText.rectTransform.Fill();
+            // Quem traz o problema (ADR-0038): retrato e papel, como numa fala de RPG.
+            var face = Ui.Box("SpeakerFrame", eventArea, Theme.Floor).rectTransform;
+            face.Place(new Vector2(0, 1), new Vector2(0, -50), new Vector2(56, 56));
+            eventSpeakerFace = Ui.Rect("Face", face).gameObject.AddComponent<Image>();
+            eventSpeakerFace.preserveAspect = true;
+            eventSpeakerFace.raycastTarget = false;
+            eventSpeakerFace.rectTransform.Fill(4);
             eventTitle = Ui.Label("Title", eventArea, "", Theme.Display, 32, Theme.Text);
             eventTitle.rectTransform.HBand(true, 0, 44, 148, 0);
             eventDesc = Ui.Label("Desc", eventArea, "", Theme.Body, 19, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true);
@@ -152,7 +159,8 @@ namespace KanbanFactory.UI
             eventStamp.color = ev.Def.forced ? Theme.Error : Theme.Safety;
             eventStampText.text = ev.Def.forced ? "OBRIGATÓRIO" : "EVENTO";
             eventTitle.text = ev.Def.title.ToUpperInvariant();
-            eventDesc.text = ev.Description;
+            eventDesc.text = "<b>" + ev.Def.Speaker + ":</b> " + ev.Description;
+            eventSpeakerFace.sprite = Crew.SpeakerHead(ev.Def.Speaker);
             foreach (var o in options) Destroy(o.Background.gameObject);
             options.Clear();
             // Em janelas estreitas os botões encolhem para não invadir o ENCERRAR DIA.

@@ -46,7 +46,10 @@ Pose nova só entra se representar um estado que muda decisão do jogador.
 - **Visual:** retrato maior (32x32 px) na caixa de diálogo, mesma técnica do `Crew.cs`; prancheta com um mini quadro Kanban como marca.
 - **Voz:** frases curtas, segunda pessoa, tom de colega experiente; explica o porquê com um exemplo de software real. Nunca dá a resposta antes de o jogador tentar.
 - **Exemplo:** "Testes está cheio. Se você puxar mais um para Desenvolvimento, ele só vai ficar esperando. Que tal ajudar quem está testando?"
-- **Nome:** a definir na Fase 9.
+- **Nome:** Téo (Fase 9). Rosto em `Crew.MentorHead` (cabelo cacheado claro, camisa aço) com a prancheta de mini quadro desenhada na caixa de diálogo.
+
+## Quem fala nos eventos
+Papéis fixos, com rosto gerado em `Crew.SpeakerHead`: CLIENTE (priorização), EQUIPE (impedimentos), QUALIDADE (definição de pronto) e GESTÃO DO PROJETO (o resto). Um evento pode trocar com o campo `speaker`.
 
 ## Clientes e concorrentes
 Empresas fictícias com nome e logotipo simples em pixel art; nada de marca real ([ADR-0027](../decisions/ADR-0027-ranking-de-mercado.md)). Cada cliente tem um tipo de projeto (app, sistema interno, site) para ligar o conteúdo ao que o aluno conhece (GameES Q8).

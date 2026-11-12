@@ -1,6 +1,6 @@
 # ADR-0028: Modos Tutorial, Partida rápida (Clássico) e Campanha
 
-- **Status:** Aceito (revisado em 2026-11-12: o Avulso virou a Partida rápida com o modo clássico)
+- **Status:** Aceito (revisado em 2026-11-12: o Avulso virou a Partida rápida com o modo clássico); implementado na Fase 9 (12/11/2026)
 - **Data:** 2026-11-12
 - **Origem:** usuário (tutorial guiado com mentor; campanha "enfrentando a empresa sozinho"; manter o modo clássico jogável e melhorá-lo)
 - **Relacionado a:** [proposta educativa](../product/proposta-educativa.md), [ADR-0030](ADR-0030-dev-como-entidade.md), Fases 3, 9 e 12
@@ -18,6 +18,7 @@ O menu tem três modos, numa escada **clássico → equipe → campanha**:
 | **Campanha** | Empresa com equipe, projetos, banco e ranking, sem mentor. Continuam a explicação do erro (RF-03), as políticas visíveis no quadro e o botão de dica (RF-07). |
 
 No primeiro acesso, o menu sugere o Tutorial; os outros modos ficam liberados.
+- **Implementação (Fase 9):** menu com TUTORIAL, PARTIDA RÁPIDA e CAMPANHA; no primeiro acesso o Tutorial fica em destaque. Tutorial com 3 lições (fluxo, limite de WIP, equipe e gargalo) em `TutorialContent`, acompanhadas por `TutorialRun`, que só avança quando o objetivo do passo é cumprido. A Partida rápida ganhou o botão de semente (`SEMENTE 2026` para a validação em sala; `?semente=N` ou `-semente N` escolhem outra), registrada no JSON da sessão.
 
 ## Conceito de Kanban
 Todos; o Tutorial apresenta cada prática no projeto que a usa, e a Partida rápida cobra o quadro sem distrações.
