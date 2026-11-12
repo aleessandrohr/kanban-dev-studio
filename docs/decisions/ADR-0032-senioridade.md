@@ -1,0 +1,27 @@
+# ADR-0032: Senioridade dos devs
+
+- **Status:** Aceito
+- **Data:** 2026-11-12
+- **Origem:** usuário (ideia 9: capacidade, complexidade e probabilidade de bug)
+- **Relacionado a:** [ADR-0030](ADR-0030-dev-como-entidade.md), [ADR-0035](ADR-0035-salario-e-custo-do-dia.md), Fase 6
+
+## Decisão
+Três níveis, com valores iniciais a balancear:
+
+| Nível | Saída por dia | Complexidade máxima | Chance de bug na entrega | Salário/dia |
+|---|---|---|---|---|
+| Júnior | 7 pontos | 2 | ×1,5 | R$ 200 |
+| Pleno | 10 pontos | 3 | ×1,0 | R$ 300 |
+| Sênior | 13 pontos | 3 | ×0,6 | R$ 450 |
+
+- Cartões ganham **complexidade** 1 a 3 (`CardDef.complexity`, padrão 1).
+- Cartão acima da complexidade máxima da pessoa **pode** ser atribuído, mas rende metade e dobra a chance de bug; o jogo avisa antes.
+- Júnior que trabalha em par com sênior no mesmo cartão (swarming) não sofre o aumento de bug.
+- Promoção acontece no escritório, entre projetos (Fase 8), por experiência acumulada.
+
+## Conceito de Kanban
+Capacidade real do time: o limite de WIP e o compromisso dependem de quem está no time, não só de quantas pessoas.
+
+## Consequências
+- **Positivas:** contratar vira escolha de custo × velocidade × qualidade.
+- **Testes:** saída por nível; aviso e penalidade acima da complexidade; par júnior+sênior sem penalidade de bug; promoção.

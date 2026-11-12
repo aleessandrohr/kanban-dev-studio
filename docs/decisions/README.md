@@ -1,0 +1,59 @@
+# Registros de decisão (ADRs)
+
+Cada decisão estrutural vira um arquivo `ADR-NNNN-<titulo>.md` com o [template](ADR-0001-template.md). Nova decisão usa o próximo número livre.
+
+- **ADR-0002 a ADR-0020:** decisões da Fase 1 (P2/T3), convertidas do antigo `DECISIONS.md` (KF-001 a KF-019; KF-NNN = ADR-(NNN+1)).
+- **ADR-0021 em diante:** reformulação ([plano](../plans/reformulacao.md)).
+
+## Fase 1 (P2/T3)
+| ADR | Decisão |
+|---|---|
+| [0002](ADR-0002-p2-e-t3-como-uma-entrega-unica.md) | P2 e T3 como uma entrega única |
+| [0003](ADR-0003-requisitos-a-partir-das-respostas-q1-q8.md) | Requisitos a partir das respostas Q1–Q8 |
+| [0004](ADR-0004-arquitetura-em-camadas-com-nucleo-puro.md) | Arquitetura em camadas com núcleo puro |
+| [0005](ADR-0005-sem-primetween-tween-proprio.md) | Sem PrimeTween; tween próprio |
+| [0006](ADR-0006-sem-object-pooling.md) | Sem object pooling |
+| [0007](ADR-0007-ugui-com-text-e-fontes-dinamicas.md) | UGUI com `Text` e fontes dinâmicas |
+| [0008](ADR-0008-identidade-visual-quadro-de-producao.md) | Identidade visual "quadro de produção" |
+| [0009](ADR-0009-regras-e-numeros-da-fase-1.md) | Regras e números da Fase 1 |
+| [0010](ADR-0010-verificacao-do-build-por-linha-de-comando.md) | Verificação do build por linha de comando |
+| [0011](ADR-0011-formulario-e-paper-sem-resultados-inventados.md) | Formulário e paper sem resultados inventados |
+| [0012](ADR-0012-webgl-como-alvo-principal.md) | WebGL como alvo principal |
+| [0013](ADR-0013-builds-numa-copia-do-projeto-quando-o-editor-esta.md) | Builds numa cópia do projeto quando o Editor está aberto |
+| [0014](ADR-0014-recompensas-por-organizacao-do-quadro.md) | Recompensas por organização do quadro |
+| [0015](ADR-0015-dificuldades-facil-normal-e-dificil.md) | Dificuldades Fácil, Normal e Difícil |
+| [0016](ADR-0016-modo-pesadelo.md) | Modo Pesadelo |
+| [0017](ADR-0017-colunas-com-rolagem-em-vez-de-pilha-comprimida.md) | Colunas com rolagem em vez de pilha comprimida |
+| [0018](ADR-0018-arquivos-do-webgl-com-nome-pelo-conteudo.md) | Arquivos do WebGL com nome pelo conteúdo |
+| [0019](ADR-0019-atraso-de-etapa-e-bug-depois-da-entrega-por-dificu.md) | Atraso de etapa e bug depois da entrega por dificuldade |
+| [0020](ADR-0020-equipe-em-pixel-art-ligada-ao-wip.md) | Equipe em pixel art ligada ao WIP |
+
+## Reformulação
+| ADR | Decisão |
+|---|---|
+| [0021](ADR-0021-campanha-de-projetos.md) | Campanha de projetos em vez de partida única |
+| [0022](ADR-0022-dificuldade-define-a-campanha.md) | Dificuldade fica e define as regras da campanha |
+| [0023](ADR-0023-mural-de-propostas.md) | Mural de propostas com previsão de capacidade |
+| [0024](ADR-0024-contrato-com-sinal.md) | Contrato com sinal, pagamento parcial e devolução |
+| [0025](ADR-0025-banco-emprestimo-e-juros.md) | Banco com limite de crédito e juros por dia |
+| [0026](ADR-0026-falencia-definitiva.md) | Falência definitiva |
+| [0027](ADR-0027-ranking-de-mercado.md) | Ranking de mercado |
+| [0028](ADR-0028-modos-tutorial-campanha-e-avulso.md) | Modos Tutorial, Partida rápida (Clássico) e Campanha |
+| [0029](ADR-0029-idioma-e-validacao.md) | Só português, textos fora do código e validação com MEEGA+ |
+
+## Reformulação: ideias avaliadas na Fase 2 (aceitas em 12/11/2026)
+| ADR | Decisão | Ideia | Fase |
+|---|---|---|---|
+| [0030](ADR-0030-dev-como-entidade.md) | Dev como entidade atribuída a cartões | base de 1, 2, 9–12 | 6 |
+| [0031](ADR-0031-realocacao-e-especialidade.md) | Realocação entre Desenvolvimento e Testes, com especialidade | 1 | 6 |
+| [0032](ADR-0032-senioridade.md) | Senioridade dos devs | 9 | 6 |
+| [0033](ADR-0033-stamina-e-hora-extra.md) | Stamina, descanso e hora extra | 12 | 7 |
+| [0034](ADR-0034-moral-da-equipe.md) | Moral da equipe | 10 | 7 |
+| [0035](ADR-0035-salario-e-custo-do-dia.md) | Salário e custo do dia | 11 | 7 |
+| [0036](ADR-0036-daily.md) | Daily no início de cada dia | 2 | 7 |
+| [0037](ADR-0037-ia-no-desenvolvimento.md) | IA no desenvolvimento | 8 | 10 |
+| [0038](ADR-0038-caixa-de-dialogo.md) | Caixa de diálogo estilo RPG | 4 | 9 |
+| [0039](ADR-0039-escritorio.md) | Escritório em duas etapas | 6 | 8 e 11 |
+| [0040](ADR-0040-storage-e-save.md) | Storage no navegador e arquivo no Windows | 5 | 5 |
+| [0041](ADR-0041-historico-e-conquistas.md) | Histórico de partidas e conquistas | 3 | 5 |
+| [0042](ADR-0042-creditos.md) | Tela de créditos | 14 | 5 |

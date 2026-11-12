@@ -1,0 +1,14 @@
+# ADR-0029: Só português, textos fora do código e validação com MEEGA+
+
+- **Status:** Aceito
+- **Data:** 2026-11-12
+- **Origem:** usuário
+- **Relacionado a:** [ADR-0028](ADR-0028-modos-tutorial-campanha-e-avulso.md), [ADR-0011](ADR-0011-formulario-e-paper-sem-resultados-inventados.md), Fases 11 e 12
+
+## Decisão
+- **Idioma:** só pt-BR por enquanto. Os textos saem do código para tabelas, para não travar uma tradução futura.
+- **Validação da nova versão:** no modo avulso, Q1–Q8 do GameES (para comparar com a versão anterior) + **MEEGA+** + **pré/pós-teste curto de Kanban**, para medir aprendizagem e não só percepção. Resultados só com dados reais.
+
+## Consequências
+- **Negativas e custos:** mais instrumentos para aplicar e analisar; o paper ganha uma seção de método maior.
+- **Ações:** atualizar `formulario-validacao.md` e `paper/main.tex` na Fase 12.

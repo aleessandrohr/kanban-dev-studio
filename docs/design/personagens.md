@@ -1,0 +1,52 @@
+# Personagens (character bible)
+
+Regras para desenhar e escrever as pessoas do jogo. Base técnica: `UI/Crew.cs` e `UI/WorkerView.cs`. Identidade geral: [visual-identity](visual-identity.md).
+
+## Princípios (práticas de mercado para personagem em jogo de gestão)
+1. **Legível em tamanho pequeno.** Silhueta reconhecível a 16x20 px: cabelo e cor da camisa diferenciam as pessoas antes do rosto.
+2. **Estado antes de enfeite.** A pose sempre informa um estado do jogo; o jogador lê o quadro pelos bonecos.
+3. **Um atributo, um sinal.** Cada atributo novo tem um único sinal visual fixo (não dois atributos na mesma cor).
+4. **Diversidade sem estereótipo.** Tons de pele, cabelos e nomes variados; papel e senioridade não dependem de aparência.
+5. **Consistência.** Contorno grafite, escala inteira, filtro Point, paleta do `Theme.cs`.
+
+## Equipe atual
+| Nome | Cabelo | Camisa (índice da paleta) |
+|---|---|---|
+| ANA | longo | 0 |
+| BETO | curto | 1 |
+| CAIO | cacheado | 2 |
+| DUDA | coque | 3 |
+| ELI | curto | 4 |
+
+Uma pessoa por vaga de WIP; acima de 5, "PESSOA N". Na Fase 6, cada dev vira uma entidade com dados próprios.
+
+## Poses (estado → pose)
+| Estado do jogo | Pose | Animação |
+|---|---|---|
+| Cartão em andamento | Digitando no notebook | 2 quadros, 0,28 s |
+| Vaga livre | Notebook fechado e café | piscada a cada 3,2 s |
+| Etapa terminou, pode puxar | Braços para cima | 2 quadros, 0,42 s |
+| Atrasou ou ambiente caiu | Mãos na cabeça | 2 quadros, 0,5 s |
+| Falta ou férias | Cadeira vazia | parado |
+
+O cartão mostra o rosto de quem está com ele.
+
+## Atributos novos (Fases 6 e 7): sinais planejados
+| Atributo | Sinal | Onde |
+|---|---|---|
+| Senioridade (júnior, pleno, sênior) | 1 a 3 marcas no crachá | Boneco e ficha |
+| Stamina | Barra curta sob o boneco; pose "cansado" (ombros caídos) abaixo do limite | Quadro e escritório |
+| Moral | Ícone de rosto em 3 níveis na ficha (sem emoji: desenhado em pixel) | Ficha e daily |
+| Usando IA | Brilho de tela no notebook, cor de aço | Boneco |
+
+Pose nova só entra se representar um estado que muda decisão do jogador.
+
+## Mentor (Tutorial)
+- **Papel:** coach de agilidade da empresa. Explica o conceito, pede uma ação, comenta o resultado. Some na Campanha.
+- **Visual:** retrato maior (32x32 px) na caixa de diálogo, mesma técnica do `Crew.cs`; prancheta com um mini quadro Kanban como marca.
+- **Voz:** frases curtas, segunda pessoa, tom de colega experiente; explica o porquê com um exemplo de software real. Nunca dá a resposta antes de o jogador tentar.
+- **Exemplo:** "Testes está cheio. Se você puxar mais um para Desenvolvimento, ele só vai ficar esperando. Que tal ajudar quem está testando?"
+- **Nome:** a definir na Fase 9.
+
+## Clientes e concorrentes
+Empresas fictícias com nome e logotipo simples em pixel art; nada de marca real ([ADR-0027](../decisions/ADR-0027-ranking-de-mercado.md)). Cada cliente tem um tipo de projeto (app, sistema interno, site) para ligar o conteúdo ao que o aluno conhece (GameES Q8).

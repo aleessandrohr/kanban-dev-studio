@@ -1,0 +1,51 @@
+# Proposta educativa
+
+Base de todas as decisões da reformulação: o jogo continua sendo sobre Kanban. Modos de jogo: [ADR-0028](../decisions/ADR-0028-modos-tutorial-campanha-e-avulso.md). Idioma e validação: [ADR-0029](../decisions/ADR-0029-idioma-e-validacao.md).
+
+Referências que o projeto segue:
+- **Paper no template SBC** (`github.com/cezarlamann/sbc-latex-template`, já em `t2-p2-kanban-game/paper/main.tex`). Vale para o artigo, não para o software, mas toda mecânica nova precisa caber nas seções do paper (O jogo, Arquitetura e processo, Validação) e ser avaliável.
+- **GameES** (Medeiros et al., SBIE 2013): as perguntas Q1–Q8 viraram os requisitos RF-01 a RF-08. A reformulação não pode quebrar nenhum deles; a tabela abaixo diz onde cada um passa a morar.
+
+| Q | Requisito atual | Como fica na reformulação |
+|---|---|---|
+| Q1 Regras × objetivos | Regras do Kanban são as regras do jogo | Mantém; cada projeto acrescenta políticas explícitas (DoD por coluna, classes de serviço) |
+| Q2 Motivação | Pontos, estrelas, medalhas | Soma campanha, ranking, contratações, mural |
+| Q3 Maneira de aprender | Aprender errando, sem tutorial longo | Tutorial curto e contextual na primeira vez de cada conceito; o resto continua sendo errar com explicação |
+| Q4 Incentivo a estudar | Jogar de novo | Refazer projeto, falência e recomeço, desafio em dificuldade maior |
+| Q5 Confiança | HUD com métricas | Métricas crescem por projeto: ciclo, vazão, depois envelhecimento e fluxo cumulativo; previsão no mural |
+| Q6 Compreensão | Resultado por conceito | Mantém por projeto; histórico mostra evolução por conceito entre projetos |
+| Q7 Apoio | Botão de dica | Mantém; dica também na daily e no mural |
+| Q8 Relação com o já visto | Tarefas de software reais | Clientes e projetos reais de software (app, sistema, site) |
+
+## Práticas do Kanban e onde cada ideia ensina
+
+| Prática do Kanban | No jogo hoje | O que a reformulação acrescenta |
+|---|---|---|
+| Visualizar o fluxo | Quadro e colunas | Escritório (ideia 6) mostrando quem trabalha no quê; bloqueios visíveis |
+| Limitar o WIP | Limite por coluna | Capacidade por dev e senioridade (ideia 9) |
+| Gerenciar o fluxo | Puxar cartão pronto | Realocar dev para o gargalo, ajudar o teste em vez de abrir tarefa (ideia 1) |
+| Políticas explícitas | Regras no briefing | Definição de pronto por coluna, colunas novas (Code Review, Deploy) |
+| Ciclos de feedback (cadências) | Fim do dia, tela final | Daily percorrendo o quadro da direita para a esquerda (ideia 2); reunião de reabastecimento = mural; revisão de entrega = fim de projeto; retrospectiva = resultado por conceito |
+| Melhorar em colaboração | Jogar de novo | Entre projetos: mudar políticas, contratar, treinar |
+| Classes de serviço | Urgente e crítico | Expedite, data fixa, padrão, intangível (dívida técnica) |
+| Métricas e previsão | Ciclo, vazão | Previsão pelo throughput no mural ([ADR-0023](../decisions/ADR-0023-mural-de-propostas.md)), lei de Little, custo do atraso em reais (salários, juros) |
+| Ritmo sustentável | Não existe | Stamina (ideia 12) e moral (ideia 10) |
+| Qualidade embutida | Bugs por risco | IA (ideia 8): acelera, mas sem revisão e teste gera retrabalho |
+
+Regra para aceitar uma mecânica nova: ela precisa aparecer numa linha desta tabela. Se não ensina nada de fluxo, fica para depois ou sai.
+
+## Tutoriais e regras
+
+- Cada conceito entra uma vez, no projeto que o apresenta: 1 tela curta de explicação, 1 ação guiada, depois jogo livre com erro explicado. Nada de tutorial longo no começo (preserva Q3).
+- Quem explica é um personagem fixo, em caixa de diálogo estilo RPG (ideia 4). É a peculiaridade do jogo e o mesmo formato serve para eventos.
+- As políticas ficam sempre visíveis no quadro (cabeçalho da coluna), não só no briefing.
+- Tutorial pode ser pulado e reaberto pelo menu.
+
+## Preparar para distribuição sem perder o lado educativo
+
+- Modos: Tutorial com mentor, Campanha e Avulso (ADR-0028); o Avulso garante partidas comparáveis para a validação.
+- Itens que uma loja exige e o jogo ainda não tem: save (ideia 5), menu de opções (áudio, tela), créditos e licenças (ideia 14), número de versão, textos fora do código (só pt-BR por enquanto, ADR-0029), política de privacidade (o jogo não coleta dados).
+- Conteúdo em dados (`PhaseConfig` e afins) para novos projetos entrarem sem mudar código.
+
+## Validação da nova versão
+- Q1–Q8 do GameES (comparável com a versão anterior) + MEEGA+ + pré/pós-teste curto de Kanban, no modo Avulso ([ADR-0029](../decisions/ADR-0029-idioma-e-validacao.md)).

@@ -1,5 +1,23 @@
 # Changelog — Kanban Factory
 
+## 2026-11-12 — Modelo de domínio e avaliação das ideias (Fase 2 da reformulação)
+
+- `architecture/domain-model.md`: diagrama de classes (Mermaid), máquinas de estado da partida e da campanha, ordem de resolução do dia com equipe, onde cada parte mora e testes previstos.
+- ADR-0030 a ADR-0042 (status Proposto): dev como entidade, realocação, senioridade, stamina, moral, salário, daily, IA, diálogo, escritório, storage, histórico e créditos.
+- Modo clássico preservado: fase sem equipe mantém a regra atual e o golden master.
+## 2026-11-12 — Padrões de código, de jogo e de arte (Fase 1 da reformulação)
+
+- `standards/`: estrutura e ordem do código C#, nomes, pastas e assemblies, regras de qualidade, formatação.
+- `.editorconfig` calibrado com o código atual; `dotnet format whitespace Assets/_Project --folder` aponta 41 ajustes pequenos em 10 arquivos, que ficam para o commit `style` da Fase 3.
+- `design/`: padrões de projeto adotados, GDD curto (MDA, core loop, curva de conceitos) e character bible com o mentor.
+- `development/`: sprints, definição de pronto, git e Conventional Commits; `operations/troubleshooting.md`.
+## 2026-11-12 — Documentação reorganizada (Fase 0 da reformulação)
+
+- `docs/` no molde do portfólio: README, roadmap e pastas `product/`, `architecture/`, `design/`, `development/`, `operations/`, `decisions/`, `plans/`.
+- Decisões KF-001 a KF-019 viraram ADR-0002 a ADR-0020; decisões da reformulação em ADR-0021 a ADR-0029.
+- Requisitos, uso de IA, status e publicação migrados da pasta da faculdade; lá ficaram avisos com o novo local.
+- `CLAUDE.md` reduzido a índice por tarefa; plano em `docs/plans/reformulacao.md`.
+
 ## 2026-11-07 — Equipe em pixel art
 
 - `Crew`: 5 pessoas desenhadas em código (16x20 px, contorno grafite), 5 poses com 2 quadros de animação cada.

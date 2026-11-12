@@ -1,0 +1,47 @@
+# Requisitos — Kanban Factory (Fase 1)
+
+Origem: respostas do usuário às perguntas de validação do GameES (Medeiros et al., SBIE 2013, PDF em `Documents\Codex\faculdade\engenharia-de-software\inputs\45163-1838-37533-1-10-20260914.pdf`), registradas no plano aprovado em 27/10/2026.
+Cada pergunta Q1–Q8 virou um requisito observável no jogo. A coluna "Verificação" diz como conferir.
+
+## Requisitos derivados do questionário
+
+| ID | Pergunta do GameES | Decisão do usuário | Requisito | Implementação | Verificação |
+|---|---|---|---|---|---|
+| RF-01 | Q1 — As regras estão de acordo com os objetivos do jogo? | Quadro e colunas | O jogador move cartões pelas colunas Backlog → A Fazer → Desenv. → Testes → Pronto. É erro: voltar coluna, pular etapa, estourar o WIP ou tirar da coluna um cartão sem o trabalho terminado | `RuleEngine.Validate` | `RuleEngineTests` (9 testes de movimento) |
+| RF-02 | Q2 — O jogo lhe manteve motivado? | Pontuação, estrelas e recompensas por organização | +10 por movimento válido, +100 por entrega, +50 se o ciclo ficar na meta, −25 e −R$ 200 por erro; ritmo, dia organizado e medalhas (RF-15); 1 a 3 estrelas no fim (1.900 e 2.900 pontos; a 3ª só entregando tudo) | `GameState`, `RuleEngine.Stars`, `ScoringDef`, `Rewards` | `Stars_FollowThresholds`, `Delivery_RecordsCycleTime_AndBonus`, `RewardsTests` |
+| RF-03 | Q3 — O funcionamento está adequado à sua maneira de aprender? | Aprender errando | Sem tutorial longo. Cada erro mostra o conceito, a regra violada e o que fazer, na barra inferior | `MoveCheck.Explanation`, `BottomBar` | `InvalidMove_KeepsCard_PenalizesAndExplains`; captura `04_erro.png` |
+| RF-04 | Q4 — O jogo lhe incentivou a estudar? | Recomeçar melhor | Botão "Jogar de novo" na tela final reinicia a fase do zero | `GameState.Reset`, `ResultOverlay` | `Reset_RestoresInitialState`; jogar no build |
+| RF-05 | Q5 — Você sentiu confiança que estava aprendendo? | Métricas Kanban | HUD com concluídos, WIP por coluna, tempo de ciclo médio (com meta) e vazão | `Hud` | Captura `03_quadro.png` |
+| RF-06 | Q6 — Você compreende mais sobre o assunto? | Resultado por conceito | Tela final com acertos, parciais e erros em 5 conceitos (fluxo puxado, limite de WIP, definição de pronto, impedimentos, priorização) e uma orientação por conceito | `FeedbackLog.Tally`, `GameResult.Concepts` | `GoodPlayer_DeliversEverything_WithThreeStars`; captura `07_resultado.png` |
+| RF-07 | Q7 — Você utilizou material de auxílio? (adaptada) | Botão de dica | Botão DICA com dica contextual; o número de usos aparece no botão, na tela final e no JSON | `HintAdvisor`, `GameState.RequestHint` | `Hint_IsCounted`; captura `06_dica.png` |
+| RF-08 | Q8 — O jogo relaciona o conteúdo com coisas já vistas? | Tarefas de software | Cartões com tarefas reais: Login, Matrícula, Cadastro de cursos, Relatório de notas, Estoque da biblioteca, Recuperação de senha, Correção de nota, Histórico em PDF, Frequência e um pedido urgente | `Phase1Content` | Conteúdo do asset `Phase01_SistemaAcademico` |
+
+## Requisitos da fase
+
+| ID | Requisito | Implementação |
+|---|---|---|
+| RF-09 | Início: briefing com objetivo, regras geradas da configuração e menção à dica | `BriefingOverlay` |
+| RF-10 | Meio: 20 dias, 9 cartões no Backlog + 1 urgente por evento, WIP 3 em Desenvolvimento e 2 em Testes, custo diário de R$ 500 | `Phase1Content`, `GameState.EndDay` |
+| RF-11 | 3 eventos de decisão (defeito crítico nos testes, pressão para abrir tarefas, pedido urgente). Cada opção muda orçamento e pontuação, conta como acerto, parcial ou erro e traz explicação | `EventDef`, `GameState.ChooseOption` |
+| RF-12 | Fim em três situações: todos os cartões entregues, prazo encerrado ou orçamento esgotado | `GameState.Finish` | 
+| RF-13 | Registro de cada ação exportado em JSON, sem dados pessoais, para a análise da validação (no navegador, botão "Baixar registro") | `FeedbackLog.ToJson`, `SessionExporter`, `KanbanFactoryWeb.jslib` |
+| RF-14 | Fases futuras entram como novo asset `PhaseConfig`, sem mudar código | `PhaseConfig`, `PhaseDefinition` |
+| RF-15 | Recompensas para quem organiza melhor o quadro: **ritmo** (a cada 3 movimentos certos seguidos, +5 por movimento, até +10; erro zera), **dia organizado** (+20 quando o dia termina sem erro, com a equipe trabalhando e sem cartão pronto esquecido na coluna) e **6 medalhas** na tela final, só para quem entrega tudo: Fluxo limpo (+150), Ciclo na meta (+100), Decisões certas (+100), Ritmo de ouro (+75), Quadro organizado (+100), Entrega antecipada (+100). Ritmo aparece no HUD; medalhas bloqueadas ficam visíveis com o critério | `Rewards`, `GameState`, `Hud`, `ResultOverlay` | `RewardsTests` (13 testes) |
+| RF-16 | Três dificuldades escolhidas no menu, que mudam prazo e orçamento: Fácil (26 dias, R$ 17.000), Normal (20 dias, R$ 13.000), Difícil (14 dias, R$ 8.500). A mesma partida vale a mesma pontuação nas três; a dificuldade aparece no briefing, na tela final e no JSON | `Difficulties`, `DifficultyDef`, `MenuScreen`, `GameSession` | `DifficultyTests` (10 testes) |
+| RF-17 | Modo Pesadelo (22 dias, R$ 16.000): 12 eventos, 4 deles obrigatórios; contratempos sorteados a cada dia (bug, teste reprovado, pessoa faltando, ambiente fora do ar, gasto imprevisto, defeito novo); cartões críticos com prazo que bloqueiam a entrada de outros no trabalho. 3 estrelas exigem tudo entregue e 3.800 pontos | `NightmareContent`, `GameState`, `RuleEngine` | `NightmareTests` (14 testes) |
+| RF-18 | Cartões responsivos: largura acompanha a coluna, linha DEV/TST sempre visível e com a conta certa (inclui dias extras), colunas com rolagem por roda, arrasto no vazio ou barra | `CardView`, `ColumnView`, `BoardView` | `ExtraWork_KeepsCardCountsRight`; captura em janela pequena |
+| RF-19 | Risco por dificuldade: etapa pode não terminar no último dia e entrega pode gerar bug novo obrigatório no topo do Backlog; chances maiores a cada dificuldade e visíveis no menu e no briefing (KF-018) | GameState, Definitions, CardView, BottomBar | RiskTests (15 testes) |
+
+## Requisitos não funcionais
+
+| ID | Requisito |
+|---|---|
+| RNF-01 | Jogável no navegador (build WebGL, referência 1920x1080, paisagem), em hospedagem estática; build Windows 64 bits como alternativa offline (KF-011) |
+| RNF-02 | Regras em C# puro (assembly sem referência à Unity), testadas em EditMode |
+| RNF-03 | UI em UGUI ligada ao modelo apenas por eventos C# |
+| RNF-04 | Arte e som próprios (gerados em código) ou com licença registrada em [LICENSES.md](../LICENSES.md) |
+| RNF-05 | Identidade visual própria de "quadro de produção": paleta contida, cantos retos, sombra dura, tipografia com hierarquia (3 famílias OFL) |
+| RNF-06 | Microinterações com propósito: arrastar com encaixe e destaque verde/vermelho da coluna, tremida e explicação no erro, pop na entrega |
+
+## Fora do escopo (Fase 1)
+Novas fases, áudio elaborado, menus de opções, salvamento de progresso entre sessões, versão mobile.
