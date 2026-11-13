@@ -1,7 +1,7 @@
 # Plano: reformulação do Kanban Factory
 
 ## Situação do plano
-Atualizado em **12/11/2026**. Fases 0, 1 e 2 concluídas e ADRs 0030–0042 aceitos. Fases 3 a 11 concluídas; próxima: Fase 12 (validação e paper). O jogo agora tem duas camadas: o **escritório 2D** (hub gerencial da campanha) e o **quadro Kanban** (operação do projeto), ligados pelas mesmas pessoas ([ADR-0043](../decisions/ADR-0043-escritorio-como-hub.md)). As Fases 7 e 8 acrescentam objetos e números ao escritório. O modo clássico continua jogável como Partida rápida ([ADR-0028](../decisions/ADR-0028-modos-tutorial-campanha-e-avulso.md)). Checkpoint da versão anterior: `C:\Users\topri\Documents\Unity\Kanban-checkpoint-2026-11-12` (tag `checkpoint-v1-2026-11-12`).
+Atualizado em **12/11/2026**. Fases 0, 1 e 2 concluídas e ADRs 0030–0042 aceitos. Fases 3 a 11 concluídas. Fase 12: protocolo, instrumentos, ferramenta de análise e paper prontos ([validacao/](../product/validacao/protocolo.md)); falta aplicar as rodadas e preencher o paper só com os dados delas. O jogo agora tem duas camadas: o **escritório 2D** (hub gerencial da campanha) e o **quadro Kanban** (operação do projeto), ligados pelas mesmas pessoas ([ADR-0043](../decisions/ADR-0043-escritorio-como-hub.md)). As Fases 7 e 8 acrescentam objetos e números ao escritório. O modo clássico continua jogável como Partida rápida ([ADR-0028](../decisions/ADR-0028-modos-tutorial-campanha-e-avulso.md)). Checkpoint da versão anterior: `C:\Users\topri\Documents\Unity\Kanban-checkpoint-2026-11-12` (tag `checkpoint-v1-2026-11-12`).
 
 | Fase | Situação |
 |---|---|
@@ -18,7 +18,7 @@ Atualizado em **12/11/2026**. Fases 0, 1 e 2 concluídas e ADRs 0030–0042 acei
 | 9 — Tutorial com mentor e modo avulso | Concluída em 12/11/2026 |
 | 10 — IA no desenvolvimento e projetos finais | Concluída em 12/11/2026 |
 | 11 — Escritório e preparação para distribuição | Concluída em 13/11/2026 |
-| 12 — Validação e paper | Pendente |
+| 12 — Validação e paper | Instrumentos prontos em 13/11/2026; aguardando as rodadas com pessoas |
 
 ## Objetivo
 Transformar a fase única da P2/T3 numa campanha de projetos com equipe de verdade, sem perder o foco em Kanban ([proposta educativa](../product/proposta-educativa.md)) e preparando o jogo para distribuição. Regra: base (docs, padrões, modelagem, refatoração, testes) antes de qualquer funcionalidade.
@@ -95,7 +95,7 @@ Base técnica: hoje todo cartão numa coluna de trabalho avança 1 dia sozinho (
 | 9 | Tutorial com mentor em diálogo estilo RPG, modo Avulso com semente fixa. **Concluída em 12/11/2026:** RF-39 a RF-42; mentor Téo, 3 lições, `DialogueBox`, eventos com quem fala, Partida rápida com semente de validação |
 | 10 | IA no desenvolvimento, colunas Code Review e Deploy, projetos finais. **Concluída em 12/11/2026:** RF-43 a RF-45; Portal do aluno (P5) e App de matrícula (P6) na campanha; complexidade só pelo desenvolvimento e teste; Pesadelo da campanha com o caixa da Partida rápida e metade dos contratempos. Achado: mesmo assim o jogador automático não fecha projeto no Pesadelo (não descansa, não contrata, não usa IA); medir com jogadores na Fase 12 |
 | 11 | Arte final do escritório (pessoas andando, mais objetos, estados de IA), menu de opções, versão, política de privacidade, textos em tabelas. **Concluída em 13/11/2026:** RF-46 a RF-50, [ADR-0044](../decisions/ADR-0044-preparacao-para-distribuicao.md); versão `2.0.0-beta.11`; tabela pt-BR com as telas de entrada e de gestão (o quadro e o conteúdo das fases migram quando forem mexidos); visão do escritório durante o projeto descartada (o quadro já mostra as pessoas) |
-| 12 | Validação (Q1–Q8 + MEEGA+ + pré/pós-teste) e paper SBC com dados reais |
+| 12 | Validação (Q1–Q8 + MEEGA+ + pré/pós-teste) e paper SBC com dados reais. **Em 13/11/2026:** [protocolo](../product/validacao/protocolo.md), [teste de Kanban](../product/validacao/teste-de-kanban.md), [termo de consentimento](../product/validacao/termo-de-consentimento.md), `Tools/Validation`, modo no JSON (RF-51), formulário v2 e paper v2 na pasta da faculdade (`_arquivo/` guarda a v1). **Falta:** aplicar a Rodada 1, ajustar, aplicar a Rodada 2 e preencher o paper; subir para 2.0.0 ao fechar |
 
 ## Pendências fora do jogo
 - Pitch no Canva: slide "Equipe" aguarda os nomes; sugestão registrada é tirar o slide e pôr os nomes na capa.

@@ -44,6 +44,21 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
+        public void Json_RecordsVersionAndMode_OnlyWhenGiven()
+        {
+            var s = new GameState(Phase1Content.Create());
+            s.Begin();
+
+            var plain = s.Log.ToJson(s.BuildResult(), "t", "2026-11-13T00:00:00Z");
+            var tagged = s.Log.ToJson(s.BuildResult(), "t", "2026-11-13T00:00:00Z", "2.0.0-beta.12", "equipe");
+
+            StringAssert.DoesNotContain("game_version", plain, "Sem versão o JSON fica igual ao do golden master.");
+            StringAssert.DoesNotContain("\"mode\"", plain);
+            StringAssert.Contains("\"game_version\":\"2.0.0-beta.12\"", tagged);
+            StringAssert.Contains("\"mode\":\"equipe\"", tagged);
+        }
+
+        [Test]
         public void JsonWriter_SeparatesFieldsAndArrays()
         {
             var w = new JsonWriter();

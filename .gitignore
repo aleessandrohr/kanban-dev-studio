@@ -40,3 +40,5 @@ Thumbs.db
 !Tools/Simulator/Simulator.csproj
 Tools/Simulator/bin/
 Tools/Simulator/obj/
+Tools/Validation/bin/
+Tools/Validation/obj/

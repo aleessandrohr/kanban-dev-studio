@@ -23,6 +23,7 @@ docs/
 │   ├── requisitos.md                      ✅ (Fase 1 do jogo; atualizar a cada fase nova)
 │   ├── proposta-educativa.md              ✅
 │   ├── politica-de-privacidade.md         ✅ (Fase 11)
+│   ├── validacao/                         ✅ protocolo, teste de Kanban, termo (Fase 12)
 │   └── regras-do-jogo.md                  🔀 requisitos.md e ADR-0009
 ├── architecture/
 │   ├── system-architecture.md             ✅

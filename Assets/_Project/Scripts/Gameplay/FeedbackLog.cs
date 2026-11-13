@@ -99,7 +99,8 @@ namespace KanbanFactory.Gameplay
 
         /// <summary>JSON da sessão (sem dados pessoais) para análise da validação.</summary>
         /// <param name="gameVersion">Versão do build (Fase 11), para a validação saber qual versão foi jogada; null omite o campo.</param>
-        public string ToJson(GameResult result, string sessionId, string timestampIso, string gameVersion = null)
+        /// <param name="mode">Modo jogado (tutorial, classico, equipe, escritorio), para a análise da Fase 12; null omite o campo.</param>
+        public string ToJson(GameResult result, string sessionId, string timestampIso, string gameVersion = null, string mode = null)
         {
             var w = new JsonWriter();
             w.Begin();
@@ -107,6 +108,7 @@ namespace KanbanFactory.Gameplay
             w.Field("session_id", sessionId);
             w.Field("timestamp", timestampIso);
             if (gameVersion != null) w.Field("game_version", gameVersion);
+            if (mode != null) w.Field("mode", mode);
             if (result != null)
             {
                 w.Field("phase_id", result.PhaseId);

@@ -1,5 +1,11 @@
 # Changelog — Kanban Factory
 
+## 2026-11-13 — Versão 2.0.0-beta.12: instrumentos da validação (Fase 12 da reformulação)
+
+- Protocolo da sessão, teste de Kanban (pré/pós, 10 questões com gabarito) e termo de consentimento em `docs/product/validacao/`.
+- `Tools/Validation`: resume os JSON das partidas e as respostas (GameES por rodada, pré × pós com ganho normalizado, itens do MEEGA+ para o script oficial). Exemplo com dados fictícios marcados.
+- O JSON da partida grava o modo (`mode`). Formulário v2 e paper v2 na pasta da faculdade, sem resultados: só com os dados das rodadas.
+
 ## 2026-11-13 — Versão 2.0.0-beta.11: opções, privacidade e escritório com vida (Fase 11 da reformulação)
 
 - Número de versão no menu, nas opções e nos créditos; o JSON da partida grava `game_version`.

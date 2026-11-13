@@ -66,6 +66,7 @@ Cada pergunta Q1–Q8 virou um requisito observável no jogo. A coluna "Verifica
 | RF-48 | Política de privacidade no jogo e em [politica-de-privacidade.md](politica-de-privacidade.md); "Apagar meus dados" com confirmação apaga só as chaves do jogo | `SavedData`, `OptionsPanel` | `OptionsTests`, `MenuSmokeTests` |
 | RF-49 | Textos das telas em tabela (`Resources/Text/pt-BR.txt`): menu, opções, privacidade, créditos e escritório nesta fase; toda chave usada existe e nenhuma sobra | `TextTable`, `Texts` | `TextTableTests` |
 | RF-50 | Arte do escritório: poses cansado (stamina abaixo de 25), usando IA e andando; canto do café com pessoas indo e voltando entre projetos; equipe de pé na daily | `Crew`, `OfficeProps`, `OfficeScreen`, `DailyOverlay`, `ColumnView.Team` | conferido no navegador |
+| RF-51 | O JSON da partida grava o modo jogado (`mode`: classico, equipe, escritorio) junto com a versão, para separar as partidas na análise da validação ([protocolo](validacao/protocolo.md)) | `FeedbackLog.ToJson`, `SessionExporter`, `GameScreen` | `FeedbackLogTests`, golden master (campo omitido) |
 | RF-23 | Tela de créditos com equipe, ferramentas, fontes, referências e uso de IA ([ADR-0042](../decisions/ADR-0042-creditos.md)) | `CreditsContent`, `CreditsPanel` | `CreditsTests` (todo asset de LICENSES.md aparece) |
 
 ## Requisitos não funcionais

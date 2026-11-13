@@ -11,4 +11,4 @@
 
 ## Consequências
 - **Negativas e custos:** mais instrumentos para aplicar e analisar; o paper ganha uma seção de método maior.
-- **Ações:** atualizar `formulario-validacao.md` e `paper/main.tex` na Fase 12.
+- **Ações:** atualizar `formulario-validacao.md` e `paper/main.tex` na Fase 12. *Feito em 13/11/2026 (instrumentos em [validacao/](../product/validacao/protocolo.md)); resultados aguardam as rodadas.*

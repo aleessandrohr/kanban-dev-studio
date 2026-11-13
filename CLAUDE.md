@@ -17,6 +17,7 @@ Leia **só** o documento da tarefa; o índice completo está em [docs/README.md]
 | Algo deu errado no build ou no Editor | [operations/troubleshooting.md](docs/operations/troubleshooting.md) |
 | Build, testes, servidor local, publicação | [operations/build-and-deployment.md](docs/operations/build-and-deployment.md) |
 | Ferramentas, git, primeira abertura | [operations/development-setup.md](docs/operations/development-setup.md) |
+| Validação com pessoas, análise, paper | [product/validacao/protocolo.md](docs/product/validacao/protocolo.md) e `Tools/Validation` |
 | Decisão estrutural | [decisions/README.md](docs/decisions/README.md) (novo ADR com o template) |
 
 ## Regras que valem sempre

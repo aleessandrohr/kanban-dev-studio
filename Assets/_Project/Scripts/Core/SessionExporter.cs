@@ -24,13 +24,14 @@ namespace KanbanFactory.Core
         public static string LastFileName { get; private set; }
         public static string LastJson { get; private set; }
 
-        public static string Save(GameState state)
+        /// <param name="mode">Modo jogado, gravado no JSON (<see cref="ProgressStore.ClassicMode"/> e afins).</param>
+        public static string Save(GameState state, string mode = null)
         {
             var now = DateTime.UtcNow;
             var id = now.ToString("yyyyMMdd-HHmmss") + "-" + UnityEngine.Random.Range(1000, 9999);
             var result = state.Result ?? state.BuildResult();
             LastFileName = "kanban-factory_" + id + ".json";
-            LastJson = state.Log.ToJson(result, id, now.ToString("yyyy-MM-ddTHH:mm:ssZ"), GameVersion.Current);
+            LastJson = state.Log.ToJson(result, id, now.ToString("yyyy-MM-ddTHH:mm:ssZ"), GameVersion.Current, mode);
             if (IsWeb)
             {
                 // No navegador o registro fica no localStorage (os 20 mais recentes) e pode ser baixado.

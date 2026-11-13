@@ -386,10 +386,10 @@ namespace KanbanFactory.UI
             // No Tutorial quem fecha a lição é o mentor; a partida guiada não entra no histórico.
             if (Lesson != null) return;
 
-            lastJson = SessionExporter.Save(state);
+            string mode = IsOfficeRun ? ProgressStore.OfficeMode : state.HasTeam ? ProgressStore.TeamMode : ProgressStore.ClassicMode;
+            lastJson = SessionExporter.Save(state, mode);
             // A demonstração automática não entra no histórico de quem joga.
             bool isDemo = GameSession.AutoPlay || GameSession.AutoShotDir != null;
-            string mode = IsOfficeRun ? ProgressStore.OfficeMode : state.HasTeam ? ProgressStore.TeamMode : ProgressStore.ClassicMode;
             if (IsOfficeRun) SettleContract(r);
             newAchievements = isDemo ? null : ProgressStore.RecordMatch(r, mode);
             StartCoroutine(ShowResultSoon(r));
