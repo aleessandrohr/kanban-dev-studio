@@ -22,7 +22,7 @@ namespace KanbanFactory.UI
         Pose pose = Pose.Idle;
         int frame = -1;
         float clock;
-        bool posed;
+        bool posed, held;
 
         /// <param name="scale">Pixels de tela por pixel do desenho.</param>
         public static WorkerView Create(Transform parent, int member, int scale, bool labels)
@@ -111,10 +111,23 @@ namespace KanbanFactory.UI
 
         public void Pulse() => Tween.Pop(figure.transform, 1.1f, 0.22f);
 
+        /// <summary>Para a animação no quadro 1 (de pé, pernas juntas, para quem anda) ou solta de novo.</summary>
+        public void Hold(bool on)
+        {
+            held = on;
+            if (!on) return;
+
+            clock = 0;
+            frame = -1;
+            figure.sprite = Crew.Get(Member, pose, 1);
+        }
+
         public void OnPointerClick(PointerEventData e) => Clicked?.Invoke();
 
         void Update()
         {
+            if (held) return;
+
             clock += Time.unscaledDeltaTime;
             Apply();
         }

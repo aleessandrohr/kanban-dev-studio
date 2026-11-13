@@ -1,3 +1,4 @@
+using KanbanFactory.Core;
 using KanbanFactory.Gameplay;
 using UnityEngine;
 
@@ -10,8 +11,8 @@ namespace KanbanFactory.UI
 
         public static RectTransform Create(RectTransform root, System.Action onClose)
         {
-            var p = MenuPanels.CreateLarge(root, "CRÉDITOS", onClose, out var summary);
-            summary.text = "KANBAN FACTORY · JOGO DIDÁTICO SOBRE KANBAN";
+            var p = MenuPanels.CreateLarge(root, Texts.Get("menu.credits"), onClose, out var summary);
+            summary.text = Texts.Format("credits.summary", GameVersion.Label);
 
             float width = (MenuPanels.LargeSize.x - 2 * Margin - ColumnGap) / 2;
             var sections = CreditsContent.Sections;

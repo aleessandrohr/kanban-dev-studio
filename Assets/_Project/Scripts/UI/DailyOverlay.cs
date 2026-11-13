@@ -12,11 +12,12 @@ namespace KanbanFactory.UI
     public class DailyOverlay : Overlay
     {
         const float ItemHeight = 40, PersonHeight = 64;
-        const int MaxItems = 9;
+        const int MaxItems = 9, StandScale = 3;
+        const float StandSlot = 52;
 
         GameState state;
         Text caption, summary;
-        RectTransform items, people;
+        RectTransform items, people, standing;
         Action onClose, onSkipAll;
 
         public static DailyOverlay Create(Transform parent, Action onClose, Action onSkipAll)
@@ -44,6 +45,8 @@ namespace KanbanFactory.UI
             Ui.Label("PeopleCaption", Panel, "A EQUIPE HOJE", Theme.MonoBold, 13, Theme.Safety).rectTransform.HBand(true, 166, 18, 780, 56);
             people = Ui.Rect("People", Panel);
             people.Anchor(0.5f, 0, 1, 1, 30, 130, 56, 192);
+            standing = Ui.Rect("Standing", Panel);
+            standing.Place(new Vector2(1, 1), new Vector2(-56, -40), new Vector2(StandSlot * 8, Crew.H * StandScale));
 
             var go = Ui.Button("CloseDaily", Panel, "IR PARA O QUADRO", Ui.ButtonStyle.Primary, () => onClose?.Invoke(), 30);
             go.Rect.Place(new Vector2(0, 0), new Vector2(56, 40), new Vector2(360, 68));
@@ -68,6 +71,24 @@ namespace KanbanFactory.UI
             summary.text = SummaryText(brief);
             RebuildItems(brief);
             RebuildPeople(brief);
+            RebuildStanding(brief);
+        }
+
+        /// <summary>A sala da daily: quem veio hoje fica de pé no canto, como na reunião em frente ao quadro.</summary>
+        void RebuildStanding(DailyBrief b)
+        {
+            Clear(standing);
+            int slot = 0;
+            for (int i = b.People.Count - 1; i >= 0; i--)
+            {
+                var d = b.People[i].Developer;
+                if (d.Absent) continue;
+
+                var w = WorkerView.Create(standing, d.Def.appearance, StandScale, false);
+                w.Rect.Place(new Vector2(1, 0), new Vector2(-slot++ * StandSlot, 0), w.Rect.sizeDelta);
+                w.Set(Pose.Walk, "", Theme.Text);
+                w.Hold(true);
+            }
         }
 
         static string SummaryText(DailyBrief b)

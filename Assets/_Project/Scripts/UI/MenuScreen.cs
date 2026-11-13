@@ -20,6 +20,7 @@ namespace KanbanFactory.UI
 
         RectTransform howTo, credits;
         HistoryPanel history;
+        OptionsPanel options;
         Text phaseMeta;
         Ui.UiButton modeButton, seedButton;
         readonly Ui.UiButton[] difficultyButtons = new Ui.UiButton[Difficulties.All.Length];
@@ -51,6 +52,7 @@ namespace KanbanFactory.UI
             BuildActions(root);
             BuildPhaseCard(root);
             BuildCrew(root);
+            BuildVersion(root);
             BuildPanels(root);
 
             SelectDifficulty(GameSession.SelectedDifficulty);
@@ -68,22 +70,22 @@ namespace KanbanFactory.UI
 
         static void BuildTitle(RectTransform root)
         {
-            var cap = Ui.Label("Caption", root, "JOGO DIDÁTICO · ENGENHARIA DE SOFTWARE", Theme.MonoBold, 16, Theme.Safety);
+            var cap = Ui.Label("Caption", root, Texts.Get("menu.caption"), Theme.MonoBold, 16, Theme.Safety);
             cap.rectTransform.HBand(true, 150, 24, Left, 160);
-            var title = Ui.Label("Title", root, "KANBAN\nFACTORY", Theme.Display, Theme.SizeHero, Theme.Text, TextAnchor.UpperLeft);
+            var title = Ui.Label("Title", root, Texts.Get("menu.title"), Theme.Display, Theme.SizeHero, Theme.Text, TextAnchor.UpperLeft);
             title.lineSpacing = 0.82f;
             title.rectTransform.HBand(true, 182, 260, Left, 160);
             var hazard = Ui.Hazard("Hazard", root);
             hazard.rectTransform.HBand(true, 458, 14, Left, 0, 0, 0.42f);
             Ui.SetHazardTiling(hazard, 640, 14);
-            var sub = Ui.Label("Sub", root, "Organize a produção de um sistema real: puxe cartões, respeite o WIP e entregue no prazo.",
+            var sub = Ui.Label("Sub", root, Texts.Get("menu.subtitle"),
                 Theme.Body, 24, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true);
             sub.rectTransform.HBand(true, 496, 70, Left, 0, 0, 0.5f);
         }
 
         void BuildDifficulty(RectTransform root)
         {
-            var diffCap = Ui.Label("DifficultyCaption", root, "DIFICULDADE", Theme.MonoBold, 14, Theme.TextMuted);
+            var diffCap = Ui.Label("DifficultyCaption", root, Texts.Get("menu.difficulty"), Theme.MonoBold, 14, Theme.TextMuted);
             diffCap.rectTransform.HBand(true, 572, 20, Left, 160);
 
             const float diffGap = 10, diffWidth = 112;
@@ -108,11 +110,11 @@ namespace KanbanFactory.UI
             bool firstTime = TutorialStore.Completed == 0 && ProgressStore.Current.Data.matches.Count == 0;
             // Tudo à esquerda de x = 940: a ficha da fase e a equipe ocupam a direita até em telas 4:3.
             const float modeWidth = 248;
-            var tutorial = Ui.Button("Tutorial", root, "TUTORIAL\n<size=16>COM O MENTOR</size>", firstTime ? Ui.ButtonStyle.Primary : Ui.ButtonStyle.Secondary, OpenTutorial, 30);
+            var tutorial = Ui.Button("Tutorial", root, Texts.Get("menu.tutorial"), firstTime ? Ui.ButtonStyle.Primary : Ui.ButtonStyle.Secondary, OpenTutorial, 30);
             tutorial.Rect.Place(new Vector2(0, 1), new Vector2(Left, -664), new Vector2(modeWidth, 80));
-            var play = Ui.Button("Play", root, "PARTIDA RÁPIDA\n<size=16>UM PROJETO · FASE 1</size>", firstTime ? Ui.ButtonStyle.Secondary : Ui.ButtonStyle.Primary, Play, 30);
+            var play = Ui.Button("Play", root, Texts.Get("menu.quick"), firstTime ? Ui.ButtonStyle.Secondary : Ui.ButtonStyle.Primary, Play, 30);
             play.Rect.Place(new Vector2(0, 1), new Vector2(Left + modeWidth + ActionGap, -664), new Vector2(modeWidth, 80));
-            var office = Ui.Button("Office", root, "CAMPANHA\n<size=16>A EMPRESA NO ESCRITÓRIO</size>", Ui.ButtonStyle.Secondary, OpenOffice, 30);
+            var office = Ui.Button("Office", root, Texts.Get("menu.campaign"), Ui.ButtonStyle.Secondary, OpenOffice, 30);
             office.Rect.Place(new Vector2(0, 1), new Vector2(Left + 2 * (modeWidth + ActionGap), -664), new Vector2(modeWidth, 80));
             if (firstTime) office.Label.color = Theme.Text;
 
@@ -123,9 +125,9 @@ namespace KanbanFactory.UI
             seedButton.Rect.Place(new Vector2(0, 1), new Vector2(Left + ActionWidth + ActionGap, -760), new Vector2(ActionWidth, 56));
             RefreshSeed();
 
-            string[] labels = { "COMO JOGAR", "HISTÓRICO", "CRÉDITOS" };
-            System.Action[] actions = { () => Show(howTo), ShowHistory, () => Show(credits) };
-            string[] names = { "How", "History", "Credits" };
+            string[] labels = { Texts.Get("menu.howto"), Texts.Get("menu.history"), Texts.Get("menu.credits"), Texts.Get("menu.options") };
+            System.Action[] actions = { () => Show(howTo), ShowHistory, () => Show(credits), ShowOptions };
+            string[] names = { "How", "History", "Credits", "Options" };
             for (int i = 0; i < labels.Length; i++)
             {
                 int slot = i + 2;
@@ -135,8 +137,15 @@ namespace KanbanFactory.UI
 
             if (Application.platform == RuntimePlatform.WebGLPlayer) return;
 
-            var quit = Ui.Button("Quit", root, "SAIR", Ui.ButtonStyle.Ghost, Application.Quit, 24);
-            quit.Rect.Place(new Vector2(0, 1), new Vector2(Left + 2 * (ActionWidth + ActionGap), -832), new Vector2(120, 48));
+            var quit = Ui.Button("Quit", root, Texts.Get("menu.quit"), Ui.ButtonStyle.Ghost, Application.Quit, 24);
+            quit.Rect.Place(new Vector2(0, 1), new Vector2(Left, -904), new Vector2(120, 48));
+        }
+
+        /// <summary>Versão no canto (Fase 11): quem testa informa qual build jogou.</summary>
+        static void BuildVersion(RectTransform root)
+        {
+            var v = Ui.Label("Version", root, GameVersion.Label, Theme.Mono, 13, Theme.TextMuted, TextAnchor.LowerRight);
+            v.rectTransform.Place(new Vector2(1, 0), new Vector2(-24, 16), new Vector2(320, 20));
         }
 
         /// <summary>Ficha da fase, à direita.</summary>
@@ -151,14 +160,14 @@ namespace KanbanFactory.UI
 
             var stripe = Ui.Box("Stripe", card.transform, Theme.Steel);
             stripe.rectTransform.VBand(true, 0, 10);
-            var pid = Ui.Label("Id", card.transform, "ORDEM DE PRODUÇÃO · FASE 1", Theme.MonoBold, 14, Theme.InkMuted);
+            var pid = Ui.Label("Id", card.transform, Texts.Get("menu.phase.id"), Theme.MonoBold, 14, Theme.InkMuted);
             pid.rectTransform.HBand(true, 28, 20, 40, 32);
             var pname = Ui.Label("Name", card.transform, phase.projectName, Theme.Display, 52, Theme.Ink);
             pname.rectTransform.HBand(true, 54, 64, 40, 32);
             phaseMeta = Ui.Label("Meta", card.transform, "", Theme.Body, 21, Theme.Ink, TextAnchor.UpperLeft, wrap: true);
             phaseMeta.lineSpacing = 1.25f;
             phaseMeta.rectTransform.HBand(true, 136, 200, 40, 32);
-            var concepts = Ui.Label("Concepts", card.transform, "FLUXO · WIP · DEFINIÇÃO DE PRONTO · IMPEDIMENTOS · PRIORIZAÇÃO",
+            var concepts = Ui.Label("Concepts", card.transform, Texts.Get("menu.phase.concepts"),
                 Theme.MonoBold, 12, Theme.Steel, TextAnchor.MiddleLeft, wrap: true);
             concepts.rectTransform.HBand(false, 26, 20, 40, 32);
         }
@@ -166,11 +175,11 @@ namespace KanbanFactory.UI
         /// <summary>A equipe do projeto, abaixo da ficha: os mesmos bonecos que trabalham no quadro.</summary>
         void BuildCrew(RectTransform root)
         {
-            var cap = Ui.Label("CrewCaption", root, "SUA EQUIPE · 3 NO DESENVOLVIMENTO, 2 NOS TESTES", Theme.MonoBold, 14, Theme.TextMuted);
+            var cap = Ui.Label("CrewCaption", root, Texts.Get("menu.crew.caption"), Theme.MonoBold, 14, Theme.TextMuted);
             cap.rectTransform.Place(new Vector2(1, 1), new Vector2(-160, -616), new Vector2(560, 20));
 
             Pose[] poses = { Pose.Work, Pose.Work, Pose.Idle, Pose.Happy, Pose.Work };
-            string[] roles = { "DESENV.", "DESENV.", "DESENV.", "TESTES", "TESTES" };
+            string[] roles = { Texts.Get("menu.crew.dev"), Texts.Get("menu.crew.dev"), Texts.Get("menu.crew.dev"), Texts.Get("menu.crew.test"), Texts.Get("menu.crew.test") };
             const float slot = 112;
             for (int i = 0; i < poses.Length; i++)
             {
@@ -182,17 +191,20 @@ namespace KanbanFactory.UI
 
         void BuildPanels(RectTransform root)
         {
-            howTo = Panel(root, "COMO JOGAR",
-                "1. Arraste um cartão para a coluna seguinte. Duplo clique também puxa.\n" +
-                "2. Desenvolvimento e Testes têm limite de WIP: cheio, não entra.\n" +
-                "3. Encerre o dia para a equipe trabalhar. Blocos verdes = trabalho feito.\n" +
-                "4. Só avança quem terminou a etapa (borda verde: pronto para puxar).\n" +
-                "5. Eventos pedem decisão; toda escolha é explicada.\n" +
-                "6. Etapa pode atrasar e entrega pode gerar bug: a chance sobe com a dificuldade.\n" +
-                "7. O jogo termina quando tudo é entregue, o prazo acaba ou o dinheiro acaba.");
+            howTo = Panel(root, Texts.Get("menu.howto"), Texts.Get("menu.howto.body"));
             history = HistoryPanel.Create(root, HidePanels);
             credits = CreditsPanel.Create(root, HidePanels);
+            options = OptionsPanel.Create(root, HidePanels, OnErased);
         }
+
+        void ShowOptions()
+        {
+            options.Show();
+            Show(options.Rect);
+        }
+
+        /// <summary>Depois de apagar os dados, o menu recarrega como no primeiro acesso.</summary>
+        static void OnErased() => SceneManager.LoadScene(GameSession.MenuScene);
 
         PhaseDefinition PhaseInfo() =>
             phases != null && phases.Length > 0 && phases[0] != null ? phases[0].definition : Phase1Content.Create();
@@ -210,9 +222,9 @@ namespace KanbanFactory.UI
 
             var phase = PhaseInfo();
             var s = Difficulties.Settings(phase, d);
-            string extra = d == Difficulty.Pesadelo ? " + bugs, atrasos e hotfixes" : " no backlog + pedidos urgentes";
-            phaseMeta.text = s.totalDays + " dias de projeto\n" + phase.cards.Length + " cartões" + extra + "\n" +
-                             "Orçamento inicial " + Theme.Money(s.startBudget) + "\n" + Difficulties.EventCount(phase, d) + " eventos de decisão\n" + Theme.RiskShort(s.risk);
+            string extra = Texts.Get(d == Difficulty.Pesadelo ? "menu.phase.extra.nightmare" : "menu.phase.extra.normal");
+            phaseMeta.text = Texts.Format("menu.phase.meta", s.totalDays, phase.cards.Length, extra, Theme.Money(s.startBudget),
+                Difficulties.EventCount(phase, d), Theme.RiskShort(s.risk));
         }
 
         static RectTransform Panel(RectTransform root, string heading, string body)
@@ -239,7 +251,7 @@ namespace KanbanFactory.UI
 
         void RefreshMode()
         {
-            modeButton.Label.text = GameSession.TeamMode ? "MODO: COM EQUIPE" : "MODO: CLÁSSICO";
+            modeButton.Label.text = GameSession.TeamMode ? Texts.Get("menu.mode.team") : Texts.Get("menu.mode.classic");
             modeButton.Label.color = GameSession.TeamMode ? Theme.Safety : Theme.Text;
         }
 
@@ -253,7 +265,7 @@ namespace KanbanFactory.UI
         void RefreshSeed()
         {
             bool fixedSeed = GameSession.FixedSeed > 0;
-            seedButton.Label.text = fixedSeed ? "SEMENTE " + GameSession.FixedSeed : "SEMENTE SORTEADA";
+            seedButton.Label.text = fixedSeed ? Texts.Format("menu.seed.fixed", GameSession.FixedSeed) : Texts.Get("menu.seed.random");
             seedButton.Label.color = fixedSeed ? Theme.Safety : Theme.Text;
         }
 
@@ -286,6 +298,7 @@ namespace KanbanFactory.UI
             howTo.gameObject.SetActive(false);
             credits.gameObject.SetActive(false);
             history.gameObject.SetActive(false);
+            options.gameObject.SetActive(false);
         }
 
         /// <summary>Hub da campanha (ADR-0043).</summary>

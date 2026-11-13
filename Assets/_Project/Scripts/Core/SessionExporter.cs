@@ -30,7 +30,7 @@ namespace KanbanFactory.Core
             var id = now.ToString("yyyyMMdd-HHmmss") + "-" + UnityEngine.Random.Range(1000, 9999);
             var result = state.Result ?? state.BuildResult();
             LastFileName = "kanban-factory_" + id + ".json";
-            LastJson = state.Log.ToJson(result, id, now.ToString("yyyy-MM-ddTHH:mm:ssZ"));
+            LastJson = state.Log.ToJson(result, id, now.ToString("yyyy-MM-ddTHH:mm:ssZ"), GameVersion.Current);
             if (IsWeb)
             {
                 // No navegador o registro fica no localStorage (os 20 mais recentes) e pode ser baixado.

@@ -98,13 +98,15 @@ namespace KanbanFactory.Gameplay
         public LogEntry Last => entries.Count > 0 ? entries[entries.Count - 1] : null;
 
         /// <summary>JSON da sessão (sem dados pessoais) para análise da validação.</summary>
-        public string ToJson(GameResult result, string sessionId, string timestampIso)
+        /// <param name="gameVersion">Versão do build (Fase 11), para a validação saber qual versão foi jogada; null omite o campo.</param>
+        public string ToJson(GameResult result, string sessionId, string timestampIso, string gameVersion = null)
         {
             var w = new JsonWriter();
             w.Begin();
             w.Field("schema", "kanban-factory/session-v5");
             w.Field("session_id", sessionId);
             w.Field("timestamp", timestampIso);
+            if (gameVersion != null) w.Field("game_version", gameVersion);
             if (result != null)
             {
                 w.Field("phase_id", result.PhaseId);

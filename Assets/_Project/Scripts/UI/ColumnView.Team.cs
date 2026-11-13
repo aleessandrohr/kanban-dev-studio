@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using KanbanFactory.Core;
 using KanbanFactory.Gameplay;
 using UnityEngine;
 
@@ -94,12 +95,17 @@ namespace KanbanFactory.UI
             else if (d.Resting) w.Set(Pose.Idle, "DESCANSO", Theme.Ok);
             else if (Column.Stopped) w.Set(Pose.Stuck, "SEM AMBIENTE", Theme.Error);
             else if (card == null) w.Set(Pose.Idle, "LIVRE", Theme.TextMuted);
-            else if (d.IsTired && card.Remaining[stage] > 0) w.Set(Pose.Work, card.Id + (d.IsExhausted ? " · EXAUSTO" : " · CANSADO"), Theme.Partial);
-            else if (d.Overtime && card.Remaining[stage] > 0) w.Set(Pose.Work, card.Id + " · HORA EXTRA", Theme.Safety);
+            // Exausto (abaixo de 25) troca a pose (ADR-0033); só cansado mostra o aviso no texto.
+            else if (d.IsTired && card.Remaining[stage] > 0)
+                w.Set(d.IsExhausted ? Pose.Tired : WorkPose(d), card.Id + " · " + Texts.Get(d.IsExhausted ? "crew.exhausted" : "crew.tired"), Theme.Partial);
+            else if (d.Overtime && card.Remaining[stage] > 0) w.Set(WorkPose(d), card.Id + " · HORA EXTRA", Theme.Safety);
             else if (card.Delayed) w.Set(Pose.Stuck, card.Id + " TRAVOU", Theme.Error);
             else if (card.Remaining[stage] == 0) w.Set(Pose.Happy, card.Id + " PRONTO", Theme.Ok);
-            else w.Set(Pose.Work, card.Id + (offSkill ? " · FORA" : "") + (d.UsingAi ? " · IA" : ""), offSkill ? Theme.Partial : d.UsingAi ? Theme.Steel : Theme.Text);
+            else w.Set(WorkPose(d), card.Id + (offSkill ? " · FORA" : "") + (d.UsingAi ? " · IA" : ""), offSkill ? Theme.Partial : d.UsingAi ? Theme.Steel : Theme.Text);
         }
+
+        /// <summary>Quem trabalha com IA ganha a tela cor de aço (ADR-0037).</summary>
+        static Pose WorkPose(Developer d) => d.UsingAi ? Pose.AiWork : Pose.Work;
 
         int TeamMemberOf(Card card)
         {

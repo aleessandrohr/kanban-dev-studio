@@ -58,3 +58,4 @@ Cada decisão estrutural vira um arquivo `ADR-NNNN-<titulo>.md` com o [template]
 | [0041](ADR-0041-historico-e-conquistas.md) | Histórico de partidas e conquistas | 3 | 5 |
 | [0042](ADR-0042-creditos.md) | Tela de créditos | 14 | 5 |
 | [0043](ADR-0043-escritorio-como-hub.md) | Escritório 2D como hub da campanha | 6 | 6.5 |
+| [0044](ADR-0044-preparacao-para-distribuicao.md) | Versão, opções, privacidade, textos em tabela e arte do escritório | 6 | 11 |

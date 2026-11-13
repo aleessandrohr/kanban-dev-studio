@@ -28,6 +28,7 @@ powershell -ExecutionPolicy Bypass -File "C:\Users\topri\Documents\Unity\Kanban\
 Depois abra `http://localhost:8137`. Com Python instalado, `python -m http.server 8137 --directory Builds\WebGL` faz o mesmo.
 
 ## Ao publicar uma versão nova
+- Suba o número em `Assets/_Project/Scripts/Core/GameVersion.cs` (versionamento semântico; `2.0.0-beta.N` durante a reformulação, `2.0.0` depois da Fase 12) e registre no `CHANGELOG.md`. O build copia o número para o Player Settings; o menu mostra no canto e o JSON da partida grava `game_version`.
 - Troque o **conteúdo inteiro** do site pelo novo `Builds/WebGL/`, sem manter arquivos soltos de versões anteriores.
 - Os arquivos em `Build/` têm nome pelo conteúdo, então um navegador não junta arquivos de versões diferentes.
 - O GitHub Pages guarda o `index.html` por até 10 minutos. Quem abrir nesse intervalo pode ver "Não foi possível iniciar o jogo"; o botão **LIMPAR CACHE E RECARREGAR** resolve depois que o site atualizar.

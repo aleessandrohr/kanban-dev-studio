@@ -1,5 +1,14 @@
 # Changelog — Kanban Factory
 
+## 2026-11-13 — Versão 2.0.0-beta.11: opções, privacidade e escritório com vida (Fase 11 da reformulação)
+
+- Número de versão no menu, nas opções e nos créditos; o JSON da partida grava `game_version`.
+- Menu OPÇÕES: volume, velocidade do texto do diálogo, reduzir movimento, pular a daily e tela cheia (Windows).
+- Política de privacidade no jogo e em `docs/product/politica-de-privacidade.md`; botão Apagar meus dados com confirmação.
+- Textos do menu, das opções, da privacidade, dos créditos e do escritório em `Resources/Text/pt-BR.txt`, com teste de cobertura das chaves.
+- Poses novas: cansado, usando IA e andando. Escritório com canto do café (máquina, planta, estante) e pessoas indo tomar café entre projetos; equipe de pé na daily.
+- Testes: `TextTableTests`, `OptionsTests`, fumaça das opções no menu. Golden master 33/33.
+
 ## 2026-11-12 — IA, Code Review, Deploy e projetos finais (Fase 10 da reformulação)
 
 - IA por pessoa na daily (botão IA): rende mais e paga licença; código feito com IA sem Code Review volta como bug com mais frequência; a tela final separa os bugs vindos de IA.

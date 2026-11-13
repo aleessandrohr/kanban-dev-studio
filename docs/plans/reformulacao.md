@@ -1,7 +1,7 @@
 # Plano: reformulação do Kanban Factory
 
 ## Situação do plano
-Atualizado em **12/11/2026**. Fases 0, 1 e 2 concluídas e ADRs 0030–0042 aceitos. Fases 3 a 10 concluídas; próxima: Fase 11. O jogo agora tem duas camadas: o **escritório 2D** (hub gerencial da campanha) e o **quadro Kanban** (operação do projeto), ligados pelas mesmas pessoas ([ADR-0043](../decisions/ADR-0043-escritorio-como-hub.md)). As Fases 7 e 8 acrescentam objetos e números ao escritório. O modo clássico continua jogável como Partida rápida ([ADR-0028](../decisions/ADR-0028-modos-tutorial-campanha-e-avulso.md)). Checkpoint da versão anterior: `C:\Users\topri\Documents\Unity\Kanban-checkpoint-2026-11-12` (tag `checkpoint-v1-2026-11-12`).
+Atualizado em **12/11/2026**. Fases 0, 1 e 2 concluídas e ADRs 0030–0042 aceitos. Fases 3 a 11 concluídas; próxima: Fase 12 (validação e paper). O jogo agora tem duas camadas: o **escritório 2D** (hub gerencial da campanha) e o **quadro Kanban** (operação do projeto), ligados pelas mesmas pessoas ([ADR-0043](../decisions/ADR-0043-escritorio-como-hub.md)). As Fases 7 e 8 acrescentam objetos e números ao escritório. O modo clássico continua jogável como Partida rápida ([ADR-0028](../decisions/ADR-0028-modos-tutorial-campanha-e-avulso.md)). Checkpoint da versão anterior: `C:\Users\topri\Documents\Unity\Kanban-checkpoint-2026-11-12` (tag `checkpoint-v1-2026-11-12`).
 
 | Fase | Situação |
 |---|---|
@@ -17,7 +17,7 @@ Atualizado em **12/11/2026**. Fases 0, 1 e 2 concluídas e ADRs 0030–0042 acei
 | 8 — Campanha | Concluída em 12/11/2026 |
 | 9 — Tutorial com mentor e modo avulso | Concluída em 12/11/2026 |
 | 10 — IA no desenvolvimento e projetos finais | Concluída em 12/11/2026 |
-| 11 — Escritório e preparação para distribuição | Pendente |
+| 11 — Escritório e preparação para distribuição | Concluída em 13/11/2026 |
 | 12 — Validação e paper | Pendente |
 
 ## Objetivo
@@ -94,7 +94,7 @@ Base técnica: hoje todo cartão numa coluna de trabalho avança 1 dia sozinho (
 | 8 | Campanha: banco, falência, ranking, contratação, dificuldade da campanha e propostas com escopo diferente, todos como objetos do escritório (mesa do banco, porta de contratação, quadro de ranking). **Concluída em 12/11/2026:** RF-34 a RF-38; escritório com mesa do banco, RH e quadro do ranking; nova campanha e falência. Achado: no Pesadelo o jogador automático não fecha nenhuma proposta; rebalancear com os projetos finais (Fase 10) |
 | 9 | Tutorial com mentor em diálogo estilo RPG, modo Avulso com semente fixa. **Concluída em 12/11/2026:** RF-39 a RF-42; mentor Téo, 3 lições, `DialogueBox`, eventos com quem fala, Partida rápida com semente de validação |
 | 10 | IA no desenvolvimento, colunas Code Review e Deploy, projetos finais. **Concluída em 12/11/2026:** RF-43 a RF-45; Portal do aluno (P5) e App de matrícula (P6) na campanha; complexidade só pelo desenvolvimento e teste; Pesadelo da campanha com o caixa da Partida rápida e metade dos contratempos. Achado: mesmo assim o jogador automático não fecha projeto no Pesadelo (não descansa, não contrata, não usa IA); medir com jogadores na Fase 12 |
-| 11 | Arte final do escritório (pessoas andando, mais objetos, estados de IA), menu de opções, versão, política de privacidade, textos em tabelas |
+| 11 | Arte final do escritório (pessoas andando, mais objetos, estados de IA), menu de opções, versão, política de privacidade, textos em tabelas. **Concluída em 13/11/2026:** RF-46 a RF-50, [ADR-0044](../decisions/ADR-0044-preparacao-para-distribuicao.md); versão `2.0.0-beta.11`; tabela pt-BR com as telas de entrada e de gestão (o quadro e o conteúdo das fases migram quando forem mexidos); visão do escritório durante o projeto descartada (o quadro já mostra as pessoas) |
 | 12 | Validação (Q1–Q8 + MEEGA+ + pré/pós-teste) e paper SBC com dados reais |
 
 ## Pendências fora do jogo

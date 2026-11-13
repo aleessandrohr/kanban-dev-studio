@@ -1,4 +1,5 @@
 using System;
+using KanbanFactory.Core;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -22,7 +23,7 @@ namespace KanbanFactory.UI
             summary = Ui.Label("Summary", p, "", Theme.MonoBold, 14, Theme.TextMuted);
             summary.rectTransform.HBand(true, 76, 20, 40, 260);
 
-            var close = Ui.Button("Close", p, "FECHAR", Ui.ButtonStyle.Secondary, onClose, 22);
+            var close = Ui.Button("Close", p, Texts.Get("common.close"), Ui.ButtonStyle.Secondary, onClose, 22);
             close.Rect.Place(new Vector2(1, 1), new Vector2(-40, -28), new Vector2(160, 52));
 
             p.gameObject.SetActive(false);

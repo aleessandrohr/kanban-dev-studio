@@ -146,7 +146,7 @@ namespace KanbanFactory.EditorTools
         {
             PlayerSettings.companyName = "Equipe Kanban Factory";
             PlayerSettings.productName = "Kanban Factory";
-            PlayerSettings.bundleVersion = "1.0.0";
+            PlayerSettings.bundleVersion = GameVersion.Current;
             PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
             PlayerSettings.defaultIsNativeResolution = true;
             PlayerSettings.defaultScreenWidth = 1920;

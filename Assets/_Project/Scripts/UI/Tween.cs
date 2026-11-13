@@ -72,6 +72,9 @@ namespace KanbanFactory.UI
             done?.Invoke();
         }
 
+        /// <summary>Opção "reduzir movimento": sem pulinhos, tremidas nem contagens animadas.</summary>
+        static bool ReduceMotion => Core.OptionsStore.Current.reduceMotion;
+
         const int ChMove = 1, ChScale = 2, ChColor = 3, ChShake = 4, ChAlpha = 5, ChValue = 6;
 
         public static void Move(RectTransform rt, Vector2 to, float duration, Ease ease = Ease.OutCubic, Action done = null)
@@ -90,6 +93,8 @@ namespace KanbanFactory.UI
         /// <summary>Pop: escala até <paramref name="peak"/> e volta a 1.</summary>
         public static void Pop(Transform tr, float peak = 1.08f, float duration = 0.22f)
         {
+            if (ReduceMotion) return;
+
             Run(tr, ChScale, duration, Ease.Linear, k =>
             {
                 float s = k < 0.4f ? Mathf.Lerp(1f, peak, Apply(Ease.OutQuad, k / 0.4f)) : Mathf.Lerp(peak, 1f, Apply(Ease.OutQuad, (k - 0.4f) / 0.6f));
@@ -113,6 +118,8 @@ namespace KanbanFactory.UI
         /// <summary>Tremida horizontal curta, usada em erro.</summary>
         public static void Shake(RectTransform rt, float amplitude = 10f, float duration = 0.28f)
         {
+            if (ReduceMotion) return;
+
             var origin = rt.anchoredPosition;
             Run(rt, ChShake, duration, Ease.Linear, k =>
             {
@@ -129,6 +136,12 @@ namespace KanbanFactory.UI
 
         public static void Count(Text label, int from, int to, float duration, Func<int, string> format, float delay = 0f)
         {
+            if (ReduceMotion)
+            {
+                label.text = format(to);
+                return;
+            }
+
             Run(label, ChValue, duration, Ease.OutCubic, k => label.text = format(Mathf.RoundToInt(Mathf.Lerp(from, to, k))), null, delay);
         }
     }

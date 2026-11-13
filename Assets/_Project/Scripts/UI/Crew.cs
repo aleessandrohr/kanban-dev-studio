@@ -15,7 +15,13 @@ namespace KanbanFactory.UI
         /// <summary>Mãos na cabeça: a etapa atrasou ou o ambiente caiu.</summary>
         Stuck,
         /// <summary>Cadeira vazia: falta ou férias.</summary>
-        Absent
+        Absent,
+        /// <summary>Cabeça baixa, olhos meio fechados e "z": stamina baixa (ADR-0033).</summary>
+        Tired,
+        /// <summary>Digitando com a tela cor de aço: a pessoa usa IA (ADR-0037).</summary>
+        AiWork,
+        /// <summary>De pé andando pelo escritório, sem mesa.</summary>
+        Walk
     }
 
     /// <summary>
@@ -60,6 +66,9 @@ namespace KanbanFactory.UI
                 case Pose.Happy: return (int)(t / 0.42f) % 2;
                 case Pose.Stuck: return (int)(t / 0.5f) % 2;
                 case Pose.Idle: return t % 3.2f < 0.16f ? 1 : 0;
+                case Pose.Tired: return (int)(t / 0.9f) % 2;
+                case Pose.AiWork: return (int)(t / 0.2f) % 2;
+                case Pose.Walk: return (int)(t / 0.18f) % 2;
                 default: return 0;
             }
         }
@@ -134,6 +143,18 @@ namespace KanbanFactory.UI
             var hair = Theme.CrewHair[m.HairColor % Theme.CrewHair.Length];
             var shirt = Theme.CrewShirt[m.Shirt % Theme.CrewShirt.Length];
 
+            if (pose == Pose.Walk) DrawWalker(m, skin, hair, shirt, frame);
+            else DrawAtDesk(m, pose, frame, skin, hair, shirt);
+
+            Outline();
+            var tex = new Texture2D(W, H, TextureFormat.RGBA32, false) { name = "crew", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+            tex.SetPixels32(px);
+            tex.Apply();
+            return tex;
+        }
+
+        static void DrawAtDesk(Member m, Pose pose, int frame, Color skin, Color hair, Color shirt)
+        {
             if (pose == Pose.Absent)
             {
                 Fill(4, 6, 8, 9, Theme.CrewChair);       // encosto da cadeira vazia
@@ -141,43 +162,70 @@ namespace KanbanFactory.UI
             }
             else
             {
-                // Cabelo atrás do rosto
-                if (m.Style == Hair.Long) Fill(3, 3, 10, 8, hair);
-                if (m.Style == Hair.Bun) Fill(6, 0, 4, 2, hair);
-                // Rosto
-                Fill(4, 3, 8, 6, skin);
-                Fill(4, 2, 8, 2, hair);
-                Fill(3, 3, 1, 3, hair);
-                Fill(12, 3, 1, 3, hair);
-                if (m.Style == Hair.Curly)
+                // Cansado: cabeça um pixel mais baixa e ombros caídos (personagens.md).
+                int dy = pose == Pose.Tired ? 1 : 0;
+                DrawHead(m, pose, frame, skin, hair, dy);
+                Fill(7, 9 + dy, 2, 1, skin);
+                if (pose == Pose.Tired)
                 {
-                    Fill(3, 1, 10, 2, hair);
-                    Fill(4, 0, 2, 1, hair);
-                    Fill(9, 0, 2, 1, hair);
-                }
-                // Olhos: piscam no quadro 1 da pose livre
-                bool closed = pose == Pose.Idle && frame == 1;
-                if (closed)
-                {
-                    Fill(5, 6, 2, 1, Theme.Ink);
-                    Fill(9, 6, 2, 1, Theme.Ink);
+                    Fill(4, 11, 8, 5, shirt);
+                    Fill(3, 12, 1, 3, shirt);
+                    Fill(12, 12, 1, 3, shirt);
+                    Fill(7, 11, 2, 1, skin);
                 }
                 else
                 {
-                    Fill(6, 5, 1, 2, Theme.Ink);
-                    Fill(9, 5, 1, 2, Theme.Ink);
+                    Fill(3, 10, 10, 6, shirt);
+                    Fill(7, 10, 2, 1, skin);
                 }
-                // Boca
-                if (pose == Pose.Stuck) Fill(7, 7, 2, 2, Theme.Ink);
-                else if (pose == Pose.Happy) { Fill(6, 7, 4, 1, Theme.Ink); Fill(7, 8, 2, 1, Theme.Ink); }
-                else Fill(7, 8, 2, 1, Theme.Ink);
-                // Pescoço e tronco
-                Fill(7, 9, 2, 1, skin);
-                Fill(3, 10, 10, 6, shirt);
-                Fill(7, 10, 2, 1, skin);
             }
 
-            // Braços
+            DrawArms(pose, frame, skin, shirt);
+
+            // Mesa
+            Fill(0, 15, 16, 1, Theme.CrewDeskTop);
+            Fill(1, 16, 14, 4, Theme.CrewDesk);
+
+            DrawLaptop(pose, frame, skin);
+        }
+
+        static void DrawHead(Member m, Pose pose, int frame, Color skin, Color hair, int dy)
+        {
+            // Cabelo atrás do rosto
+            if (m.Style == Hair.Long) Fill(3, 3 + dy, 10, 8, hair);
+            if (m.Style == Hair.Bun) Fill(6, 0 + dy, 4, 2, hair);
+            // Rosto
+            Fill(4, 3 + dy, 8, 6, skin);
+            Fill(4, 2 + dy, 8, 2, hair);
+            Fill(3, 3 + dy, 1, 3, hair);
+            Fill(12, 3 + dy, 1, 3, hair);
+            if (m.Style == Hair.Curly)
+            {
+                Fill(3, 1 + dy, 10, 2, hair);
+                Fill(4, 0 + dy, 2, 1, hair);
+                Fill(9, 0 + dy, 2, 1, hair);
+            }
+            // Olhos: piscam no quadro 1 da pose livre; meio fechados no cansaço
+            bool closed = (pose == Pose.Idle && frame == 1) || pose == Pose.Tired;
+            if (closed)
+            {
+                Fill(5, 6 + dy, 2, 1, Theme.Ink);
+                Fill(9, 6 + dy, 2, 1, Theme.Ink);
+            }
+            else
+            {
+                Fill(6, 5 + dy, 1, 2, Theme.Ink);
+                Fill(9, 5 + dy, 1, 2, Theme.Ink);
+            }
+            // Boca
+            if (pose == Pose.Stuck) Fill(7, 7 + dy, 2, 2, Theme.Ink);
+            else if (pose == Pose.Happy) { Fill(6, 7 + dy, 4, 1, Theme.Ink); Fill(7, 8 + dy, 2, 1, Theme.Ink); }
+            else if (pose == Pose.Tired) Fill(6, 8 + dy, 3, 1, Theme.Ink);
+            else Fill(7, 8 + dy, 2, 1, Theme.Ink);
+        }
+
+        static void DrawArms(Pose pose, int frame, Color skin, Color shirt)
+        {
             switch (pose)
             {
                 case Pose.Happy:
@@ -196,25 +244,41 @@ namespace KanbanFactory.UI
                     Fill(11, 3, 2, 2, skin);
                     Fill(14, frame == 0 ? 4 : 6, 1, 2, Theme.CrewSweat);
                     break;
+                case Pose.Tired:
+                    // "z" subindo sobre a cabeça, um pixel por quadro
+                    Fill(13, frame == 0 ? 2 : 1, 2, 1, Theme.TextMuted);
+                    Fill(14, frame == 0 ? 1 : 0, 1, 1, Theme.TextMuted);
+                    break;
             }
+        }
 
-            // Mesa
-            Fill(0, 15, 16, 1, Theme.CrewDeskTop);
-            Fill(1, 16, 14, 4, Theme.CrewDesk);
-
-            // Notebook e mãos
+        static void DrawLaptop(Pose pose, int frame, Color skin)
+        {
             switch (pose)
             {
                 case Pose.Work:
                 case Pose.Happy:
                 case Pose.Stuck:
+                case Pose.AiWork:
                     Fill(5, 11, 6, 4, Theme.CrewLaptop);
-                    Fill(7, 12, 2, 2, pose == Pose.Stuck ? Theme.Error : Theme.Text);
-                    if (pose == Pose.Work)
+                    Fill(7, 12, 2, 2, ScreenColor(pose, frame));
+                    if (pose == Pose.AiWork)
+                    {
+                        // Brilho de tela cor de aço (personagens.md): o assistente de IA está ligado.
+                        Fill(6, 12, 4, 2, ScreenColor(pose, frame));
+                        if (frame == 0) Fill(11, 10, 1, 1, Theme.CrewSweat);
+                    }
+                    if (pose == Pose.Work || pose == Pose.AiWork)
                     {
                         Fill(3, frame == 0 ? 13 : 14, 2, frame == 0 ? 2 : 1, skin);
                         Fill(11, frame == 0 ? 14 : 13, 2, frame == 0 ? 1 : 2, skin);
                     }
+                    break;
+                case Pose.Tired:
+                    Fill(5, 12, 6, 3, Theme.CrewLaptop);
+                    Fill(7, 13, 2, 1, Theme.TextMuted);
+                    Fill(3, 14, 2, 1, skin);
+                    Fill(11, 14, 2, 1, skin);
                     break;
                 case Pose.Idle:
                     Fill(5, 14, 5, 1, Theme.CrewLaptop);
@@ -226,14 +290,42 @@ namespace KanbanFactory.UI
                     Fill(5, 14, 6, 1, Theme.CrewLaptop);
                     break;
             }
-
-            Outline();
-            var tex = new Texture2D(W, H, TextureFormat.RGBA32, false) { name = "crew", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
-            tex.SetPixels32(px);
-            tex.Apply();
-            return tex;
         }
 
+        static Color ScreenColor(Pose pose, int frame)
+        {
+            if (pose == Pose.Stuck) return Theme.Error;
+            if (pose == Pose.AiWork) return frame == 0 ? Theme.Steel : Color.Lerp(Theme.Steel, Color.white, 0.35f);
+            return Theme.Text;
+        }
+
+        /// <summary>De pé, sem mesa: anda pelo escritório (café, reunião). Pernas e braços alternam a cada quadro.</summary>
+        static void DrawWalker(Member m, Color skin, Color hair, Color shirt, int frame)
+        {
+            DrawHead(m, Pose.Walk, frame, skin, hair, 0);
+            Fill(7, 9, 2, 1, skin);
+            Fill(4, 10, 8, 5, shirt);
+            Fill(7, 10, 2, 1, skin);
+            // Braços balançando
+            Fill(3, frame == 0 ? 10 : 11, 1, 4, shirt);
+            Fill(12, frame == 0 ? 11 : 10, 1, 4, shirt);
+            Fill(3, frame == 0 ? 14 : 15, 1, 1, skin);
+            Fill(12, frame == 0 ? 15 : 14, 1, 1, skin);
+            // Pernas: abertas no quadro 0, juntas no 1
+            if (frame == 0)
+            {
+                Fill(4, 15, 3, 4, Theme.CrewDeskTop);
+                Fill(9, 15, 3, 4, Theme.CrewDeskTop);
+                Fill(3, 19, 4, 1, Theme.Ink);
+                Fill(9, 19, 4, 1, Theme.Ink);
+            }
+            else
+            {
+                Fill(5, 15, 6, 4, Theme.CrewDeskTop);
+                Fill(5, 19, 2, 1, Theme.Ink);
+                Fill(9, 19, 2, 1, Theme.Ink);
+            }
+        }
         /// <summary>Contorno de 1 px em grafite: o boneco se destaca de qualquer fundo.</summary>
         static void Outline()
         {

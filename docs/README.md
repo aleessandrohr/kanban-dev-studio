@@ -12,7 +12,7 @@ Documentação técnica, de produto e de design do jogo. O que existe, o que est
 ## Seções
 | Pasta | Conteúdo |
 |---|---|
-| [product/](product/) | One-pager, requisitos (RF/RNF), proposta educativa |
+| [product/](product/) | One-pager, requisitos (RF/RNF), proposta educativa, [política de privacidade](product/politica-de-privacidade.md) |
 | [architecture/](architecture/) | Camadas, dependências, fluxo de uma partida; modelo de domínio (Fase 2) |
 | [design/](design/) | Identidade visual, padrões de projeto, GDD e personagens |
 | [standards/](standards/) | Estrutura do código, nomes, pastas, formatação; testes (Fase 4) |

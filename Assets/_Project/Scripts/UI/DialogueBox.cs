@@ -13,8 +13,6 @@ namespace KanbanFactory.UI
     /// </summary>
     public class DialogueBox : MonoBehaviour, IPointerClickHandler
     {
-        const float CharsPerSecond = 60f;
-
         Image portrait;
         Text speaker, body, task;
         Ui.UiButton next;
@@ -110,7 +108,8 @@ namespace KanbanFactory.UI
             if (typing && keyboard != null && keyboard.anyKey.wasPressedThisFrame) Skip();
             if (!typing) return;
 
-            shown += Time.unscaledDeltaTime * CharsPerSecond;
+            float speed = Core.OptionsStore.Current.CharsPerSecond;
+            shown = speed <= 0 ? float.MaxValue : shown + Time.unscaledDeltaTime * speed;
             string full = lines.Length > 0 ? lines[line] : "";
             int n = Mathf.Min(full.Length, Mathf.FloorToInt(shown));
             body.text = full.Substring(0, n);

@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using KanbanFactory.Core;
 using KanbanFactory.Gameplay;
@@ -16,7 +17,8 @@ namespace KanbanFactory.UI
         const float TopHeight = 96, WallBottom = 452, BottomHeight = 88;
         const float Margin = 60, ZoneTop = WallBottom + 50;
         const float DevZoneWidth = 760, TestZoneWidth = 520, MaxSlot = 240;
-        const int WorkerScale = 6;
+        const int WorkerScale = 6, WalkerScale = 4, PropScale = 5;
+        const float WalkSpeed = 220, CoffeeEvery = 5f, CoffeePause = 1.6f, CorridorAbove = 72;
 
         Company company;
         RectTransform root, crew;
@@ -28,6 +30,10 @@ namespace KanbanFactory.UI
         TeamPanel teamPanel;
         CampaignPanel campaign;
         readonly List<WorkerView> workers = new List<WorkerView>();
+        readonly List<DeveloperDef> workerDefs = new List<DeveloperDef>();
+        RectTransform coffee;
+        WorkerView walker;
+        int crewVersion, nextCoffee;
 
         void Start()
         {
@@ -36,6 +42,7 @@ namespace KanbanFactory.UI
             Build();
             Refresh();
             if (!CompanyStore.HasCampaign || company.IsBankrupt) campaign.Show();
+            StartCoroutine(CoffeeRuns());
         }
 
         void Build()
@@ -80,12 +87,12 @@ namespace KanbanFactory.UI
 
             cashLabel = Ui.Label("Cash", bar, "", Theme.Display, 40, Theme.Text, TextAnchor.MiddleRight);
             cashLabel.rectTransform.Place(new Vector2(1, 1), new Vector2(-600, -20), new Vector2(360, 60));
-            Ui.Label("CashCaption", bar, "CAIXA DA EMPRESA", Theme.MonoBold, 12, Theme.TextMuted, TextAnchor.MiddleRight)
+            Ui.Label("CashCaption", bar, Texts.Get("office.cash"), Theme.MonoBold, 12, Theme.TextMuted, TextAnchor.MiddleRight)
                 .rectTransform.Place(new Vector2(1, 1), new Vector2(-600, -8), new Vector2(360, 16));
             statsLabel = Ui.Label("Stats", bar, "", Theme.MonoBold, 14, Theme.TextMuted, TextAnchor.MiddleLeft);
             statsLabel.rectTransform.Place(new Vector2(1, 1), new Vector2(-200, -12), new Vector2(380, 72));
 
-            var menu = Ui.Button("Menu", bar, "MENU", Ui.ButtonStyle.Ghost, GoToMenu, 24);
+            var menu = Ui.Button("Menu", bar, Texts.Get("common.menu"), Ui.ButtonStyle.Ghost, GoToMenu, 24);
             menu.Rect.Place(new Vector2(1, 1), new Vector2(-40, -22), new Vector2(140, 52));
         }
 
@@ -96,8 +103,8 @@ namespace KanbanFactory.UI
             mural.Rect.Place(new Vector2(0, 1), new Vector2(Margin, -(TopHeight + 36)), new Vector2(560, 300));
             var cork = Ui.Box("Cork", mural.Rect, Theme.SafetyDark).rectTransform;
             cork.Anchor(0, 0, 1, 1, 14, 14, 14, 52);
-            Ui.Label("Heading", mural.Rect, "MURAL DE PROPOSTAS", Theme.Display, 26, Theme.Text).rectTransform.HBand(true, 10, 34, 18, 18);
-            Ui.Label("Hint", mural.Rect, "CLIQUE PARA ABRIR", Theme.MonoBold, 12, Theme.Safety, TextAnchor.MiddleRight).rectTransform.HBand(true, 18, 20, 18, 18);
+            Ui.Label("Heading", mural.Rect, Texts.Get("office.mural"), Theme.Display, 26, Theme.Text).rectTransform.HBand(true, 10, 34, 18, 18);
+            Ui.Label("Hint", mural.Rect, Texts.Get("office.mural.hint"), Theme.MonoBold, 12, Theme.Safety, TextAnchor.MiddleRight).rectTransform.HBand(true, 18, 20, 18, 18);
             muralButton = mural.Button;
             muralNotes = Ui.Rect("Notes", cork);
             muralNotes.Fill();
@@ -108,7 +115,7 @@ namespace KanbanFactory.UI
             var poster = Ui.Box("LastContract", root, Theme.Paper).rectTransform;
             poster.Place(new Vector2(0, 1), new Vector2(Margin + 590, -(TopHeight + 36)), new Vector2(400, 300));
             Ui.Box("Stripe", poster, Theme.Steel).rectTransform.HBand(true, 0, 8);
-            Ui.Label("Heading", poster, "ÚLTIMO CONTRATO", Theme.MonoBold, 14, Theme.InkMuted).rectTransform.HBand(true, 24, 20, 24, 24);
+            Ui.Label("Heading", poster, Texts.Get("office.last"), Theme.MonoBold, 14, Theme.InkMuted).rectTransform.HBand(true, 24, 20, 24, 24);
             lastLabel = Ui.Label("Body", poster, "", Theme.Body, 17, Theme.Ink, TextAnchor.UpperLeft, wrap: true);
             lastLabel.lineSpacing = 1.15f;
             lastLabel.rectTransform.HBand(true, 52, 236, 24, 24);
@@ -120,7 +127,7 @@ namespace KanbanFactory.UI
             var board = Ui.Box("Ranking", root, Theme.PanelRaised).rectTransform;
             board.Place(new Vector2(0, 1), new Vector2(Margin + 1010, -(TopHeight + 36)), new Vector2(250, 300));
             Ui.Box("Stripe", board, Theme.Safety).rectTransform.HBand(true, 0, 6);
-            Ui.Label("Heading", board, "RANKING DE MERCADO", Theme.MonoBold, 13, Theme.Safety).rectTransform.HBand(true, 20, 18, 16, 16);
+            Ui.Label("Heading", board, Texts.Get("office.ranking"), Theme.MonoBold, 13, Theme.Safety).rectTransform.HBand(true, 20, 18, 16, 16);
             rankingLabel = Ui.Label("List", board, "", Theme.Mono, 14, Theme.Text, TextAnchor.UpperLeft, wrap: true);
             rankingLabel.lineSpacing = 1.5f;
             rankingLabel.rectTransform.HBand(true, 50, 236, 16, 12);
@@ -131,12 +138,12 @@ namespace KanbanFactory.UI
             var frame = Ui.Box("Door", root, Theme.Rule).rectTransform;
             frame.Place(new Vector2(1, 1), new Vector2(-Margin, -(TopHeight + 40)), new Vector2(220, WallBottom - TopHeight - 40));
             Ui.Box("Leaf", frame, Theme.CrewChairDark).rectTransform.Anchor(0, 0, 1, 1, 12, 0, 12, 12);
-            Ui.Label("Sign", frame, "SALA DO\nPROJETO", Theme.MonoBold, 16, Theme.Text, TextAnchor.UpperCenter).rectTransform.HBand(true, 34, 48, 16, 16);
+            Ui.Label("Sign", frame, Texts.Get("office.door"), Theme.MonoBold, 16, Theme.Text, TextAnchor.UpperCenter).rectTransform.HBand(true, 34, 48, 16, 16);
 
-            var enter = Ui.Button("Enter", frame, "ENTRAR NO\nPROJETO", Ui.ButtonStyle.Primary, EnterProject, 24);
+            var enter = Ui.Button("Enter", frame, Texts.Get("office.door.enter"), Ui.ButtonStyle.Primary, EnterProject, 24);
             enter.Rect.HBand(false, 28, 84, 24, 24);
             doorAction = enter.Rect;
-            noProject = Ui.Label("NoProject", frame, "SEM PROJETO\nATIVO", Theme.MonoBold, 14, Theme.TextMuted, TextAnchor.MiddleCenter).rectTransform;
+            noProject = Ui.Label("NoProject", frame, Texts.Get("office.door.none"), Theme.MonoBold, 14, Theme.TextMuted, TextAnchor.MiddleCenter).rectTransform;
             noProject.HBand(false, 40, 60, 16, 16);
         }
 
@@ -144,17 +151,38 @@ namespace KanbanFactory.UI
         void BuildFloor()
         {
             // Desenvolvimento preso à esquerda e Testes à direita: cabe de 4:3 a 16:9.
-            BuildZone("DESENVOLVIMENTO", 0, Margin, DevZoneWidth);
-            BuildZone("TESTES", 1, -Margin, TestZoneWidth);
+            BuildZone(Texts.Get("office.zone.dev"), 0, Margin, DevZoneWidth);
+            BuildZone(Texts.Get("office.zone.test"), 1, -Margin, TestZoneWidth);
             crew = Ui.Rect("Crew", root);
             crew.Fill();
 
             var bankDesk = Ui.Button("BankDesk", root, "", Ui.ButtonStyle.Secondary, () => bank.Show());
             bankDesk.Rect.Place(Vector2.zero, new Vector2(Margin, BottomHeight + 20), new Vector2(360, 64));
-            bankLabel = Station(bankDesk, "MESA DO BANCO");
+            bankLabel = Station(bankDesk, Texts.Get("office.bank"));
             var hr = Ui.Button("HrDesk", root, "", Ui.ButtonStyle.Secondary, () => teamPanel.Show());
             hr.Rect.Place(Vector2.zero, new Vector2(Margin + 380, BottomHeight + 20), new Vector2(360, 64));
-            teamLabel = Station(hr, "RH · EQUIPE E CONTRATAÇÃO");
+            teamLabel = Station(hr, Texts.Get("office.hr"));
+            BuildProps();
+        }
+
+        /// <summary>Canto do café, à direita no chão: máquina, planta e estante. Quem está livre vai até a máquina.</summary>
+        void BuildProps()
+        {
+            coffee = Prop(OfficeProps.Prop.Coffee, -Margin);
+            Prop(OfficeProps.Prop.Plant, -Margin - 100);
+            Prop(OfficeProps.Prop.Shelf, -Margin - 220);
+            Ui.Label("CoffeeSign", coffee, Texts.Get("office.coffee"), Theme.MonoBold, 11, Theme.TextMuted, TextAnchor.MiddleCenter)
+                .rectTransform.HBand(true, -18, 14, -20, -20);
+        }
+
+        RectTransform Prop(OfficeProps.Prop p, float x)
+        {
+            var size = OfficeProps.Size(p);
+            var img = Ui.Rect("Prop " + p, root).gameObject.AddComponent<Image>();
+            img.sprite = OfficeProps.Get(p);
+            img.raycastTarget = false;
+            img.rectTransform.Place(new Vector2(1, 0), new Vector2(x, BottomHeight + 20), new Vector2(size.x * PropScale, size.y * PropScale));
+            return img.rectTransform;
         }
 
         static Text Station(Ui.UiButton b, string title)
@@ -196,14 +224,12 @@ namespace KanbanFactory.UI
         void Refresh()
         {
             var d = company.Data;
-            caption.text = "CAMPANHA · DIFICULDADE " + Difficulties.Name(d.difficulty).ToUpperInvariant();
+            caption.text = Texts.Format("office.caption", Difficulties.Name(d.difficulty).ToUpperInvariant());
             cashLabel.text = Theme.Money(company.Cash);
             cashLabel.color = company.Cash < 0 ? Theme.Error : Theme.Text;
-            statsLabel.text = "REPUTAÇÃO " + d.reputation + " · " + company.Position + "º NO RANKING\n" +
-                              "DÍVIDA " + Theme.Money(d.debt) + " · FOLHA " + Theme.Money(company.Payroll) + "/DIA\n" +
-                              d.completed + " ENTREGUE(S) · " + d.failed + " COM MULTA";
-            bankLabel.text = d.debt > 0 ? "Dívida " + Theme.Money(d.debt) + " · juros " + Theme.Money(company.DailyInterest) + "/dia" : "Sem dívida · crédito " + Theme.Money(company.CreditLimit);
-            teamLabel.text = d.team.Count + " pessoas · " + company.Candidates.Count + " candidato(s) na rodada";
+            statsLabel.text = Texts.Format("office.stats", d.reputation, company.Position, Theme.Money(d.debt), Theme.Money(company.Payroll), d.completed, d.failed);
+            bankLabel.text = d.debt > 0 ? Texts.Format("office.bank.debt", Theme.Money(d.debt), Theme.Money(company.DailyInterest)) : Texts.Format("office.bank.free", Theme.Money(company.CreditLimit));
+            teamLabel.text = Texts.Format("office.hr.detail", d.team.Count, company.Candidates.Count);
             doorAction.gameObject.SetActive(company.HasActive);
             noProject.gameObject.SetActive(!company.HasActive);
             RefreshNotes();
@@ -238,16 +264,16 @@ namespace KanbanFactory.UI
             var s = company.Last;
             if (s == null)
             {
-                lastLabel.text = "Nenhum contrato ainda.\nEscolha uma proposta no mural: o escopo, o prazo e a previsão mostram quanto a sua equipe comporta.";
+                lastLabel.text = Texts.Get("office.last.none");
                 return;
             }
 
             lastLabel.text = s.client + "\n" +
-                             (s.completed ? "Entregue: " : "Não concluído: ") + s.delivered + " de " + s.total + " cartões\n" +
-                             "Receita " + Theme.Money(s.earned) + (s.fine > 0 ? " · multa " + Theme.Money(-s.fine) : "") + "\n" +
-                             "Custo do projeto " + Theme.Money(-s.cost) + (s.interest > 0 ? " (juros " + Theme.Money(s.interest) + ")" : "") + "\n" +
-                             "<b>Lucro " + Theme.Money(s.Profit) + "</b>" + (s.repaid > 0 ? " · abateu " + Theme.Money(s.repaid) + " da dívida" : "") + "\n" +
-                             "Reputação " + s.reputationBefore + " → " + s.reputationAfter;
+                             Texts.Format(s.completed ? "office.last.delivered" : "office.last.failed", s.delivered, s.total) + "\n" +
+                             Texts.Format("office.last.revenue", Theme.Money(s.earned)) + (s.fine > 0 ? Texts.Format("office.last.fine", Theme.Money(-s.fine)) : "") + "\n" +
+                             Texts.Format("office.last.cost", Theme.Money(-s.cost)) + (s.interest > 0 ? Texts.Format("office.last.interest", Theme.Money(s.interest)) : "") + "\n" +
+                             Texts.Format("office.last.profit", Theme.Money(s.Profit)) + (s.repaid > 0 ? Texts.Format("office.last.repaid", Theme.Money(s.repaid)) : "") + "\n" +
+                             Texts.Format("office.last.reputation", s.reputationBefore, s.reputationAfter);
         }
 
         void RefreshRanking()
@@ -268,6 +294,9 @@ namespace KanbanFactory.UI
         {
             foreach (var w in workers) Destroy(w.gameObject);
             workers.Clear();
+            workerDefs.Clear();
+            crewVersion++;
+            if (walker != null) Destroy(walker.gameObject);
 
             var team = company.Data.team;
             var devs = team.FindAll(m => m.skill == Skill.Development);
@@ -289,37 +318,107 @@ namespace KanbanFactory.UI
                 w.SetName(m.name + " · " + ColumnView.SeniorityTag(m.seniority));
                 ShowState(w, m);
                 workers.Add(w);
+                workerDefs.Add(m);
             }
+        }
+
+        // ---- Pessoas andando ----------------------------------------------------------------
+
+        /// <summary>
+        /// Entre projetos, uma pessoa por vez levanta da mesa, vai até a máquina de café e volta. É só ambiente:
+        /// não muda nenhum número. Durante o projeto todos estão no quadro; na falência ninguém anda.
+        /// </summary>
+        IEnumerator CoffeeRuns()
+        {
+            var wait = new WaitForSeconds(CoffeeEvery);
+            while (true)
+            {
+                yield return wait;
+                if (company.HasActive || company.IsBankrupt || workers.Count == 0) continue;
+
+                yield return CoffeeTrip(nextCoffee++ % workers.Count, crewVersion);
+            }
+        }
+
+        IEnumerator CoffeeTrip(int index, int version)
+        {
+            var desk = workers[index];
+            var member = workerDefs[index];
+            // Corredor entre as mesas e as estações; a pessoa para logo atrás da máquina (fica desenhada atrás dela).
+            var machine = LocalOf(coffee, new Vector2(0.5f, 0));
+            float y = machine.y + CorridorAbove;
+            var start = new Vector2(LocalOf(desk.Rect, new Vector2(0.5f, 0)).x, y);
+            var spot = new Vector2(machine.x, y);
+
+            desk.Set(Pose.Absent, Texts.Get("office.state.coffee"), Theme.TextMuted);
+            walker = WorkerView.Create(crew, member.appearance, WalkerScale, false);
+            walker.Rect.anchorMin = walker.Rect.anchorMax = new Vector2(0.5f, 0.5f);
+            walker.Rect.pivot = new Vector2(0.5f, 0);
+            walker.Rect.anchoredPosition = start;
+            walker.Set(Pose.Walk, "", Theme.Text);
+
+            yield return Walk(start, spot, version);
+            if (version == crewVersion)
+            {
+                walker.Hold(true);
+                yield return new WaitForSeconds(CoffeePause);
+            }
+            if (version == crewVersion) walker.Hold(false);
+            yield return Walk(spot, start, version);
+
+            if (version != crewVersion) yield break;
+            Destroy(walker.gameObject);
+            ShowState(desk, member);
+        }
+
+        IEnumerator Walk(Vector2 from, Vector2 to, int version)
+        {
+            float duration = Vector2.Distance(from, to) / WalkSpeed;
+            for (float t = 0; t < duration; t += Time.deltaTime)
+            {
+                if (version != crewVersion || walker == null) yield break;
+                walker.Rect.anchoredPosition = Vector2.Lerp(from, to, t / duration);
+                yield return null;
+            }
+            if (version == crewVersion && walker != null) walker.Rect.anchoredPosition = to;
+        }
+
+        /// <summary>Ponto de um retângulo (0..1 dentro dele) no espaço da camada da equipe.</summary>
+        Vector2 LocalOf(RectTransform rt, Vector2 normalized)
+        {
+            var r = rt.rect;
+            var local = new Vector2(r.xMin + r.width * normalized.x, r.yMin + r.height * normalized.y);
+            return crew.InverseTransformPoint(rt.TransformPoint(local));
         }
 
         void ShowState(WorkerView w, DeveloperDef m)
         {
             var last = company.Last;
-            string area = m.skill == Skill.Development ? "DESENV." : "TESTES";
-            if (company.IsBankrupt) w.Set(Pose.Absent, "SEM EMPRESA", Theme.Error);
-            else if (company.HasActive) w.Set(Pose.Work, "NO PROJETO", Theme.Safety);
-            else if (Hiring.CanPromote(m)) w.Set(Pose.Happy, "PODE SUBIR", Theme.Safety);
-            else if (last != null && last.completed) w.Set(Pose.Happy, "ENTREGAMOS", Theme.Ok);
-            else if (last != null) w.Set(Pose.Stuck, "DEU MULTA", Theme.Error);
-            else w.Set(Pose.Idle, area + " · LIVRE", Theme.TextMuted);
+            string area = Texts.Get(m.skill == Skill.Development ? "office.area.dev" : "office.area.test");
+            if (company.IsBankrupt) w.Set(Pose.Absent, Texts.Get("office.state.bankrupt"), Theme.Error);
+            else if (company.HasActive) w.Set(Pose.Work, Texts.Get("office.state.project"), Theme.Safety);
+            else if (Hiring.CanPromote(m)) w.Set(Pose.Happy, Texts.Get("office.state.promote"), Theme.Safety);
+            else if (last != null && last.completed) w.Set(Pose.Happy, Texts.Get("office.state.delivered"), Theme.Ok);
+            else if (last != null) w.Set(Pose.Stuck, Texts.Get("office.state.fined"), Theme.Error);
+            else w.Set(Pose.Idle, Texts.Format("office.state.free", area), Theme.TextMuted);
         }
 
         string MessageText()
         {
-            if (company.IsBankrupt) return "A empresa faliu. A falência é definitiva: comece uma campanha nova.";
+            if (company.IsBankrupt) return Texts.Get("office.msg.bankrupt");
             if (company.HasActive)
-                return "Contrato com " + company.Active.client + " em andamento. Entre na sala do projeto para trabalhar no quadro Kanban.";
+                return Texts.Format("office.msg.active", company.Active.client);
 
             var s = company.Last;
             if (s == null)
-                return "Bem-vindo ao escritório. Clique no mural para ver as propostas, ou passe no RH e no banco antes do primeiro projeto.";
+                return Texts.Get("office.msg.welcome");
             if (company.Data.Contracts == 2)
-                return "A empresa cresceu: chegaram projetos com Code Review e licenças de IA. Na daily, ligue a IA por pessoa e veja o risco de código sem revisão.";
+                return Texts.Get("office.msg.ai");
             if (company.Data.debt > 0)
-                return "A dívida rende " + Theme.Money(company.DailyInterest) + " de juros por dia de projeto. Pague no banco quando sobrar caixa.";
+                return Texts.Format("office.msg.debt", Theme.Money(company.DailyInterest));
             return s.completed
-                ? "Projeto entregue e pago. O mural tem propostas novas: escolha o próximo do tamanho que o fluxo comporta."
-                : "Projeto não concluído: a empresa pagou a multa e perdeu reputação. Compare o escopo com a capacidade antes de aceitar.";
+                ? Texts.Get("office.msg.delivered")
+                : Texts.Get("office.msg.failed");
         }
 
         // ---- Intenções do jogador ---------------------------------------------------------

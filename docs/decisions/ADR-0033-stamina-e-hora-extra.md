@@ -10,7 +10,7 @@
 - **Dia trabalhado:** −10. **Dia sem cartão (descanso):** +25. **Hora extra** (opção por pessoa na daily): saída ×1,5 e −25.
 - **Efeito:** abaixo de 50, saída ×0,8; abaixo de 25, saída ×0,6 e chance de bug ×1,5; pose "cansado" no boneco.
 - Entre projetos, todos voltam a 100.
-- **Implementação (Fase 7):** com −10 por dia a equipe inteira ficava exausta na metade de um projeto de 20 dias, mesmo jogando bem. Valores adotados (`TeamDef`): dia trabalhado −5; livre +15; descanso escolhido na daily +25; hora extra −20, saída ×1,5 e salário ×1,5. Faixas e efeitos como acima. "Cansado" aparece na barra de stamina sob o boneco e no texto do estado; a pose própria fica para a arte da Fase 11.
+- **Implementação (Fase 7):** com −10 por dia a equipe inteira ficava exausta na metade de um projeto de 20 dias, mesmo jogando bem. Valores adotados (`TeamDef`): dia trabalhado −5; livre +15; descanso escolhido na daily +25; hora extra −20, saída ×1,5 e salário ×1,5. Faixas e efeitos como acima. "Cansado" aparece na barra de stamina sob o boneco e no texto do estado; a pose própria entrou na Fase 11 (`Pose.Tired`, abaixo de 25).
 
 ## Conceito de Kanban
 Ritmo sustentável: forçar hoje custa amanhã. A hora extra resolve um prazo e cria bugs e lentidão depois.

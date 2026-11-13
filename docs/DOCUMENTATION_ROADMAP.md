@@ -22,6 +22,7 @@ docs/
 │   ├── one-pager.md                       ✅
 │   ├── requisitos.md                      ✅ (Fase 1 do jogo; atualizar a cada fase nova)
 │   ├── proposta-educativa.md              ✅
+│   ├── politica-de-privacidade.md         ✅ (Fase 11)
 │   └── regras-do-jogo.md                  🔀 requisitos.md e ADR-0009
 ├── architecture/
 │   ├── system-architecture.md             ✅
@@ -52,7 +53,7 @@ docs/
 ├── backend/                               ➖
 ├── decisions/
 │   ├── README.md                          ✅
-│   └── ADR-0001 … ADR-0042                ✅
+│   └── ADR-0001 … ADR-0044                ✅
 └── plans/
     ├── reformulacao.md                    ✅
     └── fase-1-p2.md                       ✅ (histórico)

@@ -1,0 +1,113 @@
+# Textos das telas do Kanban Factory (ADR-0029). Formato: chave<TAB>texto. \n quebra a linha; {0}, {1}… são preenchidos pelo jogo.
+# Outra língua = outro arquivo com as mesmas chaves. O teste TextTableTests confere que toda chave usada no código existe aqui.
+
+# ---- Comum ----
+common.close	FECHAR
+common.menu	MENU
+credits.summary	KANBAN FACTORY {0} · JOGO DIDÁTICO SOBRE KANBAN
+
+# ---- Menu ----
+menu.caption	JOGO DIDÁTICO · ENGENHARIA DE SOFTWARE
+menu.title	KANBAN\nFACTORY
+menu.subtitle	Organize a produção de um sistema real: puxe cartões, respeite o WIP e entregue no prazo.
+menu.difficulty	DIFICULDADE
+menu.tutorial	TUTORIAL\n<size=16>COM O MENTOR</size>
+menu.quick	PARTIDA RÁPIDA\n<size=16>UM PROJETO · FASE 1</size>
+menu.campaign	CAMPANHA\n<size=16>A EMPRESA NO ESCRITÓRIO</size>
+menu.mode.team	MODO: COM EQUIPE
+menu.mode.classic	MODO: CLÁSSICO
+menu.seed.fixed	SEMENTE {0}
+menu.seed.random	SEMENTE SORTEADA
+menu.howto	COMO JOGAR
+menu.history	HISTÓRICO
+menu.credits	CRÉDITOS
+menu.options	OPÇÕES
+menu.quit	SAIR
+menu.phase.id	ORDEM DE PRODUÇÃO · FASE 1
+menu.phase.concepts	FLUXO · WIP · DEFINIÇÃO DE PRONTO · IMPEDIMENTOS · PRIORIZAÇÃO
+menu.phase.meta	{0} dias de projeto\n{1} cartões{2}\nOrçamento inicial {3}\n{4} eventos de decisão\n{5}
+menu.phase.extra.nightmare	 + bugs, atrasos e hotfixes
+menu.phase.extra.normal	 no backlog + pedidos urgentes
+menu.crew.caption	SUA EQUIPE · 3 NO DESENVOLVIMENTO, 2 NOS TESTES
+menu.crew.dev	DESENV.
+menu.crew.test	TESTES
+menu.howto.body	1. Arraste um cartão para a coluna seguinte. Duplo clique também puxa.\n2. Desenvolvimento e Testes têm limite de WIP: cheio, não entra.\n3. Encerre o dia para a equipe trabalhar. Blocos verdes = trabalho feito.\n4. Só avança quem terminou a etapa (borda verde: pronto para puxar).\n5. Eventos pedem decisão; toda escolha é explicada.\n6. Etapa pode atrasar e entrega pode gerar bug: a chance sobe com a dificuldade.\n7. O jogo termina quando tudo é entregue, o prazo acaba ou o dinheiro acaba.
+
+# ---- Opções ----
+options.title	OPÇÕES
+options.summary	KANBAN FACTORY {0} · AS OPÇÕES FICAM SALVAS NESTE APARELHO
+options.volume	VOLUME
+options.volume.hint	Sons dos cartões, do dia e dos eventos.
+options.speed	TEXTO DO DIÁLOGO
+options.speed.hint	Instantâneo mostra a fala inteira de uma vez.
+options.speed.slow	LENTO
+options.speed.normal	NORMAL
+options.speed.instant	INSTANTÂNEO
+options.motion	REDUZIR MOVIMENTO
+options.motion.hint	Sem pulinhos, tremidas nem contagens animadas.
+options.daily	PULAR A DAILY
+options.daily.hint	Começa o dia direto no quadro, sem a reunião.
+options.fullscreen	TELA CHEIA
+options.fullscreen.hint	Só no jogo para Windows.
+options.on	LIGADO
+options.off	DESLIGADO
+
+# ---- Privacidade ----
+privacy.title	PRIVACIDADE
+privacy.title.full	POLÍTICA DE PRIVACIDADE
+privacy.updated	ATUALIZADA EM 13/11/2026 · VALE PARA O JOGO NO NAVEGADOR E NO WINDOWS
+privacy.summary	O jogo não coleta nem envia dados. Progresso, campanha e opções ficam só neste aparelho.
+privacy.read	LER A POLÍTICA DE PRIVACIDADE
+privacy.erase	APAGAR MEUS DADOS
+privacy.erase.confirm	CLIQUE DE NOVO PARA APAGAR TUDO
+privacy.body	<b>O que o jogo coleta:</b> nada. Não há conta, anúncio, rastreamento nem análise de uso, e o jogo não envia dados pela internet.\n\n<b>O que fica no seu aparelho:</b> histórico de partidas e conquistas, a campanha (empresa), o progresso do tutorial, estas opções e os 20 registros de partida mais recentes. No navegador ficam no armazenamento local do site; no Windows, na pasta de dados do jogo.\n\n<b>Registro de partida:</b> um arquivo com as jogadas, as decisões e o resultado, sem nome nem dado pessoal. Ele só sai do aparelho se você baixar o arquivo e entregá-lo (por exemplo, na validação em sala, com o seu consentimento).\n\n<b>Hospedagem:</b> o site que publica o jogo (como GitHub Pages ou itch.io) pode registrar acessos conforme a política dele; o jogo não acrescenta nada a isso.\n\n<b>Como apagar:</b> use APAGAR MEUS DADOS nas Opções ou limpe os dados do site no navegador. Dúvidas: fale com a equipe listada nos Créditos. Base: LGPD (Lei 13.709/2018).
+
+# ---- Escritório ----
+office.caption	CAMPANHA · DIFICULDADE {0}
+office.cash	CAIXA DA EMPRESA
+office.stats	REPUTAÇÃO {0} · {1}º NO RANKING\nDÍVIDA {2} · FOLHA {3}/DIA\n{4} ENTREGUE(S) · {5} COM MULTA
+office.mural	MURAL DE PROPOSTAS
+office.mural.hint	CLIQUE PARA ABRIR
+office.last	ÚLTIMO CONTRATO
+office.last.none	Nenhum contrato ainda.\nEscolha uma proposta no mural: o escopo, o prazo e a previsão mostram quanto a sua equipe comporta.
+office.last.delivered	Entregue: {0} de {1} cartões
+office.last.failed	Não concluído: {0} de {1} cartões
+office.last.revenue	Receita {0}
+office.last.fine	 · multa {0}
+office.last.cost	Custo do projeto {0}
+office.last.interest	 (juros {0})
+office.last.profit	<b>Lucro {0}</b>
+office.last.repaid	 · abateu {0} da dívida
+office.last.reputation	Reputação {0} → {1}
+office.ranking	RANKING DE MERCADO
+office.door	SALA DO\nPROJETO
+office.door.enter	ENTRAR NO\nPROJETO
+office.door.none	SEM PROJETO\nATIVO
+office.zone.dev	DESENVOLVIMENTO
+office.zone.test	TESTES
+office.bank	MESA DO BANCO
+office.bank.debt	Dívida {0} · juros {1}/dia
+office.bank.free	Sem dívida · crédito {0}
+office.hr	RH · EQUIPE E CONTRATAÇÃO
+office.hr.detail	{0} pessoas · {1} candidato(s) na rodada
+office.coffee	CAFÉ
+office.state.bankrupt	SEM EMPRESA
+office.state.project	NO PROJETO
+office.state.promote	PODE SUBIR
+office.state.delivered	ENTREGAMOS
+office.state.fined	DEU MULTA
+office.state.free	{0} · LIVRE
+office.state.coffee	NO CAFÉ
+office.area.dev	DESENV.
+office.area.test	TESTES
+office.msg.bankrupt	A empresa faliu. A falência é definitiva: comece uma campanha nova.
+office.msg.active	Contrato com {0} em andamento. Entre na sala do projeto para trabalhar no quadro Kanban.
+office.msg.welcome	Bem-vindo ao escritório. Clique no mural para ver as propostas, ou passe no RH e no banco antes do primeiro projeto.
+office.msg.ai	A empresa cresceu: chegaram projetos com Code Review e licenças de IA. Na daily, ligue a IA por pessoa e veja o risco de código sem revisão.
+office.msg.debt	A dívida rende {0} de juros por dia de projeto. Pague no banco quando sobrar caixa.
+office.msg.delivered	Projeto entregue e pago. O mural tem propostas novas: escolha o próximo do tamanho que o fluxo comporta.
+office.msg.failed	Projeto não concluído: a empresa pagou a multa e perdeu reputação. Compare o escopo com a capacidade antes de aceitar.
+
+# ---- Equipe no quadro ----
+crew.tired	CANSADO
+crew.exhausted	EXAUSTO

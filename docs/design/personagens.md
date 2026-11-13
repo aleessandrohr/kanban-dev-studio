@@ -34,10 +34,11 @@ O cartão mostra o rosto de quem está com ele.
 ## Atributos novos (Fases 6 e 7): sinais planejados
 | Atributo | Sinal | Onde |
 |---|---|---|
-| Senioridade (júnior, pleno, sênior) | Sigla JR, PL ou SR ao lado do nome (Fase 6); marcas no crachá ficam para a arte da Fase 11 | Boneco e ficha |
-| Stamina | Barra curta sob o boneco, verde/laranja/vermelha (Fase 7); pose "cansado" (ombros caídos) fica para a Fase 11 | Quadro e daily |
-| Moral | Número colorido no topo do quadro e na daily (Fase 7); ícone de rosto em pixel fica para a Fase 11 | Quadro e daily |
-| Usando IA | Brilho de tela no notebook, cor de aço | Boneco |
+| Senioridade (júnior, pleno, sênior) | Sigla JR, PL ou SR ao lado do nome (Fase 6). Marcas no crachá: não entraram na Fase 11 (a sigla já é legível); ficam como melhoria | Boneco e ficha |
+| Stamina | Barra curta sob o boneco, verde/laranja/vermelha (Fase 7); pose **cansado** (Fase 11): cabeça um pixel mais baixa, ombros caídos, olhos meio fechados e "z", abaixo de 25 | Quadro e daily |
+| Moral | Número colorido no topo do quadro e na daily (Fase 7). Ícone de rosto: não entrou na Fase 11; fica como melhoria | Quadro e daily |
+| Usando IA | Pose **usando IA** (Fase 11): tela cor de aço piscando e brilho ao lado do notebook | Boneco |
+| Andando | Pose **andando** (Fase 11): de pé, sem mesa, pernas e braços alternando; parada no quadro 1. Usada no café do escritório e na sala da daily | Escritório e daily |
 
 Pose nova só entra se representar um estado que muda decisão do jogador.
 

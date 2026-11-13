@@ -61,6 +61,11 @@ Cada pergunta Q1–Q8 virou um requisito observável no jogo. A coluna "Verifica
 | RF-43 | IA por pessoa na daily: rende ×1,4 em Desenvolvimento e ×1,2 em Testes, paga licença por dia; o risco de bug depende do Code Review e da senioridade; a tela final mostra os bugs vindos de IA ([ADR-0037](../decisions/ADR-0037-ia-no-desenvolvimento.md)) | `GameState.Ai`, `TeamState.AiBugModifier`, `DailyOverlay`, `ResultOverlay` | `AiTests` |
 | RF-44 | Colunas novas: Code Review (de quem desenvolve) e Deploy (de quem testa); a área de cada coluna define quem rende 100%; o cartão mostra uma célula por etapa | `ColumnDef.area/review/stageTag`, `TeamState.IsHome`, `CardView` | `AiTests` |
 | RF-45 | Projetos da curva na campanha: Portal do aluno (P5, Code Review) depois de 2 contratos e App de matrícula (P6, Code Review e Deploy) depois de 4; a proposta segura continua no Sistema Acadêmico | `ProjectTemplates`, `OfficeContent` | `AiTests` |
+| RF-46 | Número de versão no menu, nas opções e nos créditos, copiado para o build e gravado no JSON da partida (`game_version`) ([ADR-0044](../decisions/ADR-0044-preparacao-para-distribuicao.md)) | `GameVersion`, `MenuScreen`, `FeedbackLog.ToJson` | golden master (campo omitido) |
+| RF-47 | Opções salvas no aparelho: volume, velocidade do texto do diálogo, reduzir movimento, pular a daily e tela cheia no Windows | `OptionsStore`, `OptionsPanel`, `Tween`, `DialogueBox` | `OptionsTests`, `MenuSmokeTests` |
+| RF-48 | Política de privacidade no jogo e em [politica-de-privacidade.md](politica-de-privacidade.md); "Apagar meus dados" com confirmação apaga só as chaves do jogo | `SavedData`, `OptionsPanel` | `OptionsTests`, `MenuSmokeTests` |
+| RF-49 | Textos das telas em tabela (`Resources/Text/pt-BR.txt`): menu, opções, privacidade, créditos e escritório nesta fase; toda chave usada existe e nenhuma sobra | `TextTable`, `Texts` | `TextTableTests` |
+| RF-50 | Arte do escritório: poses cansado (stamina abaixo de 25), usando IA e andando; canto do café com pessoas indo e voltando entre projetos; equipe de pé na daily | `Crew`, `OfficeProps`, `OfficeScreen`, `DailyOverlay`, `ColumnView.Team` | conferido no navegador |
 | RF-23 | Tela de créditos com equipe, ferramentas, fontes, referências e uso de IA ([ADR-0042](../decisions/ADR-0042-creditos.md)) | `CreditsContent`, `CreditsPanel` | `CreditsTests` (todo asset de LICENSES.md aparece) |
 
 ## Requisitos não funcionais
@@ -75,4 +80,4 @@ Cada pergunta Q1–Q8 virou um requisito observável no jogo. A coluna "Verifica
 | RNF-06 | Microinterações com propósito: arrastar com encaixe e destaque verde/vermelho da coluna, tremida e explicação no erro, pop na entrega |
 
 ## Fora do escopo (Fase 1)
-Novas fases, áudio elaborado, menus de opções, salvamento de progresso entre sessões, versão mobile.
+Novas fases, áudio elaborado, menus de opções, salvamento de progresso entre sessões, versão mobile. *(Fases 5 a 11 da reformulação trouxeram fases novas, save e opções; áudio elaborado e mobile continuam fora.)*
