@@ -75,6 +75,10 @@ namespace KanbanFactory.UI
             for (int i = 0; i < offers.Count; i++) BuildCard(offers[i], i);
         }
 
+        /// <summary>
+        /// Cartão da proposta em blocos (ADR-0047): tipo e risco, cliente, escopo, pagamento, a conta dos
+        /// salários no prazo e, só no Fácil, a simulação da equipe.
+        /// </summary>
         void BuildCard(ProjectOffer offer, int index)
         {
             var def = OfficeContent.ProjectFor(offer, 0, company.Data.difficulty, company.BuildTeamDef());
@@ -83,52 +87,84 @@ namespace KanbanFactory.UI
 
             var color = FitColor(offer.fit);
             Ui.Box("Fit", card, color).rectTransform.HBand(true, 0, 8);
-            Ui.Label("FitName", card, "PROPOSTA " + OfficeContent.FitName(offer.fit) + ProjectTemplates.TagOf(offer.template), Theme.MonoBold, 14, color)
-                .rectTransform.HBand(true, 24, 20, 28, 28);
-            Ui.Label("Client", card, offer.client, Theme.Display, 34, Theme.Ink, TextAnchor.UpperLeft, wrap: true)
-                .rectTransform.HBand(true, 50, 84, 28, 28);
-            Ui.Label("Scope", card, offer.projectName + " · " + def.cards.Length + " cartões\nPrazo: " + def.totalDays + " dias · riscos " + Difficulties.Name(company.Data.difficulty),
-                Theme.Body, 18, Theme.Ink, TextAnchor.UpperLeft, wrap: true).rectTransform.HBand(true, 136, 52, 28, 28);
-            var money = Ui.Label("Money", card,
-                "VALOR  " + Theme.Money(offer.value) + "\nSINAL  " + Theme.Money(offer.Deposit) + " ao aceitar\nMULTA  " + Theme.Money(offer.Fine) + " se não concluir",
-                Theme.MonoBold, 17, Theme.Ink, TextAnchor.UpperLeft);
-            money.lineSpacing = 1.2f;
-            money.rectTransform.HBand(true, 200, 80, 28, 28);
+            Ui.Label("FitName", card, OfficeContent.FitName(offer.fit) + ProjectTemplates.TagOf(offer.template), Theme.MonoBold, 14, color)
+                .rectTransform.HBand(true, 22, 20, 28, 150);
+            BuildRiskPips(card, offer.fit);
 
+            Ui.Label("Client", card, offer.client, Theme.Display, 34, Theme.Ink, TextAnchor.UpperLeft, wrap: true)
+                .rectTransform.HBand(true, 48, 80, 28, 28);
+            Ui.Label("Scope", card, offer.projectName + " · " + def.cards.Length + " cartões em " + def.totalDays + " dias",
+                Theme.Body, 17, Theme.Ink, TextAnchor.UpperLeft, wrap: true).rectTransform.HBand(true, 128, 26, 28, 28);
+
+            Stat(card, 0, "VALOR", Theme.Money(offer.value), Theme.Ink);
+            Stat(card, 1, "SINAL AO ACEITAR", Theme.Money(offer.Deposit), Theme.Ink);
+            Stat(card, 2, "MULTA SE FALHAR", Theme.Money(offer.Fine), Theme.Error);
+
+            BuildMath(card, offer);
             BuildForecast(card, offer);
             Ui.Label("Risk", card, Theme.RiskShort(def.risk), Theme.Mono, 13, Theme.InkMuted, TextAnchor.MiddleLeft, wrap: true)
-                .rectTransform.HBand(true, 404, 20, 28, 28);
+                .rectTransform.HBand(true, 342, 18, 28, 28);
 
             var accept = Ui.Button("Accept" + index, card, "ACEITAR CONTRATO", Ui.ButtonStyle.Primary, () => onAccept?.Invoke(offer), 26);
             accept.Rect.HBand(false, 24, 60, 28, 28);
         }
 
-        void BuildForecast(RectTransform card, ProjectOffer offer)
+        /// <summary>RISCO BAIXO, MÉDIO ou ALTO com 1 a 3 blocos, no canto do cartão.</summary>
+        static void BuildRiskPips(RectTransform card, OfferFit fit)
         {
-            var box = Ui.Box("Forecast", card, Theme.PaperDone).rectTransform;
-            box.HBand(true, 292, 100, 20, 20);
-            if (!company.Settings.forecastVisible)
+            int level = fit == OfferFit.Segura ? 1 : fit == OfferFit.NoTamanho ? 2 : 3;
+            string name = level == 1 ? "BAIXO" : level == 2 ? "MÉDIO" : "ALTO";
+            Ui.Label("RiskName", card, "RISCO " + name, Theme.MonoBold, 12, Theme.InkMuted, TextAnchor.MiddleRight)
+                .rectTransform.Place(new Vector2(1, 1), new Vector2(-28 - 3 * 16, -22), new Vector2(120, 20));
+            for (int i = 0; i < 3; i++)
             {
-                // ADR-0022: no Difícil e no Pesadelo, quem estima é o jogador.
-                Ui.Label("Hidden", box, "SEM PREVISÃO NESTA DIFICULDADE\nQuem estima é você: compare escopo e prazo com quantos cartões a equipe fecha por dia.",
-                    Theme.MonoBold, 13, Theme.InkMuted, TextAnchor.MiddleLeft, wrap: true).rectTransform.Fill(16);
-                return;
+                var pip = Ui.Box("Pip" + i, card, i < level ? FitColor(fit) : Theme.PaperDone).rectTransform;
+                pip.Place(new Vector2(1, 1), new Vector2(-28 - (2 - i) * 16, -25), new Vector2(12, 14));
             }
-
-            var f = ForecastOf(offer);
-            Ui.Label("Caption", box, "PREVISÃO DA SUA EQUIPE · " + f.Runs + " SIMULAÇÕES", Theme.MonoBold, 12, Theme.InkMuted)
-                .rectTransform.HBand(true, 12, 16, 16, 16);
-            string head = f.OnTime == f.Runs
-                ? "Termina em ~" + Theme.Number(f.AverageDays) + " de " + f.TotalDays + " dias."
-                : f.OnTime == 0
-                    ? "Não cabe no prazo: a equipe entrega ~" + Mathf.RoundToInt((float)f.DeliveredRate * 100) + "% do escopo."
-                    : "Arriscado: fecha no prazo em " + f.OnTime + " de " + f.Runs + " simulações.";
-            // ADR-0035: custo dos salários e lucro esperado ao lado do preço.
-            string text = head + "\nCusto ~" + Theme.Money(f.AverageCost) + " · lucro ~" + Theme.Money(f.AverageProfit);
-            Ui.Label("Text", box, text, Theme.Body, 17, Theme.Ink, TextAnchor.UpperLeft, wrap: true)
-                .rectTransform.HBand(true, 34, 56, 16, 16);
         }
 
+        /// <summary>Um número do pagamento: rótulo pequeno em cima, valor em mono.</summary>
+        static void Stat(RectTransform card, int column, string label, string value, Color color)
+        {
+            float w = (CardWidth - 56) / 3f;
+            var cell = Ui.Rect("Stat" + column, card);
+            cell.Place(new Vector2(0, 1), new Vector2(28 + column * w, -166), new Vector2(w, 50));
+            Ui.Label("Label", cell, label, Theme.MonoBold, 11, Theme.InkMuted).rectTransform.HBand(true, 0, 16);
+            Ui.Label("Value", cell, value, Theme.MonoBold, 19, color).rectTransform.HBand(true, 18, 28);
+        }
+
+        /// <summary>A conta que vale em toda dificuldade: salários do prazo inteiro e o lucro se entregar tudo.</summary>
+        void BuildMath(RectTransform card, ProjectOffer offer)
+        {
+            int salaries = OfficeContent.PayrollCost(offer, company.Payroll);
+            int profit = offer.value - salaries;
+            var box = Ui.Box("Math", card, Theme.PaperDone).rectTransform;
+            box.HBand(true, 228, 104, 20, 20);
+            Ui.Label("Caption", box, "SE ENTREGAR NO PRAZO", Theme.MonoBold, 12, Theme.InkMuted).rectTransform.HBand(true, 12, 16, 16, 16);
+            Ui.Label("Salaries", box, "Salários de " + offer.days + " dias: − " + Theme.Money(salaries), Theme.Body, 16, Theme.Ink)
+                .rectTransform.HBand(true, 32, 22, 16, 16);
+            Ui.Label("Profit", box, "LUCRO " + (profit >= 0 ? "" : "− ") + Theme.Money(Mathf.Abs(profit)), Theme.Display, 30, profit > 0 ? Theme.Ok : Theme.Error)
+                .rectTransform.HBand(true, 56, 38, 16, 16);
+        }
+
+        /// <summary>Só no Fácil (ADR-0047): a simulação da equipe numa linha, abaixo do risco.</summary>
+        void BuildForecast(RectTransform card, ProjectOffer offer)
+        {
+            string text;
+            if (!company.Settings.forecastVisible)
+                text = "Sem simulação nesta dificuldade: quem estima o prazo é você.";
+            else
+            {
+                var f = ForecastOf(offer);
+                text = f.OnTime == f.Runs
+                    ? "Simulação: termina em ~" + Theme.Number(f.AverageDays) + " de " + f.TotalDays + " dias, lucro ~" + Theme.Money(f.AverageProfit) + "."
+                    : f.OnTime == 0
+                        ? "Simulação: não cabe no prazo; a equipe entrega ~" + Mathf.RoundToInt((float)f.DeliveredRate * 100) + "% do escopo."
+                        : "Simulação: fecha no prazo em " + f.OnTime + " de " + f.Runs + " tentativas.";
+            }
+            Ui.Label("Forecast", card, text, Theme.Body, 15, company.Settings.forecastVisible ? Theme.Ink : Theme.InkMuted, TextAnchor.UpperLeft, wrap: true)
+                .rectTransform.HBand(true, 366, 44, 28, 28);
+        }
         /// <summary>Previsão com o caixa, a equipe e a dificuldade de hoje (o mesmo quadro que o jogador vai jogar).</summary>
         OfferForecast ForecastOf(ProjectOffer offer)
         {

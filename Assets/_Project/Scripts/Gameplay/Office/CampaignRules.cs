@@ -11,7 +11,7 @@ namespace KanbanFactory.Gameplay
         public int creditPerReputation;
         /// <summary>Salários e custo de contratação, em % do valor base.</summary>
         public int salaryPercent;
-        /// <summary>Previsão do mural visível (Fácil e Normal) ou oculta (Difícil e Pesadelo).</summary>
+        /// <summary>Previsão por simulação no mural: só no Fácil (ADR-0047); nas outras o jogador estima.</summary>
         public bool forecastVisible;
         /// <summary>Chance dos contratempos do Pesadelo na campanha, em % da Partida rápida (a empresa vive vários projetos).</summary>
         public int setbackPercent = 100;
@@ -40,7 +40,7 @@ namespace KanbanFactory.Gameplay
                     var s = Settings(d, 16000, 20, 4000, 100, 120, false);
                     s.setbackPercent = 50;
                     return s;
-                default: return Settings(Difficulty.Normal, 10000, 10, 3000, 150, 100, true);
+                default: return Settings(Difficulty.Normal, 10000, 10, 3000, 150, 100, false);
             }
         }
 

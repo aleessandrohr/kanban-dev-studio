@@ -27,6 +27,40 @@ namespace KanbanFactory.Tests
             Assert.Less(offers[1].value, offers[2].value);
         }
 
+        /// <summary>ADR-0047: a segura quase só paga a folha; a margem cresce com o tipo de proposta.</summary>
+        [Test]
+        public void Offers_MarginOverPayroll_GrowsFromSafeToBold()
+        {
+            const int payroll = 500;
+            var offers = OfficeContent.OffersFor(0, 0, payroll);
+
+            double Margin(ProjectOffer o) => (double)o.value / OfficeContent.PayrollCost(o, payroll);
+            Assert.Less(Margin(offers[0]), 1.25, "A segura paga pouco acima dos salários do prazo.");
+            Assert.Less(Margin(offers[0]), Margin(offers[1]));
+            Assert.Less(Margin(offers[1]), Margin(offers[2]));
+        }
+
+        [Test]
+        public void Offers_FollowThePayroll()
+        {
+            Assert.AreEqual(2 * OfficeContent.OffersFor(0, 0, 400)[1].value, OfficeContent.OffersFor(0, 0, 800)[1].value, 50);
+        }
+
+        [Test]
+        public void ProjectFor_RiskGrowsFromSafeToBold()
+        {
+            var offers = OfficeContent.OffersFor(0);
+            var safe = OfficeContent.ProjectFor(offers[0]);
+            var fit = OfficeContent.ProjectFor(offers[1]);
+            var bold = OfficeContent.ProjectFor(offers[2]);
+            var plain = Difficulties.Apply(ProjectTemplates.Create(offers[1].template), Difficulty.Normal);
+
+            Assert.Less(safe.risk.bugChance, fit.risk.bugChance);
+            Assert.Less(fit.risk.bugChance, bold.risk.bugChance);
+            Assert.Less(safe.risk.delayChance, bold.risk.delayChance);
+            Assert.AreEqual(plain.risk.bugChance, fit.risk.bugChance, 1e-9, "A no tamanho fica com o risco da dificuldade.");
+        }
+
         [Test]
         public void Offers_ChangeClientsAfterEachContract()
         {

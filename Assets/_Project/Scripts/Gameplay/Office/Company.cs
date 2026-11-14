@@ -92,7 +92,7 @@ namespace KanbanFactory.Gameplay
         public ProjectOffer Active => Data.hasActive ? Data.active : null;
         public ContractSettlement Last => Data.hasLast ? Data.last : null;
 
-        public List<ProjectOffer> Offers => OfficeContent.OffersFor(Data.Contracts, Data.reputation);
+        public List<ProjectOffer> Offers => OfficeContent.OffersFor(Data.Contracts, Data.reputation, Payroll);
 
         // ---- Equipe ------------------------------------------------------------------------
 

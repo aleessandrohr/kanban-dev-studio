@@ -1,0 +1,61 @@
+# Ajustes, parte 2: escritório, economia e equipe
+
+Pedido do usuário em 14/11/2026, a partir da tela do escritório. Cada parte é um commit com ADR, testes EditMode, golden master igual e build. As decisões marcadas como "padrão" são propostas e podem ser ajustadas na revisão.
+
+Decisões do usuário: previsão do mural só no Fácil; colunas novas liberadas aos poucos (curva de conceitos).
+
+## Situação
+| Parte | Assunto | Situação |
+|---|---|---|
+| A | Mural: previsão só no Fácil, balanceamento por tipo de proposta, risco por proposta, cartão mais claro | Feita (beta.16, [ADR-0047](../decisions/ADR-0047-mural-valor-e-risco-por-proposta.md)) |
+| B | Ranking duplo (reputação e valor de mercado) e concorrentes com nomes parecidos com gigantes de tecnologia | Pendente |
+| C | Papéis Dev, QA e Tech Lead; fluxo Desenvolvimento → Code Review → Testes (QA) → Pronto (cliente revisa) → Deploy | Pendente |
+| D | Banco como central financeira, com empréstimos em opções e parcelas | Pendente |
+| E | RH: equipe inicial pequena de juniores, XP por pessoa, promoção com custo e aumento, demissão mais cara por senioridade | Pendente |
+| F | Escritório e tela inicial como cenário clicável: objetos para banco, RH, mural e sala; devs andando e interagindo | Pendente |
+| H | Trilha sonora original (música de fundo sintetizada, por tela: menu, escritório, quadro, tensão no fim do prazo) e mais efeitos sonoros | Pendente (pedido em 14/11/2026) |
+| I | Pesquisa de mecânicas de jogos de gestão de estúdio (Game Dev Tycoon e outros) para aprofundar o jogo | Em andamento |
+| G | Ferramentas e upgrades da empresa: assentos (notebook e mesa) para contratar mais, licenças de software por projeto como despesa fixa, IA como ferramenta escolhida com custo, ganho e risco, e upgrades do próprio quadro Kanban | Pendente (pedido em 14/11/2026, a pesquisar) |
+
+## A. Mural
+- `forecastVisible` só no Fácil.
+- Valor da proposta calculado pelo custo da equipe: folha do dia × prazo × margem. Padrão: segura 1,15; no tamanho 1,6; ambiciosa 2,2. A reputação continua aumentando o valor até 50%.
+- Risco por proposta, não só pela dificuldade: a chance de contratempo e de bug é multiplicada por 0,5 (segura), 1,0 (no tamanho) e 1,6 (ambiciosa). O cartão mostra RISCO BAIXO, MÉDIO ou ALTO.
+- Cartão em blocos: cliente e projeto; escopo (cartões, prazo, colunas); pagamento (valor, sinal, multa); custo de salários no prazo e lucro se entregar (conta simples, aparece em toda dificuldade); previsão por simulação só no Fácil.
+
+## B. Ranking
+- Duas abas: REPUTAÇÃO e VALOR DE MERCADO. Valor = caixa − dívida + 500 × reputação.
+- Concorrentes com nomes que lembram gigantes de tecnologia, com letras trocadas (estilo "Somy"). Nada de logo ou marca real; nomes registrados no ADR. Antes de publicar, revisar se algum nome fica perto demais da marca original.
+
+## C. Papéis e colunas
+- Especialidades: Dev e QA (os "testes" viram QA). Tech Lead é um cargo para sênior: revisa mais rápido, dá XP extra a juniores no mesmo projeto e custa mais.
+- Desenvolvimento e Code Review são trabalho de Dev; Testes é trabalho de QA.
+- Curva: 1º projeto Desenvolvimento → Code Review → Testes → Pronto; a partir do 2º, o cliente revisa no Pronto (evento: aceitar, pedir ajuste que volta como retrabalho, ou pedir mudança que vira cartão novo pago à parte); a partir do 3º, Deploy depois do Pronto.
+- A Partida rápida, o tutorial e o golden master continuam com o quadro atual.
+
+## D. Banco
+- Painel com caixa, dívida, juros, folha por dia e o histórico por projeto (receita, custo, lucro).
+- Empréstimo em três opções (valor, juros, número de parcelas); a parcela sai no fim de cada projeto. O crédito de emergência continua.
+
+## E. RH
+- Equipe inicial: 3 juniores (2 Dev e 1 QA). Folha menor; as propostas se ajustam porque o valor sai da folha.
+- XP por cartão entregue e por projeto; níveis de XP para virar pleno, sênior e Tech Lead.
+- Promover custa um bônus único e aumenta o salário. Demitir custa dias de salário por senioridade (padrão: júnior 5, pleno 10, sênior 15, Tech Lead 20).
+- Candidatos por rodada com senioridade, especialidade e salário pedido.
+
+## G. Ferramentas e upgrades
+- Menu de ferramentas da empresa, aberto por um objeto do escritório.
+- Assentos: cada vaga de pessoa exige uma estação comprada (mesa e notebook). Contratar além das estações não é possível; isso dá sentido ao caixa entre projetos.
+- Licenças: alguns projetos pedem uma ferramenta (por exemplo, repositório com CI, ferramenta de testes, nuvem para Deploy). A licença é despesa mensal da empresa, cobrada por dia de projeto como a folha.
+- IA: a empresa escolhe o plano de IA (nenhum, assistente de código, agente). Cada um tem custo por pessoa, ganho de ritmo e risco de bug sem revisão; o efeito existente (ADR-0037) passa a depender dessa escolha.
+- Upgrades do quadro: por exemplo métricas de fluxo (CFD, tempo de ciclo), automação de mover cartão, alertas de WIP. Cada um liga uma informação ou ajuda no quadro.
+- Antes de implementar: pesquisar ferramentas e preços de referência do mercado para manter os números verossímeis, e registrar num ADR.
+- Primeira pesquisa (14/11/2026, fontes secundárias, conferir antes do ADR):
+  - Assistente de IA por pessoa: GitHub Copilot Business cerca de US$ 19/mês; Cursor Teams cerca de US$ 32 a 40/mês, com créditos de uso por cima.
+  - Gestão e repositório: Jira Standard cerca de US$ 9,70 por pessoa/mês (preço de outubro de 2026); GitHub Team cerca de US$ 4 por pessoa/mês, com Issues, Actions (CI) e Code Review.
+  - Efeito da IA (relatório DORA 2025, cerca de 5.000 profissionais): mais vazão, mas pior estabilidade da entrega; o ganho depende de feedback rápido e boas práticas. Isso sustenta a regra do jogo: IA acelera, e sem revisão e testes vira retrabalho.
+  - Fontes: <https://dupple.com/learn/github-copilot-vs-cursor>, <https://www.resolution.de/post/jira-pricing-plans/>, <https://costbench.com/compare/jira-vs-github/>, <https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report>, <https://www.infoq.com/news/2025/09/dora-state-of-ai-in-dev-2025>
+
+## F. Cenário
+- Banco, RH, mural, sala do projeto e café viram objetos do escritório para clicar, com destaque ao passar o mouse.
+- Devs andam entre mesas, café e quadro, com balões curtos. A tela inicial ganha mais objetos de empresa (recepção, servidor, quadro de metas).

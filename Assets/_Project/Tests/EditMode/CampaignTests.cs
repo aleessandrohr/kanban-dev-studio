@@ -28,6 +28,7 @@ namespace KanbanFactory.Tests
             Assert.Less(easy.Payroll, hard.Payroll, "Salários mais caros no Difícil.");
             Assert.IsTrue(easy.Settings.forecastVisible);
             Assert.IsFalse(hard.Settings.forecastVisible, "Previsão oculta no Difícil (ADR-0022).");
+            Assert.IsFalse(CampaignRules.For(Difficulty.Normal).forecastVisible, "Previsão só no Fácil (ADR-0047).");
         }
 
         [Test]

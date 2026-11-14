@@ -1,5 +1,13 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-14 — Versão 2.0.0-beta.16: mural com valor e risco por proposta (ajustes, parte 2A)
+
+- A previsão por simulação aparece só no Fácil; no Normal em diante o jogador estima.
+- Valor da proposta sai da folha da equipe: a segura paga pouco acima dos salários, a ambiciosa paga mais ([ADR-0047](decisions/ADR-0047-mural-valor-e-risco-por-proposta.md)).
+- Risco por proposta: a segura corre metade dos riscos, a ambiciosa 60% a mais; o cartão mostra RISCO BAIXO, MÉDIO ou ALTO.
+- Cartão do mural em blocos: valor, sinal e multa, salários do prazo e lucro se entregar.
+- Plano das próximas partes em [plans/ajustes-parte-2.md](plans/ajustes-parte-2.md).
+
 ## 2026-11-14 — Versão 2.0.0-beta.15: textos revisados (ajustes, parte 1)
 
 - Menu no padrão de jogos: CONTINUAR (com o nome da empresa) quando há jogo salvo, JOGAR quando não há, NOVO JOGO e CARREGAR. O botão principal ganhou espaçamento certo e o SAIR do Windows virou botão como os outros.
