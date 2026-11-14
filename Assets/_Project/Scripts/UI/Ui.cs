@@ -183,6 +183,30 @@ namespace KanbanFactory.UI
             return new UiButton { Button = btn, Background = bg, Label = label };
         }
 
+        /// <summary>Campo de texto de uma linha: fundo papel, texto grafite, dica em cinza quando vazio.</summary>
+        public static InputField Input(string name, Transform parent, string placeholder, int maxLength, int fontSize = 30)
+        {
+            var bg = Box(name, parent, Theme.Paper, raycast: true);
+            var field = bg.gameObject.AddComponent<InputField>();
+            field.targetGraphic = bg;
+            field.characterLimit = maxLength;
+            field.lineType = InputField.LineType.SingleLine;
+            var nav = field.navigation;
+            nav.mode = Navigation.Mode.None;
+            field.navigation = nav;
+
+            var hint = Label("Placeholder", bg.transform, placeholder, Theme.Display, fontSize, Theme.InkMuted);
+            hint.rectTransform.Fill().offsetMin = new Vector2(20, 0);
+            var text = Label("Text", bg.transform, "", Theme.Display, fontSize, Theme.Ink);
+            text.supportRichText = false;
+            text.rectTransform.Fill().offsetMin = new Vector2(20, 0);
+            field.textComponent = text;
+            field.placeholder = hint;
+            field.caretColor = Theme.Ink;
+            field.selectionColor = new Color(Theme.Safety.r, Theme.Safety.g, Theme.Safety.b, 0.5f);
+            return field;
+        }
+
         /// <summary>Faixa zebrada amarelo/preto (sinalização de limite).</summary>
         public static RawImage Hazard(string name, Transform parent, float alpha = 1f)
         {

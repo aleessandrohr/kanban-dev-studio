@@ -11,7 +11,11 @@ namespace KanbanFactory.Gameplay
         public const int CurrentVersion = 3;
 
         public int version = CurrentVersion;
-        public string name = "KANBAN FACTORY";
+        /// <summary>Id do save (vários saves, um por empresa); vazio até o primeiro salvamento.</summary>
+        public string id = "";
+        /// <summary>Data e hora local do último salvamento, para o menu mostrar o save mais recente.</summary>
+        public string savedAt = "";
+        public string name = Company.DefaultName;
         public Difficulty difficulty = Difficulty.Normal;
         public int cash;
         public int reputation = CampaignRules.StartReputation;
@@ -50,8 +54,28 @@ namespace KanbanFactory.Gameplay
             Data = data ?? NewData(Difficulty.Normal);
         }
 
+        public const string DefaultName = "MINHA EMPRESA";
+        public const int MaxNameLength = 22;
+
         /// <summary>Nova campanha: a dificuldade fica fixa até a falência ou um recomeço.</summary>
         public static Company New(Difficulty difficulty) => new Company(NewData(difficulty));
+
+        /// <summary>Nova campanha com o nome que o jogador escolheu (ajustado por <see cref="CleanName"/>).</summary>
+        public static Company New(string name, Difficulty difficulty)
+        {
+            var c = New(difficulty);
+            c.Data.name = CleanName(name);
+            return c;
+        }
+
+        /// <summary>Nome da empresa em caixa alta, sem espaços repetidos e com até <see cref="MaxNameLength"/> letras; vazio vira o padrão.</summary>
+        public static string CleanName(string name)
+        {
+            var parts = (name ?? "").Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
+            string clean = string.Join(" ", parts).ToUpperInvariant();
+            if (clean.Length > MaxNameLength) clean = clean.Substring(0, MaxNameLength).TrimEnd();
+            return clean.Length == 0 ? DefaultName : clean;
+        }
 
         static CompanyData NewData(Difficulty difficulty) => new CompanyData
         {

@@ -1,4 +1,5 @@
 using System;
+using KanbanFactory.Core;
 using KanbanFactory.Gameplay;
 using UnityEngine;
 using UnityEngine.UI;
@@ -210,62 +211,42 @@ namespace KanbanFactory.UI
         static string Area(Skill s) => s == Skill.Development ? "Desenv." : "Testes";
     }
 
-    /// <summary>Começo de campanha e falência (ADR-0022, ADR-0026): escolher a dificuldade, sem voltar atrás.</summary>
+    /// <summary>Falência (ADR-0026): definitiva. A empresa falida continua nos saves; a próxima nasce no menu (ADR-0045).</summary>
     public class CampaignPanel : OfficeModal
     {
-        readonly Action<Difficulty> onStart;
+        readonly Action onNew;
         readonly Action onMenu;
         Text intro;
 
-        CampaignPanel(Company c, Action<Difficulty> onStart, Action onMenu) : base(c, null)
+        CampaignPanel(Company c, Action onNew, Action onMenu) : base(c, null)
         {
-            this.onStart = onStart;
+            this.onNew = onNew;
             this.onMenu = onMenu;
         }
 
-        public static CampaignPanel Create(RectTransform root, Company c, Action<Difficulty> onStart, Action onMenu)
+        public static CampaignPanel Create(RectTransform root, Company c, Action onNew, Action onMenu)
         {
-            var p = new CampaignPanel(c, onStart, onMenu);
+            var p = new CampaignPanel(c, onNew, onMenu);
             p.Build(root);
             return p;
         }
 
         void Build(RectTransform root)
         {
-            BuildFrame(root, "Campaign", "NOVA CAMPANHA", new Vector2(1240, 720), false);
-            intro = Ui.Label("Intro", Body, "", Theme.Body, 20, Theme.Text, TextAnchor.UpperLeft, wrap: true);
+            BuildFrame(root, "Campaign", Texts.Get("bankrupt.title"), new Vector2(1100, 460), false);
+            intro = Ui.Label("Intro", Body, "", Theme.Body, 21, Theme.Text, TextAnchor.UpperLeft, wrap: true);
             intro.lineSpacing = 1.25f;
-            intro.rectTransform.HBand(true, 0, 150);
-            for (int i = 0; i < Difficulties.All.Length; i++) DifficultyRow(Difficulties.All[i], i);
-            var menu = Ui.Button("CampaignMenu", Body, "MENU", Ui.ButtonStyle.Ghost, () => onMenu?.Invoke(), 22);
-            menu.Rect.Place(Vector2.zero, Vector2.zero, new Vector2(160, 52));
-        }
-
-        void DifficultyRow(Difficulty d, int index)
-        {
-            var s = CampaignRules.For(d);
-            var row = Ui.Box("Difficulty" + index, Body, Theme.PanelRaised).rectTransform;
-            row.HBand(true, 166 + index * 82, 72);
-            Ui.Box("Mark", row, d == Difficulty.Pesadelo ? Theme.Error : Theme.Safety).rectTransform.VBand(true, 0, 6);
-            Ui.Label("Name", row, Difficulties.Name(d).ToUpperInvariant(), Theme.Display, 30, Theme.Text).rectTransform.Place(new Vector2(0, 0.5f), new Vector2(24, 0), new Vector2(200, 50));
-            string text = "Caixa " + Theme.Money(s.startCash) + " · juros " + Theme.Number(s.dailyInterestPermille / 10.0, "0.0") + "% ao dia · salários " + s.salaryPercent + "% · " +
-                          (s.forecastVisible ? "previsão no mural" : "sem previsão no mural");
-            Ui.Label("Text", row, text, Theme.Body, 17, Theme.TextMuted, TextAnchor.MiddleLeft, wrap: true).rectTransform.Anchor(0, 0, 1, 1, 230, 0, 230, 0);
-            var start = Ui.Button("Start" + index, row, "COMEÇAR", Ui.ButtonStyle.Primary, () => onStart?.Invoke(d), 22);
-            start.Rect.Place(new Vector2(1, 0.5f), new Vector2(-12, 0), new Vector2(190, 52));
+            intro.rectTransform.HBand(true, 0, 200);
+            var fresh = Ui.Button("NewCompany", Body, Texts.Get("bankrupt.new"), Ui.ButtonStyle.Primary, () => onNew?.Invoke(), 26);
+            fresh.Rect.Place(new Vector2(1, 0), Vector2.zero, new Vector2(300, 64));
+            var menu = Ui.Button("CampaignMenu", Body, Texts.Get("common.menu"), Ui.ButtonStyle.Ghost, () => onMenu?.Invoke(), 22);
+            menu.Rect.Place(Vector2.zero, Vector2.zero, new Vector2(160, 64));
         }
 
         protected override void Refresh()
         {
             var d = Company.Data;
-            if (!Company.IsBankrupt)
-            {
-                intro.text = "Sua empresa começa pequena: 5 pessoas, um caixa e nenhuma reputação. Escolha projetos no mural, entregue com fluxo saudável e suba no ranking. " +
-                             "A dificuldade muda só os números (caixa, juros, salários, riscos) e fica até o fim da campanha.";
-                return;
-            }
-            intro.text = "<b>A EMPRESA FALIU.</b> " + d.completed + " projeto(s) entregue(s), " + d.failed + " com multa, juros pagos " + Theme.Money(d.interestPaid) +
-                         ", " + Company.Position + "º no ranking. O caixa ficou negativo com o crédito no limite. A falência é definitiva: comece uma campanha nova.";
+            intro.text = Texts.Format("bankrupt.body", d.name, d.completed, d.failed, Theme.Money(d.interestPaid), Company.Position);
         }
     }
 }

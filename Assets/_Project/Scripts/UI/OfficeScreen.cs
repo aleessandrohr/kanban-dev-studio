@@ -41,8 +41,20 @@ namespace KanbanFactory.UI
             company = CompanyStore.Current;
             Build();
             Refresh();
-            if (!CompanyStore.HasCampaign || company.IsBankrupt) campaign.Show();
+            // A empresa nasce no menu (ADR-0045): sem save, volta para fundar uma.
+            if (!CompanyStore.HasCampaign)
+            {
+                StartCoroutine(FoundCompanyNextFrame());
+                return;
+            }
+            if (company.IsBankrupt) campaign.Show();
             StartCoroutine(CoffeeRuns());
+        }
+
+        IEnumerator FoundCompanyNextFrame()
+        {
+            yield return null;
+            NewCompany();
         }
 
         void Build()
@@ -60,7 +72,7 @@ namespace KanbanFactory.UI
             offers = OffersPanel.Create(root, company, Accept);
             bank = BankPanel.Create(root, company, OnChanged);
             teamPanel = TeamPanel.Create(root, company, OnChanged);
-            campaign = CampaignPanel.Create(root, company, StartCampaign, GoToMenu);
+            campaign = CampaignPanel.Create(root, company, NewCompany, GoToMenu);
         }
 
         // ---- Cenário ---------------------------------------------------------------------
@@ -446,11 +458,11 @@ namespace KanbanFactory.UI
             SceneManager.LoadScene(GameSession.GameScene);
         }
 
-        /// <summary>Campanha nova: troca a empresa salva e recarrega o escritório com ela.</summary>
-        void StartCampaign(Difficulty d)
+        /// <summary>Depois da falência: o menu abre direto na fundação de outra empresa (a falida continua nos saves).</summary>
+        void NewCompany()
         {
-            CompanyStore.StartNew(d);
-            SceneManager.LoadScene(GameSession.OfficeScene);
+            GameSession.OpenNewCampaign = true;
+            GoToMenu();
         }
 
         void GoToMenu()

@@ -16,31 +16,77 @@ namespace KanbanFactory.Tests
         {
             Storage.Use(new MemoryStorage());
             ProgressStore.ResetCache();
+            CompanyStore.ResetCache();
             OptionsStore.Reset();
         }
 
         [TearDown]
-        public void ForgetOptions() => OptionsStore.Reset();
+        public void ForgetOptions()
+        {
+            OptionsStore.Reset();
+            CompanyStore.ResetCache();
+        }
 
         [UnityTest]
-        public IEnumerator Menu_OpensHistoryAndCredits()
+        public IEnumerator Menu_OpensCreditsWithTheDev()
         {
             yield return LoadMenu();
-
-            Click("History");
-            yield return null;
-            Assert.IsTrue(IsActive("HISTÓRICO"), "O histórico abre.");
 
             Click("Credits");
             yield return null;
             Assert.IsTrue(IsActive("CRÉDITOS"), "Os créditos abrem.");
-            Assert.IsFalse(IsActive("HISTÓRICO"), "Só um painel por vez.");
+            Assert.IsTrue(IsActive("DevSite"), "O cartão do dev tem o link do site.");
 
             Click("Close");
             yield return null;
             Assert.IsFalse(IsActive("CRÉDITOS"), "Fechar esconde o painel.");
         }
 
+        [UnityTest]
+        public IEnumerator Play_WithoutSave_FoundsACompanyWithNameAndDifficulty()
+        {
+            yield return LoadMenu();
+
+            Click("Play");
+            yield return null;
+            Assert.IsTrue(IsActive("NOVA CAMPANHA"), "Sem save, JOGAR abre a fundação da empresa.");
+
+            Object.FindAnyObjectByType<UI.NewCampaignPanel>().SetName("fluxo software");
+            Click("Difficulty2");
+            Click("StartCampaign");
+            yield return null;
+            yield return null;
+
+            Assert.IsTrue(CompanyStore.HasCampaign);
+            Assert.AreEqual("FLUXO SOFTWARE", CompanyStore.Current.Data.name);
+            Assert.AreEqual(Gameplay.Difficulty.Dificil, CompanyStore.Current.Data.difficulty);
+            Assert.AreEqual(GameSession.OfficeScene, SceneManager.GetActiveScene().name);
+        }
+
+        [UnityTest]
+        public IEnumerator Play_WithSaves_ContinuesTheLast_AndLoadOpensAnother()
+        {
+            var first = CompanyStore.StartNew("Primeira", Gameplay.Difficulty.Facil);
+            CompanyStore.StartNew("Segunda", Gameplay.Difficulty.Normal);
+            CompanyStore.ResetCache();
+            yield return LoadMenu();
+
+            Click("Load");
+            yield return null;
+            Assert.IsTrue(IsActive("CARREGAR EMPRESA"));
+            Click("Open1");
+            yield return null;
+            yield return null;
+
+            Assert.AreEqual(first.Data.id, CompanyStore.Current.Data.id, "A segunda linha é a mais antiga.");
+            Assert.AreEqual(GameSession.OfficeScene, SceneManager.GetActiveScene().name);
+
+            yield return LoadMenu();
+            Click("Play");
+            yield return null;
+            yield return null;
+            Assert.AreEqual("PRIMEIRA", CompanyStore.Current.Data.name, "JOGAR continua a última aberta.");
+        }
         [UnityTest]
         public IEnumerator Options_SaveOnTheSpot_AndEraseNeedsTwoClicks()
         {
@@ -63,19 +109,6 @@ namespace KanbanFactory.Tests
             Assert.IsNull(Storage.Current.Read(TutorialStore.Key));
             Assert.IsNull(Storage.Current.Read(OptionsStore.Key));
             Assert.AreEqual(7, OptionsStore.Current.volume, "Voltou ao padrão.");
-        }
-
-        [UnityTest]
-        public IEnumerator ModeButton_TogglesTheTeamMode()
-        {
-            GameSession.TeamMode = false;
-            yield return LoadMenu();
-
-            Click("Mode");
-            yield return null;
-
-            Assert.IsTrue(GameSession.TeamMode);
-            GameSession.TeamMode = false;
         }
 
         static IEnumerator LoadMenu()

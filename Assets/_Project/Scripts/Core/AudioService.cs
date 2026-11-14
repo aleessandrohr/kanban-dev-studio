@@ -48,6 +48,9 @@ namespace KanbanFactory.Core
 
         void Awake()
         {
+            // As câmeras são criadas por código (ProjectSetup) sem AudioListener: sem ele a Unity não toca som nenhum.
+            // O ouvinte mora no objeto do áudio, que sobrevive à troca de cena.
+            if (FindAnyObjectByType<AudioListener>() == null) gameObject.AddComponent<AudioListener>();
             source = gameObject.AddComponent<AudioSource>();
             source.playOnAwake = false;
             source.volume = 0.55f;

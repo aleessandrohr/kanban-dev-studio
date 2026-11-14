@@ -54,7 +54,10 @@ namespace KanbanFactory.Tests
         {
             var storage = new MemoryStorage();
             storage.Write(ProgressStore.HistoryKey, "h");
-            storage.Write(CompanyStore.CompanyKey, "c");
+            storage.Write(CompanyStore.LegacyKey, "c");
+            storage.Write(CompanyStore.SlotKey("e1"), "{}");
+            storage.Write(CompanyStore.IndexKey, "e1");
+            storage.Write(CompanyStore.LastKey, "e1");
             storage.Write(TutorialStore.Key, "2");
             storage.Write(OptionsStore.Key, "{}");
             SessionArchive.Add(storage, "s1", "{}");
@@ -64,6 +67,7 @@ namespace KanbanFactory.Tests
             SavedData.EraseAll(storage);
 
             foreach (var key in SavedData.Keys) Assert.IsNull(storage.Read(key), key);
+            Assert.IsNull(storage.Read(CompanyStore.SlotKey("e1")), "Os saves das empresas também.");
             Assert.IsNull(storage.Read("sessions/s1"));
             Assert.IsNull(storage.Read("sessions/s2"));
             Assert.IsNull(storage.Read(SessionArchive.IndexKey));

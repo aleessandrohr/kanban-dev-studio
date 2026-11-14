@@ -9,29 +9,56 @@ credits.summary	KANBAN FACTORY {0} · JOGO DIDÁTICO SOBRE KANBAN
 # ---- Menu ----
 menu.caption	JOGO DIDÁTICO · ENGENHARIA DE SOFTWARE
 menu.title	KANBAN\nFACTORY
-menu.subtitle	Organize a produção de um sistema real: puxe cartões, respeite o WIP e entregue no prazo.
-menu.difficulty	DIFICULDADE
-menu.tutorial	TUTORIAL\n<size=16>COM O MENTOR</size>
-menu.quick	PARTIDA RÁPIDA\n<size=16>UM PROJETO · FASE 1</size>
-menu.campaign	CAMPANHA\n<size=16>A EMPRESA NO ESCRITÓRIO</size>
-menu.mode.team	MODO: COM EQUIPE
-menu.mode.classic	MODO: CLÁSSICO
-menu.seed.fixed	SEMENTE {0}
-menu.seed.random	SEMENTE SORTEADA
-menu.howto	COMO JOGAR
-menu.history	HISTÓRICO
 menu.credits	CRÉDITOS
 menu.options	OPÇÕES
 menu.quit	SAIR
-menu.phase.id	ORDEM DE PRODUÇÃO · FASE 1
-menu.phase.concepts	FLUXO · WIP · DEFINIÇÃO DE PRONTO · IMPEDIMENTOS · PRIORIZAÇÃO
-menu.phase.meta	{0} dias de projeto\n{1} cartões{2}\nOrçamento inicial {3}\n{4} eventos de decisão\n{5}
-menu.phase.extra.nightmare	 + bugs, atrasos e hotfixes
-menu.phase.extra.normal	 no backlog + pedidos urgentes
-menu.crew.caption	SUA EQUIPE · 3 NO DESENVOLVIMENTO, 2 NOS TESTES
-menu.crew.dev	DESENV.
-menu.crew.test	TESTES
-menu.howto.body	1. Arraste um cartão para a coluna seguinte. Duplo clique também puxa.\n2. Desenvolvimento e Testes têm limite de WIP: cheio, não entra.\n3. Encerre o dia para a equipe trabalhar. Blocos verdes = trabalho feito.\n4. Só avança quem terminou a etapa (borda verde: pronto para puxar).\n5. Eventos pedem decisão; toda escolha é explicada.\n6. Etapa pode atrasar e entrega pode gerar bug: a chance sobe com a dificuldade.\n7. O jogo termina quando tudo é entregue, o prazo acaba ou o dinheiro acaba.
+menu.subtitle	Funde sua empresa de software: escolha contratos, cuide da equipe e entregue pelo quadro Kanban.
+menu.play	JOGAR
+menu.play.continue	CONTINUAR · {0}
+menu.play.first	FUNDAR SUA EMPRESA
+menu.new	NOVA CAMPANHA
+menu.load	CARREGAR
+menu.save.caption	ÚLTIMO SAVE · {0}
+menu.save.none	NENHUMA CAMPANHA AINDA
+menu.save.empty.name	Sua empresa
+menu.save.empty.body	Clique em JOGAR, dê um nome à empresa e escolha a dificuldade. Você começa com 5 pessoas, um caixa pequeno e nenhuma reputação.
+menu.save.count	{0} EMPRESA(S) SALVA(S) · CARREGAR TROCA DE EMPRESA
+menu.crew.saved	SUA EQUIPE · {0} PESSOAS
+menu.crew.start	EQUIPE INICIAL · {0} PESSOAS
+
+# ---- Nova campanha e saves ----
+newcampaign.title	NOVA CAMPANHA
+newcampaign.summary	A DIFICULDADE FICA FIXA ATÉ O FIM DA CAMPANHA · AS OUTRAS EMPRESAS CONTINUAM SALVAS
+newcampaign.name	NOME DA EMPRESA
+newcampaign.name.hint	Ex.: FLUXO SOFTWARE
+newcampaign.difficulty	DIFICULDADE
+newcampaign.row	Caixa {0} · juros {1}% ao dia · salários {2}% · {3}
+newcampaign.forecast.on	previsão no mural
+newcampaign.forecast.off	sem previsão no mural
+newcampaign.intro	Sua empresa começa pequena: 5 pessoas, um caixa e nenhuma reputação. Escolha projetos no mural, entregue com fluxo saudável e suba no ranking.
+newcampaign.start	FUNDAR EMPRESA
+load.title	CARREGAR EMPRESA
+load.summary	{0} EMPRESA(S) SALVA(S) NESTE APARELHO · A MAIS RECENTE PRIMEIRO
+load.empty	Nenhuma empresa salva ainda. Use NOVA CAMPANHA para fundar a primeira.
+load.more	+ {0} empresa(s) mais antiga(s)
+load.open	ABRIR
+load.delete	APAGAR
+load.delete.confirm	CLIQUE DE NOVO PARA APAGAR
+save.detail	{0} · {1} CONTRATO(S) · CAIXA {2} · {3} · SALVO {4}
+save.state.bankrupt	FALIU
+save.state.active	EM PROJETO ({0})
+save.state.idle	ENTRE PROJETOS
+save.line.difficulty	Dificuldade {0} · {1}º no ranking
+save.line.cash	Caixa {0} · dívida {1}
+save.line.reputation	Reputação {0} · {1} entregue(s) · {2} com multa
+save.line.bankrupt	A empresa faliu. Funde outra em NOVA CAMPANHA.
+save.line.active	Em projeto: contrato com {0}
+save.line.idle	Entre projetos: o mural tem propostas novas
+bankrupt.title	A EMPRESA FALIU
+bankrupt.body	<b>{0}</b> fechou com {1} projeto(s) entregue(s), {2} com multa, {3} de juros pagos e {4}º lugar no ranking. O caixa ficou negativo com o crédito no limite. A falência é definitiva, mas a empresa continua nos saves; funde outra para jogar de novo.
+bankrupt.new	NOVA EMPRESA
+credits.dev.caption	DESENVOLVIDO POR
+credits.dev.role	Dev solo: código, game design, arte em pixel e som do jogo
 
 # ---- Opções ----
 options.title	OPÇÕES

@@ -19,11 +19,16 @@ namespace KanbanFactory.Gameplay
     /// </summary>
     public static class CreditsContent
     {
+        /// <summary>Quem fez o jogo (cartão do dev no topo dos créditos).</summary>
+        public const string DevName = "aleessandrohr";
+        public const string DevSite = "https://aleessandrohr.dev.br";
+        public const string DevSiteLabel = "aleessandrohr.dev.br";
+
         public static readonly CreditsSection[] Sections =
         {
-            new CreditsSection("EQUIPE",
-                "Equipe Kanban Factory · Engenharia de Software · P2/T3 (2026)",
-                "Nomes e papéis: a preencher pela equipe"),
+            new CreditsSection("PROJETO",
+                "Nasceu no trabalho de Engenharia de Software · P2/T3 (2026)",
+                "Desenvolvimento solo: código, design, arte e som"),
             new CreditsSection("FERRAMENTAS",
                 "Unity 6000.6.5f1 (URP 2D, UGUI, Input System, Test Framework)",
                 "C# e .NET · versão para navegador em WebGL"),

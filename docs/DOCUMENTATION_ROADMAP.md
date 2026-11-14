@@ -54,7 +54,7 @@ docs/
 ├── backend/                               ➖
 ├── decisions/
 │   ├── README.md                          ✅
-│   └── ADR-0001 … ADR-0044                ✅
+│   └── ADR-0001 … ADR-0045                ✅
 └── plans/
     ├── reformulacao.md                    ✅
     └── fase-1-p2.md                       ✅ (histórico)

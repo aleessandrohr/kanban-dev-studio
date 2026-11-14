@@ -9,7 +9,7 @@ Nada. Não há conta, anúncio, rastreamento nem análise de uso, e o jogo não 
 | Dado | Chave | Onde |
 |---|---|---|
 | Histórico de partidas e conquistas | `history` | Navegador: armazenamento local (`localStorage`) do site. Windows: pasta de dados do jogo (`%USERPROFILE%/AppData/LocalLow/Equipe Kanban Factory/Kanban Factory`) |
-| Campanha (empresa, equipe, caixa, contrato) | `company` | Idem |
+| Campanhas: uma por empresa (nome dado pelo jogador, equipe, caixa, contrato) | `companies/<id>`, `companies/index`, `companies/last` (versões até a beta.12: `company`) | Idem |
 | Progresso do tutorial | `tutorial` | Idem |
 | Opções (volume, texto, movimento, daily) | `options` | Idem |
 | Os 20 registros de partida mais recentes | `sessions/*` | Idem (no Windows, também como arquivo `.json` em `sessions/`) |

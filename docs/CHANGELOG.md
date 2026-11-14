@@ -1,5 +1,13 @@
 # Changelog — Kanban Factory
 
+## 2026-11-13 — Versão 2.0.0-beta.13: o jogo é a campanha (ajustes, parte 1)
+
+- Menu novo: JOGAR continua o último save ou funda a empresa; NOVA CAMPANHA, CARREGAR, CRÉDITOS, OPÇÕES. À direita, o resumo do último save com a equipe.
+- Fundar empresa com nome e dificuldade; um save por empresa (listar, abrir, apagar); o save único antigo migra sozinho.
+- Saíram do menu: Partida rápida, modo clássico, semente, Tutorial, Como jogar e Histórico. Tutorial e Partida rápida da validação abrem com `?tutorial` e `?validacao`.
+- Créditos com o dev (boneco de óculos e link para aleessandrohr.dev.br).
+- Som: as cenas não tinham AudioListener; o serviço de áudio cria o seu.
+
 ## 2026-11-13 — Versão 2.0.0-beta.12: instrumentos da validação (Fase 12 da reformulação)
 
 - Protocolo da sessão, teste de Kanban (pré/pós, 10 questões com gabarito) e termo de consentimento em `docs/product/validacao/`.

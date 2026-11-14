@@ -27,19 +27,23 @@ namespace KanbanFactory.Tests
         }
 
         [UnityTest]
-        public IEnumerator Office_StartsACampaign_UsesBankAndHr()
+        public IEnumerator Office_WithoutCampaign_SendsToTheMenuToFoundACompany()
         {
+            SceneManager.LoadScene(GameSession.OfficeScene);
+            for (int i = 0; i < 5; i++) yield return null;
+
+            Assert.AreEqual(GameSession.MenuScene, SceneManager.GetActiveScene().name);
+            Assert.IsTrue(IsActive("NOVA CAMPANHA"), "O menu abre na fundação da empresa.");
+        }
+
+        [UnityTest]
+        public IEnumerator Office_ShowsTheCompany_UsesBankAndHr()
+        {
+            CompanyStore.StartNew("Teste e Cia", Gameplay.Difficulty.Facil);
             SceneManager.LoadScene(GameSession.OfficeScene);
             yield return null;
             yield return null;
-            Assert.IsTrue(IsActive("Campaign"), "Sem campanha salva, o escritório pede a dificuldade.");
-
-            Click("Start0");
-            yield return null;
-            yield return null;
-            Assert.IsTrue(CompanyStore.HasCampaign);
-            Assert.AreEqual(Gameplay.Difficulty.Facil, CompanyStore.Current.Data.difficulty);
-            Assert.IsFalse(IsActive("Campaign"));
+            Assert.IsFalse(IsActive("Campaign"), "Empresa nova não abre o painel de falência.");
 
             Click("BankDesk");
             yield return null;

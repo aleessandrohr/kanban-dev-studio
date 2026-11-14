@@ -38,6 +38,7 @@ namespace KanbanFactory.UI
             public string Name;
             public int Skin, HairColor, Shirt;
             public Hair Style;
+            public bool Glasses;
         }
 
         static readonly Member[] members =
@@ -54,8 +55,14 @@ namespace KanbanFactory.UI
 
         public static int Count => members.Length;
 
+        /// <summary>Índice do boneco de quem fez o jogo (créditos), fora da equipe e do mentor.</summary>
+        public const int DevMember = 1000;
+
+        /// <summary>O dev do jogo: cabelo curto escuro, óculos e camisa roxa.</summary>
+        static readonly Member Dev = new Member { Name = "DEV", Skin = 1, HairColor = 0, Shirt = 3, Style = Hair.Short, Glasses = true };
+
         public static string Name(int member) =>
-            member < members.Length ? members[member].Name : "PESSOA " + (member + 1);
+            member == DevMember ? Dev.Name : member < members.Length ? members[member].Name : "PESSOA " + (member + 1);
 
         /// <summary>Quadro de animação para o tempo <paramref name="t"/> (segundos).</summary>
         public static int FrameAt(Pose pose, float t)
@@ -117,6 +124,7 @@ namespace KanbanFactory.UI
 
         static Member Of(int member)
         {
+            if (member == DevMember) return Dev;
             if (member < members.Length) return members[member];
             var m = members[member % members.Length];
             m.Shirt = (m.Shirt + 1 + member / members.Length) % Theme.CrewShirt.Length;
@@ -214,6 +222,7 @@ namespace KanbanFactory.UI
             }
             else
             {
+                if (m.Glasses) Fill(5, 5 + dy, 6, 1, Theme.Steel);
                 Fill(6, 5 + dy, 1, 2, Theme.Ink);
                 Fill(9, 5 + dy, 1, 2, Theme.Ink);
             }
