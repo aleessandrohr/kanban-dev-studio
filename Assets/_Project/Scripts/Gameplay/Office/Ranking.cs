@@ -3,57 +3,102 @@ using System.Collections.Generic;
 
 namespace KanbanFactory.Gameplay
 {
-    /// <summary>Concorrente fictício do ranking (ADR-0027): nome inventado, sem marca real.</summary>
+    /// <summary>
+    /// Concorrente do ranking (ADR-0048): nome que lembra uma gigante de tecnologia com letras trocadas,
+    /// sem marca, logo nem produto real. Tem reputação e valor de mercado.
+    /// </summary>
     [Serializable]
     public class Competitor
     {
         public string name;
         public int reputation;
+        /// <summary>Valor de mercado em R$. Zero nos saves de antes da beta.17.</summary>
+        public int value;
 
         public Competitor() { }
 
-        public Competitor(string name, int reputation)
+        public Competitor(string name, int reputation, int value)
         {
             this.name = name;
             this.reputation = reputation;
+            this.value = value;
         }
+    }
+
+    public enum RankingKind
+    {
+        Reputation,
+        MarketValue
     }
 
     public class RankingEntry
     {
         public string Name;
         public int Reputation;
+        public int Value;
         public bool IsPlayer;
+
+        public int Score(RankingKind kind) => kind == RankingKind.Reputation ? Reputation : Value;
     }
 
-    /// <summary>Ranking de mercado por reputação. Os concorrentes sobem um pouco a cada projeto, sem sorteio.</summary>
+    /// <summary>
+    /// Dois rankings de mercado (ADR-0048): por reputação e por valor de mercado. Os concorrentes crescem um
+    /// pouco a cada projeto, sem sorteio; os do topo crescem mais devagar, para o jogador poder alcançá-los.
+    /// </summary>
     public static class Ranking
     {
+        /// <summary>Quanto cada ponto de reputação soma ao valor de mercado da empresa do jogador.</summary>
+        public const int ValuePerReputation = 500;
+
         public static List<Competitor> Start() => new List<Competitor>
         {
-            new Competitor("FÁBRICA DE BITS", 45),
-            new Competitor("NUVEM SUL SISTEMAS", 35),
-            new Competitor("ROTA DIGITAL", 25),
-            new Competitor("PIXEL & CIA", 18),
-            new Competitor("SERRA AZUL SOFTWARE", 12)
+            new Competitor("GOOGLY", 70, 420000),
+            new Competitor("MACROSOFT", 62, 360000),
+            new Competitor("AMAZOM", 55, 260000),
+            new Competitor("ORACLO", 46, 160000),
+            new Competitor("SOMY", 36, 90000),
+            new Competitor("TOTVZ", 24, 40000)
         };
 
-        /// <summary>Depois do contrato número <paramref name="contracts"/>: cada concorrente ganha de 1 a 5, até 100.</summary>
+        /// <summary>Valor de mercado da empresa: caixa menos dívida, mais a reputação.</summary>
+        public static int MarketValue(int cash, int debt, int reputation) => cash - debt + ValuePerReputation * reputation;
+
+        /// <summary>
+        /// Depois do contrato número <paramref name="contracts"/>: reputação sobe de 1 a 5 (metade acima de 60,
+        /// até 100) e o valor sobe de 2% a 5%.
+        /// </summary>
         public static void Evolve(List<Competitor> list, int contracts)
         {
             for (int i = 0; i < list.Count; i++)
             {
-                int gain = (contracts * 7 + i * 13) % 5 + 1;
+                int step = (contracts * 7 + i * 13) % 5 + 1;
+                int gain = list[i].reputation >= 60 ? (step + 1) / 2 : step;
                 list[i].reputation = Math.Min(100, list[i].reputation + gain);
+                int percent = (contracts * 3 + i * 5) % 4 + 2;
+                list[i].value += list[i].value * percent / 100;
             }
         }
 
-        /// <summary>Do maior para o menor; no empate, a empresa do jogador fica na frente.</summary>
-        public static List<RankingEntry> Of(string playerName, int playerReputation, List<Competitor> competitors)
+        /// <summary>
+        /// Saves antigos tinham os concorrentes fictícios da beta.16 e nenhum valor: troca pela lista nova,
+        /// já evoluída pelos contratos feitos. Devolve true se trocou.
+        /// </summary>
+        public static bool Upgrade(List<Competitor> list, int contracts)
         {
-            var list = new List<RankingEntry> { new RankingEntry { Name = playerName, Reputation = playerReputation, IsPlayer = true } };
-            foreach (var c in competitors) list.Add(new RankingEntry { Name = c.name, Reputation = c.reputation });
-            list.Sort((a, b) => a.Reputation != b.Reputation ? b.Reputation.CompareTo(a.Reputation) : b.IsPlayer.CompareTo(a.IsPlayer));
+            if (list.Count > 0 && list.TrueForAll(c => c.value > 0)) return false;
+
+            list.Clear();
+            list.AddRange(Start());
+            for (int k = 1; k <= contracts; k++) Evolve(list, k);
+            return true;
+        }
+
+        /// <summary>Do maior para o menor; no empate, a empresa do jogador fica na frente.</summary>
+        public static List<RankingEntry> Of(string playerName, int playerReputation, int playerValue, List<Competitor> competitors, RankingKind kind)
+        {
+            var list = new List<RankingEntry> { new RankingEntry { Name = playerName, Reputation = playerReputation, Value = playerValue, IsPlayer = true } };
+            foreach (var c in competitors) list.Add(new RankingEntry { Name = c.name, Reputation = c.reputation, Value = c.value });
+            list.Sort((a, b) => a.Score(kind) != b.Score(kind) ? b.Score(kind).CompareTo(a.Score(kind)) : b.IsPlayer.CompareTo(a.IsPlayer));
             return list;
         }
 

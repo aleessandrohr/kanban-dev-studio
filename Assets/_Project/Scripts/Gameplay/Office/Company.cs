@@ -52,6 +52,7 @@ namespace KanbanFactory.Gameplay
         public Company(CompanyData data)
         {
             Data = data ?? NewData(Difficulty.Normal);
+            Gameplay.Ranking.Upgrade(Data.competitors, Data.Contracts);
         }
 
         public const string DefaultName = "MINHA EMPRESA";
@@ -176,9 +177,18 @@ namespace KanbanFactory.Gameplay
 
         // ---- Ranking -----------------------------------------------------------------------
 
-        public List<RankingEntry> Ranking => Gameplay.Ranking.Of(Data.name, Data.reputation, Data.competitors);
+        /// <summary>Caixa menos dívida, mais a reputação (ADR-0048).</summary>
+        public int MarketValue => Gameplay.Ranking.MarketValue(Data.cash, Data.debt, Data.reputation);
+
+        /// <summary>Ranking por reputação (o principal, como antes).</summary>
+        public List<RankingEntry> Ranking => RankingBy(RankingKind.Reputation);
+
+        public List<RankingEntry> RankingBy(RankingKind kind) =>
+            Gameplay.Ranking.Of(Data.name, Data.reputation, MarketValue, Data.competitors, kind);
 
         public int Position => Gameplay.Ranking.PositionOf(Ranking);
+
+        public int ValuePosition => Gameplay.Ranking.PositionOf(RankingBy(RankingKind.MarketValue));
 
         // ---- Contrato ----------------------------------------------------------------------
 

@@ -35,6 +35,7 @@ menu.stat.nodebt	sem dívida
 menu.stat.reputation	REPUTAÇÃO
 menu.stat.ranking	RANKING
 menu.stat.position	{0}º de {1}
+menu.stat.valuepos	{0}º em valor
 menu.stat.contracts	ENTREGAS
 menu.stat.fined	{0} com multa
 menu.stat.fined.one	1 com multa
@@ -107,7 +108,7 @@ privacy.body	<b>O que o jogo coleta:</b> nada. Não há conta, anúncio ou rastr
 # ---- Escritório ----
 office.caption	CAMPANHA · DIFICULDADE {0}
 office.cash	CAIXA DA EMPRESA
-office.stats	REPUTAÇÃO {0} · {1}º NO RANKING\nDÍVIDA {2} · FOLHA {3}/DIA\nENTREGAS {4} · MULTAS {5}
+office.stats	REPUTAÇÃO {0} ({1}º) · VALOR {6} ({7}º)\nDÍVIDA {2} · FOLHA {3}/DIA\nENTREGAS {4} · MULTAS {5}
 office.mural	MURAL DE PROPOSTAS
 office.mural.hint	CLIQUE PARA ABRIR
 office.last	ÚLTIMO CONTRATO
@@ -122,6 +123,8 @@ office.last.profit	<b>Lucro {0}</b>
 office.last.repaid	 · {0} foram para a dívida
 office.last.reputation	Reputação {0} → {1}
 office.ranking	RANKING DE MERCADO
+office.ranking.reputation	REPUTAÇÃO
+office.ranking.value	VALOR
 office.door	SALA DO\nPROJETO
 office.door.enter	ENTRAR NO\nPROJETO
 office.door.none	SEM PROJETO\nATIVO

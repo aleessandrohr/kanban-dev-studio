@@ -1,5 +1,11 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-14 — Versão 2.0.0-beta.17: ranking de reputação e de valor (ajustes, parte 2B)
+
+- Ranking do escritório com duas abas: REPUTAÇÃO e VALOR de mercado (caixa − dívida + 500 × reputação) ([ADR-0048](decisions/ADR-0048-ranking-de-reputacao-e-valor.md)).
+- Concorrentes novos com nomes que lembram gigantes de tecnologia; o topo cresce mais devagar.
+- Topo do escritório e crachá do menu mostram as duas posições. Saves antigos recebem a lista nova.
+
 ## 2026-11-14 — Versão 2.0.0-beta.16: mural com valor e risco por proposta (ajustes, parte 2A)
 
 - A previsão por simulação aparece só no Fácil; no Normal em diante o jogador estima.

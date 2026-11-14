@@ -23,6 +23,8 @@ namespace KanbanFactory.UI
         Company company;
         RectTransform root, crew;
         Text caption, cashLabel, statsLabel, lastLabel, rankingLabel, message, bankLabel, teamLabel;
+        Ui.UiButton reputationTab, valueTab;
+        RankingKind rankingKind = RankingKind.Reputation;
         RectTransform doorAction, noProject, muralNotes;
         Button muralButton;
         OffersPanel offers;
@@ -139,10 +141,21 @@ namespace KanbanFactory.UI
             var board = Ui.Box("Ranking", root, Theme.PanelRaised).rectTransform;
             board.Place(new Vector2(0, 1), new Vector2(Margin + 1010, -(TopHeight + 36)), new Vector2(250, 300));
             Ui.Box("Stripe", board, Theme.Safety).rectTransform.HBand(true, 0, 6);
-            Ui.Label("Heading", board, Texts.Get("office.ranking"), Theme.MonoBold, 13, Theme.Safety).rectTransform.HBand(true, 20, 18, 16, 16);
+            Ui.Label("Heading", board, Texts.Get("office.ranking"), Theme.MonoBold, 13, Theme.Safety).rectTransform.HBand(true, 18, 18, 16, 16);
+            // ADR-0048: duas abas, reputação e valor de mercado.
+            reputationTab = Ui.Button("TabReputation", board, Texts.Get("office.ranking.reputation"), Ui.ButtonStyle.Ghost, () => ShowRanking(RankingKind.Reputation), 13);
+            reputationTab.Rect.Place(new Vector2(0, 1), new Vector2(12, -44), new Vector2(110, 30));
+            valueTab = Ui.Button("TabValue", board, Texts.Get("office.ranking.value"), Ui.ButtonStyle.Ghost, () => ShowRanking(RankingKind.MarketValue), 13);
+            valueTab.Rect.Place(new Vector2(0, 1), new Vector2(128, -44), new Vector2(110, 30));
             rankingLabel = Ui.Label("List", board, "", Theme.Mono, 14, Theme.Text, TextAnchor.UpperLeft, wrap: true);
-            rankingLabel.lineSpacing = 1.5f;
-            rankingLabel.rectTransform.HBand(true, 50, 236, 16, 12);
+            rankingLabel.lineSpacing = 1.4f;
+            rankingLabel.rectTransform.HBand(true, 84, 206, 16, 12);
+        }
+
+        void ShowRanking(RankingKind kind)
+        {
+            rankingKind = kind;
+            RefreshRanking();
         }
 
         void BuildDoor()
@@ -239,7 +252,8 @@ namespace KanbanFactory.UI
             caption.text = Texts.Format("office.caption", Difficulties.Name(d.difficulty).ToUpperInvariant());
             cashLabel.text = Theme.Money(company.Cash);
             cashLabel.color = company.Cash < 0 ? Theme.Error : Theme.Text;
-            statsLabel.text = Texts.Format("office.stats", d.reputation, company.Position, Theme.Money(d.debt), Theme.Money(company.Payroll), d.completed, d.failed);
+            statsLabel.text = Texts.Format("office.stats", d.reputation, company.Position, Theme.Money(d.debt), Theme.Money(company.Payroll), d.completed, d.failed,
+                Theme.MoneyShort(company.MarketValue), company.ValuePosition);
             bankLabel.text = d.debt > 0 ? Texts.Format("office.bank.debt", Theme.Money(d.debt), Theme.Money(company.DailyInterest)) : Texts.Format("office.bank.free", Theme.Money(company.CreditLimit));
             teamLabel.text = Texts.Plural("office.hr.detail", company.Candidates.Count, d.team.Count);
             doorAction.gameObject.SetActive(company.HasActive);
@@ -290,15 +304,18 @@ namespace KanbanFactory.UI
 
         void RefreshRanking()
         {
-            var ranking = company.Ranking;
+            var ranking = company.RankingBy(rankingKind);
             var lines = new List<string>();
             for (int i = 0; i < ranking.Count; i++)
             {
                 var e = ranking[i];
-                string line = (i + 1) + ". " + e.Name + "  " + e.Reputation;
+                string score = rankingKind == RankingKind.Reputation ? e.Reputation.ToString() : Theme.MoneyShort(e.Value);
+                string line = (i + 1) + ". " + e.Name + "  " + score;
                 lines.Add(e.IsPlayer ? "<color=#F2B705><b>" + line + "</b></color>" : line);
             }
             rankingLabel.text = string.Join("\n", lines);
+            reputationTab.Label.color = rankingKind == RankingKind.Reputation ? Theme.Safety : Theme.TextMuted;
+            valueTab.Label.color = rankingKind == RankingKind.MarketValue ? Theme.Safety : Theme.TextMuted;
         }
 
         /// <summary>A equipe da empresa nas mesas da sua área; o espaço entre as mesas encolhe quando a equipe cresce.</summary>

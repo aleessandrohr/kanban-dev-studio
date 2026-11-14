@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using KanbanFactory.Gameplay;
 using NUnit.Framework;
 using UnityEngine;
@@ -176,6 +177,52 @@ namespace KanbanFactory.Tests
             int before = c.Data.competitors[0].reputation;
             Ranking.Evolve(c.Data.competitors, 1);
             Assert.Greater(c.Data.competitors[0].reputation, before);
+        }
+
+        /// <summary>ADR-0048: valor de mercado = caixa − dívida + 500 × reputação, num ranking à parte.</summary>
+        [Test]
+        public void MarketValue_IsCashMinusDebtPlusReputation_AndHasItsOwnRanking()
+        {
+            var c = Company.New(Difficulty.Normal);
+            c.Data.debt = 2000;
+
+            Assert.AreEqual(c.Cash - 2000 + 500 * c.Data.reputation, c.MarketValue);
+            var byValue = c.RankingBy(RankingKind.MarketValue);
+            for (int i = 1; i < byValue.Count; i++) Assert.GreaterOrEqual(byValue[i - 1].Value, byValue[i].Value);
+
+            c.Data.cash = 10_000_000;
+            Assert.AreEqual(1, c.ValuePosition, "Caixa grande lidera o valor de mercado.");
+            Assert.AreEqual(c.Ranking.Count, c.Position, "A reputação continua sendo outro ranking.");
+        }
+
+        [Test]
+        public void Evolve_TopCompetitorsGrowSlower_AndValuesGrow()
+        {
+            var list = new List<Competitor> { new Competitor("A", 80, 100000), new Competitor("B", 20, 100000) };
+            int topGain = 0, lowGain = 0;
+            for (int k = 1; k <= 10; k++)
+            {
+                int a = list[0].reputation, b = list[1].reputation;
+                Ranking.Evolve(list, k);
+                topGain += list[0].reputation - a;
+                lowGain += list[1].reputation - b;
+            }
+
+            Assert.Less(topGain, lowGain);
+            Assert.Greater(list[0].value, 100000);
+        }
+
+        [Test]
+        public void OldSave_GetsTheNewCompetitors_EvolvedByItsContracts()
+        {
+            var data = new CompanyData { completed = 2, competitors = new List<Competitor> { new Competitor { name = "FÁBRICA DE BITS", reputation = 50 } } };
+
+            var c = new Company(data);
+
+            Assert.AreEqual(Ranking.Start().Count, c.Data.competitors.Count);
+            Assert.IsTrue(c.Data.competitors.TrueForAll(x => x.value > 0));
+            Assert.Greater(c.Data.competitors[0].reputation, Ranking.Start()[0].reputation, "Já evoluído pelos 2 contratos.");
+            Assert.IsFalse(Ranking.Upgrade(c.Data.competitors, 2), "Não troca de novo.");
         }
 
         [Test]

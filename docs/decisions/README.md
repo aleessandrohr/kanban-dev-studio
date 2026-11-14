@@ -62,3 +62,4 @@ Cada decisão estrutural vira um arquivo `ADR-NNNN-<titulo>.md` com o [template]
 | [0045](ADR-0045-menu-e-saves-da-campanha.md) | O jogo é a campanha: menu novo e um save por empresa | usuário | Ajustes 1 |
 | [0046](ADR-0046-nome-kanban-dev-studio.md) | O jogo passa a se chamar Kanban Dev Studio | usuário | Ajustes 1 |
 | [0047](ADR-0047-mural-valor-e-risco-por-proposta.md) | Valor e risco por tipo de proposta, previsão só no Fácil | usuário | Ajustes 2 |
+| [0048](ADR-0048-ranking-de-reputacao-e-valor.md) | Ranking de reputação e de valor de mercado | usuário | Ajustes 2 |

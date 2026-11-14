@@ -8,7 +8,7 @@ Decisões do usuário: previsão do mural só no Fácil; colunas novas liberadas
 | Parte | Assunto | Situação |
 |---|---|---|
 | A | Mural: previsão só no Fácil, balanceamento por tipo de proposta, risco por proposta, cartão mais claro | Feita (beta.16, [ADR-0047](../decisions/ADR-0047-mural-valor-e-risco-por-proposta.md)) |
-| B | Ranking duplo (reputação e valor de mercado) e concorrentes com nomes parecidos com gigantes de tecnologia | Pendente |
+| B | Ranking duplo (reputação e valor de mercado) e concorrentes com nomes parecidos com gigantes de tecnologia | Feita (beta.17, [ADR-0048](../decisions/ADR-0048-ranking-de-reputacao-e-valor.md)) |
 | C | Papéis Dev, QA e Tech Lead; fluxo Desenvolvimento → Code Review → Testes (QA) → Pronto (cliente revisa) → Deploy | Pendente |
 | D | Banco como central financeira, com empréstimos em opções e parcelas | Pendente |
 | E | RH: equipe inicial pequena de juniores, XP por pessoa, promoção com custo e aumento, demissão mais cara por senioridade | Pendente |

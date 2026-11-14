@@ -197,7 +197,8 @@ namespace KanbanFactory.UI
             Tile(card, 0, 0, tileWidth, Texts.Get("menu.stat.cash"), Theme.Money(d.cash), d.cash < 0 ? Theme.Error : Theme.Ink,
                 d.debt > 0 ? Texts.Format("menu.stat.debt", Theme.Money(d.debt)) : Texts.Get("menu.stat.nodebt"));
             Tile(card, 1, 0, tileWidth, Texts.Get("menu.stat.reputation"), d.reputation.ToString(), Theme.Ink, "");
-            Tile(card, 0, 1, tileWidth, Texts.Get("menu.stat.ranking"), Texts.Format("menu.stat.position", c.Position, c.Ranking.Count), Theme.Ink, "");
+            Tile(card, 0, 1, tileWidth, Texts.Get("menu.stat.ranking"), Texts.Format("menu.stat.position", c.Position, c.Ranking.Count), Theme.Ink,
+                Texts.Format("menu.stat.valuepos", c.ValuePosition));
             Tile(card, 1, 1, tileWidth, Texts.Get("menu.stat.contracts"), d.completed.ToString(), Theme.Ok, Texts.Plural("menu.stat.fined", d.failed));
 
             int saves = CompanyStore.List(Storage.Current).Count;

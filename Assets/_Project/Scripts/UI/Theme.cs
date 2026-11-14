@@ -101,6 +101,16 @@ namespace KanbanFactory.UI
         public const float Gutter = 24f;
         public const float Gap = 12f;
 
+        /// <summary>Valor curto para listas: R$ 420 mil, R$ 1,2 mi; abaixo de mil, o valor inteiro.</summary>
+        public static string MoneyShort(int value)
+        {
+            int abs = Mathf.Abs(value);
+            string sign = value < 0 ? "-" : "";
+            if (abs >= 1000000) return sign + "R$ " + Number(abs / 1000000.0, "0.0") + " mi";
+            if (abs >= 1000) return sign + "R$ " + (abs / 1000) + " mil";
+            return Money(value);
+        }
+
         public static string Money(int value)
         {
             return (value < 0 ? "-R$ " : "R$ ") + Thousands(Mathf.Abs(value));
