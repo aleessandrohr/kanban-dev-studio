@@ -6,8 +6,15 @@ namespace KanbanFactory.Gameplay
     /// </summary>
     public static class AutoPlayer
     {
+        /// <summary>Stamina abaixo da qual o modo cuidadoso põe a pessoa para descansar no dia.</summary>
+        public const int RestBelow = 30;
+
         /// <summary>Executa uma ação. Devolve false quando a partida terminou.</summary>
-        public static bool Step(GameState s)
+        /// <param name="careful">
+        /// Modo da campanha (ADR-0051): cada pessoa fica na própria área quando há cartão parado nela e quem está
+        /// quase exausto descansa. O modo padrão continua o mesmo do golden master.
+        /// </param>
+        public static bool Step(GameState s, bool careful = false)
         {
             if (s.Phase == GamePhase.Briefing) { s.Begin(); return true; }
             if (s.Phase == GamePhase.Result) return false;
@@ -36,8 +43,10 @@ namespace KanbanFactory.Gameplay
                     return true;
                 }
             }
+            if (s.HasTeam && careful && MoveToOwnArea(s)) return true;
             if (s.HasTeam && StaffOneCard(s)) return true;
 
+            if (s.HasTeam && careful) RestTheExhausted(s);
             s.EndDay();
             return s.Phase != GamePhase.Result;
         }
@@ -79,10 +88,48 @@ namespace KanbanFactory.Gameplay
             return false;
         }
 
-        public static GameResult PlayToEnd(GameState s, int maxSteps = 2000)
+        public static GameResult PlayToEnd(GameState s, int maxSteps = 2000) => PlayToEnd(s, false, maxSteps);
+
+        public static GameResult PlayToEnd(GameState s, bool careful, int maxSteps = 4000)
         {
-            for (int i = 0; i < maxSteps && Step(s); i++) { }
+            for (int i = 0; i < maxSteps && Step(s, careful); i++) { }
             return s.Result;
+        }
+
+        /// <summary>Quem está fora da própria área (ou livre) vai para um cartão parado da área, da direita para a esquerda.</summary>
+        static bool MoveToOwnArea(GameState s)
+        {
+            var board = s.Board;
+            var team = s.Team;
+            foreach (var dev in team.Members)
+            {
+                if (!dev.IsFree)
+                {
+                    var current = board.Find(dev.CardId);
+                    if (current != null && IsBusyAtHome(team, dev, current, board)) continue;
+                }
+                for (int i = board.Columns.Count - 1; i >= 0; i--)
+                {
+                    var col = board.Columns[i];
+                    if (!team.IsHome(dev, col)) continue;
+
+                    foreach (var card in col.Cards)
+                        if (card.Remaining[col.WorkStage] > 0 && team.On(card).Count == 0 && s.Assign(dev.Id, card.Id) == AssignResult.Assigned) return true;
+                }
+            }
+            return false;
+        }
+
+        static bool IsBusyAtHome(TeamState team, Developer dev, Card card, Board board)
+        {
+            var col = board.Columns[card.ColumnIndex];
+            return team.IsHome(dev, col) && card.Remaining[col.WorkStage] > 0;
+        }
+
+        static void RestTheExhausted(GameState s)
+        {
+            foreach (var d in s.Team.Members)
+                if (d.Stamina < RestBelow && !d.Resting && !d.Absent) s.SetRest(d.Id, true);
         }
     }
 }

@@ -57,6 +57,7 @@ namespace KanbanFactory.Gameplay
         {
             Data = data ?? NewData(Difficulty.Normal);
             Gameplay.Ranking.Upgrade(Data.competitors, Data.Contracts);
+            UpgradeXp(Data.team);
         }
 
         public const string DefaultName = "MINHA EMPRESA";
@@ -88,7 +89,7 @@ namespace KanbanFactory.Gameplay
         {
             difficulty = difficulty,
             cash = CampaignRules.For(difficulty).startCash,
-            team = new List<DeveloperDef>(TeamContent.CreateTeam().members),
+            team = Hiring.StartingTeam(),
             competitors = Gameplay.Ranking.Start()
         };
 
@@ -99,7 +100,7 @@ namespace KanbanFactory.Gameplay
         public ProjectOffer Active => Data.hasActive ? Data.active : null;
         public ContractSettlement Last => Data.hasLast ? Data.last : null;
 
-        public List<ProjectOffer> Offers => OfficeContent.OffersFor(Data.Contracts, Data.reputation, Payroll);
+        public List<ProjectOffer> Offers => OfficeContent.OffersFor(Data.Contracts, Data.reputation, Data.difficulty, BuildTeamDef());
 
         // ---- Equipe ------------------------------------------------------------------------
 
@@ -124,7 +125,7 @@ namespace KanbanFactory.Gameplay
             var c = Candidates.Find(d => d.id == candidateId);
             if (c == null || !CanChangeTeam || Data.team.Count >= CampaignRules.MaxTeam) return false;
 
-            int cost = Hiring.HireCost(c.seniority, Settings);
+            int cost = Hiring.HireCost(c, Settings);
             if (Data.cash < cost) return false;
 
             Data.cash -= cost;
@@ -133,27 +134,57 @@ namespace KanbanFactory.Gameplay
             return true;
         }
 
-        /// <summary>Demite pagando a multa. Precisa sobrar ao menos uma pessoa de cada especialidade.</summary>
+        /// <summary>
+        /// Demite pagando dias de salário pela senioridade (ADR-0051). Precisa sobrar ao menos uma pessoa de cada
+        /// especialidade e haver caixa para a rescisão.
+        /// </summary>
         public bool Fire(string id)
         {
             var d = Data.team.Find(m => m.id == id);
             if (d == null || !CanChangeTeam || Data.team.FindAll(m => m.skill == d.skill).Count <= 1) return false;
 
-            Data.cash -= Hiring.FireCost(d.seniority, Settings);
+            int cost = Hiring.FireCost(d, Settings);
+            if (Data.cash < cost) return false;
+
+            Data.cash -= cost;
             Data.team.Remove(d);
             return true;
         }
 
+        /// <summary>Pode promover agora: XP suficiente, entre projetos, caixa para o bônus e no máximo um Tech Lead.</summary>
+        public bool CanPromote(DeveloperDef d) =>
+            d != null && CanChangeTeam && Hiring.CanPromote(d) && Data.cash >= Hiring.PromoteCost(d, Settings) &&
+            !(d.seniority == Seniority.Senior && HasTechLead);
+
+        /// <summary>Promove: paga o bônus, sobe o nível e o salário passa a ser o padrão do novo nível.</summary>
         public bool Promote(string id)
         {
             var d = Data.team.Find(m => m.id == id);
-            if (d == null || !CanChangeTeam || !Hiring.CanPromote(d)) return false;
-            // Tech Lead é um por empresa (ADR-0049).
-            if (d.seniority == Seniority.Senior && HasTechLead) return false;
+            if (!CanPromote(d)) return false;
 
+            Data.cash -= Hiring.PromoteCost(d, Settings);
+            d.xp -= Hiring.XpToPromote(d.seniority);
             d.seniority = Hiring.Next(d.seniority);
-            d.projects = 0;
+            d.payPercent = 100;
             return true;
+        }
+
+        /// <summary>Saves de antes do XP (ADR-0051): cada projeto feito vale 50 de XP.</summary>
+        static void UpgradeXp(List<DeveloperDef> team)
+        {
+            foreach (var d in team)
+                if (d.xp == 0 && d.projects > 0) d.xp = d.projects * 50;
+        }
+
+        void GrantXp(GameResult result, bool completed)
+        {
+            bool mentor = HasTechLead;
+            foreach (var d in Data.team)
+            {
+                result.StagesByDeveloper.TryGetValue(d.id, out int stages);
+                d.xp += Hiring.XpFor(d, stages, completed, mentor);
+                d.projects++;
+            }
         }
 
         // ---- Banco -------------------------------------------------------------------------
@@ -279,7 +310,7 @@ namespace KanbanFactory.Gameplay
             s.reputationAfter = Data.reputation;
             if (s.completed) Data.completed++;
             else Data.failed++;
-            foreach (var d in Data.team) d.projects++;
+            GrantXp(result, s.completed);
             Gameplay.Ranking.Evolve(Data.competitors, Data.Contracts);
 
             Data.hasActive = false;

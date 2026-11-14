@@ -238,7 +238,7 @@ namespace KanbanFactory.UI
             Prop(OfficeProps.Prop.Plant, new Vector2(Pad + board.sizeDelta.x + 24, 36), 5);
 
             bool has = CompanyStore.HasCampaign;
-            var team = has ? CompanyStore.Current.Data.team : new List<DeveloperDef>(TeamContent.CreateTeam().members);
+            var team = has ? CompanyStore.Current.Data.team : Hiring.StartingTeam();
             float slot = Mathf.Min(DeskSlot, (CardWidth + 120) / Mathf.Max(1, team.Count));
             float right = -Pad;
             for (int i = 0; i < team.Count; i++)

@@ -127,15 +127,15 @@ namespace KanbanFactory.Tests
         public void Senior_BecomesTechLead_OnlyOnePerCompany()
         {
             var c = Company.New(Difficulty.Normal);
-            var seniors = c.Data.team.FindAll(m => m.seniority == Seniority.Senior);
-            Assert.IsNotEmpty(seniors);
-            seniors[0].projects = 4;
+            int xp = Hiring.XpToPromote(Seniority.Senior);
+            var senior = new DeveloperDef("s", "S", Seniority.Senior, Skill.Development, 8) { xp = xp };
+            c.Data.team.Add(senior);
 
-            Assert.IsTrue(c.Promote(seniors[0].id));
-            Assert.AreEqual(Seniority.TechLead, seniors[0].seniority);
+            Assert.IsTrue(c.Promote(senior.id));
+            Assert.AreEqual(Seniority.TechLead, senior.seniority);
             Assert.IsTrue(c.HasTechLead);
 
-            var other = new DeveloperDef("x", "X", Seniority.Senior, Skill.Development, 9) { projects = 4 };
+            var other = new DeveloperDef("x", "X", Seniority.Senior, Skill.Development, 9) { xp = xp };
             c.Data.team.Add(other);
             Assert.IsFalse(c.Promote("x"), "Só um Tech Lead.");
         }

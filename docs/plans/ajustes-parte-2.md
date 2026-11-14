@@ -11,7 +11,7 @@ Decisões do usuário: previsão do mural só no Fácil; colunas novas liberadas
 | B | Ranking duplo (reputação e valor de mercado) e concorrentes com nomes parecidos com gigantes de tecnologia | Feita (beta.17, [ADR-0048](../decisions/ADR-0048-ranking-de-reputacao-e-valor.md)) |
 | C | Papéis Dev, QA e Tech Lead; fluxo Desenvolvimento → Code Review → Testes (QA) → Pronto (cliente revisa) → Deploy | Feita (beta.18, [ADR-0049](../decisions/ADR-0049-fluxo-dev-qa-cliente-e-tech-lead.md)) |
 | D | Banco como central financeira, com empréstimos em opções e parcelas | Feita (beta.19, [ADR-0050](../decisions/ADR-0050-banco-financas-e-emprestimos.md)) |
-| E | RH: equipe inicial pequena de juniores, XP por pessoa, promoção com custo e aumento, demissão mais cara por senioridade | Pendente |
+| E | RH: equipe inicial de 3 júniores, XP por etapa, promoção com bônus, rescisão pela senioridade, candidatos com salário pedido, propostas pela equipe | Feita (beta.20, [ADR-0051](../decisions/ADR-0051-rh-xp-promocao-e-propostas-pela-equipe.md)) |
 | F | Escritório e tela inicial como cenário clicável: objetos para banco, RH, mural e sala; devs andando e interagindo | Pendente |
 | H | Trilha sonora original (música de fundo sintetizada, por tela: menu, escritório, quadro, tensão no fim do prazo) e mais efeitos sonoros | Pendente (pedido em 14/11/2026) |
 | I | Pesquisa de mecânicas de jogos de gestão de estúdio (Game Dev Tycoon e outros) para aprofundar o jogo | Em andamento |

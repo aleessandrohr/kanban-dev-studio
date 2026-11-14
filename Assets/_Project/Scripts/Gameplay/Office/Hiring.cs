@@ -3,8 +3,8 @@ using System.Collections.Generic;
 namespace KanbanFactory.Gameplay
 {
     /// <summary>
-    /// Contratação, demissão e promoção no escritório (ADR-0021, ADR-0032, ADR-0035). Os candidatos mudam a
-    /// cada contrato fechado; ninguém é sorteado, para a campanha ser reproduzível.
+    /// Contratação, demissão, XP e promoção no escritório (ADR-0021, ADR-0032, ADR-0035, ADR-0051). Os candidatos
+    /// mudam a cada contrato fechado; ninguém é sorteado, para a campanha ser reproduzível.
     /// </summary>
     public static class Hiring
     {
@@ -13,20 +13,51 @@ namespace KanbanFactory.Gameplay
         /// <summary>Primeiro desenho de <c>UI/Crew.cs</c> usado pelos contratados (0 a 4 são a equipe inicial).</summary>
         public const int FirstHireAppearance = 5;
 
-        /// <summary>Três candidatos: júnior, pleno e sênior, alternando a especialidade a cada rodada.</summary>
+        /// <summary>XP por etapa de cartão que a pessoa ajudou a terminar.</summary>
+        public const int XpPerStage = 5;
+        /// <summary>XP de fechar o projeto: entregue ou não, a equipe aprende.</summary>
+        public const int XpProjectDone = 20, XpProjectFailed = 10;
+        /// <summary>Com Tech Lead na equipe, júnior ganha XP a mais, em % (mentoria).</summary>
+        public const int MentoredJuniorXpPercent = 150;
+        /// <summary>Promover paga um bônus único de dias do novo salário.</summary>
+        public const int PromoteBonusDays = 5;
+
+        /// <summary>Equipe inicial da campanha: 2 devs e 1 QA, todos júniores (ADR-0051).</summary>
+        public static List<DeveloperDef> StartingTeam() => new List<DeveloperDef>
+        {
+            new DeveloperDef("ana", "ANA", Seniority.Junior, Skill.Development, 0),
+            new DeveloperDef("beto", "BETO", Seniority.Junior, Skill.Development, 1),
+            new DeveloperDef("duda", "DUDA", Seniority.Junior, Skill.Testing, 3)
+        };
+
+        /// <summary>
+        /// Três candidatos por rodada, alternando a especialidade. No começo só aparecem júniores e plenos;
+        /// sênior a partir do 3º contrato. Cada um pede um salário um pouco diferente do padrão do nível.
+        /// </summary>
         public static List<DeveloperDef> CandidatesFor(int round)
         {
             var list = new List<DeveloperDef>();
-            Seniority[] levels = { Seniority.Junior, Seniority.Pleno, Seniority.Senior };
+            var levels = LevelsOfRound(round);
+            int[] asks = { 90, 100, 115 };
             for (int i = 0; i < levels.Length; i++)
             {
                 int n = (round * levels.Length + i) % Names.Length;
                 var skill = (round + i) % 2 == 0 ? Skill.Development : Skill.Testing;
-                list.Add(new DeveloperDef(Names[n].ToLowerInvariant() + "-" + round, Names[n], levels[i], skill, FirstHireAppearance + n));
+                var d = new DeveloperDef(Names[n].ToLowerInvariant() + "-" + round, Names[n], levels[i], skill, FirstHireAppearance + n);
+                d.payPercent = asks[(round + i) % asks.Length];
+                list.Add(d);
             }
             return list;
         }
 
+        static Seniority[] LevelsOfRound(int round)
+        {
+            if (round == 0) return new[] { Seniority.Junior, Seniority.Junior, Seniority.Pleno };
+            if (round < 3) return new[] { Seniority.Junior, Seniority.Pleno, Seniority.Pleno };
+            return new[] { Seniority.Junior, Seniority.Pleno, Seniority.Senior };
+        }
+
+        /// <summary>Salário padrão do nível na dificuldade da campanha.</summary>
         public static int SalaryOf(Seniority s, CampaignSettings c)
         {
             foreach (var l in TeamDef.DefaultLevels())
@@ -34,18 +65,37 @@ namespace KanbanFactory.Gameplay
             return 0;
         }
 
-        public static int HireCost(Seniority s, CampaignSettings c) => SalaryOf(s, c) * CampaignRules.HireCostDays;
+        /// <summary>Salário da pessoa: o do nível vezes o que ela pediu.</summary>
+        public static int SalaryOf(DeveloperDef d, CampaignSettings c) => SalaryOf(d.seniority, c) * d.PayPercent / 100;
 
-        public static int FireCost(Seniority s, CampaignSettings c) => SalaryOf(s, c) * CampaignRules.FireCostDays;
+        /// <summary>Contratar custa uma semana do salário pedido.</summary>
+        public static int HireCost(DeveloperDef d, CampaignSettings c) => SalaryOf(d, c) * CampaignRules.HireCostDays;
 
-        /// <summary>Projetos feitos para subir de nível: júnior 2, pleno 3, sênior 4 (vira Tech Lead); Tech Lead é o topo.</summary>
-        public static int ProjectsToPromote(Seniority s) =>
-            s == Seniority.Junior ? 2 : s == Seniority.Pleno ? 3 : s == Seniority.Senior ? 4 : int.MaxValue;
+        /// <summary>Dias de salário pagos ao demitir: júnior 5, pleno 10, sênior 15, Tech Lead 20.</summary>
+        public static int FireDays(Seniority s) =>
+            s == Seniority.Junior ? 5 : s == Seniority.Pleno ? 10 : s == Seniority.Senior ? 15 : 20;
 
-        public static bool CanPromote(DeveloperDef d) => d.seniority != Seniority.TechLead && d.projects >= ProjectsToPromote(d.seniority);
+        public static int FireCost(DeveloperDef d, CampaignSettings c) => SalaryOf(d, c) * FireDays(d.seniority);
+
+        /// <summary>XP para subir de nível: júnior 100, pleno 220, sênior 400 (vira Tech Lead); Tech Lead é o topo.</summary>
+        public static int XpToPromote(Seniority s) =>
+            s == Seniority.Junior ? 100 : s == Seniority.Pleno ? 220 : s == Seniority.Senior ? 400 : int.MaxValue;
+
+        public static bool CanPromote(DeveloperDef d) => d.seniority != Seniority.TechLead && d.xp >= XpToPromote(d.seniority);
+
+        /// <summary>Bônus único da promoção: dias do salário padrão do novo nível.</summary>
+        public static int PromoteCost(DeveloperDef d, CampaignSettings c) =>
+            d.seniority == Seniority.TechLead ? 0 : SalaryOf(Next(d.seniority), c) * PromoteBonusDays;
 
         public static Seniority Next(Seniority s) =>
             s == Seniority.Junior ? Seniority.Pleno : s == Seniority.Pleno ? Seniority.Senior : Seniority.TechLead;
+
+        /// <summary>XP do projeto para uma pessoa: etapas terminadas mais o fechamento; júnior com Tech Lead ganha mais.</summary>
+        public static int XpFor(DeveloperDef d, int stages, bool completed, bool hasTechLead)
+        {
+            int xp = stages * XpPerStage + (completed ? XpProjectDone : XpProjectFailed);
+            return d.seniority == Seniority.Junior && hasTechLead ? xp * MentoredJuniorXpPercent / 100 : xp;
+        }
 
         /// <summary>Nível salarial e de saída da campanha: salários escalados pela dificuldade (ADR-0022).</summary>
         public static SeniorityDef[] LevelsFor(CampaignSettings c)

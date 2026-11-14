@@ -1,5 +1,11 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-14 — Versão 2.0.0-beta.20: RH com XP, promoção e propostas pela equipe (ajustes, parte 2E)
+
+- A campanha começa com três júniores: dois devs e um QA ([ADR-0051](decisions/ADR-0051-rh-xp-promocao-e-propostas-pela-equipe.md)).
+- XP por etapa de cartão terminada e por projeto, com barra no RH. Com Tech Lead, júnior aprende mais rápido.
+- Promover paga um bônus e sobe o salário. Demitir custa de 5 a 20 dias de salário, pela senioridade. Candidatos pedem salários diferentes, e sênior só aparece a partir do 3º contrato.
+- Propostas pela equipe: o escopo cresce com a equipe, e o prazo e o valor saem de uma estimativa simulada da própria equipe.
 ## 2026-11-14 — Versão 2.0.0-beta.19: banco com finanças e empréstimos (ajustes, parte 2D)
 
 - Banco vira central financeira: caixa, valor de mercado, folha, quanto a empresa deve, limite e os últimos projetos com receita, custo e lucro ([ADR-0050](decisions/ADR-0050-banco-financas-e-emprestimos.md)).

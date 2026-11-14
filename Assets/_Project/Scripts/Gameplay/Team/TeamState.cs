@@ -28,6 +28,9 @@ namespace KanbanFactory.Gameplay
         /// <summary>Trabalha com IA (ADR-0037): ligado na daily e mantido até desligar; paga licença por dia.</summary>
         public bool UsingAi { get; internal set; }
 
+        /// <summary>Etapas de cartão que a pessoa ajudou a terminar nesta partida (XP da campanha, ADR-0051).</summary>
+        public int StagesDone { get; internal set; }
+
         public Developer(DeveloperDef def)
         {
             Def = def;
@@ -86,7 +89,7 @@ namespace KanbanFactory.Gameplay
 
         public int SalaryOf(Developer d)
         {
-            int salary = LevelOf(d).salaryPerDay;
+            int salary = LevelOf(d).salaryPerDay * d.Def.PayPercent / 100;
             return d.Overtime ? salary * Def.overtimeSalaryPercent / 100 : salary;
         }
 

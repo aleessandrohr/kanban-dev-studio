@@ -70,6 +70,9 @@ namespace KanbanFactory.Gameplay
                 if (m.Earned) r.MedalBonus += m.Bonus;
             }
 
+            if (HasTeam)
+                foreach (var d in Team.Members) r.StagesByDeveloper[d.Id] = d.StagesDone;
+
             foreach (var c in Concepts.All)
             {
                 var t = Log.Tally(c);

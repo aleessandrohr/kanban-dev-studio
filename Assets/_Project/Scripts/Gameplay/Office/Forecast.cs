@@ -45,7 +45,7 @@ namespace KanbanFactory.Gameplay
                 var state = new GameState(def);
                 var line = credit?.Invoke();
                 state.UseCredit(line);
-                var r = AutoPlayer.PlayToEnd(state);
+                var r = AutoPlayer.PlayToEnd(state, true);
                 var s = Contract.Settle(offer, r, def.startBudget);
                 if (line != null) s.cost += line.Borrowed;
                 days += r.DaysUsed;

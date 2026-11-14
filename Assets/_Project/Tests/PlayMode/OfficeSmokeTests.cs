@@ -57,7 +57,7 @@ namespace KanbanFactory.Tests
             yield return null;
             Click("Hire0");
             yield return null;
-            Assert.AreEqual(6, CompanyStore.Current.Data.team.Count, "Contratou um candidato.");
+            Assert.AreEqual(4, CompanyStore.Current.Data.team.Count, "Contratou um candidato.");
         }
 
         [UnityTest]

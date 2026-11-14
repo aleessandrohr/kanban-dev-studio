@@ -272,32 +272,37 @@ namespace KanbanFactory.UI
 
             note.text = Company.HasActive
                 ? "Durante um contrato a equipe fica como está. Contratações e demissões voltam quando o projeto terminar."
-                : "Contratar e demitir custam uma semana de salário cada. Para promover, júnior precisa de 2 projetos, pleno de 3 e sênior de 4 (vira Tech Lead, um por empresa). " +
-                  "Equipe: " + team.Count + " de " + CampaignRules.MaxTeam + " · folha " + Theme.Money(Company.Payroll) + "/dia.";
+                : "Cada etapa de cartão terminada dá XP a quem trabalhou nela. Promover paga um bônus e sobe o salário; demitir custa mais quanto mais sênior. " +
+                  "Com Tech Lead (um por empresa), júnior aprende mais rápido. Equipe: " + team.Count + " de " + CampaignRules.MaxTeam +
+                  " · folha " + Theme.Money(Company.Payroll) + "/dia.";
         }
 
         void TeamRow(DeveloperDef d, int index, CampaignSettings s)
         {
             var row = Row(teamList, "Member" + index, index, d);
-            int need = Hiring.ProjectsToPromote(d.seniority);
-            string xp = d.seniority == Seniority.TechLead ? "topo"
-                : d.seniority == Seniority.Senior && Company.HasTechLead ? "já há Tech Lead"
-                : "sobe com " + d.projects + "/" + need;
-            Detail(row, Area(d.skill) + " · " + Theme.Money(Hiring.SalaryOf(d.seniority, s)) + "/dia · " + xp, 300);
+            bool top = d.seniority == Seniority.TechLead;
+            int need = Hiring.XpToPromote(d.seniority);
+            string xp = top ? "nível máximo"
+                : d.seniority == Seniority.Senior && Company.HasTechLead ? "XP " + d.xp + " · já há Tech Lead"
+                : "XP " + Mathf.Min(d.xp, need) + "/" + need;
+            Detail(row, Area(d.skill) + " · " + Theme.Money(Hiring.SalaryOf(d, s)) + "/dia · " + xp, 300);
+            XpBar(row, top ? 1f : Mathf.Clamp01(d.xp / (float)need));
 
             bool free = Company.CanChangeTeam;
-            var promote = SmallButton("Promote" + index, row, "PROMOVER", free && Hiring.CanPromote(d), () => Act(() => Company.Promote(d.id)));
-            promote.Rect.Place(new Vector2(1, 0.5f), new Vector2(-168, 0), new Vector2(140, 44));
-            var fire = SmallButton("Fire" + index, row, "DEMITIR " + Theme.Money(Hiring.FireCost(d.seniority, s)), free, () => Act(() => Company.Fire(d.id)), Ui.ButtonStyle.Ghost);
-            fire.Rect.Place(new Vector2(1, 0.5f), new Vector2(-8, 0), new Vector2(156, 44));
+            string promoteText = top ? "TECH LEAD" : "PROMOVER " + Theme.MoneyShort(Hiring.PromoteCost(d, s));
+            var promote = SmallButton("Promote" + index, row, promoteText, Company.CanPromote(d), () => Act(() => Company.Promote(d.id)));
+            promote.Rect.Place(new Vector2(1, 0.5f), new Vector2(-176, 0), new Vector2(176, 44));
+            int fireCost = Hiring.FireCost(d, s);
+            var fire = SmallButton("Fire" + index, row, "DEMITIR " + Theme.MoneyShort(fireCost), free && Company.Cash >= fireCost, () => Act(() => Company.Fire(d.id)), Ui.ButtonStyle.Ghost);
+            fire.Rect.Place(new Vector2(1, 0.5f), new Vector2(-8, 0), new Vector2(160, 44));
         }
 
         void CandidateRow(DeveloperDef d, int index, CampaignSettings s)
         {
             var row = Row(candidateList, "Candidate" + index, index, d);
-            Detail(row, Area(d.skill) + " · " + Theme.Money(Hiring.SalaryOf(d.seniority, s)) + "/dia");
+            Detail(row, Area(d.skill) + " · pede " + Theme.Money(Hiring.SalaryOf(d, s)) + "/dia" + AskNote(d.PayPercent));
 
-            int cost = Hiring.HireCost(d.seniority, s);
+            int cost = Hiring.HireCost(d, s);
             bool can = Company.CanChangeTeam && Company.Data.team.Count < CampaignRules.MaxTeam && Company.Cash >= cost;
             var hire = SmallButton("Hire" + index, row, "CONTRATAR " + Theme.Money(cost), can, () => Act(() => Company.Hire(d.id)), Ui.ButtonStyle.Primary);
             hire.Rect.Place(new Vector2(1, 0.5f), new Vector2(-8, 0), new Vector2(220, 44));
@@ -319,6 +324,18 @@ namespace KanbanFactory.UI
             Ui.Label("Detail", row, text, Theme.Mono, 13, Theme.TextMuted).rectTransform.Place(new Vector2(0, 0), new Vector2(60, 6), new Vector2(width, 20));
 
         static string Area(Skill s) => s == Skill.Development ? "Dev" : "QA";
+
+        static string AskNote(int payPercent) =>
+            payPercent < 100 ? " (abaixo do mercado)" : payPercent > 100 ? " (acima do mercado)" : "";
+
+        /// <summary>Barra de XP ao lado do nome: enche até a próxima promoção.</summary>
+        static void XpBar(RectTransform row, float fill)
+        {
+            var track = Ui.Box("Xp", row, Theme.Rule).rectTransform;
+            track.Place(new Vector2(0, 1), new Vector2(196, -14), new Vector2(110, 8));
+            var bar = Ui.Box("Fill", track, fill >= 1f ? Theme.Ok : Theme.Safety).rectTransform;
+            bar.Anchor(0, 0, Mathf.Max(0.02f, fill), 1, 0, 0, 0, 0);
+        }
     }
 
     /// <summary>Falência (ADR-0026): definitiva. A empresa falida continua nos saves; a próxima nasce no menu (ADR-0045).</summary>

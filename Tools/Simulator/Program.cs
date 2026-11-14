@@ -22,6 +22,7 @@ namespace KanbanFactory.Simulator
             if (command == "check") return Check(dir);
             if (command == "forecast") return PrintForecasts();
             if (command == "diag") return Diagnose(args.Length > 1 ? args[1] : "Pesadelo");
+            if (command == "trace") return Trace();
 
             Console.Error.WriteLine("Uso: dotnet run --project Tools/Simulator -- [write|check|forecast] [pasta]");
             return 2;
@@ -38,7 +39,7 @@ namespace KanbanFactory.Simulator
             def.seed = 7100;
             var s = new Gameplay.GameState(def);
             s.UseCredit(company.CreateCredit());
-            var r = Gameplay.AutoPlayer.PlayToEnd(s);
+            var r = Gameplay.AutoPlayer.PlayToEnd(s, true);
             Console.WriteLine($"{d}: {r.Reason}, dia {r.DaysUsed}/{def.totalDays}, {r.Delivered}/{r.TotalCards} entregues, caixa {r.BudgetLeft}, dívida {s.Credit.Debt}, bugs {r.NewBugs}, contratempos {r.Setbacks}");
             var kinds = new System.Collections.Generic.Dictionary<string, int>();
             foreach (var e in s.Log.Entries)
@@ -51,6 +52,33 @@ namespace KanbanFactory.Simulator
             return 0;
         }
 
+        /// <summary>Dia a dia da proposta segura no Normal com a equipe inicial: onde cada pessoa está e a stamina.</summary>
+        static int Trace()
+        {
+            var company = Gameplay.Company.New(Gameplay.Difficulty.Normal);
+            company.Accept(company.Offers[0].id);
+            var def = company.CreateProject();
+            def.seed = 7100;
+            var s = new Gameplay.GameState(def);
+            s.UseCredit(company.CreateCredit());
+            int day = -1;
+            for (int i = 0; i < 2000 && Gameplay.AutoPlayer.Step(s, true); i++)
+            {
+                if (s.Day == day) continue;
+                day = s.Day;
+                var sb = new System.Text.StringBuilder($"d{s.Day} ");
+                foreach (var col in s.Board.Columns)
+                {
+                    sb.Append(col.Def.shortTitle).Append('[');
+                    foreach (var c in col.Cards) sb.Append(c.Id).Append(col.Kind == Gameplay.ColumnKind.Work ? ":" + c.Remaining[col.WorkStage] : "").Append(' ');
+                    sb.Append("] ");
+                }
+                foreach (var d in s.Team.Members) sb.Append($"{d.Name}@{d.CardId}/{d.Stamina} ");
+                Console.WriteLine(sb);
+            }
+            return 0;
+        }
+
         /// <summary>Previsão das 3 propostas do mural (ADR-0043), para balancear valores e prazos.</summary>
         static int PrintForecasts()
         {
@@ -60,6 +88,8 @@ namespace KanbanFactory.Simulator
                 {
                     var company = Gameplay.Company.New(d);
                     company.Data.completed = contracts;
+                    // Do 2º contrato em diante, a equipe de 5 da Partida rápida simula uma empresa que já contratou.
+                    if (contracts > 0) company.Data.team = new System.Collections.Generic.List<Gameplay.DeveloperDef>(Gameplay.TeamContent.CreateTeam().members);
                     Console.WriteLine($"-- campanha {d}, contrato {contracts}: caixa {company.Cash}, folha {company.Payroll}/dia, crédito {company.CreditLimit}");
                     foreach (var offer in company.Offers)
                     {

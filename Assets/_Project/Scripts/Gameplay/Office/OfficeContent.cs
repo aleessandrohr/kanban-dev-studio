@@ -15,28 +15,47 @@ namespace KanbanFactory.Gameplay
         static readonly string[] FitClients = { "FACULDADE HORIZONTE", "INSTITUTO VALE NOVO", "CENTRO UNIVERSITÁRIO SERRA" };
         static readonly string[] BoldClients = { "UNIVERSIDADE ATLAS", "REDE EDUCAR BRASIL", "GRUPO SABER INTEGRADO" };
 
-        /// <summary>Folha por dia da equipe inicial no Normal; base das propostas quando a folha não é informada.</summary>
-        public const int ReferencePayroll = 500;
+        /// <summary>Cartões da segura e da no tamanho pelo tamanho da equipe: 3 pessoas fazem 4 e 6; 5 fazem 6 e 9.</summary>
+        public static int SafeCards(int people) => Math.Max(3, people + 1);
 
-        /// <summary>As 3 propostas abertas depois de <paramref name="contracts"/> contratos (ADR-0047).</summary>
+        public static int FitCards(int people) => Math.Max(5, (people * 3 + 3) / 2);
+
+        /// <summary>Partidas simuladas para estimar quantos dias a equipe leva num escopo.</summary>
+        public const int EstimateRuns = 5;
+        const int EstimateSeed = 9100;
+        const int OpenDeadline = 150;
+
+        static readonly Dictionary<string, int> estimates = new Dictionary<string, int>();
+
+        /// <summary>As 3 propostas abertas depois de <paramref name="contracts"/> contratos (ADR-0047, ADR-0051).</summary>
         /// <remarks>
         /// A segura é sempre o sistema acadêmico pequeno. As outras duas usam o projeto mais avançado liberado
-        /// (curva P1–P6). O valor sai do custo da equipe: folha do dia × dias de trabalho do escopo × margem
-        /// do tipo de proposta, e a reputação aumenta até 50%. A ambiciosa tem o mesmo escopo da no tamanho
-        /// em menos dias: paga pelo trabalho, não pelo prazo.
+        /// (curva P1–P6). O escopo cresce com a equipe. O prazo sai da estimativa da própria equipe (ver
+        /// <see cref="EstimateDays"/>) com a folga do tipo de proposta. O valor é a folha do dia × o prazo (ou a estimativa, se maior) ×
+        /// a margem do tipo, e a reputação aumenta até 50%. A ambiciosa tem o escopo da no tamanho, mais risco e
+        /// prazo abaixo da estimativa.
         /// </remarks>
-        public static List<ProjectOffer> OffersFor(int contracts, int reputation = CampaignRules.StartReputation, int payroll = ReferencePayroll)
+        /// <param name="team">Equipe da empresa, com os salários da campanha; null usa a equipe de 5 da Partida rápida.</param>
+        public static List<ProjectOffer> OffersFor(int contracts, int reputation = CampaignRules.StartReputation,
+            Difficulty difficulty = Difficulty.Normal, TeamDef team = null)
         {
+            team = team ?? TeamContent.CreateTeam();
+            int payroll = new TeamState(team).DailyCost();
             int t = ProjectTemplates.UnlockedFor(contracts);
-            int extraDays = t * 5;
-            int fitDays = 20 + extraDays;
-            return new List<ProjectOffer>
-            {
-                Offer(contracts, OfferFit.Segura, SafeClients, ProjectTemplates.Academic, 6, 18, 18, payroll, reputation),
-                Offer(contracts, OfferFit.NoTamanho, FitClients, t, 9, fitDays, fitDays, payroll, reputation),
-                Offer(contracts, OfferFit.Ambiciosa, BoldClients, t, 9, 14 + extraDays * 3 / 4, fitDays, payroll, reputation)
-            };
+            int people = team.members.Length;
+            var safe = Offer(contracts, OfferFit.Segura, SafeClients, ProjectTemplates.Academic, SafeCards(people), difficulty, team, payroll, reputation, 0);
+            var fit = Offer(contracts, OfferFit.NoTamanho, FitClients, t, FitCards(people), difficulty, team, payroll, reputation, 0);
+            // A ambiciosa nunca dá mais prazo que a no tamanho, mesmo quando o risco maior alonga a estimativa.
+            int boldCap = fit.days * BoldCapPercent / 100;
+            var bold = Offer(contracts, OfferFit.Ambiciosa, BoldClients, t, FitCards(people), difficulty, team, payroll, reputation, boldCap);
+            return new List<ProjectOffer> { safe, fit, bold };
         }
+
+        /// <summary>Teto do prazo da ambiciosa, em % do prazo da no tamanho.</summary>
+        public const int BoldCapPercent = 92;
+
+        /// <summary>Prazo em % da estimativa: a segura tem folga; a ambiciosa pede jogar melhor que a estimativa.</summary>
+        public static int SlackPercent(OfferFit fit) => fit == OfferFit.Segura ? 125 : fit == OfferFit.NoTamanho ? 110 : 95;
 
         /// <summary>Margem sobre o custo dos salários, em %: a segura quase só paga a folha.</summary>
         public static int MarginPercent(OfferFit fit) => fit == OfferFit.Segura ? 115 : fit == OfferFit.NoTamanho ? 160 : 220;
@@ -46,6 +65,34 @@ namespace KanbanFactory.Gameplay
 
         /// <summary>Custo dos salários se o projeto usar o prazo inteiro.</summary>
         public static int PayrollCost(ProjectOffer offer, int payroll) => payroll * offer.days;
+
+        /// <summary>
+        /// Dias que a equipe leva no escopo (ADR-0051): a mediana de algumas partidas do jogador automático
+        /// cuidadoso, com sementes fixas, sem prazo e sem falta de caixa. Assim a estimativa vê o que a conta
+        /// simples não vê: filas, gargalo de QA, cartões acima do nível de quem faz e cansaço. Fica guardada por
+        /// equipe e escopo, porque o mural é lido muitas vezes.
+        /// </summary>
+        public static int EstimateDays(ProjectOffer draft, Difficulty difficulty, TeamDef team)
+        {
+            string key = KeyOf(draft, difficulty, team);
+            if (estimates.TryGetValue(key, out int cached)) return cached;
+
+            var days = new List<int>();
+            for (int i = 0; i < EstimateRuns; i++)
+            {
+                var def = ProjectFor(draft, 0, difficulty, team);
+                def.totalDays = OpenDeadline;
+                def.startBudget = 1000000;
+                def.seed = EstimateSeed + i;
+                var r = AutoPlayer.PlayToEnd(new GameState(def), true);
+                days.Add(r != null ? r.DaysUsed : OpenDeadline);
+            }
+            days.Sort();
+            int median = days[days.Count / 2];
+            if (estimates.Count > 200) estimates.Clear();
+            estimates[key] = median;
+            return median;
+        }
 
         /// <summary>
         /// O quadro do projeto aceito: fase com equipe, riscos da dificuldade da campanha e o escopo da proposta.
@@ -58,12 +105,7 @@ namespace KanbanFactory.Gameplay
             def.setbackChance = def.setbackChance * CampaignRules.For(difficulty).setbackPercent / 100;
             ApplyOfferRisk(def, offer.fit);
             if (team != null) def.team = team;
-            if (offer.cards > 0 && offer.cards < def.cards.Length)
-            {
-                var cards = new CardDef[offer.cards];
-                Array.Copy(def.cards, cards, offer.cards);
-                def.cards = cards;
-            }
+            if (offer.cards > 0 && offer.cards < def.cards.Length) def.cards = Pick(def.cards, offer.cards, offer.fit == OfferFit.Segura);
             if (offer.days > 0) def.totalDays = offer.days;
             if (budget > 0) def.startBudget = budget;
             // O nome do cliente vai no briefing: no topo do quadro só cabe o nome curto do projeto.
@@ -81,11 +123,10 @@ namespace KanbanFactory.Gameplay
             }
         }
 
-        static ProjectOffer Offer(int contracts, OfferFit fit, string[] clients, int template, int cards, int days, int workDays, int payroll, int reputation)
+        static ProjectOffer Offer(int contracts, OfferFit fit, string[] clients, int template, int cards,
+            Difficulty difficulty, TeamDef team, int payroll, int reputation, int maxDays)
         {
-            int baseValue = payroll * workDays * MarginPercent(fit) / 100;
-            int value = CampaignRules.ValueWithReputation(baseValue, reputation);
-            return new ProjectOffer
+            var offer = new ProjectOffer
             {
                 id = PhaseId + "-" + contracts + "-" + (int)fit,
                 client = clients[contracts % clients.Length],
@@ -93,10 +134,45 @@ namespace KanbanFactory.Gameplay
                 template = template,
                 fit = fit,
                 cards = cards,
-                days = days,
-                value = (value + 25) / 50 * 50,
                 stage = contracts
             };
+            int estimate = EstimateDays(offer, difficulty, team);
+            offer.days = Math.Max(5, (estimate * SlackPercent(fit) + 99) / 100);
+            if (maxDays > 0 && offer.days > maxDays)
+            {
+                offer.days = maxDays;
+                estimate = maxDays * 100 / SlackPercent(fit);
+            }
+            // Sobre o prazo ou a estimativa, o que for maior: entregar dentro do prazo nunca dá prejuízo de salários.
+            int baseValue = payroll * Math.Max(estimate, offer.days) * MarginPercent(fit) / 100;
+            int value = CampaignRules.ValueWithReputation(baseValue, reputation);
+            offer.value = (value + 25) / 50 * 50;
+            return offer;
+        }
+
+        static string KeyOf(ProjectOffer o, Difficulty difficulty, TeamDef team)
+        {
+            var sb = new System.Text.StringBuilder();
+            sb.Append(o.template).Append('|').Append(o.stage).Append('|').Append(o.cards).Append('|').Append((int)o.fit).Append('|').Append((int)difficulty);
+            foreach (var m in team.members) sb.Append('|').Append((int)m.seniority).Append((int)m.skill);
+            sb.Append('|').Append(team.aiAvailable);
+            return sb.ToString();
+        }
+
+        /// <summary>
+        /// Os cartões do escopo. A segura leva os mais simples (menor complexidade), para uma equipe de júniores
+        /// conseguir entregar; as outras levam os primeiros do projeto. A ordem do backlog se mantém.
+        /// </summary>
+        static CardDef[] Pick(CardDef[] all, int count, bool simplest)
+        {
+            var chosen = new List<int>();
+            for (int i = 0; i < all.Length; i++) chosen.Add(i);
+            if (simplest) chosen.Sort((a, b) => all[a].Complexity != all[b].Complexity ? all[a].Complexity.CompareTo(all[b].Complexity) : a.CompareTo(b));
+            chosen.RemoveRange(count, chosen.Count - count);
+            chosen.Sort();
+            var cards = new CardDef[count];
+            for (int i = 0; i < count; i++) cards[i] = all[chosen[i]];
+            return cards;
         }
 
         /// <summary>A segura corre metade dos riscos da dificuldade; a ambiciosa, 60% a mais (teto de 95%).</summary>

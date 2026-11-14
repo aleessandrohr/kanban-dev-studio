@@ -116,6 +116,7 @@ namespace KanbanFactory.Gameplay
             if (card.Remaining[stage] > 0) return;
 
             card.Points[stage] = 0;
+            foreach (var d in devs) d.StagesDone++;
             report.Finished.Add(card);
         }
 

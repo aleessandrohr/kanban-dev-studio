@@ -115,6 +115,8 @@ namespace KanbanFactory.Gameplay
         public int MedalBonus;
         public readonly List<ConceptResult> Concepts = new List<ConceptResult>();
         public readonly List<MedalResult> Medals = new List<MedalResult>();
+        /// <summary>Etapas que cada pessoa ajudou a terminar, por id (XP da campanha, ADR-0051).</summary>
+        public readonly Dictionary<string, int> StagesByDeveloper = new Dictionary<string, int>();
 
         public int MedalsEarned
         {

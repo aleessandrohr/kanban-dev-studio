@@ -23,9 +23,8 @@ namespace KanbanFactory.Gameplay
     {
         public const int StartReputation = 10;
         public const int MaxTeam = 8;
-        /// <summary>Contratar custa uma semana de salário; demitir também (ADR-0035).</summary>
+        /// <summary>Contratar custa uma semana do salário pedido (ADR-0035); demitir varia pela senioridade (ADR-0051).</summary>
         public const int HireCostDays = 5;
-        public const int FireCostDays = 5;
         /// <summary>Parte do lucro de cada projeto que abate a dívida sozinha (ADR-0025).</summary>
         public const int AutoRepayPercent = 50;
 

@@ -52,8 +52,14 @@ namespace KanbanFactory.Gameplay
         public Skill skill;
         /// <summary>Índice do desenho em <c>UI/Crew.cs</c>.</summary>
         public int appearance;
-        /// <summary>Campanha: projetos feitos na empresa (experiência para promoção).</summary>
+        /// <summary>Campanha: projetos feitos na empresa.</summary>
         public int projects;
+        /// <summary>Campanha: experiência acumulada no nível atual (ADR-0051); promover zera.</summary>
+        public int xp;
+        /// <summary>Salário em % do salário do nível (o que a pessoa pediu ao ser contratada); 0 vale 100.</summary>
+        public int payPercent;
+
+        public int PayPercent => payPercent > 0 ? payPercent : 100;
 
         public DeveloperDef() { }
 

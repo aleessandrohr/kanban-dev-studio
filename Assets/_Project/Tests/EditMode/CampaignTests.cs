@@ -82,7 +82,7 @@ namespace KanbanFactory.Tests
             var c = Accepted();
             var def = c.CreateProject();
             def.events = new EventDef[0];
-            def.startBudget = 300;
+            def.startBudget = 100;
             var s = new GameState(def);
             var credit = c.CreateCredit();
             s.UseCredit(credit);
@@ -234,10 +234,10 @@ namespace KanbanFactory.Tests
 
             Assert.IsTrue(c.Hire(candidate.id));
 
-            Assert.AreEqual(cash - Hiring.HireCost(candidate.seniority, c.Settings), c.Cash);
-            Assert.AreEqual(6, c.Data.team.Count);
+            Assert.AreEqual(cash - Hiring.HireCost(candidate, c.Settings), c.Cash);
+            Assert.AreEqual(4, c.Data.team.Count);
             Assert.IsFalse(c.Candidates.Exists(d => d.id == candidate.id), "Contratado sai da lista.");
-            Assert.AreEqual(6, c.BuildTeamDef().members.Length, "O próximo quadro já vem com a pessoa nova.");
+            Assert.AreEqual(4, c.BuildTeamDef().members.Length, "O próximo quadro já vem com a pessoa nova.");
         }
 
         [Test]
@@ -245,7 +245,7 @@ namespace KanbanFactory.Tests
         {
             var c = Company.New(Difficulty.Normal);
 
-            Assert.IsTrue(c.Fire("eli"));
+            Assert.IsTrue(c.Fire("beto"));
             Assert.IsFalse(c.Fire("duda"), "Sobraria ninguém em Testes.");
         }
 
@@ -256,7 +256,7 @@ namespace KanbanFactory.Tests
             var beto = c.Data.team.Find(d => d.id == "beto");
 
             Assert.IsFalse(c.Promote("beto"));
-            beto.projects = 2;
+            beto.xp = Hiring.XpToPromote(Seniority.Junior);
             Assert.IsTrue(c.Promote("beto"));
             Assert.AreEqual(Seniority.Pleno, beto.seniority);
         }

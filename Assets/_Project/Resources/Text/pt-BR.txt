@@ -24,7 +24,7 @@ menu.load	CARREGAR
 menu.save.caption	ÚLTIMO JOGO SALVO · {0}
 menu.save.none	NENHUM JOGO SALVO
 menu.save.empty.name	Sua empresa
-menu.save.empty.body	Em JOGAR você dá nome à empresa e escolhe a dificuldade. A equipe começa com cinco pessoas e pouco dinheiro em caixa; reputação, só entregando.
+menu.save.empty.body	Em JOGAR você dá nome à empresa e escolhe a dificuldade. A equipe começa com três júniores, dois devs e um QA. Reputação, só entregando.
 menu.save.count	{0} EMPRESAS SALVAS · TROQUE EM CARREGAR
 menu.save.count.one	1 EMPRESA SALVA · CRIE OUTRA EM NOVO JOGO
 menu.crew.saved	SUA EQUIPE · {0} PESSOAS

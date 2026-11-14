@@ -31,8 +31,8 @@ namespace KanbanFactory.Tests
         [Test]
         public void Offers_MarginOverPayroll_GrowsFromSafeToBold()
         {
-            const int payroll = 500;
-            var offers = OfficeContent.OffersFor(0, 0, payroll);
+            int payroll = new TeamState(TeamContent.CreateTeam()).DailyCost();
+            var offers = OfficeContent.OffersFor(0, 0);
 
             double Margin(ProjectOffer o) => (double)o.value / OfficeContent.PayrollCost(o, payroll);
             Assert.Less(Margin(offers[0]), 1.25, "A segura paga pouco acima dos salários do prazo.");
@@ -40,10 +40,19 @@ namespace KanbanFactory.Tests
             Assert.Less(Margin(offers[1]), Margin(offers[2]));
         }
 
+        /// <summary>ADR-0051: o valor sai da folha; a mesma equipe ganhando o dobro recebe propostas do dobro, com o mesmo prazo.</summary>
         [Test]
         public void Offers_FollowThePayroll()
         {
-            Assert.AreEqual(2 * OfficeContent.OffersFor(0, 0, 400)[1].value, OfficeContent.OffersFor(0, 0, 800)[1].value, 50);
+            var team = TeamContent.CreateTeam();
+            var paid = TeamContent.CreateTeam();
+            foreach (var m in paid.members) m.payPercent = 200;
+
+            var a = OfficeContent.OffersFor(0, 0, Difficulty.Normal, team)[1];
+            var b = OfficeContent.OffersFor(0, 0, Difficulty.Normal, paid)[1];
+
+            Assert.AreEqual(2 * a.value, b.value, 50);
+            Assert.AreEqual(a.days, b.days);
         }
 
         [Test]
