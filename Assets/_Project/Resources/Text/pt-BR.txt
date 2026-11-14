@@ -151,12 +151,32 @@ office.hint.mural	VER PROPOSTAS
 office.hint.door	ENTRAR NO PROJETO
 office.hint.bank	CAIXA E EMPRÉSTIMOS
 office.hint.hr	EQUIPE, XP E CANDIDATOS
-office.hint.server	SERVIDOR
+office.hint.server	FERRAMENTAS E TI
 office.hint.coffee	PAUSA PARA O CAFÉ
 office.hint.shelf	DOCUMENTAÇÃO
-office.tip.server	O servidor recebe o Deploy. Cartão em produção é cartão que o cliente já usa; até lá, ele ainda não gerou valor.
 office.tip.shelf	A documentação mora aqui. A regra de cada coluna (o que precisa para o cartão entrar e sair) também é documentação: com ela clara, ninguém puxa trabalho pela metade.
 office.tip.coffee	Pausa curta também é trabalho. Quem descansa erra menos; no quadro, isso aparece como stamina.
+office.server	FERRAMENTAS
+tools.title	FERRAMENTAS DA EMPRESA
+tools.seats	ESTAÇÕES DE TRABALHO
+tools.seats.title	Estações: {0} pessoas em {1} (máximo {2})
+tools.seats.detail	Mesa e notebook. Sem estação livre, não dá para contratar.
+tools.seats.full	NO MÁXIMO
+tools.licenses	LICENÇAS (POR DIA DE PROJETO)
+tools.ai	PLANO DE IA · VALE A PARTIR DO 3º CONTRATO
+tools.upgrades	MELHORIAS DO QUADRO
+tools.buy	COMPRAR {0}
+tools.owned	COMPRADA
+tools.subscribe	ASSINAR
+tools.cancel	CANCELAR
+tools.price.person	{0} por pessoa/dia
+tools.price.day	{0}/dia
+tools.price.user	{0} por pessoa que usa/dia
+tools.ai.effect	Dev +{0}%; sem Code Review, bug ×{1}.
+tools.ai.current	EM USO
+tools.ai.choose	ESCOLHER
+tools.note	Licenças somam {0} por dia de projeto, já na folha de {1}/dia. Projeto que pede licença não assinada não pode ser aceito.
+tools.note.active	Durante o contrato as ferramentas ficam como estão. Mudanças voltam quando o projeto terminar.
 office.chat.coffee.0	Café e já volto.
 office.chat.coffee.1	Alguém viu minha caneca?
 office.chat.coffee.2	Cinco minutos e eu destravo.

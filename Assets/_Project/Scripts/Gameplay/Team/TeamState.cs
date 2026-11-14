@@ -163,6 +163,7 @@ namespace KanbanFactory.Gameplay
             if (card.Def.Complexity > level.maxComplexity) output = output * Def.overComplexityPercent / 100;
             if (dev.SwitchedContext) output = output * Def.contextSwitchPercent / 100;
             if (col.IsReview && dev.Def.seniority == Seniority.TechLead) output = output * Def.techLeadReviewPercent / 100;
+            if (col.Area == Skill.Testing && Def.testToolPercent != 100) output = output * Def.testToolPercent / 100;
             if (isSecondOnCard) output = output * Def.pairPercent / 100;
             output = output * StaminaPercent(dev) / 100;
             output = output * MoralePercent / 100;

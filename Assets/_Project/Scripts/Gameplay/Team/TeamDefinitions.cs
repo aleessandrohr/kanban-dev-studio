@@ -91,6 +91,8 @@ namespace KanbanFactory.Gameplay
         public int contextSwitchPercent = 50;
         /// <summary>Rendimento do Tech Lead numa coluna de Code Review, em % (ADR-0049).</summary>
         public int techLeadReviewPercent = 150;
+        /// <summary>Rendimento nas colunas de Testes com a licença de testes automatizados, em % (ADR-0053).</summary>
+        public int testToolPercent = 100;
         public double overComplexityBugModifier = 2.0;
         public DeveloperDef[] members;
         public SeniorityDef[] levels = DefaultLevels();

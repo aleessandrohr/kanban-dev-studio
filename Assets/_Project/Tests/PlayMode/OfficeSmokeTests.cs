@@ -53,6 +53,14 @@ namespace KanbanFactory.Tests
             Click("Close");
             yield return null;
 
+            Click("Server");
+            yield return null;
+            Click("BuySeat");
+            yield return null;
+            Assert.AreEqual(4, CompanyStore.Current.Data.seats, "Comprou uma estação em Ferramentas.");
+            Click("Close");
+            yield return null;
+
             Click("HrDesk");
             yield return null;
             Click("Hire0");
@@ -60,7 +68,7 @@ namespace KanbanFactory.Tests
             Assert.AreEqual(4, CompanyStore.Current.Data.team.Count, "Contratou um candidato.");
         }
 
-        /// <summary>ADR-0052: objetos do cenário são clicáveis; o servidor mostra uma dica sem mudar a empresa.</summary>
+        /// <summary>ADR-0052: objetos do cenário são clicáveis; a estante e o café mostram dicas sem mudar a empresa.</summary>
         [UnityTest]
         public IEnumerator Office_SceneObjects_ShowTips_WithoutChangingTheCompany()
         {
@@ -71,11 +79,10 @@ namespace KanbanFactory.Tests
             int cash = CompanyStore.Current.Cash;
 
             Assert.IsNotNull(GameObject.Find("Server").GetComponent<UI.SceneObject>());
-            Click("Server");
-            yield return null;
-            Assert.AreEqual(Texts.Get("office.tip.server"), GameObject.Find("Message").GetComponent<Text>().text);
-            Click("Coffee");
             Click("Shelf");
+            yield return null;
+            Assert.AreEqual(Texts.Get("office.tip.shelf"), GameObject.Find("Message").GetComponent<Text>().text);
+            Click("Coffee");
             yield return null;
             Assert.AreEqual(cash, CompanyStore.Current.Cash);
         }

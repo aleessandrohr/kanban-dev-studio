@@ -1,5 +1,12 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-14 — Versão 2.0.0-beta.22: ferramentas da empresa (ajustes, parte 2G)
+
+- O servidor do escritório abre as Ferramentas da empresa ([ADR-0053](decisions/ADR-0053-ferramentas-estacoes-licencas-e-ia.md)).
+- Estações de trabalho: contratar exige estação livre; cada estação nova custa mais.
+- Licenças por dia de projeto (repositório e CI, nuvem para Deploy, testes automatizados); projeto sem a licença pedida não pode ser aceito.
+- Plano de IA: sem IA, assistente de código ou agente, com ganho e risco diferentes.
+- Melhorias do quadro: simulação de prazo no mural em qualquer dificuldade e alerta de cartão parado.
 ## 2026-11-14 — Versão 2.0.0-beta.21: objetos do cenário e equipe andando (ajustes, parte 2F)
 
 - Banco, RH, mural, porta do projeto, servidor, estante e café viram objetos do cenário: destaque e etiqueta ao passar o mouse ([ADR-0052](decisions/ADR-0052-objetos-do-cenario-e-equipe-andando.md)).

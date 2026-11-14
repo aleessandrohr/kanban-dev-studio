@@ -105,8 +105,12 @@ namespace KanbanFactory.UI
             Ui.Label("Risk", card, Theme.RiskShort(def.risk), Theme.Mono, 13, Theme.InkMuted, TextAnchor.MiddleLeft, wrap: true)
                 .rectTransform.HBand(true, 342, 18, 28, 28);
 
-            var accept = Ui.Button("Accept" + index, card, "ACEITAR CONTRATO", Ui.ButtonStyle.Primary, () => onAccept?.Invoke(offer), 26);
+            // Licença que o projeto pede e a empresa não assinou (ADR-0053): o botão diz qual falta.
+            var missing = company.MissingFor(offer);
+            string label = missing.Count == 0 ? "ACEITAR CONTRATO" : "PRECISA: " + Tools.License(missing[0]).Name.ToUpperInvariant();
+            var accept = Ui.Button("Accept" + index, card, label, Ui.ButtonStyle.Primary, () => onAccept?.Invoke(offer), missing.Count == 0 ? 26 : 18);
             accept.Rect.HBand(false, 24, 60, 28, 28);
+            accept.Button.interactable = missing.Count == 0;
         }
 
         /// <summary>RISCO BAIXO, MÉDIO ou ALTO com 1 a 3 blocos, no canto do cartão.</summary>
@@ -151,8 +155,8 @@ namespace KanbanFactory.UI
         void BuildForecast(RectTransform card, ProjectOffer offer)
         {
             string text;
-            if (!company.Settings.forecastVisible)
-                text = "Sem simulação nesta dificuldade: quem estima o prazo é você.";
+            if (!company.ForecastVisible)
+                text = "Sem simulação: quem estima o prazo é você. A simulação de prazo se compra em Ferramentas.";
             else
             {
                 var f = ForecastOf(offer);
@@ -162,7 +166,7 @@ namespace KanbanFactory.UI
                         ? "Simulação: não cabe no prazo; a equipe entrega ~" + Mathf.RoundToInt((float)f.DeliveredRate * 100) + "% do escopo."
                         : "Simulação: fecha no prazo em " + f.OnTime + " de " + f.Runs + " tentativas.";
             }
-            Ui.Label("Forecast", card, text, Theme.Body, 15, company.Settings.forecastVisible ? Theme.Ink : Theme.InkMuted, TextAnchor.UpperLeft, wrap: true)
+            Ui.Label("Forecast", card, text, Theme.Body, 15, company.ForecastVisible ? Theme.Ink : Theme.InkMuted, TextAnchor.UpperLeft, wrap: true)
                 .rectTransform.HBand(true, 366, 44, 28, 28);
         }
         /// <summary>Previsão com o caixa, a equipe e a dificuldade de hoje (o mesmo quadro que o jogador vai jogar).</summary>

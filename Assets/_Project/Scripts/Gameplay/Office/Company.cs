@@ -38,6 +38,13 @@ namespace KanbanFactory.Gameplay
         public List<Loan> loans = new List<Loan>();
         /// <summary>Acerto dos últimos projetos, o mais recente no fim (no máximo <see cref="Company.HistorySize"/>).</summary>
         public List<ContractSettlement> history = new List<ContractSettlement>();
+        /// <summary>Ferramentas (ADR-0053): estações compradas, licenças assinadas, plano de IA e melhorias do quadro.</summary>
+        public int seats;
+        public List<string> licenses = new List<string>();
+        public AiPlan aiPlan;
+        public List<string> upgrades = new List<string>();
+        /// <summary>Falso em saves de antes das ferramentas: o construtor completa os dados uma vez.</summary>
+        public bool toolsReady;
 
         public int Contracts => completed + failed;
     }
@@ -58,6 +65,7 @@ namespace KanbanFactory.Gameplay
             Data = data ?? NewData(Difficulty.Normal);
             Gameplay.Ranking.Upgrade(Data.competitors, Data.Contracts);
             UpgradeXp(Data.team);
+            UpgradeTools(Data);
         }
 
         public const string DefaultName = "MINHA EMPRESA";
@@ -90,6 +98,9 @@ namespace KanbanFactory.Gameplay
             difficulty = difficulty,
             cash = CampaignRules.For(difficulty).startCash,
             team = Hiring.StartingTeam(),
+            seats = Tools.StartSeats,
+            licenses = new List<string> { Tools.Repo },
+            toolsReady = true,
             competitors = Gameplay.Ranking.Start()
         };
 
@@ -105,12 +116,23 @@ namespace KanbanFactory.Gameplay
         // ---- Equipe ------------------------------------------------------------------------
 
         /// <summary>A equipe da empresa com os salários da dificuldade da campanha.</summary>
-        public TeamDef BuildTeamDef() => new TeamDef
+        public TeamDef BuildTeamDef()
         {
-            members = Data.team.ToArray(),
-            levels = Hiring.LevelsFor(Settings),
-            aiAvailable = ProjectTemplates.AiUnlocked(Data.Contracts)
-        };
+            var ai = Tools.Ai(Data.aiPlan);
+            return new TeamDef
+            {
+                members = Data.team.ToArray(),
+                levels = Hiring.LevelsFor(Settings),
+                officeCostPerDay = Tools.LicenseCost(Data.licenses, Data.team.Count, Settings),
+                aiAvailable = ProjectTemplates.AiUnlocked(Data.Contracts) && Data.aiPlan != AiPlan.None,
+                aiLicensePerDay = Tools.AiLicense(Data.aiPlan, Settings),
+                aiDevPercent = ai.DevPercent,
+                aiTestPercent = ai.TestPercent,
+                aiUnreviewedBugModifier = ai.UnreviewedBug,
+                aiReviewedBugModifier = ai.ReviewedBug,
+                testToolPercent = HasLicense(Tools.TestKit) ? Tools.TestKitPercent : 100
+            };
+        }
 
         public int Payroll => new TeamState(BuildTeamDef()).DailyCost();
 
@@ -123,7 +145,7 @@ namespace KanbanFactory.Gameplay
         public bool Hire(string candidateId)
         {
             var c = Candidates.Find(d => d.id == candidateId);
-            if (c == null || !CanChangeTeam || Data.team.Count >= CampaignRules.MaxTeam) return false;
+            if (c == null || !CanChangeTeam || Data.team.Count >= FreeSeatsLimit) return false;
 
             int cost = Hiring.HireCost(c, Settings);
             if (Data.cash < cost) return false;
@@ -185,6 +207,83 @@ namespace KanbanFactory.Gameplay
                 d.xp += Hiring.XpFor(d, stages, completed, mentor);
                 d.projects++;
             }
+        }
+
+        // ---- Ferramentas (ADR-0053) ---------------------------------------------------------
+
+        /// <summary>Contratar exige estação livre; as estações vão até o tamanho máximo da equipe.</summary>
+        int FreeSeatsLimit => Math.Min(Data.seats, CampaignRules.MaxTeam);
+
+        public bool HasFreeSeat => Data.team.Count < FreeSeatsLimit;
+
+        public bool CanBuySeat => CanChangeTeam && Data.seats < CampaignRules.MaxTeam;
+
+        public int SeatPrice => Tools.SeatPrice(Data.seats, Settings);
+
+        public bool BuySeat()
+        {
+            if (!CanBuySeat || Data.cash < SeatPrice) return false;
+
+            Data.cash -= SeatPrice;
+            Data.seats++;
+            return true;
+        }
+
+        public bool HasLicense(string id) => Data.licenses.Contains(id);
+
+        /// <summary>Assina ou cancela uma licença entre projetos. A despesa sai por dia de projeto, como a folha.</summary>
+        public bool SetLicense(string id, bool on)
+        {
+            if (Tools.License(id) == null || !CanChangeTeam || HasLicense(id) == on) return false;
+
+            if (on) Data.licenses.Add(id);
+            else Data.licenses.Remove(id);
+            return true;
+        }
+
+        /// <summary>Despesa do dia com licenças (já incluída no custo do dia do quadro).</summary>
+        public int LicenseCostPerDay => Tools.LicenseCost(Data.licenses, Data.team.Count, Settings);
+
+        /// <summary>Licenças que faltam para aceitar a proposta.</summary>
+        public List<string> MissingFor(ProjectOffer offer) => Tools.RequiredFor(offer).FindAll(id => !HasLicense(id));
+
+        public bool SetAiPlan(AiPlan plan)
+        {
+            if (!CanChangeTeam || Data.aiPlan == plan) return false;
+
+            Data.aiPlan = plan;
+            return true;
+        }
+
+        public bool HasUpgrade(string id) => Data.upgrades.Contains(id);
+
+        public bool BuyUpgrade(string id)
+        {
+            var u = Tools.Upgrade(id);
+            if (u == null || HasUpgrade(id) || IsBankrupt || HasActive) return false;
+
+            int price = Tools.UpgradePrice(u, Settings);
+            if (Data.cash < price) return false;
+
+            Data.cash -= price;
+            Data.upgrades.Add(id);
+            return true;
+        }
+
+        /// <summary>Previsão por simulação no mural: no Fácil sempre; nas outras, com a melhoria comprada.</summary>
+        public bool ForecastVisible => Settings.forecastVisible || HasUpgrade(Tools.ForecastUpgrade);
+
+        /// <summary>Saves de antes das ferramentas: uma estação por pessoa, repositório assinado e, depois do 2º contrato, o assistente de IA (como a IA de antes).</summary>
+        static void UpgradeTools(CompanyData d)
+        {
+            if (d.toolsReady) return;
+
+            if (d.licenses == null) d.licenses = new List<string>();
+            if (d.upgrades == null) d.upgrades = new List<string>();
+            d.seats = Math.Max(Tools.StartSeats, d.team.Count);
+            if (!d.licenses.Contains(Tools.Repo)) d.licenses.Add(Tools.Repo);
+            if (d.Contracts >= 2) d.aiPlan = AiPlan.Assistant;
+            d.toolsReady = true;
         }
 
         // ---- Banco -------------------------------------------------------------------------
@@ -273,7 +372,7 @@ namespace KanbanFactory.Gameplay
             if (HasActive || IsBankrupt) return false;
 
             var offer = Offers.Find(o => o.id == offerId);
-            if (offer == null) return false;
+            if (offer == null || MissingFor(offer).Count > 0) return false;
 
             Data.active = offer;
             Data.hasActive = true;
@@ -283,8 +382,14 @@ namespace KanbanFactory.Gameplay
         }
 
         /// <summary>O quadro do contrato: escopo da proposta, riscos da campanha, equipe da empresa, caixa como verba.</summary>
-        public PhaseDefinition CreateProject() =>
-            HasActive ? OfficeContent.ProjectFor(Data.active, Data.projectBudget, Data.difficulty, BuildTeamDef()) : null;
+        public PhaseDefinition CreateProject()
+        {
+            if (!HasActive) return null;
+
+            var def = OfficeContent.ProjectFor(Data.active, Data.projectBudget, Data.difficulty, BuildTeamDef());
+            def.stalledAlert = HasUpgrade(Tools.StalledUpgrade);
+            return def;
+        }
 
         /// <summary>Previsão de uma proposta com o caixa, a equipe e a dificuldade de agora.</summary>
         public OfferForecast ForecastOf(ProjectOffer offer, int runs = Forecast.DefaultRuns) =>

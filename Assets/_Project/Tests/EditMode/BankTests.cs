@@ -67,6 +67,7 @@ namespace KanbanFactory.Tests
         public void Loan_IsGoneAfterTheLastInstallment_PayingExactlyTheTotal()
         {
             var c = Company.New(Difficulty.Normal);
+            c.SetLicense(Tools.Cloud, true);
             var o = c.LoanOffers[0];
             c.TakeLoan(o.Id);
             int paid = 0;
@@ -96,6 +97,7 @@ namespace KanbanFactory.Tests
         public void History_KeepsOnlyTheLastProjects()
         {
             var c = Company.New(Difficulty.Facil);
+            c.SetLicense(Tools.Cloud, true);
             for (int k = 0; k < Company.HistorySize + 2; k++)
             {
                 c.Accept(c.Offers[0].id);

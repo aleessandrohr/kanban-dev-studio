@@ -155,7 +155,7 @@ namespace KanbanFactory.Gameplay
             var sb = new System.Text.StringBuilder();
             sb.Append(o.template).Append('|').Append(o.stage).Append('|').Append(o.cards).Append('|').Append((int)o.fit).Append('|').Append((int)difficulty);
             foreach (var m in team.members) sb.Append('|').Append((int)m.seniority).Append((int)m.skill);
-            sb.Append('|').Append(team.aiAvailable);
+            sb.Append('|').Append(team.aiAvailable).Append('|').Append(team.testToolPercent);
             return sb.ToString();
         }
 

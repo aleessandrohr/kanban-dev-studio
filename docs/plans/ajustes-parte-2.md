@@ -15,7 +15,7 @@ Decisões do usuário: previsão do mural só no Fácil; colunas novas liberadas
 | F | Objetos do cenário clicáveis (banco, RH, mural, porta, servidor, estante, café), equipe andando com balões, servidor e recepção no menu | Feita (beta.21, [ADR-0052](../decisions/ADR-0052-objetos-do-cenario-e-equipe-andando.md)) |
 | H | Trilha sonora original (música de fundo sintetizada, por tela: menu, escritório, quadro, tensão no fim do prazo) e mais efeitos sonoros | Pendente (pedido em 14/11/2026) |
 | I | Pesquisa de mecânicas de jogos de gestão de estúdio (Game Dev Tycoon e outros) para aprofundar o jogo | Em andamento |
-| G | Ferramentas e upgrades da empresa: assentos (notebook e mesa) para contratar mais, licenças de software por projeto como despesa fixa, IA como ferramenta escolhida com custo, ganho e risco, e upgrades do próprio quadro Kanban | Pendente (pedido em 14/11/2026, a pesquisar) |
+| G | Ferramentas: estações de trabalho, licenças por projeto, plano de IA, melhorias do quadro (simulação de prazo, alerta de cartão parado) | Feita (beta.22, [ADR-0053](../decisions/ADR-0053-ferramentas-estacoes-licencas-e-ia.md)) |
 
 ## A. Mural
 - `forecastVisible` só no Fácil.

@@ -36,6 +36,7 @@ namespace KanbanFactory.UI
         OffersPanel offers;
         BankPanel bank;
         TeamPanel teamPanel;
+        ToolsPanel tools;
         CampaignPanel campaign;
         readonly List<WorkerView> workers = new List<WorkerView>();
         readonly List<DeveloperDef> workerDefs = new List<DeveloperDef>();
@@ -82,6 +83,7 @@ namespace KanbanFactory.UI
             offers = OffersPanel.Create(root, company, Accept);
             bank = BankPanel.Create(root, company, OnChanged);
             teamPanel = TeamPanel.Create(root, company, OnChanged);
+            tools = ToolsPanel.Create(root, company, OnChanged);
             campaign = CampaignPanel.Create(root, company, NewCompany, GoToMenu);
         }
 
@@ -203,12 +205,14 @@ namespace KanbanFactory.UI
 
         /// <summary>
         /// Objetos do canto: servidor, estante, planta e café. Clicar no servidor ou na estante mostra uma dica
-        /// curta de engenharia; o café manda alguém para uma pausa. Nada disso muda números (ADR-0052).
+        /// curta de engenharia; o café manda alguém para uma pausa. O servidor abre as ferramentas da empresa (ADR-0053).
         /// </summary>
         void BuildProps()
         {
             server = Prop("Server", OfficeProps.Prop.Server, new Vector2(0, 0), Margin + 2 * (StationWidth + 40), 4, Texts.Get("office.hint.server"),
-                () => Tip("office.tip.server"));
+                () => tools.Show());
+            Ui.Label("ServerSign", server, Texts.Get("office.server"), Theme.MonoBold, 11, Theme.TextMuted, TextAnchor.MiddleCenter)
+                .rectTransform.HBand(true, -18, 14, -40, -40);
             coffee = Prop("Coffee", OfficeProps.Prop.Coffee, new Vector2(1, 0), -Margin, PropScale, Texts.Get("office.hint.coffee"), CoffeeNow);
             Prop("Plant", OfficeProps.Prop.Plant, new Vector2(1, 0), -Margin - 100, PropScale, null, null);
             shelf = Prop("Shelf", OfficeProps.Prop.Shelf, new Vector2(1, 0), -Margin - 220, PropScale, Texts.Get("office.hint.shelf"),

@@ -292,6 +292,8 @@ namespace KanbanFactory.Gameplay
         /// <summary>Campanha (ADR-0049): chance de o cliente pedir ajuste ao revisar um cartão. 0 desliga.</summary>
         public double clientReviewChance;
         public int maxClientReviews = 2;
+        /// <summary>Melhoria do quadro (ADR-0053): marca o cartão pronto e parado há alguns dias.</summary>
+        public bool stalledAlert;
         public int dailyCost = 500;
         public int targetCycleTime = 5;
         public int star2Score = 1900;

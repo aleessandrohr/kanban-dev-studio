@@ -172,6 +172,12 @@ namespace KanbanFactory.UI
                 status.text = "ENTREGUE · " + Card.CycleTime + "D";
                 status.color = Card.CycleTime <= board.State.Def.targetCycleTime ? Theme.Ok : Theme.Partial;
             }
+            else if (ready && board.State.Def.stalledAlert && Card.WaitingDays >= Tools.StalledDays)
+            {
+                // Melhoria do quadro (ADR-0053): pronto e parado há dias, ninguém puxou.
+                status.text = "PARADO HÁ " + Card.WaitingDays + "D";
+                status.color = Theme.Error;
+            }
             else if (ready)
             {
                 status.text = "PRONTO P/ PUXAR";
