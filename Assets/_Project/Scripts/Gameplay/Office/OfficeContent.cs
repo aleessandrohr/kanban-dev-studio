@@ -39,7 +39,9 @@ namespace KanbanFactory.Gameplay
         public static List<ProjectOffer> OffersFor(int contracts, int reputation = CampaignRules.StartReputation,
             Difficulty difficulty = Difficulty.Normal, TeamDef team = null, int maxTemplate = -1)
         {
-            team = team ?? TeamContent.CreateTeam();
+            // Prazo e valor saem da equipe "de mercado", sem as ferramentas e licenças da empresa (ADR-0056):
+            // assim o que a ferramenta economiza vira lucro de quem comprou, e não um prazo mais curto.
+            team = (team ?? TeamContent.CreateTeam()).WithoutTools();
             int payroll = new TeamState(team).DailyCost();
             // Sem teto, vale a curva antiga por contratos; a empresa passa o teto do seu porte (ADR-0055).
             int t = maxTemplate < 0 ? ProjectTemplates.UnlockedFor(contracts) : maxTemplate;

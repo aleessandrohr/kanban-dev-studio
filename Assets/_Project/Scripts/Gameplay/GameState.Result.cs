@@ -79,6 +79,9 @@ namespace KanbanFactory.Gameplay
                 r.Concepts.Add(new ConceptResult { Concept = c, Tally = t, Verdict = Verdict(c, t) });
             }
 
+            r.Tools = ToolStats;
+            r.Flow.AddRange(Flow);
+            foreach (var col in Board.Columns) r.FlowColumns.Add(col.Def.shortTitle);
             return r;
         }
 

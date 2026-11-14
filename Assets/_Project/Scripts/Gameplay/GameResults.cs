@@ -117,6 +117,11 @@ namespace KanbanFactory.Gameplay
         public readonly List<MedalResult> Medals = new List<MedalResult>();
         /// <summary>Etapas que cada pessoa ajudou a terminar, por id (XP da campanha, ADR-0051).</summary>
         public readonly Dictionary<string, int> StagesByDeveloper = new Dictionary<string, int>();
+        /// <summary>O que as ferramentas da empresa renderam (ADR-0056).</summary>
+        public ToolReport Tools = new ToolReport();
+        /// <summary>Cartões por coluna no fim de cada dia (diagrama de fluxo cumulativo) e o nome curto das colunas.</summary>
+        public readonly List<int[]> Flow = new List<int[]>();
+        public readonly List<string> FlowColumns = new List<string>();
 
         public int MedalsEarned
         {

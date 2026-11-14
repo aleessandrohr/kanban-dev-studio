@@ -294,6 +294,8 @@ namespace KanbanFactory.Gameplay
         public int maxClientReviews = 2;
         /// <summary>Melhoria do quadro (ADR-0053): marca o cartão pronto e parado há alguns dias.</summary>
         public bool stalledAlert;
+        /// <summary>Ferramenta (ADR-0056): o resultado mostra o diagrama de fluxo cumulativo do projeto.</summary>
+        public bool flowDiagram;
         public int dailyCost = 500;
         public int targetCycleTime = 5;
         public int star2Score = 1900;

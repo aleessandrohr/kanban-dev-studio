@@ -736,7 +736,7 @@ namespace KanbanFactory.UI
             var s = company.Last;
             if (s == null)
                 return Texts.Get("office.msg.welcome");
-            if (company.Data.Contracts == 2)
+            if (company.IsAiUnlocked(AiPlan.Assistant) && company.Data.aiPlan == AiPlan.None && company.Tier == Tiers.Micro)
                 return Texts.Get("office.msg.ai");
             if (company.Data.debt > 0)
                 return Texts.Format("office.msg.debt", Theme.Money(company.DailyInterest));

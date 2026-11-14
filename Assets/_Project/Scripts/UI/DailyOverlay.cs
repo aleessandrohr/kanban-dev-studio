@@ -52,7 +52,7 @@ namespace KanbanFactory.UI
             go.Rect.Place(new Vector2(0, 0), new Vector2(56, 40), new Vector2(360, 68));
             var skip = Ui.Button("SkipDaily", Panel, "PULAR AS PRÓXIMAS DAILIES", Ui.ButtonStyle.Ghost, () => onSkipAll?.Invoke(), 22);
             skip.Rect.Place(new Vector2(0, 0), new Vector2(56 + 360 + 16, 40), new Vector2(380, 68));
-            Ui.Label("Tip", Panel, "Hora extra rende 150%, mas cansa e custa mais. Quem descansa não trabalha hoje e recupera a energia.\nA IA acelera e cobra licença; código que não passa por Code Review volta como bug.", Theme.Body, 15, Theme.TextMuted, TextAnchor.MiddleRight, wrap: true)
+            Ui.Label("Tip", Panel, "Hora extra rende 150%, mas cansa e custa mais. Quem descansa não trabalha hoje e recupera a energia.\nA IA acelera e cobra licença; sem revisão por Pull Request, o código volta como bug.", Theme.Body, 15, Theme.TextMuted, TextAnchor.MiddleRight, wrap: true)
                 .rectTransform.HBand(false, 40, 68, 860, 56);
         }
 

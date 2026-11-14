@@ -182,7 +182,7 @@ namespace KanbanFactory.Gameplay
                 aiTestPercent = ai.TestPercent,
                 aiUnreviewedBugModifier = ai.UnreviewedBug,
                 aiReviewedBugModifier = ai.ReviewedBug,
-                testToolPercent = HasLicense(Tools.TestKit) ? Tools.TestKitPercent : 100
+                tools = Tools.EffectsOf(Data.licenses, Data.upgrades)
             };
         }
 
@@ -455,6 +455,7 @@ namespace KanbanFactory.Gameplay
 
             var def = OfficeContent.ProjectFor(Data.active, Data.projectBudget, Data.difficulty, BuildTeamDef());
             def.stalledAlert = HasUpgrade(Tools.StalledUpgrade);
+            def.flowDiagram = HasUpgrade(Tools.FlowDiagram);
             return def;
         }
 

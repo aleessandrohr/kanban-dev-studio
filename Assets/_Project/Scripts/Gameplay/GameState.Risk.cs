@@ -14,10 +14,23 @@ namespace KanbanFactory.Gameplay
         {
             var risk = Def.risk;
             // No modo com equipe, quem desenvolveu muda a chance (BugModifier); no clássico ele é sempre 1.
-            if (risk == null || origin.Def.kind == CardKind.Defeito || newBugs >= risk.maxBugs || rng.NextDouble() >= risk.bugChance * origin.BugModifier) return null;
+            if (risk == null || origin.Def.kind == CardKind.Defeito || newBugs >= risk.maxBugs) return null;
+
+            var tools = ActiveTools;
+            int prevented = ToolStats.BugsPrevented;
+            bool hit = Hit(rng.NextDouble(), risk.bugChance * origin.BugModifier, tools.bugPercent, ref prevented);
+            if (prevented > ToolStats.BugsPrevented)
+            {
+                ToolStats.BugsPrevented = prevented;
+                ToolLog(origin.Id, $"As ferramentas de qualidade seguraram um bug na entrega de {origin.Id}.");
+            }
+            if (!hit) return null;
 
             newBugs++;
-            var def = new CardDef("BG-" + newBugs.ToString("00"), "Bug em " + origin.Title, "Apareceu depois da entrega de " + origin.Id, CardKind.Defeito, 1, 1) { rework = true };
+            // Com monitoramento, o bug chega diagnosticado: o conserto é só desenvolvimento (ADR-0056).
+            int test = tools.smallBugs ? 0 : 1;
+            if (tools.smallBugs) ToolStats.DiagnosedBugs++;
+            var def = new CardDef("BG-" + newBugs.ToString("00"), "Bug em " + origin.Title, "Apareceu depois da entrega de " + origin.Id, CardKind.Defeito, 1, test) { rework = true };
             var bug = Board.Add(def, 0, atTop: true);
             Log.Add(new LogEntry { Day = Day, Kind = LogKind.NewBug, CardId = bug.Id, Title = "Bug novo", Message = $"A entrega de {origin.Id} gerou {bug.Id}." });
             return bug;

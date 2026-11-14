@@ -1,5 +1,14 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-14 — Versão 2.0.0-beta.25: ferramentas que otimizam o quadro e fluxo enxuto
+
+- Quadro da campanha sem as colunas Code Review e Deploy: Backlog, A Fazer, Desenvolvimento, Testes e Pronto ([ADR-0056](decisions/ADR-0056-ferramentas-que-otimizam-o-quadro.md)).
+- Ferramentas de 5 para 15 itens, em 4 abas com cartões (Infraestrutura, Licenças, IA e Práticas do quadro). Cada uma muda o quadro: análise estática, revisão por Pull Request, Definição de Pronto, CI/CD, homologação, mesas ergonômicas, wiki, monitoramento, CFD e outras.
+- "Simulação de prazo" passa a se chamar "Previsão de entrega (Monte Carlo)".
+- O quadro avisa em verde quando uma ferramenta evitou um bug, um ajuste do cliente ou uma etapa travada. O resultado ganha a aba Ferramentas e fluxo, com o CFD para quem comprou.
+- Prazo e valor das propostas saem da equipe sem ferramentas: o que a ferramenta economiza vira lucro.
+- Simulador: comando `tools` mede em quantos projetos cada ferramenta se paga.
+
 ## 2026-11-14 — Versão 2.0.0-beta.24: porte da empresa, escritório que cresce e modo desenvolvedor
 
 - Porte da empresa, da startup de garagem à Big Tech, em 6 níveis. Cada porte pede metas (entregas, reputação, sem dívidas, promoção, caixa, ranking, contratos seguidos no prazo) e libera conteúdo ([ADR-0055](decisions/ADR-0055-porte-da-empresa.md)).

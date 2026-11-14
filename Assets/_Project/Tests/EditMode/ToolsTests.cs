@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace KanbanFactory.Tests
 {
-    /// <summary>ADR-0053: estações, licenças por projeto, plano de IA e melhorias do quadro.</summary>
+    /// <summary>ADR-0053 e ADR-0056: estações, licenças por projeto, plano de IA e ferramentas que mudam o quadro.</summary>
     public class ToolsTests
     {
         [Test]
@@ -58,11 +58,14 @@ namespace KanbanFactory.Tests
         public void Accept_NeedsTheLicensesTheProjectAsks()
         {
             var c = Company.New(Difficulty.Normal);
-            c.Data.completed = ProjectTemplates.DeployFrom;
-            var offer = c.Offers[0];
+            c.Data.completed = 2;
+            c.Data.tier = Tiers.Micro;
+            var offer = c.Offers[1];
 
+            Assert.AreEqual(ProjectTemplates.Portal, offer.template);
             CollectionAssert.Contains(c.MissingFor(offer), Tools.Cloud);
-            Assert.IsFalse(c.Accept(offer.id), "Projeto com Deploy pede a nuvem.");
+            Assert.IsFalse(c.Accept(offer.id), "O portal é publicado: pede a nuvem.");
+            Assert.AreEqual(0, c.MissingFor(c.Offers[0]).Count, "O sistema acadêmico só pede o repositório.");
 
             c.SetLicense(Tools.Cloud, true);
             Assert.IsTrue(c.Accept(offer.id));
@@ -78,9 +81,9 @@ namespace KanbanFactory.Tests
             Assert.AreEqual(ProjectTemplates.App, app.template);
             CollectionAssert.Contains(Tools.RequiredFor(app), Tools.TestKit);
 
-            Assert.AreEqual(100, c.BuildTeamDef().testToolPercent);
+            Assert.AreEqual(100, c.BuildTeamDef().tools.testPercent);
             c.SetLicense(Tools.TestKit, true);
-            Assert.AreEqual(Tools.TestKitPercent, c.BuildTeamDef().testToolPercent);
+            Assert.AreEqual(Tools.TestKitPercent, c.BuildTeamDef().tools.testPercent);
         }
 
         [Test]
@@ -149,6 +152,128 @@ namespace KanbanFactory.Tests
             Assert.IsFalse(c.SetLicense(Tools.Cloud, true));
             Assert.IsFalse(c.SetAiPlan(AiPlan.Agent));
             Assert.IsFalse(c.BuyUpgrade(Tools.StalledUpgrade));
+        }
+
+        // ---- ADR-0056: ferramentas que mudam o quadro ------------------------------------------
+
+        [Test]
+        public void Catalog_EveryToolHasAnEffectTextConceptAndTier()
+        {
+            Assert.GreaterOrEqual(Tools.All.Length, 14);
+            foreach (var t in Tools.All)
+            {
+                Assert.IsNotEmpty(t.Name, t.Id);
+                Assert.IsNotEmpty(t.Detail, t.Id);
+                Assert.IsNotEmpty(t.Concept, t.Id);
+                Assert.That(t.Tier, Is.InRange(Tiers.Garage, Tiers.Max), t.Id);
+                Assert.AreEqual(t.IsSubscription, t.PerDay + t.PerPersonPerDay > 0, t.Id + ": licença tem custo por dia, compra tem preço.");
+            }
+            Assert.AreEqual("Previsão de entrega (Monte Carlo)", Tools.Upgrade(Tools.ForecastUpgrade).Name);
+        }
+
+        [Test]
+        public void Effects_StackOnTheTeam()
+        {
+            var c = Company.New(Difficulty.Normal);
+            c.Data.tier = Tiers.Medium;
+            c.Data.cash = 100000;
+            c.SetLicense(Tools.Lint, true);
+            c.BuyUpgrade(Tools.PullRequest);
+            c.BuyUpgrade(Tools.Pipeline);
+
+            var t = c.BuildTeamDef().tools;
+
+            Assert.AreEqual(70 * 70 / 100, t.bugPercent, "Análise estática e PR somam.");
+            Assert.AreEqual(60, t.delayPercent);
+            Assert.IsTrue(t.codeReview);
+        }
+
+        [Test]
+        public void PullRequest_MakesTheAiSafer()
+        {
+            var def = ProjectTemplates.Create(ProjectTemplates.Portal, 3);
+            var plain = new TeamState(def.team);
+            var withPr = ProjectTemplates.Create(ProjectTemplates.Portal, 3);
+            withPr.team.tools = Tools.Find(Tools.PullRequest).Effects;
+            var reviewed = new TeamState(withPr.team);
+            var board = new Board(def.columns);
+
+            Assert.Greater(plain.AiBugModifier(plain.Members[0], true, board), reviewed.AiBugModifier(reviewed.Members[0], true, board));
+        }
+
+        [Test]
+        public void QualityTools_PreventBugs_AndTheResultCountsThem()
+        {
+            var with = PlayWithBugs(new ToolEffects { bugPercent = 0 });
+            var without = PlayWithBugs(new ToolEffects());
+
+            Assert.Greater(without.NewBugs, 0, "Sem ferramenta, a chance de 100% gera bug.");
+            Assert.AreEqual(0, without.Tools.BugsPrevented);
+            Assert.AreEqual(0, with.NewBugs);
+            Assert.Greater(with.Tools.BugsPrevented, 0, "O sorteio que daria bug virou bug evitado.");
+        }
+
+        [Test]
+        public void Monitoring_BugsSkipTheTests()
+        {
+            var def = TeamContent.Create();
+            def.team.tools = Tools.Find(Tools.Monitoring).Effects;
+            def.risk = new RiskDef(0, 1.0, 1);
+            def.events = new EventDef[0];
+            def.seed = 4;
+            var s = new GameState(def);
+            var r = AutoPlayer.PlayToEnd(s, true);
+
+            var bug = s.Board.Find("BG-01");
+            Assert.IsNotNull(bug);
+            Assert.AreEqual(0, bug.Def.work[1], "Bug diagnosticado não passa por Testes.");
+            Assert.AreEqual(1, r.Tools.DiagnosedBugs);
+        }
+
+        [Test]
+        public void Offers_DoNotShrinkWithTheCompanyTools()
+        {
+            var c = Company.New(Difficulty.Normal);
+            c.Data.tier = Tiers.Large;
+            c.Data.completed = 3;
+            var before = c.Offers[1];
+            c.Data.cash = 100000;
+            c.BuyUpgrade(Tools.Pipeline);
+            c.BuyUpgrade(Tools.Ergonomics);
+            c.SetLicense(Tools.Lint, true);
+
+            var after = c.Offers[1];
+
+            Assert.AreEqual(before.days, after.days, "O prazo é de mercado: a ferramenta vira lucro, não prazo menor.");
+            Assert.AreEqual(before.value, after.value);
+        }
+
+        [Test]
+        public void Result_HasTheFlowOfEveryDay()
+        {
+            var def = TeamContent.Create();
+            def.seed = 5;
+            def.risk = new RiskDef(0, 0, 0);
+            def.events = new EventDef[0];
+            var s = new GameState(def);
+            var r = AutoPlayer.PlayToEnd(s, true);
+
+            Assert.AreEqual(r.DaysPlayed, r.Flow.Count);
+            Assert.AreEqual(def.columns.Length, r.FlowColumns.Count);
+            int last = 0;
+            foreach (int n in r.Flow[r.Flow.Count - 1]) last += n;
+            Assert.AreEqual(r.TotalCards, last, "O CFD conta todos os cartões do quadro a cada dia.");
+        }
+
+        static GameResult PlayWithBugs(ToolEffects tools)
+        {
+            var def = TeamContent.Create();
+            def.team.tools = tools;
+            def.risk = new RiskDef(0, 1.0, 3);
+            def.events = new EventDef[0];
+            def.seed = 9;
+            var s = new GameState(def);
+            return AutoPlayer.PlayToEnd(s, true);
         }
 
         [Test]

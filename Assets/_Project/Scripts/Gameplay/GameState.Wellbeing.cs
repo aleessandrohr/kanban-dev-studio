@@ -104,7 +104,7 @@ namespace KanbanFactory.Gameplay
             foreach (var d in Team.Members)
             {
                 if (workedToday.Contains(d))
-                    d.Stamina = TeamState.Clamp(d.Stamina - (d.Overtime ? def.staminaOvertimeCost : def.staminaWorkCost));
+                    d.Stamina = TeamState.Clamp(d.Stamina - (d.Overtime ? def.staminaOvertimeCost : def.staminaWorkCost) * Team.Tools.staminaCostPercent / 100);
                 else
                     d.Stamina = TeamState.Clamp(d.Stamina + (d.Resting ? def.staminaRestGain : def.staminaFreeGain));
                 if (d.Overtime) ChangeMorale(MoraleDeltas.OvertimePerPerson);

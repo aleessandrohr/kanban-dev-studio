@@ -74,6 +74,48 @@ namespace KanbanFactory.Gameplay
     }
 
     /// <summary>
+    /// Efeito somado das ferramentas da empresa (ADR-0056). Percentuais multiplicam (100 = neutro); o bônus de
+    /// troca de contexto soma pontos ao rendimento de quem trocou de cartão.
+    /// </summary>
+    [Serializable]
+    public class ToolEffects
+    {
+        /// <summary>Rendimento nas colunas de Desenvolvimento, em %.</summary>
+        public int devPercent = 100;
+        /// <summary>Rendimento nas colunas de Testes, em %.</summary>
+        public int testPercent = 100;
+        /// <summary>Chance de a entrega gerar bug, em %.</summary>
+        public int bugPercent = 100;
+        /// <summary>Chance de o cliente pedir ajuste no Pronto, em %.</summary>
+        public int clientReviewPercent = 100;
+        /// <summary>Chance de a etapa atrasar no último dia, em %.</summary>
+        public int delayPercent = 100;
+        /// <summary>Gasto de stamina por dia de trabalho, em %.</summary>
+        public int staminaCostPercent = 100;
+        /// <summary>Pontos percentuais somados ao rendimento depois de trocar de cartão.</summary>
+        public int contextSwitchBonus;
+        /// <summary>Todo código passa por revisão (Pull Request): a IA corre o risco menor, como com Code Review.</summary>
+        public bool codeReview;
+        /// <summary>Bug que escapa chega diagnosticado: o conserto não passa por Testes.</summary>
+        public bool smallBugs;
+
+        public void Add(ToolEffects o)
+        {
+            if (o == null) return;
+
+            devPercent = devPercent * o.devPercent / 100;
+            testPercent = testPercent * o.testPercent / 100;
+            bugPercent = bugPercent * o.bugPercent / 100;
+            clientReviewPercent = clientReviewPercent * o.clientReviewPercent / 100;
+            delayPercent = delayPercent * o.delayPercent / 100;
+            staminaCostPercent = staminaCostPercent * o.staminaCostPercent / 100;
+            contextSwitchBonus += o.contextSwitchBonus;
+            codeReview |= o.codeReview;
+            smallBugs |= o.smallBugs;
+        }
+    }
+
+    /// <summary>
     /// Equipe de uma fase (ADR-0030). Fase sem <c>TeamDef</c> usa o modo clássico: todo cartão em coluna
     /// de trabalho avança 1 dia por dia, sem pessoas.
     /// </summary>
@@ -131,6 +173,19 @@ namespace KanbanFactory.Gameplay
         public double aiUnreviewedBugModifier = 1.8;
         public double aiReviewedBugModifier = 1.1;
         public double aiJuniorBugModifier = 1.5;
+
+        /// <summary>Efeitos das ferramentas da empresa no quadro (ADR-0056). Sem ferramentas, tudo neutro.</summary>
+        public ToolEffects tools = new ToolEffects();
+
+        /// <summary>Cópia rasa sem ferramentas nem licenças: a equipe "de mercado", base do prazo e do valor das propostas.</summary>
+        public TeamDef WithoutTools()
+        {
+            var copy = (TeamDef)MemberwiseClone();
+            copy.tools = new ToolEffects();
+            copy.testToolPercent = 100;
+            copy.officeCostPerDay = 0;
+            return copy;
+        }
 
         /// <summary>
         /// Salários por dia em R$. A equipe inicial (2 JR, 2 PL, 1 SR) soma R$ 500, o mesmo custo do dia do

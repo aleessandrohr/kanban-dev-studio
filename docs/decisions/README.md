@@ -70,3 +70,4 @@ Cada decisão estrutural vira um arquivo `ADR-NNNN-<titulo>.md` com o [template]
 | [0053](ADR-0053-ferramentas-estacoes-licencas-e-ia.md) | Ferramentas da empresa: estações, licenças, plano de IA e melhorias do quadro | usuário | Ajustes 2 |
 | [0054](ADR-0054-trilha-sonora-e-efeitos.md) | Trilha sonora original gerada no jogo e efeitos novos | usuário | Ajustes 2 |
 | [0055](ADR-0055-porte-da-empresa.md) | Porte da empresa, escritório que cresce e modo desenvolvedor | usuário | Ajustes 3 |
+| [0056](ADR-0056-ferramentas-que-otimizam-o-quadro.md) | Ferramentas que otimizam o quadro e fluxo enxuto sem Review e Deploy | usuário | Ajustes 3 |

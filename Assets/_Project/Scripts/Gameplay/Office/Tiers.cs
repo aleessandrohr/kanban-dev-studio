@@ -65,31 +65,31 @@ namespace KanbanFactory.Gameplay
             new TierDef
             {
                 Level = Garage, Name = "Startup de garagem", Short = "Garagem", Goals = new GoalDef[0],
-                Unlocks = new[] { "Sistema acadêmico", "Candidatos júnior e pleno", "Licença de repositório" }
+                Unlocks = new[] { "Sistema acadêmico", "Candidatos júnior e pleno", "Repositório, nuvem e wiki da equipe" }
             },
             new TierDef
             {
                 Level = Micro, Name = "Microempresa", Short = "Micro", Bonus = 1000,
                 Goals = new[] { new GoalDef(GoalKind.Delivered, 2) },
-                Unlocks = new[] { "Portal do aluno", "Assistente de código (IA)", "Alerta de cartão parado" }
+                Unlocks = new[] { "Portal do aluno", "Assistente de código (IA)", "Revisão por PR, Definição de Pronto e alerta de cartão parado" }
             },
             new TierDef
             {
                 Level = Small, Name = "Pequena empresa", Short = "Pequena", Bonus = 2000,
                 Goals = new[] { new GoalDef(GoalKind.Delivered, 5), new GoalDef(GoalKind.Reputation, 30), new GoalDef(GoalKind.NoDebt, 0) },
-                Unlocks = new[] { "App de matrícula", "Licença de testes automatizados", "Estações até 6 pessoas" }
+                Unlocks = new[] { "App de matrícula", "Testes automatizados, análise estática, CI/CD e mesas ergonômicas", "Estações até 6 pessoas" }
             },
             new TierDef
             {
                 Level = Medium, Name = "Média empresa", Short = "Média", Bonus = 3000,
                 Goals = new[] { new GoalDef(GoalKind.Delivered, 9), new GoalDef(GoalKind.Promotions, 1), new GoalDef(GoalKind.Cash, 30000) },
-                Unlocks = new[] { "Candidatos sênior", "Agente de IA", "Simulação de prazo" }
+                Unlocks = new[] { "Candidatos sênior", "Agente de IA", "Homologação, previsão de entrega (Monte Carlo) e CFD" }
             },
             new TierDef
             {
                 Level = Large, Name = "Grande empresa", Short = "Grande", Bonus = 5000,
                 Goals = new[] { new GoalDef(GoalKind.Delivered, 14), new GoalDef(GoalKind.Reputation, 70), new GoalDef(GoalKind.RankingTop, 3) },
-                Unlocks = new[] { "Promoção a Tech Lead", "Estações até 8 pessoas" }
+                Unlocks = new[] { "Promoção a Tech Lead", "Monitoramento e alertas", "Estações até 8 pessoas" }
             },
             new TierDef
             {
@@ -118,10 +118,10 @@ namespace KanbanFactory.Gameplay
         /// <summary>Porte que libera o plano de IA.</summary>
         public static int LevelOf(AiPlan plan) => plan == AiPlan.Agent ? Medium : plan == AiPlan.Assistant ? Micro : Garage;
 
-        /// <summary>Porte que libera a licença. A nuvem acompanha o Deploy do quadro, que não depende de porte.</summary>
-        public static int LicenseLevel(string id) => id == Tools.TestKit ? Small : Garage;
+        /// <summary>Porte que libera a ferramenta (licença ou compra), do catálogo de <see cref="Tools"/> (ADR-0056).</summary>
+        public static int LicenseLevel(string id) => Tools.Find(id)?.Tier ?? Garage;
 
-        public static int UpgradeLevel(string id) => id == Tools.ForecastUpgrade ? Medium : id == Tools.StalledUpgrade ? Micro : Garage;
+        public static int UpgradeLevel(string id) => Tools.Find(id)?.Tier ?? Garage;
 
         // ---- Metas -----------------------------------------------------------------------------
 

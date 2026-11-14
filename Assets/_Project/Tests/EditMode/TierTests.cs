@@ -101,7 +101,7 @@ namespace KanbanFactory.Tests
 
             Assert.IsFalse(c.SetLicense(Tools.TestKit, true), "Testes automatizados chegam com o app.");
             Assert.IsFalse(c.BuyUpgrade(Tools.ForecastUpgrade));
-            Assert.IsTrue(c.SetLicense(Tools.Cloud, true), "A nuvem acompanha o Deploy, que não depende de porte.");
+            Assert.IsTrue(c.SetLicense(Tools.Cloud, true), "A nuvem é liberada desde a garagem.");
 
             c.Data.tier = Tiers.Medium;
             Assert.IsTrue(c.SetLicense(Tools.TestKit, true));

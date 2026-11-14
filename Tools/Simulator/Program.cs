@@ -24,6 +24,7 @@ namespace KanbanFactory.Simulator
             if (command == "diag") return Diagnose(args.Length > 1 ? args[1] : "Pesadelo");
             if (command == "trace") return Trace();
             if (command == "tiers") return Tiers();
+            if (command == "tools") return ToolsReport(args.Length > 1 ? int.Parse(args[1]) : 40);
 
             Console.Error.WriteLine("Uso: dotnet run --project Tools/Simulator -- [write|check|forecast] [pasta]");
             return 2;
@@ -116,6 +117,70 @@ namespace KanbanFactory.Simulator
                 }
             }
             return 0;
+        }
+
+        /// <summary>
+        /// Quanto cada ferramenta rende (ADR-0056): a proposta no tamanho de uma empresa média com 5 pessoas, simulada
+        /// <paramref name="runs"/> vezes só com as licenças obrigatórias, com cada ferramenta sozinha e com todas.
+        /// Mostra no prazo, dias, bugs e lucro, e em quantos projetos a compra se paga.
+        /// </summary>
+        static int ToolsReport(int runs)
+        {
+            // (dificuldade, porte, equipe de 5 ou a inicial de 3 júniores, plano de IA)
+            var scenarios = new[]
+            {
+                (Gameplay.Difficulty.Normal, Gameplay.Tiers.Micro, false, Gameplay.AiPlan.None),
+                (Gameplay.Difficulty.Normal, Gameplay.Tiers.Micro, true, Gameplay.AiPlan.None),
+                (Gameplay.Difficulty.Normal, Gameplay.Tiers.Large, true, Gameplay.AiPlan.None),
+                (Gameplay.Difficulty.Normal, Gameplay.Tiers.Large, true, Gameplay.AiPlan.Agent),
+                (Gameplay.Difficulty.Dificil, Gameplay.Tiers.Large, true, Gameplay.AiPlan.Assistant)
+            };
+            foreach (var (d, tier, bigTeam, ai) in scenarios)
+            {
+                {
+                    var c = Gameplay.Company.New(d);
+                    Gameplay.DevTools.JumpToTier(c, tier);
+                    if (bigTeam) c.Data.team = new System.Collections.Generic.List<Gameplay.DeveloperDef>(Gameplay.TeamContent.CreateTeam().members);
+                    c.Data.seats = 8;
+                    c.Data.aiPlan = ai;
+                    var offer = c.Offers[1];
+                    var required = Gameplay.Tools.RequiredFor(offer);
+                    Console.WriteLine($"-- {d} · {Gameplay.Tiers.Get(tier).Short} · {c.Data.team.Count} pessoas · IA {ai} · {offer.projectName} · {offer.cards} cartões/{offer.days} dias · R$ {offer.value}");
+
+                    var baseline = Run(c, offer, required, new string[0], runs);
+                    Print("só obrigatórias", baseline, baseline, 0);
+                    foreach (var tool in Gameplay.Tools.All)
+                    {
+                        if (required.Contains(tool.Id) || tool.Effects == null) continue;
+                        var f = Run(c, offer, required, new[] { tool.Id }, runs);
+                        Print(tool.Name, f, baseline, Gameplay.Tools.UpgradePrice(tool, c.Settings));
+                    }
+                    var all = new System.Collections.Generic.List<string>();
+                    foreach (var tool in Gameplay.Tools.All) all.Add(tool.Id);
+                    Print("TODAS", Run(c, offer, required, all.ToArray(), runs), baseline, 0);
+                }
+            }
+            return 0;
+        }
+
+        static Gameplay.OfferForecast Run(Gameplay.Company c, Gameplay.ProjectOffer offer, System.Collections.Generic.List<string> required, string[] extra, int runs)
+        {
+            c.Data.licenses = new System.Collections.Generic.List<string>(required);
+            c.Data.upgrades = new System.Collections.Generic.List<string>();
+            foreach (var id in extra)
+            {
+                var t = Gameplay.Tools.Find(id);
+                if (t.IsSubscription) { if (!c.Data.licenses.Contains(id)) c.Data.licenses.Add(id); }
+                else c.Data.upgrades.Add(id);
+            }
+            return c.ForecastOf(offer, runs);
+        }
+
+        static void Print(string name, Gameplay.OfferForecast f, Gameplay.OfferForecast baseline, int price)
+        {
+            int delta = f.AverageProfit - baseline.AverageProfit;
+            string payback = price > 0 && delta > 0 ? $" · se paga em {(price + delta - 1) / delta} projeto(s)" : price > 0 ? " · NÃO SE PAGA" : "";
+            Console.WriteLine($"   {name,-34} {f.OnTime,3}/{f.Runs} no prazo · {f.AverageDays,5:0.0} dias · {f.DeliveredRate,4:P0} · lucro {f.AverageProfit,7} ({delta:+#;-#;0}){payback}");
         }
 
         static void Prepare(Gameplay.Company c)

@@ -34,6 +34,7 @@ namespace KanbanFactory.Gameplay
             ScoreOrganizedDay(report);
             errorsToday = 0;
             EndDayForTeam(report);
+            RecordFlow();
             Day++;
 
             // Imprevistos
@@ -114,7 +115,16 @@ namespace KanbanFactory.Gameplay
         /// <summary>Sorteia se o cartão, no último dia da etapa, deixa de terminar hoje.</summary>
         bool RollDelay(Card card, Column col)
         {
-            if (card.Remaining[col.WorkStage] != 1 || Def.risk == null || rng.NextDouble() >= Def.risk.delayChance) return false;
+            if (card.Remaining[col.WorkStage] != 1 || Def.risk == null) return false;
+
+            int prevented = ToolStats.DelaysPrevented;
+            bool hit = Hit(rng.NextDouble(), Def.risk.delayChance, ActiveTools.delayPercent, ref prevented);
+            if (prevented > ToolStats.DelaysPrevented)
+            {
+                ToolStats.DelaysPrevented = prevented;
+                ToolLog(card.Id, $"O pipeline de CI/CD evitou que \"{card.Title}\" travasse na integração.");
+            }
+            if (!hit) return false;
 
             card.Delayed = true;
             Log.Add(new LogEntry { Day = Day, Kind = LogKind.Delay, CardId = card.Id, Title = "Atraso", Message = $"\"{card.Title}\" não terminou {col.Title} no dia previsto." });

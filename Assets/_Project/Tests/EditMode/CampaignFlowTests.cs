@@ -3,7 +3,7 @@ using NUnit.Framework;
 
 namespace KanbanFactory.Tests
 {
-    /// <summary>ADR-0049: fluxo da campanha por etapas, revisão do cliente no Pronto e Tech Lead.</summary>
+    /// <summary>ADR-0049 e ADR-0056: fluxo enxuto da campanha, revisão do cliente no Pronto e Tech Lead.</summary>
     public class CampaignFlowTests
     {
         static GameState Start(PhaseDefinition def, double reviewChance, params CardDef[] cards)
@@ -29,19 +29,22 @@ namespace KanbanFactory.Tests
             }
         }
 
-        static CardDef Quick(string id) => new CardDef(id, "Cartão " + id, "", CardKind.Funcionalidade, 0, 0, 0, 0);
+        static CardDef Quick(string id) => new CardDef(id, "Cartão " + id, "", CardKind.Funcionalidade, 0, 0);
 
         [Test]
-        public void FirstContract_HasCodeReview_AndNoClientReview()
+        public void Campaign_HasALeanFlow_WithoutReviewAndDeployColumns()
         {
-            var def = ProjectTemplates.Create(ProjectTemplates.Academic, 0);
-            var b = new Board(def.columns);
+            foreach (int template in new[] { ProjectTemplates.Academic, ProjectTemplates.Portal, ProjectTemplates.App })
+            {
+                var def = ProjectTemplates.Create(template, 5);
+                var b = new Board(def.columns);
 
-            Assert.IsTrue(b.HasReview, "Code Review é padrão na campanha.");
-            Assert.AreEqual(3, b.WorkStages);
-            Assert.AreEqual(0, def.clientReviewChance);
-            Assert.AreEqual(-1, b.IndexOf(ProjectTemplates.DeployId));
-            foreach (var c in def.cards) Assert.AreEqual(3, c.work.Length, c.id);
+                Assert.IsFalse(b.HasReview, "Code Review virou a ferramenta de revisão por PR (ADR-0056).");
+                Assert.AreEqual(2, b.WorkStages, "Só Desenvolvimento e Testes.");
+                Assert.AreEqual(5, b.Columns.Count);
+                foreach (var c in def.cards) Assert.AreEqual(2, c.work.Length, c.id);
+            }
+            Assert.AreEqual(0, ProjectTemplates.Create(ProjectTemplates.Academic, 0).clientReviewChance);
         }
 
         [Test]
@@ -53,20 +56,6 @@ namespace KanbanFactory.Tests
             Assert.Greater(def.clientReviewChance, 0);
             Assert.AreEqual(ColumnKind.Done, last.kind);
             Assert.IsTrue(last.clientReview);
-        }
-
-        [Test]
-        public void ThirdContract_AddsDeployAfterPronto()
-        {
-            var def = ProjectTemplates.Create(ProjectTemplates.Academic, ProjectTemplates.DeployFrom);
-            var b = new Board(def.columns);
-            int ready = b.IndexOf(ProjectTemplates.ReadyId);
-
-            Assert.AreEqual(ColumnKind.Queue, b.Columns[ready].Kind);
-            Assert.IsTrue(b.Columns[ready].Def.clientReview);
-            Assert.AreEqual(ready + 1, b.IndexOf(ProjectTemplates.DeployId));
-            Assert.AreEqual(ColumnKind.Done, b.Columns[b.Columns.Count - 1].Kind);
-            Assert.AreEqual(4, b.WorkStages);
         }
 
         [Test]
@@ -140,23 +129,6 @@ namespace KanbanFactory.Tests
             var other = new DeveloperDef("x", "X", Seniority.Senior, Skill.Development, 9) { xp = xp };
             c.Data.team.Add(other);
             Assert.IsFalse(c.Promote("x"), "Só um Tech Lead.");
-        }
-
-        [Test]
-        public void TechLead_ReviewsFaster()
-        {
-            var def = ProjectTemplates.Create(ProjectTemplates.Academic, 0);
-            var team = new TeamState(def.team);
-            var board = new Board(def.columns);
-            var card = board.Add(new CardDef("R", "R", "", CardKind.Funcionalidade, 0, 3, 0), 0);
-            board.Move(card, board.IndexOf(ProjectTemplates.ReviewId));
-            var dev = team.Members.Find(m => m.Def.skill == Skill.Development && m.Def.seniority == Seniority.Senior);
-
-            int senior = team.GetOutput(dev, card, board, false);
-            dev.Def.seniority = Seniority.TechLead;
-            int lead = team.GetOutput(dev, card, board, false);
-
-            Assert.AreEqual(senior * 150 / 100, lead, 1);
         }
     }
 }

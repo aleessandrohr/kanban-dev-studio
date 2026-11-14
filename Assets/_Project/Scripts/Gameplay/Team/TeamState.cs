@@ -161,9 +161,11 @@ namespace KanbanFactory.Gameplay
             var col = board.Columns[card.ColumnIndex];
             if (!IsHome(dev, col)) output = output * Def.offSkillPercent / 100;
             if (card.Def.Complexity > level.maxComplexity) output = output * Def.overComplexityPercent / 100;
-            if (dev.SwitchedContext) output = output * Def.contextSwitchPercent / 100;
+            if (dev.SwitchedContext) output = output * (Def.contextSwitchPercent + Tools.contextSwitchBonus) / 100;
             if (col.IsReview && dev.Def.seniority == Seniority.TechLead) output = output * Def.techLeadReviewPercent / 100;
             if (col.Area == Skill.Testing && Def.testToolPercent != 100) output = output * Def.testToolPercent / 100;
+            int tool = ToolPercent(col);
+            if (tool != 100) output = output * tool / 100;
             if (isSecondOnCard) output = output * Def.pairPercent / 100;
             output = output * StaminaPercent(dev) / 100;
             output = output * MoralePercent / 100;
@@ -195,15 +197,25 @@ namespace KanbanFactory.Gameplay
         }
 
         /// <summary>
-        /// Risco extra do trabalho com IA (ADR-0037): ×1,8 sem Code Review no quadro, ×1,1 com; júnior sem sênior
+        /// Risco extra do trabalho com IA (ADR-0037, ADR-0056): ×1,8 sem revisão (coluna de Code Review ou Pull Request), ×1,1 com; júnior sem sênior
         /// no cartão leva ×1,5 a mais; sênior não leva extra.
         /// </summary>
         public double AiBugModifier(Developer d, bool pairedWithSenior, Board board)
         {
-            double m = board != null && board.HasReview ? Def.aiReviewedBugModifier : Def.aiUnreviewedBugModifier;
+            bool reviewed = (board != null && board.HasReview) || Tools.codeReview;
+            double m = reviewed ? Def.aiReviewedBugModifier : Def.aiUnreviewedBugModifier;
             if (d.Def.seniority == Seniority.Junior && !pairedWithSenior) m *= Def.aiJuniorBugModifier;
             return m;
         }
+
+        static readonly ToolEffects NoTools = new ToolEffects();
+
+        /// <summary>Ferramentas da empresa neste projeto (ADR-0056); no modo clássico e nas fases sem empresa, neutras.</summary>
+        public ToolEffects Tools => Def.tools ?? NoTools;
+
+        /// <summary>Quanto as ferramentas mudam o rendimento na coluna, em %.</summary>
+        public int ToolPercent(Column col) =>
+            col.Kind != ColumnKind.Work ? 100 : col.Area == Skill.Testing ? Tools.testPercent : Tools.devPercent;
 
         static bool IsStageDone(Card card, Board board)
         {

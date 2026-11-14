@@ -125,6 +125,7 @@ namespace KanbanFactory.Gameplay
             int points = 0;
             for (int i = 0; i < devs.Count; i++)
                 points += Team.GetOutput(devs[i], card, Board, i > 0);
+            CountToolPoints(points, Board.Columns[card.ColumnIndex]);
             return points;
         }
     }

@@ -12,7 +12,9 @@ namespace KanbanFactory.UI
     {
         Text title, scoreValue, savedPath, rewardLine, medalsCaption, caption;
         readonly Image[] stars = new Image[3];
-        RectTransform stats, concepts, medals;
+        RectTransform stats, concepts, medals, toolsArea;
+        Text conceptsTitle;
+        Ui.UiButton conceptsTab, toolsTab;
         Action onReplay, onMenu;
         Ui.UiButton replay, menu;
 
@@ -70,10 +72,20 @@ namespace KanbanFactory.UI
             var rule2 = Ui.Box("Rule2", Panel, Theme.Rule);
             rule2.rectTransform.HBand(true, 524, 1, 56, 56);
 
-            var cTitle = Ui.Label("ConceptsTitle", Panel, "RESULTADO POR CONCEITO", Theme.MonoBold, 14, Theme.Safety);
-            cTitle.rectTransform.HBand(true, 542, 20, 56, 56);
+            conceptsTitle = Ui.Label("ConceptsTitle", Panel, "RESULTADO POR CONCEITO", Theme.MonoBold, 14, Theme.Safety);
+            conceptsTitle.rectTransform.HBand(true, 542, 20, 56, 56);
             concepts = Ui.Rect("Concepts", Panel);
             concepts.HBand(true, 572, 320, 56, 56);
+            // Campanha (ADR-0056): a mesma área alterna com o que as ferramentas renderam e o fluxo do projeto.
+            toolsArea = Ui.Rect("Tools", Panel);
+            toolsArea.HBand(true, 572, 320, 56, 56);
+            toolsArea.gameObject.SetActive(false);
+            conceptsTab = Ui.Button("ConceptsTab", Panel, "RESULTADO POR CONCEITO", Ui.ButtonStyle.Ghost, () => ShowToolsTab(false), 14);
+            conceptsTab.Rect.Place(new Vector2(0, 1), new Vector2(48, -536), new Vector2(290, 30));
+            toolsTab = Ui.Button("ToolsTab", Panel, "FERRAMENTAS E FLUXO", Ui.ButtonStyle.Ghost, () => ShowToolsTab(true), 14);
+            toolsTab.Rect.Place(new Vector2(0, 1), new Vector2(350, -536), new Vector2(260, 30));
+            conceptsTab.Rect.gameObject.SetActive(false);
+            toolsTab.Rect.gameObject.SetActive(false);
 
             replay = Ui.Button("Replay", Panel, "JOGAR DE NOVO", Ui.ButtonStyle.Primary, () => onReplay?.Invoke(), 32);
             replay.Rect.Place(new Vector2(0, 0), new Vector2(56, 44), new Vector2(330, 68));
@@ -176,6 +188,49 @@ namespace KanbanFactory.UI
             foreach (var a in unlocked) names.Add(a.Name.ToUpperInvariant());
             return string.Join(" · ", names);
         }
+
+        void ShowToolsTab(bool on)
+        {
+            concepts.gameObject.SetActive(!on);
+            toolsArea.gameObject.SetActive(on);
+            conceptsTab.Label.color = on ? Theme.TextMuted : Theme.Safety;
+            toolsTab.Label.color = on ? Theme.Safety : Theme.TextMuted;
+        }
+
+        /// <summary>
+        /// Campanha (ADR-0056): o que cada ferramenta rendeu no projeto e, com a ferramenta comprada, o diagrama de
+        /// fluxo cumulativo (CFD). Abre na aba de ferramentas quando elas fizeram diferença.
+        /// </summary>
+        public void ShowTools(GameResult r, bool flowDiagram)
+        {
+            foreach (Transform c in toolsArea) Destroy(c.gameObject);
+            conceptsTitle.text = "";
+            conceptsTab.Rect.gameObject.SetActive(true);
+            toolsTab.Rect.gameObject.SetActive(true);
+
+            var report = Ui.Label("Report", toolsArea, ToolLines(r.Tools), Theme.Body, 19, Theme.Text, TextAnchor.UpperLeft, wrap: true);
+            report.lineSpacing = 1.35f;
+            report.rectTransform.Place(new Vector2(0, 1), Vector2.zero, new Vector2(flowDiagram ? 470 : 1100, 320));
+            if (flowDiagram) FlowChart.Build(toolsArea, r.Flow, r.FlowColumns, new Vector2(500, 0), new Vector2(668, 320));
+            ShowToolsTab(!r.Tools.IsEmpty || flowDiagram);
+        }
+
+        static string ToolLines(ToolReport t)
+        {
+            if (t.IsEmpty) return "<color=#959CA6>Nenhuma ferramenta fez diferença neste projeto. Em Ferramentas, no servidor do escritório, há práticas que evitam bugs, ajustes do cliente e etapas travadas.</color>";
+
+            var lines = new List<string>();
+            if (t.BugsPrevented > 0) lines.Add(Line(t.BugsPrevented, t.BugsPrevented == 1 ? "bug evitado" : "bugs evitados", "análise estática, PR, testes e homologação"));
+            if (t.ReviewsPrevented > 0) lines.Add(Line(t.ReviewsPrevented, t.ReviewsPrevented == 1 ? "ajuste do cliente evitado" : "ajustes do cliente evitados", "Definição de Pronto e homologação"));
+            if (t.DelaysPrevented > 0) lines.Add(Line(t.DelaysPrevented, t.DelaysPrevented == 1 ? "etapa que não travou" : "etapas que não travaram", "pipeline de CI/CD"));
+            if (t.DiagnosedBugs > 0) lines.Add(Line(t.DiagnosedBugs, t.DiagnosedBugs == 1 ? "bug já diagnosticado" : "bugs já diagnosticados", "monitoramento: o conserto pulou os Testes"));
+            if (t.ExtraPoints > 0) lines.Add(Line(t.ExtraPoints, "pontos de trabalho a mais", "testes automatizados"));
+            if (t.LostPoints > 0) lines.Add("<color=#E0533D><b>−" + t.LostPoints + "</b></color> pontos de trabalho gastos com as ferramentas");
+            return string.Join("\n", lines);
+        }
+
+        static string Line(int n, string what, string source) =>
+            "<color=#5FA777><b>" + n + "</b></color> " + what + " <color=#959CA6>· " + source + "</color>";
 
         /// <summary>ADR-0037: quantos dos bugs novos vieram de cartões feitos com IA.</summary>
         public void ShowAiBugs(int aiBugs)

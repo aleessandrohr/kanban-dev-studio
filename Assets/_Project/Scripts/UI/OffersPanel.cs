@@ -77,7 +77,7 @@ namespace KanbanFactory.UI
 
         /// <summary>
         /// Cartão da proposta em blocos (ADR-0047): tipo e risco, cliente, escopo, pagamento, a conta dos
-        /// salários no prazo e, só no Fácil, a simulação da equipe.
+        /// salários no prazo e, no Fácil ou com a ferramenta, a previsão de entrega.
         /// </summary>
         void BuildCard(ProjectOffer offer, int index)
         {
@@ -151,20 +151,20 @@ namespace KanbanFactory.UI
                 .rectTransform.HBand(true, 56, 38, 16, 16);
         }
 
-        /// <summary>Só no Fácil (ADR-0047): a simulação da equipe numa linha, abaixo do risco.</summary>
+        /// <summary>No Fácil ou com a previsão de entrega comprada (ADR-0047, ADR-0056): a previsão numa linha, abaixo do risco.</summary>
         void BuildForecast(RectTransform card, ProjectOffer offer)
         {
             string text;
             if (!company.ForecastVisible)
-                text = "Sem simulação: quem estima o prazo é você. A simulação de prazo se compra em Ferramentas.";
+                text = "Sem previsão: quem estima o prazo é você. A previsão de entrega (Monte Carlo) se compra em Ferramentas.";
             else
             {
                 var f = ForecastOf(offer);
                 text = f.OnTime == f.Runs
-                    ? "Simulação: termina em ~" + Theme.Number(f.AverageDays) + " de " + f.TotalDays + " dias, lucro ~" + Theme.Money(f.AverageProfit) + "."
+                    ? "Previsão: termina em ~" + Theme.Number(f.AverageDays) + " de " + f.TotalDays + " dias, lucro ~" + Theme.Money(f.AverageProfit) + "."
                     : f.OnTime == 0
-                        ? "Simulação: não cabe no prazo; a equipe entrega ~" + Mathf.RoundToInt((float)f.DeliveredRate * 100) + "% do escopo."
-                        : "Simulação: fecha no prazo em " + f.OnTime + " de " + f.Runs + " tentativas.";
+                        ? "Previsão: não cabe no prazo; a equipe entrega ~" + Mathf.RoundToInt((float)f.DeliveredRate * 100) + "% do escopo."
+                        : "Previsão: fecha no prazo em " + f.OnTime + " de " + f.Runs + " tentativas.";
             }
             Ui.Label("Forecast", card, text, Theme.Body, 15, company.ForecastVisible ? Theme.Ink : Theme.InkMuted, TextAnchor.UpperLeft, wrap: true)
                 .rectTransform.HBand(true, 366, 44, 28, 28);

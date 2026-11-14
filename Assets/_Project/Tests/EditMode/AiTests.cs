@@ -3,7 +3,7 @@ using NUnit.Framework;
 
 namespace KanbanFactory.Tests
 {
-    /// <summary>IA no desenvolvimento e projetos com Code Review e Deploy (ADR-0037, curva P5–P6).</summary>
+    /// <summary>IA no desenvolvimento (ADR-0037) e revisão por Pull Request como ferramenta (ADR-0056).</summary>
     public class AiTests
     {
         const int Dev = 2;
@@ -57,12 +57,14 @@ namespace KanbanFactory.Tests
         public void AiRisk_DependsOnCodeReview_AndOnJuniorWithoutSenior()
         {
             var plain = Team(TeamContent.Create(), Card("A", 1, 1));
-            var portal = Team(ProjectTemplates.Create(ProjectTemplates.Portal));
+            var reviewedDef = ProjectTemplates.Create(ProjectTemplates.Portal);
+            reviewedDef.team.tools = Tools.Find(Tools.PullRequest).Effects;
+            var portal = Team(reviewedDef);
             var ana = plain.Team.Find("ana");
             var beto = plain.Team.Find("beto");
 
             Assert.AreEqual(1.8, plain.Team.AiBugModifier(ana, false, plain.Board), 1e-9, "Sem Code Review.");
-            Assert.AreEqual(1.1, portal.Team.AiBugModifier(portal.Team.Find("ana"), false, portal.Board), 1e-9, "Com Code Review.");
+            Assert.AreEqual(1.1, portal.Team.AiBugModifier(portal.Team.Find("ana"), false, portal.Board), 1e-9, "Com revisão por Pull Request.");
             Assert.AreEqual(1.8 * 1.5, plain.Team.AiBugModifier(beto, false, plain.Board), 1e-9, "Júnior sozinho com IA.");
             Assert.AreEqual(1.8, plain.Team.AiBugModifier(beto, true, plain.Board), 1e-9, "Júnior em par com sênior.");
         }
@@ -85,36 +87,11 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void Portal_HasACodeReviewColumnForDevelopers()
-        {
-            var s = Team(ProjectTemplates.Create(ProjectTemplates.Portal));
-            var review = s.Board.Columns[s.Board.IndexOf(ProjectTemplates.ReviewId)];
-
-            Assert.IsTrue(s.Board.HasReview);
-            Assert.AreEqual(Skill.Development, review.Area);
-            Assert.IsTrue(s.Team.IsHome(s.Team.Find("ana"), review), "Revisar é trabalho de quem desenvolve.");
-            Assert.IsFalse(s.Team.IsHome(s.Team.Find("duda"), review));
-            Assert.AreEqual(3, s.Board.WorkStages);
-        }
-
-        [Test]
-        public void App_HasReviewTestAndDeploy()
-        {
-            var def = ProjectTemplates.Create(ProjectTemplates.App, ProjectTemplates.DeployFrom);
-            var s = Team(def);
-
-            Assert.AreEqual(4, s.Board.WorkStages);
-            Assert.AreEqual(Skill.Development, s.Board.Columns[s.Board.IndexOf(ProjectTemplates.DeployId)].Area, "Deploy é de quem desenvolve (ADR-0049).");
-            Assert.Less(s.Board.IndexOf(ProjectTemplates.ReadyId), s.Board.IndexOf(ProjectTemplates.DeployId), "Pronto vem antes do Deploy.");
-            foreach (var c in def.cards) Assert.AreEqual(4, c.work.Length, c.id);
-        }
-
-        [Test]
         public void CardWalksThroughEveryStage_InTheApp()
         {
-            var def = ProjectTemplates.Create(ProjectTemplates.App, ProjectTemplates.DeployFrom);
+            var def = ProjectTemplates.Create(ProjectTemplates.App, 5);
             def.clientReviewChance = 0;
-            var s = Team(def, Card("A", 1, 1, 1, 1));
+            var s = Team(def, Card("A", 1, 1));
             int done = s.Board.Columns.Count - 1;
 
             for (int day = 0; day < 12 && !s.Board.Find("A").IsDelivered; day++)
@@ -125,7 +102,7 @@ namespace KanbanFactory.Tests
                 if (!s.Board.Find("A").IsDelivered) s.EndDay();
             }
 
-            Assert.IsTrue(s.Board.Find("A").IsDelivered, "Dev → Review → Testes → Pronto → Deploy → Em produção.");
+            Assert.IsTrue(s.Board.Find("A").IsDelivered, "Dev → Testes → Pronto.");
         }
 
         [Test]

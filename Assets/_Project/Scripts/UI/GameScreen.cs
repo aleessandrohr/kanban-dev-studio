@@ -161,6 +161,7 @@ namespace KanbanFactory.UI
             state.EventRaised += OnEventRaised;
             state.EventResolved += OnEventResolved;
             state.DayEnded += OnDayEnded;
+            state.ToolHelped += toolNotes.Add;
             state.HintShown += OnHintShown;
             state.Ended += OnEnded;
             state.LoanGranted += OnLoanGranted;
@@ -288,6 +289,18 @@ namespace KanbanFactory.UI
 
         // ---- Reações ao modelo ----------------------------------------------------------------
 
+        /// <summary>Frases das ferramentas que ajudaram desde o último retorno (ADR-0056), em verde no fim do texto.</summary>
+        readonly System.Collections.Generic.List<string> toolNotes = new System.Collections.Generic.List<string>();
+
+        string ToolNotes()
+        {
+            if (toolNotes.Count == 0) return "";
+
+            string s = " <color=#5FA777><b>" + string.Join(" ", toolNotes) + "</b></color>";
+            toolNotes.Clear();
+            return s;
+        }
+
         void OnMoveResolved(MoveOutcome o)
         {
             var c = o.Check;
@@ -301,7 +314,7 @@ namespace KanbanFactory.UI
                             (o.FastCycle ? " (dentro da meta, bônus)." : " (acima da meta de " + state.Def.targetCycleTime + ").");
                 string header = Concepts.Name(c.Concept).ToUpperInvariant() + " · " + c.Title.ToUpperInvariant() + "   +" + o.ScoreDelta;
                 if (o.StreakBonus > 0) header += "   RITMO " + o.Streak + " (+" + o.StreakBonus + ")";
-                bottom.ShowFeedback("ACERTO", Theme.Ok, header, body);
+                bottom.ShowFeedback("ACERTO", Theme.Ok, header, body + ToolNotes());
                 if (o.Delivered) audioService.Play(Sfx.Deliver);
                 if (o.NewBug != null)
                 {
@@ -351,7 +364,7 @@ namespace KanbanFactory.UI
             if (report.Organized)
             {
                 text += " Nenhum erro e nenhum cartão parado hoje.";
-                bottom.ShowFeedback("DIA " + report.Day.ToString("00"), Theme.Ok, "DIA ORGANIZADO   +" + report.Bonus + " · CUSTO " + Theme.Money(report.Cost), text);
+                bottom.ShowFeedback("DIA " + report.Day.ToString("00"), Theme.Ok, "DIA ORGANIZADO   +" + report.Bonus + " · CUSTO " + Theme.Money(report.Cost), text + ToolNotes());
                 ShowSetbacks(report);
                 return;
             }
@@ -359,7 +372,7 @@ namespace KanbanFactory.UI
                 text = report.Waiting[0].Id + " já estava pronto e ficou um dia parado. Puxe os cartões prontos antes de encerrar o dia para ganhar o bônus de dia organizado.";
             else if (report.Errors > 0)
                 text += " Como houve erro hoje, o dia não conta como organizado.";
-            bottom.ShowFeedback("DIA " + report.Day.ToString("00"), Theme.Rule, "DIA ENCERRADO · CUSTO " + Theme.Money(report.Cost), text);
+            bottom.ShowFeedback("DIA " + report.Day.ToString("00"), Theme.Rule, "DIA ENCERRADO · CUSTO " + Theme.Money(report.Cost), text + ToolNotes());
             ShowSetbacks(report);
         }
 
@@ -416,6 +429,7 @@ namespace KanbanFactory.UI
             audioService.Play(r.Reason == EndReason.AllDelivered ? Sfx.Win : Sfx.Lose);
             result.Bind(r, lastJson, newAchievements);
             result.ShowAiBugs(state.AiBugs);
+            if (IsOfficeRun) result.ShowTools(r, state.Def.flowDiagram);
         }
 
         // ---- Trilha (ADR-0054) ------------------------------------------------------------------

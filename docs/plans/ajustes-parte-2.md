@@ -17,7 +17,7 @@ Decisões do usuário: previsão do mural só no Fácil; colunas novas liberadas
 | I | Pesquisa de mecânicas de jogos de gestão de estúdio (Game Dev Tycoon e outros) para aprofundar o jogo | Feita ([relatório](../pesquisa/reports/Mecânicas%20de%20jogos%20de%20estúdio.md)) |
 | G | Ferramentas: estações de trabalho, licenças por projeto, plano de IA, melhorias do quadro (simulação de prazo, alerta de cartão parado) | Feita (beta.22, [ADR-0053](../decisions/ADR-0053-ferramentas-estacoes-licencas-e-ia.md)) |
 | J | Porte da empresa (garagem → Big Tech) com metas que liberam conteúdo, escritório que muda com o porte, banco e RH à esquerda e o resto à direita, modo desenvolvedor | Feita (beta.24, [ADR-0055](../decisions/ADR-0055-porte-da-empresa.md)) |
-| K | Ferramentas mais trabalhadas (pedido do usuário, depois do porte) | A fazer |
+| K | Ferramentas que otimizam o quadro (15 itens em abas, efeito e retorno visível, CFD), fluxo sem Review e Deploy, "Previsão de entrega (Monte Carlo)" | Feita (beta.25, [ADR-0056](../decisions/ADR-0056-ferramentas-que-otimizam-o-quadro.md)) |
 
 ## A. Mural
 - `forecastVisible` só no Fácil.

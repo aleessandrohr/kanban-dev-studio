@@ -17,7 +17,14 @@ namespace KanbanFactory.Gameplay
         {
             if (!dst.Def.clientReview || Def.clientReviewChance <= 0 || clientReviews >= Def.maxClientReviews) return false;
             if (card.Def.rework || card.Def.kind == CardKind.Defeito) return false;
-            if (rng.NextDouble() >= Def.clientReviewChance * card.BugModifier) return false;
+            int prevented = ToolStats.ReviewsPrevented;
+            bool hit = Hit(rng.NextDouble(), Def.clientReviewChance * card.BugModifier, ActiveTools.clientReviewPercent, ref prevented);
+            if (prevented > ToolStats.ReviewsPrevented)
+            {
+                ToolStats.ReviewsPrevented = prevented;
+                ToolLog(card.Id, $"O cliente aprovou {card.Id} de primeira: o critério de aceite estava claro.");
+            }
+            if (!hit) return false;
 
             clientReviews++;
             var ev = ClientReviewContent.For(card, clientReviews, Board.WorkStages, Board.Columns[0].Id);
