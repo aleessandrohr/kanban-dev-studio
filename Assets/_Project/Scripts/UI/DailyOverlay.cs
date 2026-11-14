@@ -52,7 +52,7 @@ namespace KanbanFactory.UI
             go.Rect.Place(new Vector2(0, 0), new Vector2(56, 40), new Vector2(360, 68));
             var skip = Ui.Button("SkipDaily", Panel, "PULAR AS PRÓXIMAS DAILIES", Ui.ButtonStyle.Ghost, () => onSkipAll?.Invoke(), 22);
             skip.Rect.Place(new Vector2(0, 0), new Vector2(56 + 360 + 16, 40), new Vector2(380, 68));
-            Ui.Label("Tip", Panel, "Hora extra: rende 150%, cansa e custa mais. Descanso: não trabalha hoje e recupera.\nIA: rende mais, paga licença; sem Code Review o código volta como bug.", Theme.Body, 15, Theme.TextMuted, TextAnchor.MiddleRight, wrap: true)
+            Ui.Label("Tip", Panel, "Hora extra rende 150%, mas cansa e custa mais. Quem descansa não trabalha hoje e recupera a energia.\nA IA acelera e cobra licença; código que não passa por Code Review volta como bug.", Theme.Body, 15, Theme.TextMuted, TextAnchor.MiddleRight, wrap: true)
                 .rectTransform.HBand(false, 40, 68, 860, 56);
         }
 
@@ -95,9 +95,9 @@ namespace KanbanFactory.UI
         {
             int ready = b.Items.FindAll(i => i.Kind == DailyItemKind.ReadyToPull).Count;
             int empty = b.Items.FindAll(i => i.Kind == DailyItemKind.Unstaffed).Count;
-            if (ready > 0) return "Comece puxando o que está pronto: terminar o que já começou vem antes de abrir trabalho novo.";
-            if (empty > 0) return "Há cartão começado sem ninguém hoje. Realoque alguém livre antes de puxar mais.";
-            return "Fluxo andando. Veja quem está cansado antes de pedir hora extra.";
+            if (ready > 0) return "Tem cartão pronto esperando. Puxe esses primeiro e só depois abra trabalho novo.";
+            if (empty > 0) return "Tem cartão começado sem ninguém hoje. Mande alguém livre para ele antes de puxar outro.";
+            return "O quadro está andando. Antes de pedir hora extra, veja quem já está cansado.";
         }
 
         void RebuildItems(DailyBrief b)
@@ -113,7 +113,7 @@ namespace KanbanFactory.UI
                 Ui.Label("Text", row, item.Text, Theme.Body, 17, Theme.Text, TextAnchor.MiddleLeft, wrap: true).rectTransform.Fill().offsetMin = new Vector2(20, 0);
             }
             if (b.Items.Count == 0)
-                Ui.Label("Empty", items, "Quadro vazio em trabalho: puxe do A Fazer.", Theme.Body, 18, Theme.TextMuted).rectTransform.HBand(true, 0, ItemHeight);
+                Ui.Label("Empty", items, "Nenhum cartão em trabalho. Puxe um do A Fazer.", Theme.Body, 18, Theme.TextMuted).rectTransform.HBand(true, 0, ItemHeight);
         }
 
         void RebuildPeople(DailyBrief b)

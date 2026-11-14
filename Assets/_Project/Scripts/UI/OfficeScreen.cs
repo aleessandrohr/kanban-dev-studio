@@ -241,7 +241,7 @@ namespace KanbanFactory.UI
             cashLabel.color = company.Cash < 0 ? Theme.Error : Theme.Text;
             statsLabel.text = Texts.Format("office.stats", d.reputation, company.Position, Theme.Money(d.debt), Theme.Money(company.Payroll), d.completed, d.failed);
             bankLabel.text = d.debt > 0 ? Texts.Format("office.bank.debt", Theme.Money(d.debt), Theme.Money(company.DailyInterest)) : Texts.Format("office.bank.free", Theme.Money(company.CreditLimit));
-            teamLabel.text = Texts.Format("office.hr.detail", d.team.Count, company.Candidates.Count);
+            teamLabel.text = Texts.Plural("office.hr.detail", company.Candidates.Count, d.team.Count);
             doorAction.gameObject.SetActive(company.HasActive);
             noProject.gameObject.SetActive(!company.HasActive);
             RefreshNotes();

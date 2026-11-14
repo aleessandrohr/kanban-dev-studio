@@ -33,7 +33,7 @@ namespace KanbanFactory.Tests
             for (int i = 0; i < 5; i++) yield return null;
 
             Assert.AreEqual(GameSession.MenuScene, SceneManager.GetActiveScene().name);
-            Assert.IsTrue(IsActive("NOVA CAMPANHA"), "O menu abre na fundação da empresa.");
+            Assert.IsTrue(IsActive(Texts.Get("newcampaign.title")), "O menu abre na fundação da empresa.");
         }
 
         [UnityTest]

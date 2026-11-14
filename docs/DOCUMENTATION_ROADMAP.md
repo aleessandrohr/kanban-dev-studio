@@ -32,7 +32,8 @@ docs/
 │   ├── visual-identity.md                 ✅
 │   ├── design-patterns.md                 ✅
 │   ├── game-design.md                     ✅
-│   └── personagens.md                     ✅
+│   ├── personagens.md                     ✅
+│   └── guia-de-textos.md                  ✅
 ├── standards/
 │   ├── code-structure.md                  ✅
 │   ├── coding-standards.md                ✅

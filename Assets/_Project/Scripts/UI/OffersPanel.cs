@@ -56,7 +56,7 @@ namespace KanbanFactory.UI
             Ui.Box("Rule", panel, Theme.Safety).rectTransform.HBand(true, 0, 4);
             Ui.Label("Heading", panel, "MURAL DE PROPOSTAS", Theme.Display, 40, Theme.Text).rectTransform.HBand(true, 22, 46, 52, 240);
             var sub = Ui.Label("Sub", panel,
-                "Aceitar paga 30% de sinal. Os salários saem do caixa a cada dia do projeto. No fim, você recebe pelos cartões entregues; se não concluir, paga multa de 30%.",
+                "Ao aceitar, o cliente paga 30% de sinal e os salários passam a sair do caixa todo dia. No fim você recebe pelos cartões entregues; se o projeto não fechar, a multa é de 30%.",
                 Theme.Body, 18, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true);
             sub.rectTransform.HBand(true, 76, 50, 52, 240);
             var close = Ui.Button("Close", panel, "FECHAR", Ui.ButtonStyle.Secondary, Hide, 24);
@@ -110,7 +110,7 @@ namespace KanbanFactory.UI
             if (!company.Settings.forecastVisible)
             {
                 // ADR-0022: no Difícil e no Pesadelo, quem estima é o jogador.
-                Ui.Label("Hidden", box, "PREVISÃO OCULTA NESTA DIFICULDADE\nCompare o escopo e o prazo com a vazão da sua equipe.",
+                Ui.Label("Hidden", box, "SEM PREVISÃO NESTA DIFICULDADE\nQuem estima é você: compare escopo e prazo com quantos cartões a equipe fecha por dia.",
                     Theme.MonoBold, 13, Theme.InkMuted, TextAnchor.MiddleLeft, wrap: true).rectTransform.Fill(16);
                 return;
             }
@@ -121,8 +121,8 @@ namespace KanbanFactory.UI
             string head = f.OnTime == f.Runs
                 ? "Termina em ~" + Theme.Number(f.AverageDays) + " de " + f.TotalDays + " dias."
                 : f.OnTime == 0
-                    ? "Não fecha no prazo: entrega ~" + Mathf.RoundToInt((float)f.DeliveredRate * 100) + "%."
-                    : "Arriscado: " + f.OnTime + " de " + f.Runs + " no prazo.";
+                    ? "Não cabe no prazo: a equipe entrega ~" + Mathf.RoundToInt((float)f.DeliveredRate * 100) + "% do escopo."
+                    : "Arriscado: fecha no prazo em " + f.OnTime + " de " + f.Runs + " simulações.";
             // ADR-0035: custo dos salários e lucro esperado ao lado do preço.
             string text = head + "\nCusto ~" + Theme.Money(f.AverageCost) + " · lucro ~" + Theme.Money(f.AverageProfit);
             Ui.Label("Text", box, text, Theme.Body, 17, Theme.Ink, TextAnchor.UpperLeft, wrap: true)

@@ -32,6 +32,7 @@ namespace KanbanFactory.UI
         NewCampaignPanel newCampaign;
         LoadPanel load;
         Ui.UiButton playButton;
+        Text playSub;
 
         void Start()
         {
@@ -113,7 +114,17 @@ namespace KanbanFactory.UI
         void BuildActions()
         {
             float y = Top + 420;
-            playButton = GameButton("Play", "", Ui.ButtonStyle.Primary, Play, 40, new Vector2(Pad, -y), new Vector2(PlayWidth, 100));
+            playButton = GameButton("Play", Texts.Get("menu.play"), Ui.ButtonStyle.Primary, Play, 44, new Vector2(Pad, -y), new Vector2(PlayWidth, 100));
+            var main = playButton.Label.rectTransform;
+            main.anchorMin = new Vector2(0, 0.38f);
+            main.anchorMax = Vector2.one;
+            main.offsetMin = main.offsetMax = Vector2.zero;
+            playSub = Ui.Label("PlaySub", playButton.Rect, "", Theme.MonoBold, 15, Theme.Ink, TextAnchor.MiddleCenter);
+            playSub.raycastTarget = false;
+            var subRect = playSub.rectTransform;
+            subRect.anchorMin = new Vector2(0, 0.1f);
+            subRect.anchorMax = new Vector2(1, 0.4f);
+            subRect.offsetMin = subRect.offsetMax = Vector2.zero;
             RefreshPlay();
 
             y += 100 + 22;
@@ -127,7 +138,7 @@ namespace KanbanFactory.UI
             GameButton("Credits", Texts.Get("menu.credits"), Ui.ButtonStyle.Secondary, () => Show(credits), 20, new Vector2(Pad, -y), new Vector2(w, 52));
             GameButton("Options", Texts.Get("menu.options"), Ui.ButtonStyle.Secondary, ShowOptions, 20, new Vector2(Pad + w + Gap, -y), new Vector2(w, 52));
             if (desktop)
-                GameButton("Quit", Texts.Get("menu.quit"), Ui.ButtonStyle.Ghost, Application.Quit, 20, new Vector2(Pad + 2 * (w + Gap), -y), new Vector2(w, 52));
+                GameButton("Quit", Texts.Get("menu.quit"), Ui.ButtonStyle.Secondary, Application.Quit, 20, new Vector2(Pad + 2 * (w + Gap), -y), new Vector2(w, 52));
         }
 
         /// <summary>Botão com uma sombra grafite deslocada embaixo, como peça de jogo 2D.</summary>
@@ -142,10 +153,12 @@ namespace KanbanFactory.UI
 
         void RefreshPlay()
         {
-            string sub = CompanyStore.HasCampaign
+            bool has = CompanyStore.HasCampaign;
+            playButton.Label.text = Texts.Get(has ? "menu.continue" : "menu.play");
+            string sub = has
                 ? Texts.Format("menu.play.continue", CompanyStore.Current.Data.name)
                 : Texts.Get("menu.play.first");
-            playButton.Label.text = Texts.Get("menu.play") + "\n<size=16>" + sub + "</size>";
+            playSub.text = sub.ToUpperInvariant();
         }
 
         // ---- Crachá da empresa ------------------------------------------------------------
@@ -185,10 +198,10 @@ namespace KanbanFactory.UI
                 d.debt > 0 ? Texts.Format("menu.stat.debt", Theme.Money(d.debt)) : Texts.Get("menu.stat.nodebt"));
             Tile(card, 1, 0, tileWidth, Texts.Get("menu.stat.reputation"), d.reputation.ToString(), Theme.Ink, "");
             Tile(card, 0, 1, tileWidth, Texts.Get("menu.stat.ranking"), Texts.Format("menu.stat.position", c.Position, c.Ranking.Count), Theme.Ink, "");
-            Tile(card, 1, 1, tileWidth, Texts.Get("menu.stat.contracts"), d.completed.ToString(), Theme.Ok, Texts.Format("menu.stat.fined", d.failed));
+            Tile(card, 1, 1, tileWidth, Texts.Get("menu.stat.contracts"), d.completed.ToString(), Theme.Ok, Texts.Plural("menu.stat.fined", d.failed));
 
             int saves = CompanyStore.List(Storage.Current).Count;
-            Ui.Label("Saves", card, Texts.Format("menu.save.count", saves), Theme.MonoBold, 12, Theme.Steel).rectTransform.HBand(false, 22, 18, 32, 32);
+            Ui.Label("Saves", card, Texts.Plural("menu.save.count", saves), Theme.MonoBold, 12, Theme.Steel).rectTransform.HBand(false, 22, 18, 32, 32);
         }
 
         void BuildEmpty(RectTransform card)
@@ -237,7 +250,7 @@ namespace KanbanFactory.UI
                 w.SetName(m.name + " · " + ColumnView.SeniorityTag(m.seniority));
                 w.Set(dev ? Pose.Work : Pose.Idle, Texts.Get(dev ? "office.area.dev" : "office.area.test"), dev ? Theme.Safety : Theme.Ok);
             }
-            string caption = Texts.Format(has ? "menu.crew.saved" : "menu.crew.start", team.Count);
+            string caption = Texts.Plural(has ? "menu.crew.saved" : "menu.crew.start", team.Count);
             Ui.Label("CrewCaption", root, caption, Theme.MonoBold, 13, Theme.TextMuted, TextAnchor.MiddleRight)
                 .rectTransform.Place(new Vector2(1, 0), new Vector2(-Pad, FloorHeight - 44), new Vector2(CardWidth + 120, 18));
 

@@ -13,6 +13,7 @@ Leia **só** o documento da tarefa; o índice completo está em [docs/README.md]
 | Mecânica nova, curva de conceitos | [design/game-design.md](docs/design/game-design.md) |
 | Tela, cor, fonte | [design/visual-identity.md](docs/design/visual-identity.md) |
 | Personagem, pose, mentor | [design/personagens.md](docs/design/personagens.md) |
+| Texto de tela, botão, fala | [design/guia-de-textos.md](docs/design/guia-de-textos.md) |
 | Fechar uma tarefa ou fase | [development/definition-of-done.md](docs/development/definition-of-done.md) e [development/git-and-commit-conventions.md](docs/development/git-and-commit-conventions.md) |
 | Algo deu errado no build ou no Editor | [operations/troubleshooting.md](docs/operations/troubleshooting.md) |
 | Build, testes, servidor local, publicação | [operations/build-and-deployment.md](docs/operations/build-and-deployment.md) |

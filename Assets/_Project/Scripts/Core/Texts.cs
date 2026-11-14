@@ -20,6 +20,19 @@ namespace KanbanFactory.Core
 
         public static string Format(string key, params object[] args) => Table.Format(key, args);
 
+        /// <summary>
+        /// Texto com contagem: usa <c>key.one</c> quando <paramref name="n"/> é 1 e <c>key</c> nos outros casos,
+        /// para não escrever "empresa(s)". {0} é a contagem; {1}, {2}… são os demais argumentos.
+        /// </summary>
+        public static string Plural(string key, int n, params object[] rest)
+        {
+            var args = new object[rest.Length + 1];
+            args[0] = n;
+            rest.CopyTo(args, 1);
+            string chosen = n == 1 && Table.Has(key + ".one") ? key + ".one" : key;
+            return Table.Format(chosen, args);
+        }
+
         /// <summary>Troca a tabela (testes).</summary>
         public static void Use(TextTable t) => table = t;
 

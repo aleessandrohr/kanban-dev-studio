@@ -125,12 +125,12 @@ namespace KanbanFactory.UI
             for (int i = rows.childCount - 1; i >= 0; i--) Destroy(rows.GetChild(i).gameObject);
 
             var saves = CompanyStore.List(Storage.Current);
-            summary.text = Texts.Format("load.summary", saves.Count);
+            summary.text = Texts.Plural("load.summary", saves.Count);
             if (saves.Count == 0)
                 Ui.Label("Empty", rows, Texts.Get("load.empty"), Theme.Body, 22, Theme.TextMuted).rectTransform.HBand(true, RowTop, 40, Margin, Margin);
             for (int i = 0; i < Mathf.Min(MaxRows, saves.Count); i++) Row(saves[i], i);
             if (saves.Count > MaxRows)
-                Ui.Label("More", rows, Texts.Format("load.more", saves.Count - MaxRows), Theme.Mono, 14, Theme.TextMuted)
+                Ui.Label("More", rows, Texts.Plural("load.more", saves.Count - MaxRows), Theme.Mono, 14, Theme.TextMuted)
                     .rectTransform.HBand(true, RowTop + MaxRows * RowHeight, 20, Margin, Margin);
         }
 
@@ -177,7 +177,7 @@ namespace KanbanFactory.UI
             string state = d.bankrupt ? Texts.Get("save.state.bankrupt")
                 : d.hasActive ? Texts.Format("save.state.active", d.active.client)
                 : Texts.Get("save.state.idle");
-            return Texts.Format("save.detail", Difficulties.Name(d.difficulty).ToUpperInvariant(), d.Contracts, Theme.Money(d.cash), state, d.savedAt);
+            return Texts.Plural("save.detail", d.Contracts, Difficulties.Name(d.difficulty).ToUpperInvariant(), Theme.Money(d.cash), state, d.savedAt);
         }
     }
 }

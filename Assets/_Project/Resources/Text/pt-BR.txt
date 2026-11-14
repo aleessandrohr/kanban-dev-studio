@@ -1,5 +1,6 @@
 # Textos das telas do Kanban Dev Studio (ADR-0029). Formato: chave<TAB>texto. \n quebra a linha; {0}, {1}… são preenchidos pelo jogo.
 # Outra língua = outro arquivo com as mesmas chaves. O teste TextTableTests confere que toda chave usada no código existe aqui.
+# Contagens: Texts.Plural lê "chave.one" quando o número é 1 e "chave" nos outros casos. Guia de escrita: docs/design/guia-de-textos.md.
 
 # ---- Comum ----
 common.close	FECHAR
@@ -13,96 +14,104 @@ menu.title	KANBAN\nDEV STUDIO
 menu.credits	CRÉDITOS
 menu.options	OPÇÕES
 menu.quit	SAIR
-menu.subtitle	Funde sua empresa de software: escolha contratos, cuide da equipe e entregue pelo quadro Kanban.
+menu.subtitle	Você comanda um estúdio de software. Cada contrato vira um quadro Kanban, e o caixa depende das entregas.
 menu.play	JOGAR
-menu.play.continue	CONTINUAR · {0}
-menu.play.first	FUNDAR SUA EMPRESA
-menu.new	NOVA CAMPANHA
+menu.continue	CONTINUAR
+menu.play.continue	{0}
+menu.play.first	FUNDE SUA PRIMEIRA EMPRESA
+menu.new	NOVO JOGO
 menu.load	CARREGAR
-menu.save.caption	ÚLTIMO SAVE · {0}
-menu.save.none	NENHUMA CAMPANHA AINDA
+menu.save.caption	ÚLTIMO JOGO SALVO · {0}
+menu.save.none	NENHUM JOGO SALVO
 menu.save.empty.name	Sua empresa
-menu.save.empty.body	Clique em JOGAR, dê um nome à empresa e escolha a dificuldade. Você começa com 5 pessoas, um caixa pequeno e nenhuma reputação.
-menu.save.count	{0} EMPRESA(S) SALVA(S) · CARREGAR TROCA DE EMPRESA
+menu.save.empty.body	Em JOGAR você dá nome à empresa e escolhe a dificuldade. A equipe começa com cinco pessoas e pouco dinheiro em caixa; reputação, só entregando.
+menu.save.count	{0} EMPRESAS SALVAS · TROQUE EM CARREGAR
+menu.save.count.one	1 EMPRESA SALVA · CRIE OUTRA EM NOVO JOGO
 menu.crew.saved	SUA EQUIPE · {0} PESSOAS
+menu.crew.saved.one	SUA EQUIPE · 1 PESSOA
 menu.stat.cash	CAIXA
 menu.stat.debt	dívida {0}
 menu.stat.nodebt	sem dívida
 menu.stat.reputation	REPUTAÇÃO
 menu.stat.ranking	RANKING
 menu.stat.position	{0}º de {1}
-menu.stat.contracts	ENTREGUES
+menu.stat.contracts	ENTREGAS
 menu.stat.fined	{0} com multa
+menu.stat.fined.one	1 com multa
 menu.crew.start	EQUIPE INICIAL · {0} PESSOAS
 
-# ---- Nova campanha e saves ----
-newcampaign.title	NOVA CAMPANHA
-newcampaign.summary	A DIFICULDADE FICA FIXA ATÉ O FIM DA CAMPANHA · AS OUTRAS EMPRESAS CONTINUAM SALVAS
+# ---- Novo jogo e jogos salvos ----
+newcampaign.title	NOVO JOGO
+newcampaign.summary	A DIFICULDADE NÃO MUDA DEPOIS · SUAS OUTRAS EMPRESAS CONTINUAM SALVAS
 newcampaign.name	NOME DA EMPRESA
 newcampaign.name.hint	Ex.: FLUXO SOFTWARE
 newcampaign.difficulty	DIFICULDADE
 newcampaign.row	Caixa {0} · juros {1}% ao dia · salários {2}% · {3}
-newcampaign.forecast.on	previsão no mural
+newcampaign.forecast.on	com previsão no mural
 newcampaign.forecast.off	sem previsão no mural
-newcampaign.intro	Sua empresa começa pequena: 5 pessoas, um caixa e nenhuma reputação. Escolha projetos no mural, entregue com fluxo saudável e suba no ranking.
+newcampaign.intro	As propostas de projeto ficam no mural do escritório. Entregar no prazo paga o contrato e faz a empresa subir no ranking; atrasar custa multa e reputação.
 newcampaign.start	FUNDAR EMPRESA
-load.title	CARREGAR EMPRESA
-load.summary	{0} EMPRESA(S) SALVA(S) NESTE APARELHO · A MAIS RECENTE PRIMEIRO
-load.empty	Nenhuma empresa salva ainda. Use NOVA CAMPANHA para fundar a primeira.
-load.more	+ {0} empresa(s) mais antiga(s)
+load.title	CARREGAR JOGO
+load.summary	{0} EMPRESAS SALVAS NESTE APARELHO · A MAIS RECENTE PRIMEIRO
+load.summary.one	1 EMPRESA SALVA NESTE APARELHO
+load.empty	Nenhuma empresa salva. Comece em NOVO JOGO.
+load.more	+ {0} empresas mais antigas
+load.more.one	+ 1 empresa mais antiga
 load.open	ABRIR
 load.delete	APAGAR
 load.delete.confirm	CLIQUE DE NOVO PARA APAGAR
-save.detail	{0} · {1} CONTRATO(S) · CAIXA {2} · {3} · SALVO {4}
+save.detail	{1} · {0} CONTRATOS · CAIXA {2} · {3} · SALVO {4}
+save.detail.one	{1} · 1 CONTRATO · CAIXA {2} · {3} · SALVO {4}
 save.state.bankrupt	FALIU
 save.state.active	EM PROJETO ({0})
 save.state.idle	ENTRE PROJETOS
-save.line.bankrupt	A empresa faliu. Funde outra em NOVA CAMPANHA.
-save.line.active	Em projeto: contrato com {0}
-save.line.idle	Entre projetos: o mural tem propostas novas
+save.line.bankrupt	Esta empresa faliu. Para jogar de novo, funde outra em NOVO JOGO.
+save.line.active	Em projeto para {0}
+save.line.idle	Entre projetos, com propostas novas no mural
 bankrupt.title	A EMPRESA FALIU
-bankrupt.body	<b>{0}</b> fechou com {1} projeto(s) entregue(s), {2} com multa, {3} de juros pagos e {4}º lugar no ranking. O caixa ficou negativo com o crédito no limite. A falência é definitiva, mas a empresa continua nos saves; funde outra para jogar de novo.
+bankrupt.body	<b>{1}</b> fechou em {4}º no ranking. Entregou {0} projetos ({2} com multa) e pagou {3} de juros. O caixa ficou negativo com o crédito no limite, e falência não tem volta. A empresa continua na lista de jogos salvos; para jogar de novo, funde outra.
+bankrupt.body.one	<b>{1}</b> fechou em {4}º no ranking. Entregou 1 projeto ({2} com multa) e pagou {3} de juros. O caixa ficou negativo com o crédito no limite, e falência não tem volta. A empresa continua na lista de jogos salvos; para jogar de novo, funde outra.
 bankrupt.new	NOVA EMPRESA
 credits.dev.caption	DESENVOLVIDO POR
-credits.dev.role	Dev solo: código, game design, arte em pixel e som do jogo
+credits.dev.role	Código, game design, pixel art e som
 
 # ---- Opções ----
 options.title	OPÇÕES
 options.summary	KANBAN DEV STUDIO {0} · AS OPÇÕES FICAM SALVAS NESTE APARELHO
 options.volume	VOLUME
-options.volume.hint	Sons dos cartões, do dia e dos eventos.
+options.volume.hint	Cartões, fim do dia e eventos.
 options.speed	TEXTO DO DIÁLOGO
-options.speed.hint	Instantâneo mostra a fala inteira de uma vez.
+options.speed.hint	No modo instantâneo a fala aparece inteira.
 options.speed.slow	LENTO
 options.speed.normal	NORMAL
 options.speed.instant	INSTANTÂNEO
 options.motion	REDUZIR MOVIMENTO
-options.motion.hint	Sem pulinhos, tremidas nem contagens animadas.
+options.motion.hint	Desliga pulos, tremidas e contagens animadas.
 options.daily	PULAR A DAILY
-options.daily.hint	Começa o dia direto no quadro, sem a reunião.
+options.daily.hint	O dia começa direto no quadro, sem a reunião.
 options.fullscreen	TELA CHEIA
-options.fullscreen.hint	Só no jogo para Windows.
+options.fullscreen.hint	Só na versão para Windows.
 options.on	LIGADO
 options.off	DESLIGADO
 
 # ---- Privacidade ----
 privacy.title	PRIVACIDADE
 privacy.title.full	POLÍTICA DE PRIVACIDADE
-privacy.updated	ATUALIZADA EM 13/11/2026 · VALE PARA O JOGO NO NAVEGADOR E NO WINDOWS
-privacy.summary	O jogo não coleta nem envia dados. Progresso, campanha e opções ficam só neste aparelho.
+privacy.updated	ATUALIZADA EM 14/11/2026 · VALE PARA O JOGO NO NAVEGADOR E NO WINDOWS
+privacy.summary	O jogo não coleta nem envia dados. Progresso, empresas e opções ficam só neste aparelho.
 privacy.read	LER A POLÍTICA DE PRIVACIDADE
 privacy.erase	APAGAR MEUS DADOS
 privacy.erase.confirm	CLIQUE DE NOVO PARA APAGAR TUDO
-privacy.body	<b>O que o jogo coleta:</b> nada. Não há conta, anúncio, rastreamento nem análise de uso, e o jogo não envia dados pela internet.\n\n<b>O que fica no seu aparelho:</b> histórico de partidas e conquistas, a campanha (empresa), o progresso do tutorial, estas opções e os 20 registros de partida mais recentes. No navegador ficam no armazenamento local do site; no Windows, na pasta de dados do jogo.\n\n<b>Registro de partida:</b> um arquivo com as jogadas, as decisões e o resultado, sem nome nem dado pessoal. Ele só sai do aparelho se você baixar o arquivo e entregá-lo (por exemplo, na validação em sala, com o seu consentimento).\n\n<b>Hospedagem:</b> o site que publica o jogo (como GitHub Pages ou itch.io) pode registrar acessos conforme a política dele; o jogo não acrescenta nada a isso.\n\n<b>Como apagar:</b> use APAGAR MEUS DADOS nas Opções ou limpe os dados do site no navegador. Dúvidas: fale com a equipe listada nos Créditos. Base: LGPD (Lei 13.709/2018).
+privacy.body	<b>O que o jogo coleta:</b> nada. Não há conta, anúncio ou rastreamento, e o jogo não envia dados pela internet.\n\n<b>O que fica no seu aparelho:</b> histórico de partidas e conquistas, as empresas salvas, o progresso do tutorial, estas opções e os 20 registros de partida mais recentes. No navegador, isso fica no armazenamento local do site; no Windows, na pasta de dados do jogo.\n\n<b>Registro de partida:</b> um arquivo com as jogadas, as decisões e o resultado, sem nome nem dado pessoal. Ele só sai do aparelho se você baixar o arquivo e entregá-lo, por exemplo na validação em sala, com o seu consentimento.\n\n<b>Hospedagem:</b> o site que publica o jogo (como GitHub Pages ou itch.io) pode registrar acessos conforme a política dele. O jogo não acrescenta nada a isso.\n\n<b>Como apagar:</b> use APAGAR MEUS DADOS nas Opções ou limpe os dados do site no navegador. Dúvidas: fale com o desenvolvedor pelo site que aparece nos Créditos. Base: LGPD (Lei 13.709/2018).
 
 # ---- Escritório ----
 office.caption	CAMPANHA · DIFICULDADE {0}
 office.cash	CAIXA DA EMPRESA
-office.stats	REPUTAÇÃO {0} · {1}º NO RANKING\nDÍVIDA {2} · FOLHA {3}/DIA\n{4} ENTREGUE(S) · {5} COM MULTA
+office.stats	REPUTAÇÃO {0} · {1}º NO RANKING\nDÍVIDA {2} · FOLHA {3}/DIA\nENTREGAS {4} · MULTAS {5}
 office.mural	MURAL DE PROPOSTAS
 office.mural.hint	CLIQUE PARA ABRIR
 office.last	ÚLTIMO CONTRATO
-office.last.none	Nenhum contrato ainda.\nEscolha uma proposta no mural: o escopo, o prazo e a previsão mostram quanto a sua equipe comporta.
+office.last.none	Nenhum contrato ainda.\nNo mural, compare escopo, prazo e previsão com o tamanho da sua equipe.
 office.last.delivered	Entregue: {0} de {1} cartões
 office.last.failed	Não concluído: {0} de {1} cartões
 office.last.revenue	Receita {0}
@@ -110,7 +119,7 @@ office.last.fine	 · multa {0}
 office.last.cost	Custo do projeto {0}
 office.last.interest	 (juros {0})
 office.last.profit	<b>Lucro {0}</b>
-office.last.repaid	 · abateu {0} da dívida
+office.last.repaid	 · {0} foram para a dívida
 office.last.reputation	Reputação {0} → {1}
 office.ranking	RANKING DE MERCADO
 office.door	SALA DO\nPROJETO
@@ -122,7 +131,8 @@ office.bank	MESA DO BANCO
 office.bank.debt	Dívida {0} · juros {1}/dia
 office.bank.free	Sem dívida · crédito {0}
 office.hr	RH · EQUIPE E CONTRATAÇÃO
-office.hr.detail	{0} pessoas · {1} candidato(s) na rodada
+office.hr.detail	{1} na equipe · {0} candidatos nesta rodada
+office.hr.detail.one	{1} na equipe · 1 candidato nesta rodada
 office.coffee	CAFÉ
 office.state.bankrupt	SEM EMPRESA
 office.state.project	NO PROJETO
@@ -133,13 +143,13 @@ office.state.free	{0} · LIVRE
 office.state.coffee	NO CAFÉ
 office.area.dev	DESENV.
 office.area.test	TESTES
-office.msg.bankrupt	A empresa faliu. A falência é definitiva: comece uma campanha nova.
-office.msg.active	Contrato com {0} em andamento. Entre na sala do projeto para trabalhar no quadro Kanban.
-office.msg.welcome	Bem-vindo ao escritório. Clique no mural para ver as propostas, ou passe no RH e no banco antes do primeiro projeto.
-office.msg.ai	A empresa cresceu: chegaram projetos com Code Review e licenças de IA. Na daily, ligue a IA por pessoa e veja o risco de código sem revisão.
-office.msg.debt	A dívida rende {0} de juros por dia de projeto. Pague no banco quando sobrar caixa.
-office.msg.delivered	Projeto entregue e pago. O mural tem propostas novas: escolha o próximo do tamanho que o fluxo comporta.
-office.msg.failed	Projeto não concluído: a empresa pagou a multa e perdeu reputação. Compare o escopo com a capacidade antes de aceitar.
+office.msg.bankrupt	A empresa faliu e não pode ser reaberta. Funde outra para continuar jogando.
+office.msg.active	O contrato com {0} está em andamento. Entre na sala do projeto para mexer no quadro.
+office.msg.welcome	Bem-vindo ao escritório. Clique no mural para ver as propostas; se quiser, passe antes no RH ou no banco.
+office.msg.ai	A empresa cresceu, e chegaram projetos com Code Review e licença de IA. Na daily você liga a IA de cada pessoa. Código que não passa pela revisão volta como bug.
+office.msg.debt	A dívida cobra {0} de juros por dia de projeto. Quando sobrar caixa, pague no banco.
+office.msg.delivered	Projeto entregue e pago. Há propostas novas no mural; escolha uma que caiba no ritmo da equipe.
+office.msg.failed	O projeto não foi concluído: a empresa pagou multa e perdeu reputação. Antes de aceitar o próximo, compare o escopo com o que a equipe entrega por dia.
 
 # ---- Equipe no quadro ----
 crew.tired	CANSADO

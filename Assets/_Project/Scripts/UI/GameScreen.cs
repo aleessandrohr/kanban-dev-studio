@@ -175,7 +175,7 @@ namespace KanbanFactory.UI
                 {
                     Title = "EMPRÉSTIMO DE EMERGÊNCIA",
                     Text = "O caixa zerou e o banco cobriu " + Theme.Money(amount) + ". A dívida agora é " + Theme.Money(state.Credit.Debt) +
-                           " e rende " + Theme.Money(state.Credit.DailyInterest) + " de juros por dia. Fluxo parado custa caro."
+                           " e cobra " + Theme.Money(state.Credit.DailyInterest) + " de juros por dia até ser paga."
                 }
             });
         }
@@ -247,7 +247,7 @@ namespace KanbanFactory.UI
             GameSession.SkipDaily = true;
             CloseDaily();
             bottom.ShowFeedback("DAILY", Theme.Rule, "DAILIES PULADAS",
-                "Os próximos dias começam direto no quadro, sem hora extra nem descanso. Recarregue o jogo para ver a daily de novo.");
+                "Os próximos dias começam direto no quadro, sem hora extra nem descanso. Para voltar a ver a daily, recarregue o jogo.");
         }
 
         void OnOption(int index) => state.ChooseOption(index);
@@ -265,7 +265,7 @@ namespace KanbanFactory.UI
             hud.Bind(state);
             briefing.Bind(state.Def);
             briefing.Show();
-            bottom.ShowFeedback("PRONTO", Theme.Rule, "NOVA TENTATIVA", "Mesmo projeto, do zero. Tente entregar mais rápido e com menos erros.");
+            bottom.ShowFeedback("PRONTO", Theme.Rule, "NOVA TENTATIVA", "O mesmo projeto, do zero. Desta vez, tente entregar mais rápido e errar menos.");
             RefreshChrome();
         }
 
@@ -294,7 +294,7 @@ namespace KanbanFactory.UI
             {
                 string body = c.Explanation;
                 if (o.Delivered && o.Card.Def.rework)
-                    body += " Conserto de bug é retrabalho: não vale pontos de entrega.";
+                    body += " Consertar bug é retrabalho e não soma pontos de entrega.";
                 else if (o.Delivered)
                     body += " Tempo de ciclo: " + o.Card.CycleTime + " dia" + (o.Card.CycleTime > 1 ? "s" : "") +
                             (o.FastCycle ? " (dentro da meta, bônus)." : " (acima da meta de " + state.Def.targetCycleTime + ").");
@@ -306,7 +306,7 @@ namespace KanbanFactory.UI
                     audioService.Play(Sfx.Error);
                     bottom.ShowSetbacks(new System.Collections.Generic.List<SetbackResult>
                     {
-                        new SetbackResult { Title = "BUG NA ENTREGA", Text = o.Card.Id + " foi entregue, mas gerou " + o.NewBug.Id + ". Ele entrou no topo do Backlog e precisa ser entregue." }
+                        new SetbackResult { Title = "BUG NA ENTREGA", Text = o.Card.Id + " foi entregue, mas gerou " + o.NewBug.Id + ". O bug entrou no topo do Backlog e também precisa ser entregue." }
                     });
                 }
             }
@@ -340,23 +340,23 @@ namespace KanbanFactory.UI
             audioService.Play(Sfx.Day);
             hud.PulseDay();
             string text = report.Progressed + report.Delayed.Count == 0
-                ? "Ninguém trabalhou: não havia cartões em Desenvolvimento ou Testes. Dia parado também custa."
+                ? "Ninguém trabalhou porque não havia cartão em Desenvolvimento nem em Testes, e os salários do dia foram pagos mesmo assim."
                 : report.Finished.Count == 0
                     ? report.Delayed.Count > 0 && report.Progressed == 0
-                        ? "A equipe trabalhou, mas a etapa não terminou. Acontece: o cartão precisa de mais um dia."
-                        : report.Progressed + " dia(s) de trabalho avançaram nos cartões em andamento."
-                    : report.Finished.Count + " cartão(ões) terminaram a etapa e estão prontos para puxar (borda verde).";
+                        ? "A equipe trabalhou, mas nenhuma etapa terminou. O cartão precisa de mais um dia."
+                        : (report.Progressed == 1 ? "1 dia de trabalho avançou" : report.Progressed + " dias de trabalho avançaram") + " nos cartões em andamento."
+                    : (report.Finished.Count == 1 ? "1 cartão terminou a etapa e está pronto" : report.Finished.Count + " cartões terminaram a etapa e estão prontos") + " para puxar (borda verde).";
             if (report.Organized)
             {
-                text += " Dia sem erro e sem cartão parado.";
+                text += " Nenhum erro e nenhum cartão parado hoje.";
                 bottom.ShowFeedback("DIA " + report.Day.ToString("00"), Theme.Ok, "DIA ORGANIZADO   +" + report.Bonus + " · CUSTO " + Theme.Money(report.Cost), text);
                 ShowSetbacks(report);
                 return;
             }
             if (report.Waiting.Count > 0)
-                text = report.Waiting[0].Id + " já estava pronto e ficou parado um dia. Puxe antes de encerrar o dia para ganhar o bônus de dia organizado.";
+                text = report.Waiting[0].Id + " já estava pronto e ficou um dia parado. Puxe os cartões prontos antes de encerrar o dia para ganhar o bônus de dia organizado.";
             else if (report.Errors > 0)
-                text += " Houve erro hoje, então o dia não conta como organizado.";
+                text += " Como houve erro hoje, o dia não conta como organizado.";
             bottom.ShowFeedback("DIA " + report.Day.ToString("00"), Theme.Rule, "DIA ENCERRADO · CUSTO " + Theme.Money(report.Cost), text);
             ShowSetbacks(report);
         }
@@ -400,10 +400,10 @@ namespace KanbanFactory.UI
             var company = CompanyStore.Current;
             var s = company.Settle(r, state.Credit);
             CompanyStore.Save();
-            string body = (s.completed ? "Entregue: o cliente pagou o restante, " : "Não concluído: recebeu pelos cartões entregues e pagou multa de " + Theme.Money(s.fine) + ". Acerto no caixa: ") +
+            string body = (s.completed ? "Entregue. O cliente pagou o restante, " : "Não concluído. A empresa recebeu pelos cartões entregues e pagou multa de " + Theme.Money(s.fine) + ". No caixa entraram ") +
                           Theme.Money(s.Payment) + ". Receita " + Theme.Money(s.Net) + " − custo do projeto " + Theme.Money(s.cost) + " = lucro " + Theme.Money(s.Profit) + "." +
-                          (s.repaid > 0 ? " Metade do lucro abateu " + Theme.Money(s.repaid) + " da dívida." : "") +
-                          (company.IsBankrupt ? " Sem caixa e sem crédito: a empresa faliu." : "");
+                          (s.repaid > 0 ? " Metade do lucro, " + Theme.Money(s.repaid) + ", foi para a dívida." : "") +
+                          (company.IsBankrupt ? " Sem caixa e sem crédito, a empresa faliu." : "");
             bottom.ShowFeedback("CONTRATO", s.completed ? Theme.Ok : Theme.Error, "ACERTO · " + s.client, body);
         }
 

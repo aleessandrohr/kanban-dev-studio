@@ -15,7 +15,7 @@ namespace KanbanFactory.Gameplay
 
     /// <summary>
     /// Texto da tela de créditos (ADR-0042). Os assets seguem docs/LICENSES.md; um teste confere que nenhum
-    /// asset de lá ficou de fora. Os nomes da equipe são preenchidos pela própria equipe.
+    /// asset de lá ficou de fora.
     /// </summary>
     public static class CreditsContent
     {
@@ -27,8 +27,8 @@ namespace KanbanFactory.Gameplay
         public static readonly CreditsSection[] Sections =
         {
             new CreditsSection("PROJETO",
-                "Nasceu no trabalho de Engenharia de Software · P2/T3 (2026)",
-                "Desenvolvimento solo: código, design, arte e som"),
+                "Começou como trabalho de Engenharia de Software (P2/T3, 2026)",
+                "Feito por um dev solo"),
             new CreditsSection("FERRAMENTAS",
                 "Unity 6000.6.5f1 (URP 2D, UGUI, Input System, Test Framework)",
                 "C# e .NET · versão para navegador em WebGL"),
@@ -37,14 +37,14 @@ namespace KanbanFactory.Gameplay
                 "Work Sans · The Work Sans Project Authors",
                 "IBM Plex Mono · IBM Corp."),
             new CreditsSection("ARTE E SOM",
-                "Sprites, bonecos da equipe e efeitos sonoros: gerados em código pela equipe",
-                "Textos, cartões e eventos da Fase 1: escritos pela equipe; nenhum asset de outro jogo"),
+                "Sprites, personagens e efeitos sonoros desenhados e gerados em código para este jogo",
+                "Textos, cartões e eventos escritos para o jogo, sem asset de outro jogo"),
             new CreditsSection("REFERÊNCIAS",
                 "GameES: questionário de validação de jogos educativos (SBIE 2013)",
                 "MEEGA+: modelo de avaliação de jogos educacionais"),
             new CreditsSection("USO DE IA",
-                "O desenvolvimento usou IA para acelerar código e documentação;",
-                "as decisões e a revisão foram da equipe (docs/development/uso-de-ia.md)")
+                "IA ajudou a escrever código e documentação.",
+                "As decisões e a revisão foram do desenvolvedor (docs/development/uso-de-ia.md)")
         };
 
         /// <summary>Todo o texto dos créditos numa string só (usado no teste contra LICENSES.md).</summary>

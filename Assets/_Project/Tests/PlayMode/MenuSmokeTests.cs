@@ -49,7 +49,7 @@ namespace KanbanFactory.Tests
 
             Click("Play");
             yield return null;
-            Assert.IsTrue(IsActive("NOVA CAMPANHA"), "Sem save, JOGAR abre a fundação da empresa.");
+            Assert.IsTrue(IsActive(Texts.Get("newcampaign.title")), "Sem save, JOGAR abre a fundação da empresa.");
 
             Object.FindAnyObjectByType<UI.NewCampaignPanel>().SetName("fluxo software");
             Click("Difficulty2");
@@ -73,7 +73,7 @@ namespace KanbanFactory.Tests
 
             Click("Load");
             yield return null;
-            Assert.IsTrue(IsActive("CARREGAR EMPRESA"));
+            Assert.IsTrue(IsActive(Texts.Get("load.title")));
             Click("Open1");
             yield return null;
             yield return null;

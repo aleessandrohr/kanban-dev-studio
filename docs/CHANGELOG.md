@@ -1,5 +1,12 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-14 — Versão 2.0.0-beta.15: textos revisados (ajustes, parte 1)
+
+- Menu no padrão de jogos: CONTINUAR (com o nome da empresa) quando há jogo salvo, JOGAR quando não há, NOVO JOGO e CARREGAR. O botão principal ganhou espaçamento certo e o SAIR do Windows virou botão como os outros.
+- Textos do menu, do novo jogo, dos jogos salvos, do escritório, do mural, do banco, do RH, da daily, do briefing, dos créditos e das opções reescritos com a skill humanizer e o novo [guia de textos](design/guia-de-textos.md).
+- Plural certo no lugar de "empresa(s)" e "cartão(ões)" (`Texts.Plural`). Os créditos e a política de privacidade falam do dev solo.
+- As mensagens das regras do quadro e das dicas ficaram como estavam, porque entram no golden master.
+
 ## 2026-11-14 — Versão 2.0.0-beta.14: Kanban Dev Studio e tela inicial nova (ajustes, parte 1)
 
 - O jogo passa a se chamar Kanban Dev Studio: menu, barra do quadro, opções, créditos, página do navegador e janela do Windows; executável `KanbanDevStudio.exe`.

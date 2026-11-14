@@ -113,8 +113,8 @@ namespace KanbanFactory.UI
             info.text = "Dívida <b>" + Theme.Money(d.debt) + "</b> · limite " + Theme.Money(Company.CreditLimit) + " (pela reputação " + d.reputation + ")\n" +
                         "Juros de " + Theme.Number(s.dailyInterestPermille / 10.0, "0.0") + "% ao dia: " + Theme.Money(Company.DailyInterest) + " por dia com a dívida de hoje\n" +
                         "Juros pagos na campanha: " + Theme.Money(d.interestPaid) + "\n\n" +
-                        "Se o caixa zerar no meio do projeto, o banco cobre sozinho até o limite. No fim de cada projeto, metade do lucro abate a dívida. " +
-                        "Dívida parada custa todo dia, como cartão parado no quadro.";
+                        "Se o caixa zerar no meio do projeto, o banco cobre a diferença sozinho, até o limite. No fim de cada projeto, metade do lucro vai para a dívida. " +
+                        "Os juros correm todo dia de projeto, então vale pagar assim que sobrar caixa.";
             borrowSmall.Button.interactable = Company.CreditAvailable > 0 && !Company.IsBankrupt;
             borrowBig.Button.interactable = Company.CreditAvailable > 0 && !Company.IsBankrupt;
             repaySmall.Button.interactable = d.debt > 0 && Company.Cash > 0;
@@ -163,8 +163,8 @@ namespace KanbanFactory.UI
             for (int i = 0; i < candidates.Count; i++) CandidateRow(candidates[i], i, s);
 
             note.text = Company.HasActive
-                ? "A equipe só muda entre projetos: termine o contrato em andamento."
-                : "Contratar custa uma semana de salário; demitir também. Promover exige experiência: júnior 2 projetos, pleno 3. " +
+                ? "Durante um contrato a equipe fica como está. Contratações e demissões voltam quando o projeto terminar."
+                : "Contratar e demitir custam uma semana de salário cada. Para promover, um júnior precisa de 2 projetos e um pleno, de 3. " +
                   "Equipe: " + team.Count + " de " + CampaignRules.MaxTeam + " · folha " + Theme.Money(Company.Payroll) + "/dia.";
         }
 
@@ -246,7 +246,7 @@ namespace KanbanFactory.UI
         protected override void Refresh()
         {
             var d = Company.Data;
-            intro.text = Texts.Format("bankrupt.body", d.name, d.completed, d.failed, Theme.Money(d.interestPaid), Company.Position);
+            intro.text = Texts.Plural("bankrupt.body", d.completed, d.name, d.failed, Theme.Money(d.interestPaid), Company.Position);
         }
     }
 }

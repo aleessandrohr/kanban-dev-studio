@@ -1,6 +1,6 @@
 # Política de privacidade — Kanban Dev Studio
 
-Atualizada em 13/11/2026. Vale para o jogo no navegador (WebGL) e no Windows. O mesmo texto, resumido, está no jogo em **Opções → Ler a política de privacidade** (chave `privacy.body` em `Assets/_Project/Resources/Text/pt-BR.txt`). Ao mudar uma, mude a outra.
+Atualizada em 14/11/2026. Vale para o jogo no navegador (WebGL) e no Windows. O mesmo texto, resumido, está no jogo em **Opções → Ler a política de privacidade** (chave `privacy.body` em `Assets/_Project/Resources/Text/pt-BR.txt`). Ao mudar uma, mude a outra.
 
 ## O que o jogo coleta
 Nada. Não há conta, anúncio, rastreamento nem análise de uso, e o jogo não envia dados pela internet. O código não faz nenhuma requisição de rede além de carregar os próprios arquivos do site.
@@ -28,7 +28,7 @@ O site que publica o jogo (GitHub Pages, itch.io ou outro) pode registrar acesso
 - No Windows: apagar a pasta de dados do jogo.
 
 ## Base e contato
-Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018). Dúvidas: a equipe listada nos Créditos.
+Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018). Dúvidas: fale com o desenvolvedor pelo site que aparece nos Créditos.
 
 ## Validação com pessoas (Fase 12)
 Os questionários (GameES Q1–Q8, MEEGA+, pré/pós-teste) são aplicados fora do jogo, com termo de consentimento próprio; esta política não cobre esses formulários.

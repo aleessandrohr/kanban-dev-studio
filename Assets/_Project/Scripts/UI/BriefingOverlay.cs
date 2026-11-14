@@ -37,7 +37,7 @@ namespace KanbanFactory.UI
             meta.rectTransform.HBand(false, 132, 44, 56, 56);
             var start = Ui.Button("Start", Panel, "COMEÇAR O DIA 1", Ui.ButtonStyle.Primary, () => onStart?.Invoke(), 32);
             start.Rect.Place(new Vector2(0, 0), new Vector2(56, 48), new Vector2(340, 68));
-            var tip = Ui.Label("Tip", Panel, "Travou? O botão DICA, no alto, mostra o próximo passo.\nCada uso é contado no resultado.",
+            var tip = Ui.Label("Tip", Panel, "Se travar, o botão DICA, no alto, mostra o próximo passo.\nCada dica usada aparece no resultado.",
                 Theme.Body, 17, Theme.TextMuted, TextAnchor.MiddleLeft, wrap: true);
             tip.rectTransform.HBand(false, 48, 68, 420, 56);
         }
@@ -58,10 +58,10 @@ namespace KanbanFactory.UI
                     ? "Cada dia começa pela daily. Encerrar o dia paga os salários (" + Theme.Money(new TeamState(def.team).DailyCost()) + ") e cansa quem trabalhou."
                     : "Encerrar o dia faz a equipe trabalhar e custa " + Theme.Money(def.dailyCost) + "."),
                 ("EVENTO", def.difficulty == Difficulty.Pesadelo
-                    ? "Contratempos surgem sozinhos. Há decisões obrigatórias, e cartão crítico passa na frente de tudo."
-                    : "Imprevistos pedem uma decisão. Cada escolha tem consequência e explicação."),
+                    ? "Contratempos aparecem sem aviso e algumas decisões não podem ser adiadas. Cartão crítico passa na frente de todos."
+                    : "Quando surge um imprevisto, você escolhe o que fazer e o jogo explica a consequência."),
                 ("RISCO", Theme.RiskText(def.risk)),
-                ("BÔNUS", "Acertos seguidos dão ritmo. Dia sem erro e sem cartão parado vale extra. Tudo entregue dá medalhas.")
+                ("BÔNUS", "Jogadas certas em sequência aumentam o ritmo, e um dia sem erro nem cartão parado vale pontos extras. Entregar tudo rende medalhas.")
             };
             for (int i = 0; i < items.Count; i++)
             {

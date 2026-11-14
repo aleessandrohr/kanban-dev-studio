@@ -1,0 +1,39 @@
+# Guia de textos do jogo
+
+Vale para todo texto que o jogador lê: botões, legendas, avisos, painéis e falas. Os textos das telas ficam em `Assets/_Project/Resources/Text/pt-BR.txt` (ADR-0029).
+
+## Botões e menus
+- Botão diz o que acontece ao clicar, com verbo ou nome curto, em 1 a 3 palavras: JOGAR, CONTINUAR, NOVO JOGO, CARREGAR, OPÇÕES, CRÉDITOS, SAIR.
+- O botão principal do menu muda com o estado: JOGAR quando não há jogo salvo, CONTINUAR (com o nome da empresa embaixo) quando há.
+- Ação que apaga pede o segundo clique e diz isso no próprio botão (CLIQUE DE NOVO PARA APAGAR).
+- Mesmo termo para a mesma coisa em todas as telas: "jogo salvo" no menu, "empresa" para cada campanha, "contrato" para o projeto aceito.
+
+## Legendas, avisos e painéis
+- Legenda em caixa alta com `·` separando informações; frase completa em caixa normal.
+- Nada de "(s)" ou "(ões)": use `Texts.Plural` com a chave `.one` para o singular, ou escreva como rótulo e número (ENTREGAS 3).
+- Diga o fato e a consequência para o jogador. Exemplo: "A dívida cobra R$ 120 de juros por dia de projeto. Quando sobrar caixa, pague no banco."
+- Texto de painel cabe em duas ou três frases. Se precisar de mais, o assunto vai para o mentor ou para o tutorial.
+
+## O que evitar
+Lista baseada na skill humanizer (padrões de "Signs of AI writing", Wikipedia):
+- Contraste armado ("não é X, é Y") quando ninguém disse X.
+- Frase de efeito no fim que repete o que já foi dito ("Fluxo parado custa caro.", "Dia parado também custa.").
+- Listas de três por ritmo, sem três ideias de verdade.
+- Travessão como conector; use vírgula, ponto ou dois-pontos.
+- Pergunta retórica para abrir ("Travou?"); comece pela informação.
+- Gênero presumido pelo nome da pessoa ("ANA SELECIONADA"); prefira frases sem flexão ("ANA · ESCOLHA O CARTÃO").
+
+Exceção: máximas do próprio Kanban, como "pare de começar, comece a terminar", ficam quando ensinam o conceito.
+
+## Falas de personagem
+- O mentor fala em primeira pessoa, com frases curtas, e explica um conceito por vez (ver `personagens.md`).
+- Fala de evento apresenta o problema, e a explicação vem depois da escolha do jogador.
+
+## Pendências
+As mensagens das regras do quadro (`RuleEngine`), das dicas (`HintAdvisor`) e o conteúdo das fases entram no JSON da partida e no golden master. Para reescrevê-las é preciso regravar o golden master num commit só de texto, conferindo que só as mensagens mudaram.
+
+## Referências
+- Humanizer, versão 3.1.0 (licença MIT), baseada em Wikipedia: Signs of AI writing.
+- Wayline, "UX writing for indie games": <https://www.wayline.io/blog/ux-writing-indie-games>
+- Steamclock, sobre microtexto e tutorial em jogos: <https://steamclock.com/blog/2020/10/microcopy/>
+- Uxcel, dicas de microtexto: <https://uxcel.com/blog/10-microcopy-tips-to-make-every-word-count-471>
