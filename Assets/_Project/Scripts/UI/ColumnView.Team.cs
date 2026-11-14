@@ -119,6 +119,7 @@ namespace KanbanFactory.UI
             {
                 case Seniority.Junior: return "JR";
                 case Seniority.Senior: return "SR";
+                case Seniority.TechLead: return "TL";
                 default: return "PL";
             }
         }

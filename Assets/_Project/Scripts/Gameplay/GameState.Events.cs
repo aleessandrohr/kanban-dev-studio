@@ -32,6 +32,8 @@ namespace KanbanFactory.Gameplay
             // Avisos
             EventResolved?.Invoke(res);
             if (IsBroke()) Finish(EndReason.OutOfBudget);
+            // Revisão do cliente recusada no último cartão: agora sim a partida fecha (ADR-0049).
+            else if (Board.AllDelivered) Finish(EndReason.AllDelivered);
             else CheckEvents();
             Changed?.Invoke();
             return res;

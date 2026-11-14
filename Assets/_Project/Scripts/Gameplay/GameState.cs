@@ -82,7 +82,7 @@ namespace KanbanFactory.Gameplay
             Medals = new List<MedalResult>();
             Seed = Def.seed != 0 ? Def.seed : Math.Max(1, Environment.TickCount & int.MaxValue);
             rng = new Random(Seed);
-            nextBug = newBugs = 0;
+            nextBug = newBugs = clientReviews = 0;
             AiBugs = 0;
             firedEvents.Clear();
             CreateTeam();
@@ -189,6 +189,8 @@ namespace KanbanFactory.Gameplay
 
             // Avisos
             MoveResolved?.Invoke(outcome);
+            // Com a revisão aberta, a partida só pode fechar depois da decisão (ChooseOption).
+            if (TryClientReview(card, dst)) return;
             if (Board.AllDelivered) Finish(EndReason.AllDelivered);
         }
 

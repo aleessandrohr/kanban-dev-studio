@@ -24,6 +24,8 @@ namespace KanbanFactory.Gameplay
         public int cards;
         public int days;
         public int value;
+        /// <summary>Contratos já feitos quando a proposta apareceu: decide as colunas do quadro (ADR-0049).</summary>
+        public int stage;
 
         public int Deposit => Contract.DepositOf(value);
         public int Fine => Contract.FineOf(value);

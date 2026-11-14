@@ -1,5 +1,12 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-14 — Versão 2.0.0-beta.18: Dev, QA, Tech Lead e revisão do cliente (ajustes, parte 2C)
+
+- Campanha com Code Review desde o 1º projeto; do 2º em diante o cliente revisa no Pronto e pode pedir ajuste; do 3º em diante, Deploy depois do Pronto até Em produção ([ADR-0049](decisions/ADR-0049-fluxo-dev-qa-cliente-e-tech-lead.md)).
+- Revisão do cliente como decisão: ajuste vira cartão de retrabalho no Backlog, ou custa caro se for escondido ou recusado.
+- Papéis Dev e QA no escritório e no RH. Tech Lead: sênior com 4 projetos vira Tech Lead (um por empresa) e rende 150% no Code Review.
+- A Partida rápida, o tutorial e o golden master não mudam.
+
 ## 2026-11-14 — Versão 2.0.0-beta.17: ranking de reputação e de valor (ajustes, parte 2B)
 
 - Ranking do escritório com duas abas: REPUTAÇÃO e VALOR de mercado (caixa − dívida + 500 × reputação) ([ADR-0048](decisions/ADR-0048-ranking-de-reputacao-e-valor.md)).

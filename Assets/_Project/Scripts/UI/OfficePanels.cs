@@ -164,7 +164,7 @@ namespace KanbanFactory.UI
 
             note.text = Company.HasActive
                 ? "Durante um contrato a equipe fica como está. Contratações e demissões voltam quando o projeto terminar."
-                : "Contratar e demitir custam uma semana de salário cada. Para promover, um júnior precisa de 2 projetos e um pleno, de 3. " +
+                : "Contratar e demitir custam uma semana de salário cada. Para promover, júnior precisa de 2 projetos, pleno de 3 e sênior de 4 (vira Tech Lead, um por empresa). " +
                   "Equipe: " + team.Count + " de " + CampaignRules.MaxTeam + " · folha " + Theme.Money(Company.Payroll) + "/dia.";
         }
 
@@ -172,7 +172,9 @@ namespace KanbanFactory.UI
         {
             var row = Row(teamList, "Member" + index, index, d);
             int need = Hiring.ProjectsToPromote(d.seniority);
-            string xp = d.seniority == Seniority.Senior ? "topo" : "sobe com " + d.projects + "/" + need;
+            string xp = d.seniority == Seniority.TechLead ? "topo"
+                : d.seniority == Seniority.Senior && Company.HasTechLead ? "já há Tech Lead"
+                : "sobe com " + d.projects + "/" + need;
             Detail(row, Area(d.skill) + " · " + Theme.Money(Hiring.SalaryOf(d.seniority, s)) + "/dia · " + xp, 300);
 
             bool free = Company.CanChangeTeam;
@@ -208,7 +210,7 @@ namespace KanbanFactory.UI
         static void Detail(RectTransform row, string text, float width = 360) =>
             Ui.Label("Detail", row, text, Theme.Mono, 13, Theme.TextMuted).rectTransform.Place(new Vector2(0, 0), new Vector2(60, 6), new Vector2(width, 20));
 
-        static string Area(Skill s) => s == Skill.Development ? "Desenv." : "Testes";
+        static string Area(Skill s) => s == Skill.Development ? "Dev" : "QA";
     }
 
     /// <summary>Falência (ADR-0026): definitiva. A empresa falida continua nos saves; a próxima nasce no menu (ADR-0045).</summary>

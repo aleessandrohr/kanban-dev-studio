@@ -100,18 +100,20 @@ namespace KanbanFactory.Tests
         [Test]
         public void App_HasReviewTestAndDeploy()
         {
-            var def = ProjectTemplates.Create(ProjectTemplates.App);
+            var def = ProjectTemplates.Create(ProjectTemplates.App, ProjectTemplates.DeployFrom);
             var s = Team(def);
 
             Assert.AreEqual(4, s.Board.WorkStages);
-            Assert.AreEqual(Skill.Testing, s.Board.Columns[s.Board.IndexOf(ProjectTemplates.DeployId)].Area);
+            Assert.AreEqual(Skill.Development, s.Board.Columns[s.Board.IndexOf(ProjectTemplates.DeployId)].Area, "Deploy é de quem desenvolve (ADR-0049).");
+            Assert.Less(s.Board.IndexOf(ProjectTemplates.ReadyId), s.Board.IndexOf(ProjectTemplates.DeployId), "Pronto vem antes do Deploy.");
             foreach (var c in def.cards) Assert.AreEqual(4, c.work.Length, c.id);
         }
 
         [Test]
         public void CardWalksThroughEveryStage_InTheApp()
         {
-            var def = ProjectTemplates.Create(ProjectTemplates.App);
+            var def = ProjectTemplates.Create(ProjectTemplates.App, ProjectTemplates.DeployFrom);
+            def.clientReviewChance = 0;
             var s = Team(def, Card("A", 1, 1, 1, 1));
             int done = s.Board.Columns.Count - 1;
 
@@ -123,7 +125,7 @@ namespace KanbanFactory.Tests
                 if (!s.Board.Find("A").IsDelivered) s.EndDay();
             }
 
-            Assert.IsTrue(s.Board.Find("A").IsDelivered, "Dev → Review → Testes → Deploy → Pronto.");
+            Assert.IsTrue(s.Board.Find("A").IsDelivered, "Dev → Review → Testes → Pronto → Deploy → Em produção.");
         }
 
         [Test]

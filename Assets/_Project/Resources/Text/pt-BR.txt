@@ -128,8 +128,8 @@ office.ranking.value	VALOR
 office.door	SALA DO\nPROJETO
 office.door.enter	ENTRAR NO\nPROJETO
 office.door.none	SEM PROJETO\nATIVO
-office.zone.dev	DESENVOLVIMENTO
-office.zone.test	TESTES
+office.zone.dev	DEV
+office.zone.test	QA
 office.bank	MESA DO BANCO
 office.bank.debt	Dívida {0} · juros {1}/dia
 office.bank.free	Sem dívida · crédito {0}
@@ -145,7 +145,7 @@ office.state.fined	DEU MULTA
 office.state.free	{0} · LIVRE
 office.state.coffee	NO CAFÉ
 office.area.dev	DESENV.
-office.area.test	TESTES
+office.area.test	QA
 office.msg.bankrupt	A empresa faliu e não pode ser reaberta. Funde outra para continuar jogando.
 office.msg.active	O contrato com {0} está em andamento. Entre na sala do projeto para mexer no quadro.
 office.msg.welcome	Bem-vindo ao escritório. Clique no mural para ver as propostas; se quiser, passe antes no RH ou no banco.

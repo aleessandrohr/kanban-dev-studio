@@ -53,7 +53,7 @@ namespace KanbanFactory.Gameplay
         /// </summary>
         public static PhaseDefinition ProjectFor(ProjectOffer offer, int budget = 0, Difficulty difficulty = Difficulty.Normal, TeamDef team = null)
         {
-            var def = Difficulties.Apply(ProjectTemplates.Create(offer.template), difficulty);
+            var def = Difficulties.Apply(ProjectTemplates.Create(offer.template, offer.stage), difficulty);
             def.id = PhaseId;
             def.setbackChance = def.setbackChance * CampaignRules.For(difficulty).setbackPercent / 100;
             ApplyOfferRisk(def, offer.fit);
@@ -94,7 +94,8 @@ namespace KanbanFactory.Gameplay
                 fit = fit,
                 cards = cards,
                 days = days,
-                value = (value + 25) / 50 * 50
+                value = (value + 25) / 50 * 50,
+                stage = contracts
             };
         }
 

@@ -6,7 +6,9 @@ namespace KanbanFactory.Gameplay
     {
         Junior,
         Pleno,
-        Senior
+        Senior,
+        /// <summary>Cargo acima de sênior (ADR-0049): revisa código mais rápido. Um por empresa.</summary>
+        TechLead
     }
 
     /// <summary>Especialidade da pessoa: rende 100% nela e menos fora dela (ADR-0031).</summary>
@@ -81,6 +83,8 @@ namespace KanbanFactory.Gameplay
         public int overComplexityPercent = 50;
         /// <summary>Rendimento no dia seguinte a trocar de cartão no meio da etapa, em %.</summary>
         public int contextSwitchPercent = 50;
+        /// <summary>Rendimento do Tech Lead numa coluna de Code Review, em % (ADR-0049).</summary>
+        public int techLeadReviewPercent = 150;
         public double overComplexityBugModifier = 2.0;
         public DeveloperDef[] members;
         public SeniorityDef[] levels = DefaultLevels();
@@ -128,7 +132,8 @@ namespace KanbanFactory.Gameplay
         {
             new SeniorityDef(Seniority.Junior, 7, 2, 1.5, 80),
             new SeniorityDef(Seniority.Pleno, 10, 3, 1.0, 100),
-            new SeniorityDef(Seniority.Senior, 13, 3, 0.6, 140)
+            new SeniorityDef(Seniority.Senior, 13, 3, 0.6, 140),
+            new SeniorityDef(Seniority.TechLead, 13, 3, 0.5, 180)
         };
 
         public SeniorityDef Level(Seniority s)

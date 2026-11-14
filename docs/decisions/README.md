@@ -63,3 +63,4 @@ Cada decisão estrutural vira um arquivo `ADR-NNNN-<titulo>.md` com o [template]
 | [0046](ADR-0046-nome-kanban-dev-studio.md) | O jogo passa a se chamar Kanban Dev Studio | usuário | Ajustes 1 |
 | [0047](ADR-0047-mural-valor-e-risco-por-proposta.md) | Valor e risco por tipo de proposta, previsão só no Fácil | usuário | Ajustes 2 |
 | [0048](ADR-0048-ranking-de-reputacao-e-valor.md) | Ranking de reputação e de valor de mercado | usuário | Ajustes 2 |
+| [0049](ADR-0049-fluxo-dev-qa-cliente-e-tech-lead.md) | Fluxo Dev → Code Review → QA → Pronto → Deploy, revisão do cliente e Tech Lead | usuário | Ajustes 2 |

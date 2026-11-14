@@ -31,6 +31,8 @@ namespace KanbanFactory.Gameplay
         public bool review;
         /// <summary>Sigla da etapa no cartão (ex.: "REV"); vazio usa DEV para a 1ª e TST para a última.</summary>
         public string stageTag;
+        /// <summary>Campanha (ADR-0049): o cliente revisa o cartão que chega aqui e pode pedir um ajuste.</summary>
+        public bool clientReview;
 
         public ColumnDef() { }
 
@@ -287,6 +289,9 @@ namespace KanbanFactory.Gameplay
         public string briefing;
         public int totalDays = 20;
         public int startBudget = 13000;
+        /// <summary>Campanha (ADR-0049): chance de o cliente pedir ajuste ao revisar um cartão. 0 desliga.</summary>
+        public double clientReviewChance;
+        public int maxClientReviews = 2;
         public int dailyCost = 500;
         public int targetCycleTime = 5;
         public int star2Score = 1900;

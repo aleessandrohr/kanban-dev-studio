@@ -38,10 +38,14 @@ namespace KanbanFactory.Gameplay
 
         public static int FireCost(Seniority s, CampaignSettings c) => SalaryOf(s, c) * CampaignRules.FireCostDays;
 
-        /// <summary>Projetos feitos para subir de nível: júnior 2, pleno 3; sênior já está no topo.</summary>
-        public static int ProjectsToPromote(Seniority s) => s == Seniority.Junior ? 2 : s == Seniority.Pleno ? 3 : int.MaxValue;
+        /// <summary>Projetos feitos para subir de nível: júnior 2, pleno 3, sênior 4 (vira Tech Lead); Tech Lead é o topo.</summary>
+        public static int ProjectsToPromote(Seniority s) =>
+            s == Seniority.Junior ? 2 : s == Seniority.Pleno ? 3 : s == Seniority.Senior ? 4 : int.MaxValue;
 
-        public static bool CanPromote(DeveloperDef d) => d.seniority != Seniority.Senior && d.projects >= ProjectsToPromote(d.seniority);
+        public static bool CanPromote(DeveloperDef d) => d.seniority != Seniority.TechLead && d.projects >= ProjectsToPromote(d.seniority);
+
+        public static Seniority Next(Seniority s) =>
+            s == Seniority.Junior ? Seniority.Pleno : s == Seniority.Pleno ? Seniority.Senior : Seniority.TechLead;
 
         /// <summary>Nível salarial e de saída da campanha: salários escalados pela dificuldade (ADR-0022).</summary>
         public static SeniorityDef[] LevelsFor(CampaignSettings c)

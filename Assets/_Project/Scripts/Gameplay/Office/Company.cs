@@ -111,6 +111,8 @@ namespace KanbanFactory.Gameplay
 
         public bool CanChangeTeam => !HasActive && !IsBankrupt;
 
+        public bool HasTechLead => Data.team.Exists(m => m.seniority == Seniority.TechLead);
+
         public bool Hire(string candidateId)
         {
             var c = Candidates.Find(d => d.id == candidateId);
@@ -140,8 +142,10 @@ namespace KanbanFactory.Gameplay
         {
             var d = Data.team.Find(m => m.id == id);
             if (d == null || !CanChangeTeam || !Hiring.CanPromote(d)) return false;
+            // Tech Lead é um por empresa (ADR-0049).
+            if (d.seniority == Seniority.Senior && HasTechLead) return false;
 
-            d.seniority = d.seniority == Seniority.Junior ? Seniority.Pleno : Seniority.Senior;
+            d.seniority = Hiring.Next(d.seniority);
             d.projects = 0;
             return true;
         }

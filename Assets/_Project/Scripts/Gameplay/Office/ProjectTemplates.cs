@@ -8,7 +8,7 @@ namespace KanbanFactory.Gameplay
     public static class ProjectTemplates
     {
         public const int Academic = 0, Portal = 1, App = 2;
-        public const string ReviewId = "review", DeployId = "deploy";
+        public const string ReviewId = "review", DeployId = "deploy", ReadyId = "pronto";
 
         /// <summary>Projeto mais avançado liberado depois de <paramref name="contracts"/> contratos.</summary>
         public static int UnlockedFor(int contracts) => contracts >= 4 ? App : contracts >= 2 ? Portal : Academic;
@@ -19,53 +19,93 @@ namespace KanbanFactory.Gameplay
         public static string NameOf(int template) => template == App ? "App de matrícula" : template == Portal ? "Portal do aluno" : "Sistema acadêmico";
 
         /// <summary>Etiqueta curta para o mural.</summary>
-        public static string TagOf(int template) => template == App ? " · REVIEW + DEPLOY" : template == Portal ? " · CODE REVIEW" : "";
+        public static string TagOf(int template) => template == App ? " · APP" : template == Portal ? " · PORTAL" : "";
 
         /// <summary>Conceito novo que o projeto cobra, para o mural e o briefing.</summary>
         public static string ConceptOf(int template) =>
-            template == App ? "Qualidade com aceleração: IA só com revisão" : template == Portal ? "Política explícita: todo código passa por Code Review" : "Fluxo, WIP e prioridade";
+            template == App ? "Qualidade com aceleração: IA só com revisão" : template == Portal ? "Critério de aceite: o cliente revisa no Pronto" : "Fluxo, WIP e revisão de código";
 
-        public static PhaseDefinition Create(int template)
+        /// <summary>Contratos feitos a partir dos quais o cliente revisa no Pronto (ADR-0049): do 2º projeto em diante.</summary>
+        public const int ClientReviewFrom = 1;
+
+        /// <summary>Contratos feitos a partir dos quais o fluxo ganha Deploy depois do Pronto: do 3º projeto em diante.</summary>
+        public const int DeployFrom = 2;
+
+        /// <summary>Chance de o cliente pedir ajuste em cada cartão revisado (multiplicada pelo risco de bug de quem fez).</summary>
+        public const double ClientReviewChance = 0.25;
+
+        /// <summary>Quadro do projeto no 1º contrato (testes e chamadas antigas).</summary>
+        public static PhaseDefinition Create(int template) => Create(template, 0);
+
+        /// <summary>
+        /// Quadro do projeto pela curva da campanha (ADR-0049): sempre Desenvolvimento → Code Review → Testes (QA);
+        /// do 2º contrato em diante o cliente revisa no Pronto; do 3º em diante o cartão aceito ainda passa por
+        /// Deploy antes de ir para Em produção.
+        /// </summary>
+        public static PhaseDefinition Create(int template, int contracts)
         {
             var def = TeamContent.Create();
-            if (template == Academic) return def;
+            bool deploy = contracts >= DeployFrom;
+            bool clientReview = contracts >= ClientReviewFrom;
 
-            def.projectName = NameOf(template);
-            def.columns = template == App ? AppColumns() : PortalColumns();
-            def.cards = template == App ? AppCards() : PortalCards();
+            if (template != Academic) def.projectName = NameOf(template);
+            var baseCards = template == App ? AppCards() : template == Portal ? PortalCards() : def.cards;
+            def.cards = WithStages(baseCards, template == Academic, deploy);
+            def.columns = Columns(deploy, clientReview);
             // Complexidade pelo trabalho de desenvolver e testar: revisar e publicar não deixam o cartão mais difícil.
             foreach (var c in def.cards) c.complexity = TeamContent.ComplexityOf(new CardDef { work = new[] { c.work[0], c.work[2] } });
-            def.briefing = template == App
-                ? "O app de matrícula passa por Code Review, Testes e Deploy. A IA acelera o desenvolvimento, mas código sem revisão volta como bug.\n" + def.briefing
-                : "O portal tem uma política nova: todo código passa por Code Review antes de Testes.\n" + def.briefing;
+            def.clientReviewChance = clientReview ? ClientReviewChance : 0;
+            def.briefing = BriefingOf(template, deploy, clientReview) + "\n" + def.briefing;
             return def;
         }
 
-        static ColumnDef[] PortalColumns() => new[]
+        static string BriefingOf(int template, bool deploy, bool clientReview)
         {
-            new ColumnDef(Phase1Content.Backlog, "Backlog", "BACKLOG", ColumnKind.Queue),
-            new ColumnDef(Phase1Content.Todo, "A Fazer", "A FAZER", ColumnKind.Queue),
-            new ColumnDef(Phase1Content.Dev, "Desenvolvimento", "DESENV.", ColumnKind.Work, 3) { stageTag = "DEV" },
-            Review(),
-            new ColumnDef(Phase1Content.Test, "Testes", "TESTES", ColumnKind.Work, 2) { area = ColumnArea.Testing, stageTag = "TST" },
-            new ColumnDef(Phase1Content.Done, "Pronto", "PRONTO", ColumnKind.Done)
-        };
+            string flow = deploy
+                ? "Fluxo: Desenvolvimento, Code Review, Testes com QA, Pronto (o cliente revisa) e Deploy."
+                : clientReview
+                    ? "Fluxo: Desenvolvimento, Code Review, Testes com QA e Pronto, onde o cliente revisa cada entrega."
+                    : "Fluxo: Desenvolvimento, Code Review e Testes com QA. Todo código passa por outra pessoa antes do teste.";
+            return template == App ? flow + " A IA acelera o desenvolvimento, mas código sem revisão volta como bug." : flow;
+        }
 
-        static ColumnDef[] AppColumns() => new[]
+        static ColumnDef[] Columns(bool deploy, bool clientReview)
         {
-            new ColumnDef(Phase1Content.Backlog, "Backlog", "BACKLOG", ColumnKind.Queue),
-            new ColumnDef(Phase1Content.Todo, "A Fazer", "A FAZER", ColumnKind.Queue),
-            new ColumnDef(Phase1Content.Dev, "Desenvolvimento", "DESENV.", ColumnKind.Work, 3) { stageTag = "DEV" },
-            Review(),
-            new ColumnDef(Phase1Content.Test, "Testes", "TESTES", ColumnKind.Work, 2) { area = ColumnArea.Testing, stageTag = "TST" },
-            new ColumnDef(DeployId, "Deploy", "DEPLOY", ColumnKind.Work, 1) { area = ColumnArea.Testing, stageTag = "DPL" },
-            new ColumnDef(Phase1Content.Done, "Pronto", "PRONTO", ColumnKind.Done)
-        };
+            var list = new System.Collections.Generic.List<ColumnDef>
+            {
+                new ColumnDef(Phase1Content.Backlog, "Backlog", "BACKLOG", ColumnKind.Queue),
+                new ColumnDef(Phase1Content.Todo, "A Fazer", "A FAZER", ColumnKind.Queue),
+                new ColumnDef(Phase1Content.Dev, "Desenvolvimento", "DESENV.", ColumnKind.Work, 3) { stageTag = "DEV" },
+                Review(),
+                new ColumnDef(Phase1Content.Test, "Testes", "TESTES", ColumnKind.Work, 2) { area = ColumnArea.Testing, stageTag = "QA" }
+            };
+            if (deploy)
+            {
+                list.Add(new ColumnDef(ReadyId, "Pronto", "PRONTO", ColumnKind.Queue) { clientReview = clientReview });
+                list.Add(new ColumnDef(DeployId, "Deploy", "DEPLOY", ColumnKind.Work, 1) { area = ColumnArea.Development, stageTag = "DPL" });
+                list.Add(new ColumnDef(Phase1Content.Done, "Em produção", "PRODUÇÃO", ColumnKind.Done));
+            }
+            else list.Add(new ColumnDef(Phase1Content.Done, "Pronto", "PRONTO", ColumnKind.Done) { clientReview = clientReview });
+            return list.ToArray();
+        }
+
+        /// <summary>Trabalho de cada cartão por etapa: { desenvolvimento, code review, testes, deploy }.</summary>
+        static CardDef[] WithStages(CardDef[] cards, bool addReview, bool deploy)
+        {
+            foreach (var c in cards)
+            {
+                var w = new System.Collections.Generic.List<int>(c.work);
+                if (addReview && w.Count == 2) w.Insert(1, 1);
+                if (deploy && w.Count == 3) w.Add(1);
+                if (!deploy && w.Count > 3) w.RemoveRange(3, w.Count - 3);
+                c.work = w.ToArray();
+            }
+            return cards;
+        }
 
         /// <summary>Code Review é trabalho de quem desenvolve: outra pessoa lê o código antes do teste.</summary>
         static ColumnDef Review() =>
             new ColumnDef(ReviewId, "Code Review", "REVIEW", ColumnKind.Work, 2) { area = ColumnArea.Development, review = true, stageTag = "REV" };
-
         // work = { desenvolvimento, code review, testes }
         static CardDef[] PortalCards() => new[]
         {
