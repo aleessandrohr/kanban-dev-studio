@@ -1,4 +1,4 @@
-# Documentação do Kanban Factory
+# Documentação do Kanban Dev Studio
 
 Documentação técnica, de produto e de design do jogo. O que existe, o que está planejado e o que não se aplica estão em [DOCUMENTATION_ROADMAP.md](DOCUMENTATION_ROADMAP.md).
 

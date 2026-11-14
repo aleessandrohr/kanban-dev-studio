@@ -19,7 +19,7 @@ Atualizado em **12/11/2026**. Fases 0, 1 e 2 concluídas e ADRs 0030–0042 acei
 | 10 — IA no desenvolvimento e projetos finais | Concluída em 12/11/2026 |
 | 11 — Escritório e preparação para distribuição | Concluída em 13/11/2026 |
 | 12 — Validação e paper | Instrumentos prontos em 13/11/2026; aguardando as rodadas com pessoas |
-| 13 — Ajustes do jogo, por partes | Em andamento. Parte 1 (13/11/2026): menu da campanha, saves por empresa, créditos com o dev, som no Windows ([ADR-0045](../decisions/ADR-0045-menu-e-saves-da-campanha.md)). Em espera: tutorial após fundar a empresa, histórico por empresa, nome novo do jogo |
+| 13 — Ajustes do jogo, por partes | Em andamento. Parte 1 (13/11/2026): menu da campanha, saves por empresa, créditos com o dev, som no Windows ([ADR-0045](../decisions/ADR-0045-menu-e-saves-da-campanha.md)). Nome novo: Kanban Dev Studio ([ADR-0046](../decisions/ADR-0046-nome-kanban-dev-studio.md)); tela inicial redesenhada como canto do estúdio em 2D. Em espera: tutorial após fundar a empresa, histórico por empresa |
 
 ## Objetivo
 Transformar a fase única da P2/T3 numa campanha de projetos com equipe de verdade, sem perder o foco em Kanban ([proposta educativa](../product/proposta-educativa.md)) e preparando o jogo para distribuição. Regra: base (docs, padrões, modelagem, refatoração, testes) antes de qualquer funcionalidade.

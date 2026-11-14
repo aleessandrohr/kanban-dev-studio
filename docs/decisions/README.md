@@ -60,3 +60,4 @@ Cada decisão estrutural vira um arquivo `ADR-NNNN-<titulo>.md` com o [template]
 | [0043](ADR-0043-escritorio-como-hub.md) | Escritório 2D como hub da campanha | 6 | 6.5 |
 | [0044](ADR-0044-preparacao-para-distribuicao.md) | Versão, opções, privacidade, textos em tabela e arte do escritório | 6 | 11 |
 | [0045](ADR-0045-menu-e-saves-da-campanha.md) | O jogo é a campanha: menu novo e um save por empresa | usuário | Ajustes 1 |
+| [0046](ADR-0046-nome-kanban-dev-studio.md) | O jogo passa a se chamar Kanban Dev Studio | usuário | Ajustes 1 |

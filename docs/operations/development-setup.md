@@ -11,7 +11,7 @@
 
 ## Primeira abertura
 1. Unity Hub → Add → esta pasta. A Unity recria `Library/` (demora na primeira vez).
-2. Menu **Kanban Factory → Configurar projeto** recria o asset da fase, as cenas `01_Menu`/`02_Game`, Build Settings e Player Settings (`Scripts/Editor/ProjectSetup.cs`).
+2. Menu **Kanban Dev Studio → Configurar projeto** recria o asset da fase, as cenas `01_Menu`/`02_Game`, Build Settings e Player Settings (`Scripts/Editor/ProjectSetup.cs`).
 3. Rodar os testes EditMode (Test Runner ou comando em [build-and-deployment](build-and-deployment.md)).
 
 ## O que é versionado

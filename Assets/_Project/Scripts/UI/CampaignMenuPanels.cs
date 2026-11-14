@@ -179,21 +179,5 @@ namespace KanbanFactory.UI
                 : Texts.Get("save.state.idle");
             return Texts.Format("save.detail", Difficulties.Name(d.difficulty).ToUpperInvariant(), d.Contracts, Theme.Money(d.cash), state, d.savedAt);
         }
-
-        /// <summary>Linhas do cartão do último save no menu.</summary>
-        public static string Lines(Company c)
-        {
-            var d = c.Data;
-            var lines = new List<string>
-            {
-                Texts.Format("save.line.difficulty", Difficulties.Name(d.difficulty), c.Position),
-                Texts.Format("save.line.cash", Theme.Money(d.cash), Theme.Money(d.debt)),
-                Texts.Format("save.line.reputation", d.reputation, d.completed, d.failed),
-                d.bankrupt ? Texts.Get("save.line.bankrupt")
-                    : d.hasActive ? Texts.Format("save.line.active", d.active.client)
-                    : Texts.Get("save.line.idle")
-            };
-            return string.Join("\n", lines);
-        }
     }
 }

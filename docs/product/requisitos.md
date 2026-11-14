@@ -1,4 +1,4 @@
-# Requisitos — Kanban Factory (Fase 1)
+# Requisitos — Kanban Dev Studio (Fase 1)
 
 Origem: respostas do usuário às perguntas de validação do GameES (Medeiros et al., SBIE 2013, PDF em `Documents\Codex\faculdade\engenharia-de-software\inputs\45163-1838-37533-1-10-20260914.pdf`), registradas no plano aprovado em 27/10/2026.
 Cada pergunta Q1–Q8 virou um requisito observável no jogo. A coluna "Verificação" diz como conferir.
@@ -71,6 +71,8 @@ Cada pergunta Q1–Q8 virou um requisito observável no jogo. A coluna "Verifica
 | RF-53 | Fundar empresa com nome e dificuldade; um save por empresa, listar, abrir e apagar; o save antigo migra sozinho | `CompanyStore`, `Company.CleanName`, `NewCampaignPanel`, `LoadPanel` | `SavesTests`, `MenuSmokeTests`, `OfficeSmokeTests` |
 | RF-54 | Créditos com o dev (boneco próprio e link do site) | `CreditsPanel`, `CreditsContent`, `Crew.DevMember` | `MenuSmokeTests` |
 | RF-55 | Som no Windows e no navegador: o serviço de áudio garante um `AudioListener` | `SynthAudioService` | conferir ouvindo |
+| RF-56 | Nome Kanban Dev Studio em todas as telas e no build; saves do Windows trazidos da pasta antiga ([ADR-0046](../decisions/ADR-0046-nome-kanban-dev-studio.md)) | `ProjectSetup`, `Storage.LegacyRoot`, `FileStorage.MigrateFrom` | `SavesTests` |
+| RF-57 | Tela inicial em 2D: parede e chão, crachá da empresa com números, quadro e equipe no chão, visitante andando | `MenuScreen`, `OfficeProps.Board` | conferido no navegador |
 | RF-23 | Tela de créditos com equipe, ferramentas, fontes, referências e uso de IA ([ADR-0042](../decisions/ADR-0042-creditos.md)) | `CreditsContent`, `CreditsPanel` | `CreditsTests` (todo asset de LICENSES.md aparece) |
 
 ## Requisitos não funcionais

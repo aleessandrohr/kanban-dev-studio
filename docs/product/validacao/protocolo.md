@@ -22,7 +22,7 @@ Como aplicar e analisar as rodadas com pessoas ([ADR-0029](../../decisions/ADR-0
 |---|---|---|
 | 5 min | Abertura | Explicar o objetivo (avaliar o jogo, não a pessoa), ler o termo, entregar o código do participante |
 | 5 min | Pré-teste | Teste de Kanban, sem consulta e sem jogar antes |
-| 10 min | Tutorial | Abrir o link do jogo com `?tutorial` (no Windows: `KanbanFactory.exe -tutorial`); as 3 lições com o mentor. Desde a beta.13 o Tutorial não fica no menu ([ADR-0045](../../decisions/ADR-0045-menu-e-saves-da-campanha.md)) |
+| 10 min | Tutorial | Abrir o link do jogo com `?tutorial` (no Windows: `KanbanDevStudio.exe -tutorial`); as 3 lições com o mentor. Desde a beta.13 o Tutorial não fica no menu ([ADR-0045](../../decisions/ADR-0045-menu-e-saves-da-campanha.md)) |
 | 15 min | Partida rápida | Abrir o link com `?validacao` (no Windows: `-validacao`): já entra com equipe, **semente 2026** (todos jogam a mesma partida) e dificuldade Normal. Jogar até o fim |
 | (opcional) 10 min | Campanha | Link normal → JOGAR → nome da empresa e Normal, pelo menos 2 contratos. Só se houver tempo; anotar quem jogou |
 | 3 min | Registro | Na tela final, **BAIXAR REGISTRO (JSON)** e enviar no formulário com o código no nome do arquivo |

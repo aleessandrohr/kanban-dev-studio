@@ -1,3 +1,4 @@
+using KanbanFactory.Core;
 using KanbanFactory.Gameplay;
 using UnityEngine;
 using UnityEngine.UI;
@@ -36,7 +37,7 @@ namespace KanbanFactory.UI
             var rule = Ui.Box("Rule", top.transform, Theme.Safety);
             rule.rectTransform.HBand(false, 0, 3);
 
-            var logo = Ui.Label("Logo", top.transform, "KANBAN FACTORY", Theme.Display, 40, Theme.Text);
+            var logo = Ui.Label("Logo", top.transform, Texts.Get("game.name"), Theme.Display, 34, Theme.Text);
             logo.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(Theme.Gutter, 0), new Vector2(300, 60));
 
             float x = 330;

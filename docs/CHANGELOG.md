@@ -1,4 +1,10 @@
-# Changelog — Kanban Factory
+# Changelog — Kanban Dev Studio (antes Kanban Factory)
+
+## 2026-11-14 — Versão 2.0.0-beta.14: Kanban Dev Studio e tela inicial nova (ajustes, parte 1)
+
+- O jogo passa a se chamar Kanban Dev Studio: menu, barra do quadro, opções, créditos, página do navegador e janela do Windows; executável `KanbanDevStudio.exe`.
+- Saves do Windows migram sozinhos da pasta antiga (`Equipe Kanban Factory/Kanban Factory`) para a nova (`aleessandrohr/Kanban Dev Studio`); a antiga fica como cópia.
+- Tela inicial como canto do estúdio em 2D: parede e chão com rodapé, título com sombra dura e DEV STUDIO em amarelo, botões com sombra, crachá da empresa com caixa, reputação, ranking e entregas, quadro Kanban e planta no chão, equipe nas mesas e alguém passando.
 
 ## 2026-11-13 — Versão 2.0.0-beta.13: o jogo é a campanha (ajustes, parte 1)
 

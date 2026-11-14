@@ -13,7 +13,8 @@ namespace KanbanFactory.UI
         {
             Coffee,
             Plant,
-            Shelf
+            Shelf,
+            Board
         }
 
         static readonly Dictionary<Prop, Sprite> cache = new Dictionary<Prop, Sprite>();
@@ -26,6 +27,7 @@ namespace KanbanFactory.UI
             {
                 case Prop.Coffee: return new Vector2Int(12, 18);
                 case Prop.Plant: return new Vector2Int(12, 18);
+                case Prop.Board: return new Vector2Int(26, 22);
                 default: return new Vector2Int(20, 22);
             }
         }
@@ -42,6 +44,7 @@ namespace KanbanFactory.UI
             {
                 case Prop.Coffee: DrawCoffee(); break;
                 case Prop.Plant: DrawPlant(); break;
+                case Prop.Board: DrawBoard(); break;
                 default: DrawShelf(); break;
             }
             Outline();
@@ -83,6 +86,22 @@ namespace KanbanFactory.UI
             Fill(2, 11, 8, 2, Color.Lerp(Theme.CrewHair[4], Theme.Ink, 0.25f));
         }
 
+        /// <summary>Quadro Kanban num cavalete: três colunas com post-its, o que o jogo ensina.</summary>
+        static void DrawBoard()
+        {
+            Fill(1, 1, 24, 15, Theme.CrewDesk);
+            Fill(2, 2, 22, 13, Theme.Paper);
+            Fill(9, 2, 1, 13, Theme.PaperDone);
+            Fill(16, 2, 1, 13, Theme.PaperDone);
+            Fill(2, 2, 22, 1, Theme.Steel);
+            Color[] notes = { Theme.Safety, Theme.Steel, Theme.Ok, Theme.Error, Theme.Partial };
+            int[,] spots = { { 3, 4 }, { 6, 4 }, { 3, 8 }, { 6, 11 }, { 11, 4 }, { 13, 8 }, { 18, 4 }, { 21, 4 }, { 18, 8 } };
+            for (int i = 0; i < spots.GetLength(0); i++) Fill(spots[i, 0], spots[i, 1], 2, 2, notes[i % notes.Length]);
+            // Cavalete
+            Fill(5, 16, 2, 6, Theme.CrewChairDark);
+            Fill(19, 16, 2, 6, Theme.CrewChairDark);
+            Fill(12, 16, 2, 5, Theme.CrewChairDark);
+        }
         /// <summary>Estante com livros e pastas coloridas: a "documentação" da empresa.</summary>
         static void DrawShelf()
         {

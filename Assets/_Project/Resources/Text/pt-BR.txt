@@ -1,14 +1,15 @@
-# Textos das telas do Kanban Factory (ADR-0029). Formato: chave<TAB>texto. \n quebra a linha; {0}, {1}… são preenchidos pelo jogo.
+# Textos das telas do Kanban Dev Studio (ADR-0029). Formato: chave<TAB>texto. \n quebra a linha; {0}, {1}… são preenchidos pelo jogo.
 # Outra língua = outro arquivo com as mesmas chaves. O teste TextTableTests confere que toda chave usada no código existe aqui.
 
 # ---- Comum ----
 common.close	FECHAR
 common.menu	MENU
-credits.summary	KANBAN FACTORY {0} · JOGO DIDÁTICO SOBRE KANBAN
+game.name	KANBAN DEV STUDIO
+credits.summary	KANBAN DEV STUDIO {0} · JOGO DIDÁTICO SOBRE KANBAN
 
 # ---- Menu ----
 menu.caption	JOGO DIDÁTICO · ENGENHARIA DE SOFTWARE
-menu.title	KANBAN\nFACTORY
+menu.title	KANBAN\nDEV STUDIO
 menu.credits	CRÉDITOS
 menu.options	OPÇÕES
 menu.quit	SAIR
@@ -24,6 +25,14 @@ menu.save.empty.name	Sua empresa
 menu.save.empty.body	Clique em JOGAR, dê um nome à empresa e escolha a dificuldade. Você começa com 5 pessoas, um caixa pequeno e nenhuma reputação.
 menu.save.count	{0} EMPRESA(S) SALVA(S) · CARREGAR TROCA DE EMPRESA
 menu.crew.saved	SUA EQUIPE · {0} PESSOAS
+menu.stat.cash	CAIXA
+menu.stat.debt	dívida {0}
+menu.stat.nodebt	sem dívida
+menu.stat.reputation	REPUTAÇÃO
+menu.stat.ranking	RANKING
+menu.stat.position	{0}º de {1}
+menu.stat.contracts	ENTREGUES
+menu.stat.fined	{0} com multa
 menu.crew.start	EQUIPE INICIAL · {0} PESSOAS
 
 # ---- Nova campanha e saves ----
@@ -48,9 +57,6 @@ save.detail	{0} · {1} CONTRATO(S) · CAIXA {2} · {3} · SALVO {4}
 save.state.bankrupt	FALIU
 save.state.active	EM PROJETO ({0})
 save.state.idle	ENTRE PROJETOS
-save.line.difficulty	Dificuldade {0} · {1}º no ranking
-save.line.cash	Caixa {0} · dívida {1}
-save.line.reputation	Reputação {0} · {1} entregue(s) · {2} com multa
 save.line.bankrupt	A empresa faliu. Funde outra em NOVA CAMPANHA.
 save.line.active	Em projeto: contrato com {0}
 save.line.idle	Entre projetos: o mural tem propostas novas
@@ -62,7 +68,7 @@ credits.dev.role	Dev solo: código, game design, arte em pixel e som do jogo
 
 # ---- Opções ----
 options.title	OPÇÕES
-options.summary	KANBAN FACTORY {0} · AS OPÇÕES FICAM SALVAS NESTE APARELHO
+options.summary	KANBAN DEV STUDIO {0} · AS OPÇÕES FICAM SALVAS NESTE APARELHO
 options.volume	VOLUME
 options.volume.hint	Sons dos cartões, do dia e dos eventos.
 options.speed	TEXTO DO DIÁLOGO

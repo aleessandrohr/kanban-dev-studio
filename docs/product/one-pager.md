@@ -1,4 +1,6 @@
-# Kanban Factory
+# Kanban Dev Studio
+
+*Até a beta.13 o jogo se chamava Kanban Factory ([ADR-0046](../decisions/ADR-0046-nome-kanban-dev-studio.md)).*
 
 **Gancho em 1 frase:** você comanda o quadro de produção de um sistema acadêmico real e aprende Kanban errando, com a regra violada explicada na hora.
 **Cena de 5 segundos:** o jogador arrasta "Matrícula em disciplinas" direto do Backlog para Desenvolvimento; o cartão volta tremendo, a coluna pisca em vermelho e aparece "ERRO · FLUXO PUXADO · ETAPA PULADA".

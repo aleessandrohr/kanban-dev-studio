@@ -1,4 +1,4 @@
-# Kanban Factory — instruções para o agente
+# Kanban Dev Studio — instruções para o agente
 
 Jogo didático sobre Kanban (Unity 6000.6.5f1, C#, alvo WebGL). Em reformulação: siga a fase atual do [plano](docs/plans/reformulacao.md).
 Leia **só** o documento da tarefa; o índice completo está em [docs/README.md](docs/README.md).

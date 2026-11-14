@@ -96,6 +96,35 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
+        public void RenamedGame_BringsTheSavesFromTheOldFolder_Once()
+        {
+            string baseDir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "kds-migra-" + System.Guid.NewGuid().ToString("N"));
+            string newRoot = System.IO.Path.Combine(baseDir, "aleessandrohr", "Kanban Dev Studio");
+            string oldRoot = Storage.LegacyRoot(newRoot);
+            try
+            {
+                var old = new FileStorage(oldRoot);
+                old.Write(CompanyStore.IndexKey, "e1");
+                old.Write(CompanyStore.SlotKey("e1"), "{}");
+                old.Write(ProgressStore.HistoryKey, "h");
+
+                Assert.AreEqual(3, FileStorage.MigrateFrom(oldRoot, newRoot));
+                var now = new FileStorage(newRoot);
+                Assert.AreEqual("{}", now.Read(CompanyStore.SlotKey("e1")));
+                Assert.AreEqual("h", now.Read(ProgressStore.HistoryKey));
+                Assert.AreEqual("h", old.Read(ProgressStore.HistoryKey), "A pasta antiga fica como cópia de segurança.");
+
+                now.Write(ProgressStore.HistoryKey, "novo");
+                Assert.AreEqual(0, FileStorage.MigrateFrom(oldRoot, newRoot), "Com saves na pasta nova, não copia de novo.");
+                Assert.AreEqual("novo", now.Read(ProgressStore.HistoryKey));
+            }
+            finally
+            {
+                if (System.IO.Directory.Exists(baseDir)) System.IO.Directory.Delete(baseDir, true);
+            }
+        }
+
+        [Test]
         public void BrokenSlot_IsSkipped()
         {
             var a = CompanyStore.StartNew("A", Difficulty.Facil);

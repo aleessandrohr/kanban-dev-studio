@@ -25,10 +25,10 @@ namespace KanbanFactory.EditorTools
         const string GamePath = Root + "/Scenes/" + GameSession.GameScene + ".unity";
         const string OfficePath = Root + "/Scenes/" + GameSession.OfficeScene + ".unity";
         static readonly string[] Scenes = { MenuPath, GamePath, OfficePath };
-        public const string BuildPath = "Builds/Windows/KanbanFactory.exe";
+        public const string BuildPath = "Builds/Windows/KanbanDevStudio.exe";
         public const string WebGLPath = "Builds/WebGL";
 
-        [MenuItem("Kanban Factory/Configurar projeto")]
+        [MenuItem("Kanban Dev Studio/Configurar projeto")]
         public static void Setup()
         {
             var phase = CreateOrUpdatePhase();
@@ -41,7 +41,7 @@ namespace KanbanFactory.EditorTools
             Debug.Log("[KanbanFactory] Projeto configurado.");
         }
 
-        [MenuItem("Kanban Factory/Gerar build Windows")]
+        [MenuItem("Kanban Dev Studio/Gerar build Windows")]
         public static void Build()
         {
             var options = new BuildPlayerOptions
@@ -63,7 +63,7 @@ namespace KanbanFactory.EditorTools
             Build();
         }
 
-        [MenuItem("Kanban Factory/Gerar build WebGL (navegador)")]
+        [MenuItem("Kanban Dev Studio/Gerar build WebGL (navegador)")]
         public static void BuildWebGL()
         {
             var options = new BuildPlayerOptions
@@ -95,7 +95,7 @@ namespace KanbanFactory.EditorTools
                 phase.definition = Phase1Content.Create();
                 AssetDatabase.CreateAsset(phase, PhasePath);
             }
-            else if (Application.isBatchMode || EditorUtility.DisplayDialog("Kanban Factory", "Recriar o asset da Fase 1 a partir de Phase1Content?", "Recriar", "Manter"))
+            else if (Application.isBatchMode || EditorUtility.DisplayDialog("Kanban Dev Studio", "Recriar o asset da Fase 1 a partir de Phase1Content?", "Recriar", "Manter"))
             {
                 phase.definition = Phase1Content.Create();
                 EditorUtility.SetDirty(phase);
@@ -144,8 +144,9 @@ namespace KanbanFactory.EditorTools
 
         static void ConfigurePlayer()
         {
-            PlayerSettings.companyName = "Equipe Kanban Factory";
-            PlayerSettings.productName = "Kanban Factory";
+            // Mudar empresa ou produto muda a pasta de dados no Windows; Storage traz os saves da pasta antiga (ADR-0046).
+            PlayerSettings.companyName = "aleessandrohr";
+            PlayerSettings.productName = "Kanban Dev Studio";
             PlayerSettings.bundleVersion = GameVersion.Current;
             PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
             PlayerSettings.defaultIsNativeResolution = true;

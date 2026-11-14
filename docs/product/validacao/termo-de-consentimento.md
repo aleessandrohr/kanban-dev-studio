@@ -1,10 +1,10 @@
-# Termo de consentimento — avaliação do Kanban Factory
+# Termo de consentimento — avaliação do Kanban Dev Studio
 
 Modelo para a primeira página do formulário. Preencher os campos entre colchetes antes de usar.
 
 ---
 
-**Avaliação do jogo Kanban Factory**
+**Avaliação do jogo Kanban Dev Studio**
 
 Você está sendo convidado(a) a participar da avaliação de um jogo educativo sobre Kanban, desenvolvido no trabalho de Engenharia de Software de [curso — instituição], sob orientação de [professor(a)].
 
