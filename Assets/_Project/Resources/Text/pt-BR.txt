@@ -81,7 +81,9 @@ credits.dev.role	Código, game design, pixel art e som
 options.title	OPÇÕES
 options.summary	KANBAN DEV STUDIO {0} · AS OPÇÕES FICAM SALVAS NESTE APARELHO
 options.volume	VOLUME
-options.volume.hint	Cartões, fim do dia e eventos.
+options.volume.hint	Tudo: efeitos e trilha.
+options.music	TRILHA
+options.music.hint	Música de fundo de cada tela.
 options.speed	TEXTO DO DIÁLOGO
 options.speed.hint	No modo instantâneo a fala aparece inteira.
 options.speed.slow	LENTO

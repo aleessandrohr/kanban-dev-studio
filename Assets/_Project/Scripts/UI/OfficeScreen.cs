@@ -49,6 +49,7 @@ namespace KanbanFactory.UI
         void Start()
         {
             Ui.EnsureEventSystem();
+            MusicPlayer.Play(Track.Office);
             company = CompanyStore.Current;
             Build();
             Refresh();
@@ -529,6 +530,7 @@ namespace KanbanFactory.UI
             label.raycastTarget = false;
             label.rectTransform.Fill();
             Tween.Pop(b, 1.1f, 0.2f);
+            SynthAudioService.Instance.Play(Sfx.Chat);
             return b;
         }
         IEnumerator Walk(Vector2 from, Vector2 to, int version)
@@ -593,6 +595,8 @@ namespace KanbanFactory.UI
         void Accept(ProjectOffer offer)
         {
             if (!company.Accept(offer.id)) return;
+
+            SynthAudioService.Instance.Play(Sfx.Coin);
 
             CompanyStore.Save();
             EnterProject();

@@ -13,8 +13,8 @@ Decisões do usuário: previsão do mural só no Fácil; colunas novas liberadas
 | D | Banco como central financeira, com empréstimos em opções e parcelas | Feita (beta.19, [ADR-0050](../decisions/ADR-0050-banco-financas-e-emprestimos.md)) |
 | E | RH: equipe inicial de 3 júniores, XP por etapa, promoção com bônus, rescisão pela senioridade, candidatos com salário pedido, propostas pela equipe | Feita (beta.20, [ADR-0051](../decisions/ADR-0051-rh-xp-promocao-e-propostas-pela-equipe.md)) |
 | F | Objetos do cenário clicáveis (banco, RH, mural, porta, servidor, estante, café), equipe andando com balões, servidor e recepção no menu | Feita (beta.21, [ADR-0052](../decisions/ADR-0052-objetos-do-cenario-e-equipe-andando.md)) |
-| H | Trilha sonora original (música de fundo sintetizada, por tela: menu, escritório, quadro, tensão no fim do prazo) e mais efeitos sonoros | Pendente (pedido em 14/11/2026) |
-| I | Pesquisa de mecânicas de jogos de gestão de estúdio (Game Dev Tycoon e outros) para aprofundar o jogo | Em andamento |
+| H | Trilha sonora original gerada no jogo (menu, escritório, quadro e tensão no fim do prazo), volume da trilha nas opções e 9 efeitos novos | Feita (beta.23, [ADR-0054](../decisions/ADR-0054-trilha-sonora-e-efeitos.md)) |
+| I | Pesquisa de mecânicas de jogos de gestão de estúdio (Game Dev Tycoon e outros) para aprofundar o jogo | Feita ([relatório](../pesquisa/reports/Mecânicas%20de%20jogos%20de%20estúdio.md)) |
 | G | Ferramentas: estações de trabalho, licenças por projeto, plano de IA, melhorias do quadro (simulação de prazo, alerta de cartão parado) | Feita (beta.22, [ADR-0053](../decisions/ADR-0053-ferramentas-estacoes-licencas-e-ia.md)) |
 
 ## A. Mural

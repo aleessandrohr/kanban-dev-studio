@@ -196,6 +196,7 @@ namespace KanbanFactory.UI
 
         void RefreshChrome()
         {
+            UpdateMusic();
             hud.Refresh();
             bottom.SetDayInfo(Mathf.Min(state.Day, state.Def.totalDays), state.DailyCost, state.CanAct);
         }
@@ -301,9 +302,10 @@ namespace KanbanFactory.UI
                 string header = Concepts.Name(c.Concept).ToUpperInvariant() + " · " + c.Title.ToUpperInvariant() + "   +" + o.ScoreDelta;
                 if (o.StreakBonus > 0) header += "   RITMO " + o.Streak + " (+" + o.StreakBonus + ")";
                 bottom.ShowFeedback("ACERTO", Theme.Ok, header, body);
+                if (o.Delivered) audioService.Play(Sfx.Deliver);
                 if (o.NewBug != null)
                 {
-                    audioService.Play(Sfx.Error);
+                    audioService.Play(Sfx.Bug);
                     bottom.ShowSetbacks(new System.Collections.Generic.List<SetbackResult>
                     {
                         new SetbackResult { Title = "BUG NA ENTREGA", Text = o.Card.Id + " foi entregue, mas gerou " + o.NewBug.Id + ". O bug entrou no topo do Backlog e também precisa ser entregue." }
@@ -409,11 +411,24 @@ namespace KanbanFactory.UI
 
         IEnumerator ShowResultSoon(GameResult r)
         {
+            MusicPlayer.Play(Track.None);
             yield return new WaitForSeconds(0.7f);
-            audioService.Play(r.Reason == EndReason.AllDelivered ? Sfx.Win : Sfx.Event);
+            audioService.Play(r.Reason == EndReason.AllDelivered ? Sfx.Win : Sfx.Lose);
             result.Bind(r, lastJson, newAchievements);
             result.ShowAiBugs(state.AiBugs);
         }
+
+        // ---- Trilha (ADR-0054) ------------------------------------------------------------------
+
+        /// <summary>Quadro com a trilha de foco; perto do fim do prazo, a de tensão; no resultado, silêncio para o jingle.</summary>
+        void UpdateMusic()
+        {
+            if (state.Phase == GamePhase.Result) MusicPlayer.Play(Track.None);
+            else MusicPlayer.Play(IsTense(state.Day, state.Def.totalDays) ? Track.Tension : Track.Board);
+        }
+
+        /// <summary>Faltam 3 dias ou menos, ou um quinto do prazo, o que for maior.</summary>
+        public static bool IsTense(int day, int totalDays) => totalDays - day < Mathf.Max(3, totalDays / 5);
 
         // ---- Verificação do build: -autoplay / -autoshot <pasta> ---------------------------
 

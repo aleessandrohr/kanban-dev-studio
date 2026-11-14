@@ -28,6 +28,7 @@ namespace KanbanFactory.UI
             Rect.gameObject.SetActive(true);
             Rect.SetAsLastSibling();
             Tween.Pop(Panel, 1.02f, 0.2f);
+            SynthAudioService.Instance.Play(Sfx.Whoosh);
         }
 
         public void Hide() => Rect.gameObject.SetActive(false);
@@ -54,10 +55,11 @@ namespace KanbanFactory.UI
         }
 
         /// <summary>Executa a ação do jogador e, se mudou algo, salva e redesenha.</summary>
-        protected void Act(Func<bool> action)
+        protected void Act(Func<bool> action, Sfx sound = Sfx.Purchase)
         {
             if (!action()) return;
 
+            SynthAudioService.Instance.Play(sound);
             OnChanged?.Invoke();
             Refresh();
         }
@@ -202,7 +204,7 @@ namespace KanbanFactory.UI
                     Theme.Body, 15, Theme.TextMuted).rectTransform.Place(new Vector2(0, 1), new Vector2(16, -30), new Vector2(460, 22));
                 bool can = !Company.HasActive && !Company.IsBankrupt && o.Total <= Company.CreditAvailable;
                 string id = o.Id;
-                var take = SmallButton("Take" + i, row, "CONTRATAR", can, () => Act(() => Company.TakeLoan(id)), Ui.ButtonStyle.Primary);
+                var take = SmallButton("Take" + i, row, "CONTRATAR", can, () => Act(() => Company.TakeLoan(id), Sfx.Coin), Ui.ButtonStyle.Primary);
                 take.Rect.Place(new Vector2(1, 0.5f), new Vector2(-8, 0), new Vector2(170, 44));
             }
         }
@@ -290,10 +292,10 @@ namespace KanbanFactory.UI
 
             bool free = Company.CanChangeTeam;
             string promoteText = top ? "TECH LEAD" : "PROMOVER " + Theme.MoneyShort(Hiring.PromoteCost(d, s));
-            var promote = SmallButton("Promote" + index, row, promoteText, Company.CanPromote(d), () => Act(() => Company.Promote(d.id)));
+            var promote = SmallButton("Promote" + index, row, promoteText, Company.CanPromote(d), () => Act(() => Company.Promote(d.id), Sfx.LevelUp));
             promote.Rect.Place(new Vector2(1, 0.5f), new Vector2(-176, 0), new Vector2(176, 44));
             int fireCost = Hiring.FireCost(d, s);
-            var fire = SmallButton("Fire" + index, row, "DEMITIR " + Theme.MoneyShort(fireCost), free && Company.Cash >= fireCost, () => Act(() => Company.Fire(d.id)), Ui.ButtonStyle.Ghost);
+            var fire = SmallButton("Fire" + index, row, "DEMITIR " + Theme.MoneyShort(fireCost), free && Company.Cash >= fireCost, () => Act(() => Company.Fire(d.id), Sfx.Fire), Ui.ButtonStyle.Ghost);
             fire.Rect.Place(new Vector2(1, 0.5f), new Vector2(-8, 0), new Vector2(160, 44));
         }
 

@@ -14,7 +14,17 @@ namespace KanbanFactory.Core
         Deliver,
         Hint,
         Win,
-        Click
+        Click,
+        // ADR-0054: escritório, dinheiro e equipe.
+        Coin,
+        Purchase,
+        LevelUp,
+        Fire,
+        Hover,
+        Chat,
+        Bug,
+        Whoosh,
+        Lose
     }
 
     public interface IAudioService
@@ -68,6 +78,41 @@ namespace KanbanFactory.Core
                 int i = Mathf.Min(notes.Length - 1, (int)(t / 0.14f));
                 return Sine(notes[i], t) * Env(t - i * 0.14f, i == notes.Length - 1 ? 0.34f : 0.14f, 0.004f) * 0.4f;
             });
+            BuildOfficeSounds();
+        }
+
+        /// <summary>Sons do escritório (ADR-0054): moeda, compra, promoção, demissão, hover, fala, bug, painel e derrota.</summary>
+        void BuildOfficeSounds()
+        {
+            // Moeda: duas notas agudas rápidas, como ficha de fliperama.
+            clips[Sfx.Coin] = Make("coin", 0.22f, t => Pulse(t < 0.07f ? 988 : 1319, t, 0.5f) * Env(t, 0.22f, 0.002f) * 0.22f);
+            // Compra: "ka-tching" com ruído curto e acorde maior.
+            clips[Sfx.Purchase] = Make("purchase", 0.3f, t =>
+                (Noise() * Env(t, 0.03f, 0.001f) * 0.3f + (Sine(784, t) + Sine(1175, t) * 0.6f) * Env(t - 0.03f, 0.27f, 0.004f) * 0.28f));
+            // Promoção: arpejo subindo em quintas, mais longo que a entrega.
+            clips[Sfx.LevelUp] = Make("levelup", 0.6f, t =>
+            {
+                float[] notes = { 392, 523, 659, 784, 1046 };
+                int i = Mathf.Min(notes.Length - 1, (int)(t / 0.1f));
+                return Pulse(notes[i], t, 0.25f) * Env(t - i * 0.1f, i == notes.Length - 1 ? 0.2f : 0.1f, 0.003f) * 0.2f;
+            });
+            // Demissão: duas notas graves descendo.
+            clips[Sfx.Fire] = Make("fire", 0.4f, t => Triangle(t < 0.18f ? 220 : 147, t) * Env(t, 0.4f, 0.005f) * 0.45f);
+            // Hover: tique quase inaudível, para não cansar.
+            clips[Sfx.Hover] = Make("hover", 0.03f, t => Sine(1600, t) * Env(t, 0.03f, 0.001f) * 0.12f);
+            // Fala no balão: três bipes de "blá-blá".
+            clips[Sfx.Chat] = Make("chat", 0.24f, t => Pulse(t % 0.08f < 0.05f ? 620 + 80 * Mathf.Floor(t / 0.08f) : 0, t, 0.5f) * (t % 0.08f < 0.05f ? 1 : 0) * Env(t, 0.24f, 0.002f) * 0.12f);
+            // Bug: chiado eletrônico que desce.
+            clips[Sfx.Bug] = Make("bug", 0.35f, t => Square(420 - 600 * t, t) * (0.6f + 0.4f * Mathf.Sin(2f * Mathf.PI * 30f * t)) * Env(t, 0.35f, 0.003f) * 0.2f);
+            // Painel abrindo: sopro curto de ruído.
+            clips[Sfx.Whoosh] = Make("whoosh", 0.18f, t => Noise() * Mathf.Sin(Mathf.PI * t / 0.18f) * 0.16f);
+            // Projeto sem entregar: três notas menores descendo.
+            clips[Sfx.Lose] = Make("lose", 0.8f, t =>
+            {
+                float[] notes = { 440, 392, 311 };
+                int i = Mathf.Min(notes.Length - 1, (int)(t / 0.2f));
+                return Triangle(notes[i], t) * Env(t - i * 0.2f, i == notes.Length - 1 ? 0.4f : 0.2f, 0.004f) * 0.38f;
+            });
         }
 
         public void Play(Sfx sfx)
@@ -89,6 +134,8 @@ namespace KanbanFactory.Core
 
         static float Sine(float hz, float t) => Mathf.Sin(2f * Mathf.PI * hz * t);
         static float Square(float hz, float t) => Mathf.Sign(Mathf.Sin(2f * Mathf.PI * hz * t));
+        static float Pulse(float hz, float t, float duty) => hz <= 0 ? 0 : hz * t % 1f < duty ? 1f : -1f;
+        static float Triangle(float hz, float t) => 4f * Mathf.Abs(hz * t % 1f - 0.5f) - 1f;
         static readonly System.Random noise = new System.Random(3);
         static float Noise() => (float)(noise.NextDouble() * 2 - 1);
 

@@ -19,6 +19,8 @@ namespace KanbanFactory.Core
 
         /// <summary>Volume dos sons, de 0 a <see cref="VolumeSteps"/>.</summary>
         public int volume = 7;
+        /// <summary>Volume da trilha, de 0 a <see cref="VolumeSteps"/> (ADR-0054); multiplica o volume geral.</summary>
+        public int music = 5;
         public TextSpeed textSpeed = TextSpeed.Normal;
         /// <summary>Desliga pulinhos, tremidas e contagens animadas.</summary>
         public bool reduceMotion;
@@ -26,6 +28,8 @@ namespace KanbanFactory.Core
         public bool skipDaily;
 
         public float Volume01 => Mathf.Clamp(volume, 0, VolumeSteps) / (float)VolumeSteps;
+
+        public float Music01 => Mathf.Clamp(music, 0, VolumeSteps) / (float)VolumeSteps;
 
         /// <summary>Letras por segundo na caixa de diálogo; 0 = texto inteiro na hora.</summary>
         public float CharsPerSecond => textSpeed == TextSpeed.Slow ? 30f : textSpeed == TextSpeed.Normal ? 60f : 0f;
@@ -65,6 +69,7 @@ namespace KanbanFactory.Core
         public static void Apply()
         {
             AudioListener.volume = Current.Volume01;
+            MusicPlayer.ApplyVolume();
             GameSession.SkipDaily = Current.skipDaily;
         }
 

@@ -37,7 +37,7 @@ namespace KanbanFactory.Gameplay
                 "Work Sans · The Work Sans Project Authors",
                 "IBM Plex Mono · IBM Corp."),
             new CreditsSection("ARTE E SOM",
-                "Sprites, personagens e efeitos sonoros desenhados e gerados em código para este jogo",
+                "Sprites, personagens, efeitos sonoros e trilha sonora desenhados e gerados em código para este jogo",
                 "Textos, cartões e eventos escritos para o jogo, sem asset de outro jogo"),
             new CreditsSection("REFERÊNCIAS",
                 "GameES: questionário de validação de jogos educativos (SBIE 2013)",

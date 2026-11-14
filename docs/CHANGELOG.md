@@ -1,5 +1,10 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-14 — Versão 2.0.0-beta.23: trilha sonora e efeitos (ajustes, parte 2H)
+
+- Trilha original gerada no próprio jogo, sem arquivos de áudio: menu, escritório, quadro e tensão no fim do prazo, com troca suave entre telas ([ADR-0054](decisions/ADR-0054-trilha-sonora-e-efeitos.md)).
+- Volume da trilha nas opções.
+- Efeitos novos: moeda, compra, promoção, demissão, hover, fala, bug, painel e derrota; a entrega de cartão ganha som.
 ## 2026-11-14 — Versão 2.0.0-beta.22: ferramentas da empresa (ajustes, parte 2G)
 
 - O servidor do escritório abre as Ferramentas da empresa ([ADR-0053](decisions/ADR-0053-ferramentas-estacoes-licencas-e-ia.md)).

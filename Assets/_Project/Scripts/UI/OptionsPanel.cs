@@ -16,7 +16,7 @@ namespace KanbanFactory.UI
         public RectTransform Rect { get; private set; }
 
         Action onErased;
-        Text volumeValue;
+        Text volumeValue, musicValue;
         Ui.UiButton motionButton, dailyButton, fullScreenButton, eraseButton;
         readonly Ui.UiButton[] speedButtons = new Ui.UiButton[3];
         RectTransform privacy;
@@ -35,12 +35,13 @@ namespace KanbanFactory.UI
 
         void Build(RectTransform root)
         {
-            BuildVolume(0);
-            BuildSpeed(1);
-            motionButton = Toggle(2, "options.motion", "options.motion.hint", ToggleMotion);
-            dailyButton = Toggle(3, "options.daily", "options.daily.hint", ToggleDaily);
+            volumeValue = Stepper(0, "options.volume", "options.volume.hint", "Volume", ChangeVolume);
+            musicValue = Stepper(1, "options.music", "options.music.hint", "Music", ChangeMusic);
+            BuildSpeed(2);
+            motionButton = Toggle(3, "options.motion", "options.motion.hint", ToggleMotion);
+            dailyButton = Toggle(4, "options.daily", "options.daily.hint", ToggleDaily);
             if (Application.platform != RuntimePlatform.WebGLPlayer)
-                fullScreenButton = Toggle(4, "options.fullscreen", "options.fullscreen.hint", ToggleFullScreen);
+                fullScreenButton = Toggle(5, "options.fullscreen", "options.fullscreen.hint", ToggleFullScreen);
             BuildPrivacy(root);
             Refresh();
         }
@@ -54,16 +55,18 @@ namespace KanbanFactory.UI
                 Ui.Label("Hint " + key, Rect, Texts.Get(hintKey), Theme.Body, 15, Theme.TextMuted).rectTransform.HBand(true, y + 32, 22, Label0, 0, 0, 0.36f);
         }
 
-        void BuildVolume(int row)
+        /// <summary>Linha com menos, valor em % e mais (volume geral e da trilha).</summary>
+        Text Stepper(int row, string key, string hintKey, string name, Action<int> change)
         {
-            RowLabel(row, "options.volume", "options.volume.hint");
+            RowLabel(row, key, hintKey);
             float y = -(FirstRow + row * RowHeight);
-            Ui.Button("VolumeDown", Rect, "-", Ui.ButtonStyle.Secondary, () => ChangeVolume(-1), 30)
+            Ui.Button(name + "Down", Rect, "-", Ui.ButtonStyle.Secondary, () => change(-1), 30)
                 .Rect.Place(new Vector2(0, 1), new Vector2(Control0, y), new Vector2(64, 56));
-            volumeValue = Ui.Label("VolumeValue", Rect, "", Theme.Display, 30, Theme.Text, TextAnchor.MiddleCenter);
-            volumeValue.rectTransform.Place(new Vector2(0, 1), new Vector2(Control0 + 72, y), new Vector2(120, 56));
-            Ui.Button("VolumeUp", Rect, "+", Ui.ButtonStyle.Secondary, () => ChangeVolume(1), 30)
+            var value = Ui.Label(name + "Value", Rect, "", Theme.Display, 30, Theme.Text, TextAnchor.MiddleCenter);
+            value.rectTransform.Place(new Vector2(0, 1), new Vector2(Control0 + 72, y), new Vector2(120, 56));
+            Ui.Button(name + "Up", Rect, "+", Ui.ButtonStyle.Secondary, () => change(1), 30)
                 .Rect.Place(new Vector2(0, 1), new Vector2(Control0 + 200, y), new Vector2(64, 56));
+            return value;
         }
 
         void BuildSpeed(int row)
@@ -118,6 +121,7 @@ namespace KanbanFactory.UI
         {
             var o = OptionsStore.Current;
             volumeValue.text = o.volume * 100 / GameOptions.VolumeSteps + "%";
+            musicValue.text = o.music * 100 / GameOptions.VolumeSteps + "%";
             for (int i = 0; i < speedButtons.Length; i++)
                 speedButtons[i].Label.color = (int)o.textSpeed == i ? Theme.Safety : Theme.TextMuted;
             SetToggle(motionButton, o.reduceMotion);
@@ -139,6 +143,13 @@ namespace KanbanFactory.UI
             o.volume = Mathf.Clamp(o.volume + delta, 0, GameOptions.VolumeSteps);
             Changed();
             SynthAudioService.Instance.Play(Sfx.Click);
+        }
+
+        void ChangeMusic(int delta)
+        {
+            var o = OptionsStore.Current;
+            o.music = Mathf.Clamp(o.music + delta, 0, GameOptions.VolumeSteps);
+            Changed();
         }
 
         void SetSpeed(TextSpeed speed)

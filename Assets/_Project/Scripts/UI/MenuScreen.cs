@@ -37,6 +37,7 @@ namespace KanbanFactory.UI
         void Start()
         {
             Ui.EnsureEventSystem();
+            MusicPlayer.Play(Track.Menu);
             Build();
             if (GameSession.AutoShotDir != null || GameSession.AutoPlay)
             {

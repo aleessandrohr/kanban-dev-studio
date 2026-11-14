@@ -82,6 +82,7 @@ namespace KanbanFactory.UI
             hint.SetActive(true);
             hint.transform.SetAsLastSibling();
             Tween.Pop(transform, 1.03f, 0.18f);
+            Core.SynthAudioService.Instance.Play(Core.Sfx.Hover);
         }
 
         public void OnPointerExit(PointerEventData e)

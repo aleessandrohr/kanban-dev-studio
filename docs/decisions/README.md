@@ -68,3 +68,4 @@ Cada decisão estrutural vira um arquivo `ADR-NNNN-<titulo>.md` com o [template]
 | [0051](ADR-0051-rh-xp-promocao-e-propostas-pela-equipe.md) | RH com equipe inicial de júniores, XP, promoção e propostas pela equipe | usuário | Ajustes 2 |
 | [0052](ADR-0052-objetos-do-cenario-e-equipe-andando.md) | Objetos do cenário clicáveis e equipe andando pelo escritório | usuário | Ajustes 2 |
 | [0053](ADR-0053-ferramentas-estacoes-licencas-e-ia.md) | Ferramentas da empresa: estações, licenças, plano de IA e melhorias do quadro | usuário | Ajustes 2 |
+| [0054](ADR-0054-trilha-sonora-e-efeitos.md) | Trilha sonora original gerada no jogo e efeitos novos | usuário | Ajustes 2 |
