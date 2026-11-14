@@ -75,11 +75,17 @@ namespace KanbanFactory.UI
         }
     }
 
-    /// <summary>Mesa do banco (ADR-0025): dívida, limite pela reputação, juros por dia, pegar e pagar.</summary>
+    /// <summary>
+    /// Banco como central financeira (ADR-0025 e ADR-0050): à esquerda, os números da empresa e o histórico dos
+    /// projetos; à direita, os empréstimos parcelados e a dívida de emergência.
+    /// </summary>
     public class BankPanel : OfficeModal
     {
-        Text info;
-        Ui.UiButton borrowSmall, borrowBig, repaySmall, repayAll;
+        const float Half = 668, RowHeight = 58, RowGap = 8;
+
+        Text summary, totals, note;
+        RectTransform history, offers, loans;
+        Ui.UiButton repaySmall, repayAll;
 
         BankPanel(Company c, Action onChanged) : base(c, onChanged) { }
 
@@ -92,36 +98,138 @@ namespace KanbanFactory.UI
 
         void Build(RectTransform root)
         {
-            BuildFrame(root, "Bank", "BANCO", new Vector2(900, 560), true);
-            info = Ui.Label("Info", Body, "", Theme.Body, 21, Theme.Text, TextAnchor.UpperLeft, wrap: true);
-            info.lineSpacing = 1.3f;
-            info.rectTransform.HBand(true, 0, 300);
-            borrowSmall = SmallButton("Borrow1000", Body, "PEGAR R$ 1.000", true, () => Act(() => Company.Borrow(1000) > 0));
-            borrowSmall.Rect.Place(Vector2.zero, new Vector2(0, 0), new Vector2(190, 56));
-            borrowBig = SmallButton("Borrow5000", Body, "PEGAR R$ 5.000", true, () => Act(() => Company.Borrow(5000) > 0));
-            borrowBig.Rect.Place(Vector2.zero, new Vector2(204, 0), new Vector2(190, 56));
+            BuildFrame(root, "Bank", "BANCO", new Vector2(1500, 780), true);
+
+            Caption("FinanceCaption", "FINANÇAS DA EMPRESA", 0, 0);
+            summary = Ui.Label("Summary", Body, "", Theme.Body, 18, Theme.Text, TextAnchor.UpperLeft, wrap: true);
+            summary.lineSpacing = 1.25f;
+            summary.rectTransform.Place(new Vector2(0, 1), new Vector2(0, -26), new Vector2(Half, 170));
+            Caption("HistoryCaption", "ÚLTIMOS PROJETOS", 0, 210);
+            history = Ui.Rect("History", Body);
+            history.Place(new Vector2(0, 1), new Vector2(0, -236), new Vector2(Half, 300));
+            totals = Ui.Label("Totals", Body, "", Theme.MonoBold, 15, Theme.Text, TextAnchor.UpperLeft);
+            totals.rectTransform.Place(new Vector2(0, 1), new Vector2(0, -548), new Vector2(Half, 24));
+
+            float x = Half + 68;
+            Caption("OffersCaption", "EMPRÉSTIMOS", x, 0);
+            offers = Ui.Rect("Offers", Body);
+            offers.Place(new Vector2(0, 1), new Vector2(x, -26), new Vector2(Half, 3 * (RowHeight + RowGap)));
+            Caption("LoansCaption", "EM ABERTO", x, 236);
+            loans = Ui.Rect("Loans", Body);
+            loans.Place(new Vector2(0, 1), new Vector2(x, -262), new Vector2(Half, 2 * (RowHeight + RowGap)));
+
+            Caption("DebtCaption", "DÍVIDA DE EMERGÊNCIA", x, 420);
             repaySmall = SmallButton("Repay1000", Body, "PAGAR R$ 1.000", true, () => Act(() => Company.Repay(1000) > 0));
-            repaySmall.Rect.Place(Vector2.zero, new Vector2(408, 0), new Vector2(190, 56));
-            repayAll = SmallButton("RepayAll", Body, "QUITAR", true, () => Act(() => Company.Repay(Company.Data.debt) > 0), Ui.ButtonStyle.Primary);
-            repayAll.Rect.Place(Vector2.zero, new Vector2(612, 0), new Vector2(190, 56));
+            repaySmall.Rect.Place(new Vector2(0, 1), new Vector2(x, -446), new Vector2(200, 50));
+            repayAll = SmallButton("RepayAll", Body, "QUITAR DÍVIDA", true, () => Act(() => Company.Repay(Company.Data.debt) > 0), Ui.ButtonStyle.Primary);
+            repayAll.Rect.Place(new Vector2(0, 1), new Vector2(x + 214, -446), new Vector2(220, 50));
+
+            note = Ui.Label("Note", Body, "", Theme.Body, 16, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true);
+            note.rectTransform.Place(new Vector2(0, 1), new Vector2(x, -512), new Vector2(Half, 120));
         }
+
+        void Caption(string name, string text, float x, float y) =>
+            Ui.Label(name, Body, text, Theme.MonoBold, 13, Theme.Safety).rectTransform.Place(new Vector2(0, 1), new Vector2(x, -y), new Vector2(Half, 18));
 
         protected override void Refresh()
         {
             var d = Company.Data;
             var s = Company.Settings;
-            info.text = "Dívida <b>" + Theme.Money(d.debt) + "</b> · limite " + Theme.Money(Company.CreditLimit) + " (pela reputação " + d.reputation + ")\n" +
-                        "Juros de " + Theme.Number(s.dailyInterestPermille / 10.0, "0.0") + "% ao dia: " + Theme.Money(Company.DailyInterest) + " por dia com a dívida de hoje\n" +
-                        "Juros pagos na campanha: " + Theme.Money(d.interestPaid) + "\n\n" +
-                        "Se o caixa zerar no meio do projeto, o banco cobre a diferença sozinho, até o limite. No fim de cada projeto, metade do lucro vai para a dívida. " +
-                        "Os juros correm todo dia de projeto, então vale pagar assim que sobrar caixa.";
-            borrowSmall.Button.interactable = Company.CreditAvailable > 0 && !Company.IsBankrupt;
-            borrowBig.Button.interactable = Company.CreditAvailable > 0 && !Company.IsBankrupt;
+            summary.text =
+                "Caixa <b>" + Theme.Money(d.cash) + "</b> · valor de mercado " + Theme.Money(Company.MarketValue) + "\n" +
+                "Folha de salários " + Theme.Money(Company.Payroll) + " por dia de projeto\n" +
+                "Deve " + Theme.Money(Company.TotalDebt) + ": emergência " + Theme.Money(d.debt) + " (" + Theme.Number(s.dailyInterestPermille / 10.0, "0.0") +
+                "% ao dia, " + Theme.Money(Company.DailyInterest) + "/dia) e empréstimos " + Theme.Money(Company.LoanBalance) + "\n" +
+                "Limite de crédito " + Theme.Money(Company.CreditLimit) + " pela reputação " + d.reputation + " · disponível " + Theme.Money(Company.CreditAvailable) + "\n" +
+                "Juros de emergência pagos na campanha: " + Theme.Money(d.interestPaid);
+            RebuildHistory(d);
+            RebuildOffers();
+            RebuildLoans(d);
             repaySmall.Button.interactable = d.debt > 0 && Company.Cash > 0;
             repayAll.Button.interactable = d.debt > 0 && Company.Cash > 0;
+            note.text = Company.HasActive
+                ? "Empréstimo novo só entre projetos. A parcela de cada empréstimo sai do caixa no fim do projeto."
+                : "A parcela sai do caixa no fim de cada projeto; se faltar caixa, o banco cobre com dívida de emergência, que cobra juros por dia. " +
+                  "Metade do lucro de cada projeto abate a dívida de emergência sozinha.";
+        }
+
+        void RebuildHistory(CompanyData d)
+        {
+            Clear(history);
+            HistoryRow(-1, "CLIENTE", "RESULTADO", "RECEITA", "CUSTO", "LUCRO", Theme.TextMuted);
+            int revenue = 0, cost = 0;
+            for (int i = d.history.Count - 1, row = 0; i >= 0 && row < 7; i--, row++)
+            {
+                var h = d.history[i];
+                revenue += h.Net;
+                cost += h.cost;
+                HistoryRow(row, h.client, h.completed ? "entregue" : "multa", Theme.MoneyShort(h.Net), Theme.MoneyShort(h.cost), Theme.MoneyShort(h.Profit),
+                    h.Profit >= 0 ? Theme.Ok : Theme.Error);
+            }
+            if (d.history.Count == 0)
+                Ui.Label("Empty", history, "Nenhum projeto fechado ainda.", Theme.Body, 17, Theme.TextMuted).rectTransform.HBand(true, 34, 26);
+            totals.text = d.history.Count == 0 ? "" : "NESTES PROJETOS  receita " + Theme.MoneyShort(revenue) + " · custo " + Theme.MoneyShort(cost) + " · lucro " + Theme.MoneyShort(revenue - cost);
+        }
+
+        void HistoryRow(int row, string client, string result, string revenue, string cost, string profit, Color profitColor)
+        {
+            float y = (row + 1) * 34;
+            bool head = row < 0;
+            Color c = head ? Theme.TextMuted : Theme.Text;
+            Cell(client, 0, y, 260, c, head);
+            Cell(result, 270, y, 110, head ? c : result == "entregue" ? Theme.Ok : Theme.Error, head);
+            Cell(revenue, 390, y, 90, c, head);
+            Cell(cost, 490, y, 90, c, head);
+            Cell(profit, 590, y, 90, head ? c : profitColor, head);
+        }
+
+        void Cell(string text, float x, float y, float w, Color color, bool head) =>
+            Ui.Label("Cell", history, text, head ? Theme.MonoBold : Theme.Mono, head ? 12 : 15, color)
+                .rectTransform.Place(new Vector2(0, 1), new Vector2(x, -y), new Vector2(w, 28));
+
+        void RebuildOffers()
+        {
+            Clear(offers);
+            var list = Company.LoanOffers;
+            for (int i = 0; i < list.Count; i++)
+            {
+                var o = list[i];
+                var row = Ui.Box("Offer" + i, offers, Theme.PanelRaised).rectTransform;
+                row.HBand(true, i * (RowHeight + RowGap), RowHeight);
+                Ui.Label("Name", row, o.Name.ToUpperInvariant() + " · " + Theme.Money(o.Principal), Theme.MonoBold, 16, Theme.Text)
+                    .rectTransform.Place(new Vector2(0, 1), new Vector2(16, -6), new Vector2(420, 22));
+                Ui.Label("Terms", row, o.Installments + " parcelas de " + Theme.Money(o.Installment) + " · total " + Theme.Money(o.Total) + " (juros " + o.FeePercent + "%)",
+                    Theme.Body, 15, Theme.TextMuted).rectTransform.Place(new Vector2(0, 1), new Vector2(16, -30), new Vector2(460, 22));
+                bool can = !Company.HasActive && !Company.IsBankrupt && o.Total <= Company.CreditAvailable;
+                string id = o.Id;
+                var take = SmallButton("Take" + i, row, "CONTRATAR", can, () => Act(() => Company.TakeLoan(id)), Ui.ButtonStyle.Primary);
+                take.Rect.Place(new Vector2(1, 0.5f), new Vector2(-8, 0), new Vector2(170, 44));
+            }
+        }
+
+        void RebuildLoans(CompanyData d)
+        {
+            Clear(loans);
+            if (d.loans.Count == 0)
+            {
+                Ui.Label("None", loans, "Nenhum empréstimo em aberto.", Theme.Body, 17, Theme.TextMuted).rectTransform.HBand(true, 0, 30);
+                return;
+            }
+            for (int i = 0; i < d.loans.Count && i < 2; i++)
+            {
+                var l = d.loans[i];
+                var row = Ui.Box("Loan" + i, loans, Theme.PanelRaised).rectTransform;
+                row.HBand(true, i * (RowHeight + RowGap), RowHeight);
+                Ui.Label("Name", row, l.name.ToUpperInvariant() + " · falta " + Theme.Money(l.Remaining), Theme.MonoBold, 16, Theme.Text)
+                    .rectTransform.Place(new Vector2(0, 1), new Vector2(16, -6), new Vector2(440, 22));
+                Ui.Label("Terms", row, "próxima parcela " + Theme.Money(l.NextInstallment) + " · " + l.paidInstallments + " de " + l.installments + " pagas",
+                    Theme.Body, 15, Theme.TextMuted).rectTransform.Place(new Vector2(0, 1), new Vector2(16, -30), new Vector2(460, 22));
+                int index = i;
+                var pay = SmallButton("PayOff" + i, row, "QUITAR " + Theme.MoneyShort(l.Remaining), Company.Cash >= l.Remaining, () => Act(() => Company.PayOffLoan(index)));
+                pay.Rect.Place(new Vector2(1, 0.5f), new Vector2(-8, 0), new Vector2(170, 44));
+            }
         }
     }
-
     /// <summary>Recursos humanos: a equipe (promover, demitir) e os candidatos da rodada (contratar).</summary>
     public class TeamPanel : OfficeModal
     {

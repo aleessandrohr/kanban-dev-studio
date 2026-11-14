@@ -47,9 +47,9 @@ namespace KanbanFactory.Tests
 
             Click("BankDesk");
             yield return null;
-            Click("Borrow1000");
+            Click("Take0");
             yield return null;
-            Assert.AreEqual(1000, CompanyStore.Current.Data.debt, "Pegou R$ 1.000 no banco.");
+            Assert.AreEqual(1, CompanyStore.Current.Data.loans.Count, "Contratou o capital de giro no banco.");
             Click("Close");
             yield return null;
 

@@ -64,3 +64,4 @@ Cada decisão estrutural vira um arquivo `ADR-NNNN-<titulo>.md` com o [template]
 | [0047](ADR-0047-mural-valor-e-risco-por-proposta.md) | Valor e risco por tipo de proposta, previsão só no Fácil | usuário | Ajustes 2 |
 | [0048](ADR-0048-ranking-de-reputacao-e-valor.md) | Ranking de reputação e de valor de mercado | usuário | Ajustes 2 |
 | [0049](ADR-0049-fluxo-dev-qa-cliente-e-tech-lead.md) | Fluxo Dev → Code Review → QA → Pronto → Deploy, revisão do cliente e Tech Lead | usuário | Ajustes 2 |
+| [0050](ADR-0050-banco-financas-e-emprestimos.md) | Banco como central financeira, com empréstimos parcelados | usuário | Ajustes 2 |

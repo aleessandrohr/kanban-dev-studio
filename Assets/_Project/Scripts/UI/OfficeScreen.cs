@@ -252,9 +252,11 @@ namespace KanbanFactory.UI
             caption.text = Texts.Format("office.caption", Difficulties.Name(d.difficulty).ToUpperInvariant());
             cashLabel.text = Theme.Money(company.Cash);
             cashLabel.color = company.Cash < 0 ? Theme.Error : Theme.Text;
-            statsLabel.text = Texts.Format("office.stats", d.reputation, company.Position, Theme.Money(d.debt), Theme.Money(company.Payroll), d.completed, d.failed,
+            statsLabel.text = Texts.Format("office.stats", d.reputation, company.Position, Theme.Money(company.TotalDebt), Theme.Money(company.Payroll), d.completed, d.failed,
                 Theme.MoneyShort(company.MarketValue), company.ValuePosition);
-            bankLabel.text = d.debt > 0 ? Texts.Format("office.bank.debt", Theme.Money(d.debt), Theme.Money(company.DailyInterest)) : Texts.Format("office.bank.free", Theme.Money(company.CreditLimit));
+            bankLabel.text = company.TotalDebt > 0
+                ? Texts.Format("office.bank.debt", Theme.Money(company.TotalDebt), Theme.Money(company.DailyInterest))
+                : Texts.Format("office.bank.free", Theme.Money(company.CreditAvailable));
             teamLabel.text = Texts.Plural("office.hr.detail", company.Candidates.Count, d.team.Count);
             doorAction.gameObject.SetActive(company.HasActive);
             noProject.gameObject.SetActive(!company.HasActive);
@@ -298,7 +300,8 @@ namespace KanbanFactory.UI
                              Texts.Format(s.completed ? "office.last.delivered" : "office.last.failed", s.delivered, s.total) + "\n" +
                              Texts.Format("office.last.revenue", Theme.Money(s.earned)) + (s.fine > 0 ? Texts.Format("office.last.fine", Theme.Money(-s.fine)) : "") + "\n" +
                              Texts.Format("office.last.cost", Theme.Money(-s.cost)) + (s.interest > 0 ? Texts.Format("office.last.interest", Theme.Money(s.interest)) : "") + "\n" +
-                             Texts.Format("office.last.profit", Theme.Money(s.Profit)) + (s.repaid > 0 ? Texts.Format("office.last.repaid", Theme.Money(s.repaid)) : "") + "\n" +
+                             Texts.Format("office.last.profit", Theme.Money(s.Profit)) + (s.repaid > 0 ? Texts.Format("office.last.repaid", Theme.Money(s.repaid)) : "") +
+                             (s.loanPaid > 0 ? Texts.Format("office.last.loan", Theme.Money(s.loanPaid)) : "") + "\n" +
                              Texts.Format("office.last.reputation", s.reputationBefore, s.reputationAfter);
         }
 

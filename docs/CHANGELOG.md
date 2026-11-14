@@ -1,5 +1,11 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-14 — Versão 2.0.0-beta.19: banco com finanças e empréstimos (ajustes, parte 2D)
+
+- Banco vira central financeira: caixa, valor de mercado, folha, quanto a empresa deve, limite e os últimos projetos com receita, custo e lucro ([ADR-0050](decisions/ADR-0050-banco-financas-e-emprestimos.md)).
+- Empréstimos parcelados (capital de giro, expansão, investimento), com parcela no fim de cada projeto e juros pela dificuldade; podem ser quitados.
+- O limite de crédito vale para a dívida de emergência e os empréstimos juntos; o valor de mercado desconta os empréstimos.
+
 ## 2026-11-14 — Versão 2.0.0-beta.18: Dev, QA, Tech Lead e revisão do cliente (ajustes, parte 2C)
 
 - Campanha com Code Review desde o 1º projeto; do 2º em diante o cliente revisa no Pronto e pode pedir ajuste; do 3º em diante, Deploy depois do Pronto até Em produção ([ADR-0049](decisions/ADR-0049-fluxo-dev-qa-cliente-e-tech-lead.md)).

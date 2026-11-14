@@ -34,6 +34,10 @@ namespace KanbanFactory.Gameplay
         public List<Competitor> competitors = new List<Competitor>();
         /// <summary>Candidatos da rodada atual já contratados (somem da lista).</summary>
         public List<string> hired = new List<string>();
+        /// <summary>Empréstimos parcelados em aberto (ADR-0050).</summary>
+        public List<Loan> loans = new List<Loan>();
+        /// <summary>Acerto dos últimos projetos, o mais recente no fim (no máximo <see cref="Company.HistorySize"/>).</summary>
+        public List<ContractSettlement> history = new List<ContractSettlement>();
 
         public int Contracts => completed + failed;
     }
@@ -57,6 +61,8 @@ namespace KanbanFactory.Gameplay
 
         public const string DefaultName = "MINHA EMPRESA";
         public const int MaxNameLength = 22;
+        /// <summary>Quantos projetos o banco guarda no histórico.</summary>
+        public const int HistorySize = 8;
 
         /// <summary>Nova campanha: a dificuldade fica fixa até a falência ou um recomeço.</summary>
         public static Company New(Difficulty difficulty) => new Company(NewData(difficulty));
@@ -155,11 +161,45 @@ namespace KanbanFactory.Gameplay
         /// <summary>Limite de crédito pela reputação (ADR-0025).</summary>
         public int CreditLimit => Settings.creditBase + Data.reputation * Settings.creditPerReputation;
 
-        public int CreditAvailable => Math.Max(0, CreditLimit - Data.debt);
+        /// <summary>O que falta pagar dos empréstimos parcelados.</summary>
+        public int LoanBalance => Loans.Balance(Data.loans);
+
+        /// <summary>Tudo o que a empresa deve: dívida de emergência mais os empréstimos.</summary>
+        public int TotalDebt => Data.debt + LoanBalance;
+
+        /// <summary>O limite vale para a dívida de emergência e os empréstimos juntos (ADR-0050).</summary>
+        public int CreditAvailable => Math.Max(0, CreditLimit - TotalDebt);
+
+        public List<LoanOffer> LoanOffers => Loans.OffersFor(Settings);
+
+        /// <summary>Contrata um empréstimo entre projetos, se couber no limite.</summary>
+        public bool TakeLoan(string offerId)
+        {
+            var o = LoanOffers.Find(x => x.Id == offerId);
+            if (o == null || IsBankrupt || HasActive || o.Total > CreditAvailable) return false;
+
+            Data.loans.Add(Loans.From(o));
+            Data.cash += o.Principal;
+            return true;
+        }
+
+        /// <summary>Quita o empréstimo de uma vez, pagando o que falta, se houver caixa.</summary>
+        public bool PayOffLoan(int index)
+        {
+            if (index < 0 || index >= Data.loans.Count) return false;
+
+            var l = Data.loans[index];
+            if (Data.cash < l.Remaining) return false;
+
+            Data.cash -= l.Remaining;
+            Data.loans.RemoveAt(index);
+            return true;
+        }
 
         public int DailyInterest => (int)Math.Ceiling(Data.debt * Settings.DailyRate);
 
-        public CreditLine CreateCredit() => new CreditLine { Limit = CreditLimit, DailyRate = Settings.DailyRate, Debt = Data.debt };
+        /// <summary>Crédito de emergência do quadro: o limite desconta o que falta pagar dos empréstimos.</summary>
+        public CreditLine CreateCredit() => new CreditLine { Limit = Math.Max(0, CreditLimit - LoanBalance), DailyRate = Settings.DailyRate, Debt = Data.debt };
 
         public int Borrow(int amount)
         {
@@ -182,7 +222,7 @@ namespace KanbanFactory.Gameplay
         // ---- Ranking -----------------------------------------------------------------------
 
         /// <summary>Caixa menos dívida, mais a reputação (ADR-0048).</summary>
-        public int MarketValue => Gameplay.Ranking.MarketValue(Data.cash, Data.debt, Data.reputation);
+        public int MarketValue => Gameplay.Ranking.MarketValue(Data.cash, TotalDebt, Data.reputation);
 
         /// <summary>Ranking por reputação (o principal, como antes).</summary>
         public List<RankingEntry> Ranking => RankingBy(RankingKind.Reputation);
@@ -231,6 +271,7 @@ namespace KanbanFactory.Gameplay
             if (credit != null) ApplyCredit(s, credit);
             Data.cash = result.BudgetLeft + s.Payment;
             AutoRepay(s);
+            PayInstallments(s);
             CoverNegativeCash();
 
             s.reputationBefore = Data.reputation;
@@ -246,6 +287,8 @@ namespace KanbanFactory.Gameplay
             Data.hired.Clear();
             Data.last = s;
             Data.hasLast = true;
+            Data.history.Add(s);
+            if (Data.history.Count > HistorySize) Data.history.RemoveAt(0);
             Data.bankrupt = Data.cash < 0;
             return s;
         }
@@ -265,6 +308,20 @@ namespace KanbanFactory.Gameplay
 
             int share = s.Profit * CampaignRules.AutoRepayPercent / 100;
             s.repaid = Repay(share);
+        }
+
+        /// <summary>Cobra a parcela de cada empréstimo; se o caixa não cobre, o banco empresta a diferença (emergência).</summary>
+        void PayInstallments(ContractSettlement s)
+        {
+            foreach (var l in Data.loans)
+            {
+                int p = l.NextInstallment;
+                l.paidAmount += p;
+                l.paidInstallments++;
+                Data.cash -= p;
+                s.loanPaid += p;
+            }
+            Data.loans.RemoveAll(l => l.IsPaid);
         }
 
         void CoverNegativeCash()

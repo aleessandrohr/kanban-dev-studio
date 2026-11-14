@@ -121,6 +121,7 @@ office.last.cost	Custo do projeto {0}
 office.last.interest	 (juros {0})
 office.last.profit	<b>Lucro {0}</b>
 office.last.repaid	 · {0} foram para a dívida
+office.last.loan	 · parcelas {0}
 office.last.reputation	Reputação {0} → {1}
 office.ranking	RANKING DE MERCADO
 office.ranking.reputation	REPUTAÇÃO
@@ -130,8 +131,8 @@ office.door.enter	ENTRAR NO\nPROJETO
 office.door.none	SEM PROJETO\nATIVO
 office.zone.dev	DEV
 office.zone.test	QA
-office.bank	MESA DO BANCO
-office.bank.debt	Dívida {0} · juros {1}/dia
+office.bank	BANCO · FINANÇAS
+office.bank.debt	Deve {0} · juros {1}/dia
 office.bank.free	Sem dívida · crédito {0}
 office.hr	RH · EQUIPE E CONTRATAÇÃO
 office.hr.detail	{1} na equipe · {0} candidatos nesta rodada

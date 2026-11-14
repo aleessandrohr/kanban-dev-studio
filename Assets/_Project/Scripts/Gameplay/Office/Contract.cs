@@ -50,6 +50,8 @@ namespace KanbanFactory.Gameplay
         public int borrowed;
         public int interest;
         public int repaid;
+        /// <summary>Parcelas de empréstimo cobradas no fim deste projeto (ADR-0050).</summary>
+        public int loanPaid;
         public int reputationBefore;
         public int reputationAfter;
 
