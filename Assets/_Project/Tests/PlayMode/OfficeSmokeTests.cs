@@ -60,6 +60,26 @@ namespace KanbanFactory.Tests
             Assert.AreEqual(4, CompanyStore.Current.Data.team.Count, "Contratou um candidato.");
         }
 
+        /// <summary>ADR-0052: objetos do cenário são clicáveis; o servidor mostra uma dica sem mudar a empresa.</summary>
+        [UnityTest]
+        public IEnumerator Office_SceneObjects_ShowTips_WithoutChangingTheCompany()
+        {
+            CompanyStore.StartNew("Teste e Cia", Gameplay.Difficulty.Normal);
+            SceneManager.LoadScene(GameSession.OfficeScene);
+            yield return null;
+            yield return null;
+            int cash = CompanyStore.Current.Cash;
+
+            Assert.IsNotNull(GameObject.Find("Server").GetComponent<UI.SceneObject>());
+            Click("Server");
+            yield return null;
+            Assert.AreEqual(Texts.Get("office.tip.server"), GameObject.Find("Message").GetComponent<Text>().text);
+            Click("Coffee");
+            Click("Shelf");
+            yield return null;
+            Assert.AreEqual(cash, CompanyStore.Current.Cash);
+        }
+
         [UnityTest]
         public IEnumerator Office_OpensMuralAndAcceptsAContract()
         {

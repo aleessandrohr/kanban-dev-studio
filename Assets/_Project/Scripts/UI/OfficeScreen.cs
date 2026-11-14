@@ -18,7 +18,13 @@ namespace KanbanFactory.UI
         const float Margin = 60, ZoneTop = WallBottom + 50;
         const float DevZoneWidth = 760, TestZoneWidth = 520, MaxSlot = 240;
         const int WorkerScale = 6, WalkerScale = 4, PropScale = 5;
-        const float WalkSpeed = 220, CoffeeEvery = 5f, CoffeePause = 1.6f, CorridorAbove = 72;
+        const float WalkSpeed = 220, ErrandEvery = 4f, ErrandPause = 2.2f, CorridorAbove = 72, StationWidth = 420;
+
+        /// <summary>Falas curtas de quem anda pelo escritório, por destino (ADR-0052). Só ambiente.</summary>
+        static readonly string[] CoffeeLines = { "office.chat.coffee.0", "office.chat.coffee.1", "office.chat.coffee.2" };
+        static readonly string[] MuralLines = { "office.chat.mural.0", "office.chat.mural.1", "office.chat.mural.2" };
+        static readonly string[] DeskLines = { "office.chat.desk.0", "office.chat.desk.1", "office.chat.desk.2", "office.chat.desk.3" };
+        static readonly string[] ServerLines = { "office.chat.server.0", "office.chat.server.1" };
 
         Company company;
         RectTransform root, crew;
@@ -33,9 +39,11 @@ namespace KanbanFactory.UI
         CampaignPanel campaign;
         readonly List<WorkerView> workers = new List<WorkerView>();
         readonly List<DeveloperDef> workerDefs = new List<DeveloperDef>();
-        RectTransform coffee;
+        RectTransform coffee, server, shelf, muralRect;
+        Button doorButton;
         WorkerView walker;
-        int crewVersion, nextCoffee;
+        int crewVersion, nextErrand;
+        bool coffeeAsked;
 
         void Start()
         {
@@ -50,7 +58,7 @@ namespace KanbanFactory.UI
                 return;
             }
             if (company.IsBankrupt) campaign.Show();
-            StartCoroutine(CoffeeRuns());
+            StartCoroutine(Errands());
         }
 
         IEnumerator FoundCompanyNextFrame()
@@ -122,6 +130,8 @@ namespace KanbanFactory.UI
             muralButton = mural.Button;
             muralNotes = Ui.Rect("Notes", cork);
             muralNotes.Fill();
+            muralRect = mural.Rect;
+            SceneObject.Attach(mural.Rect, Texts.Get("office.hint.mural"));
         }
 
         void BuildLastContract()
@@ -162,6 +172,11 @@ namespace KanbanFactory.UI
         {
             var frame = Ui.Box("Door", root, Theme.Rule).rectTransform;
             frame.Place(new Vector2(1, 1), new Vector2(-Margin, -(TopHeight + 40)), new Vector2(220, WallBottom - TopHeight - 40));
+            var door = frame.gameObject.AddComponent<Button>();
+            door.transition = Selectable.Transition.None;
+            door.onClick.AddListener(EnterProject);
+            doorButton = door;
+            SceneObject.Attach(frame, Texts.Get("office.hint.door"));
             Ui.Box("Leaf", frame, Theme.CrewChairDark).rectTransform.Anchor(0, 0, 1, 1, 12, 0, 12, 12);
             Ui.Label("Sign", frame, Texts.Get("office.door"), Theme.MonoBold, 16, Theme.Text, TextAnchor.UpperCenter).rectTransform.HBand(true, 34, 48, 16, 16);
 
@@ -181,42 +196,82 @@ namespace KanbanFactory.UI
             crew = Ui.Rect("Crew", root);
             crew.Fill();
 
-            var bankDesk = Ui.Button("BankDesk", root, "", Ui.ButtonStyle.Secondary, () => bank.Show());
-            bankDesk.Rect.Place(Vector2.zero, new Vector2(Margin, BottomHeight + 20), new Vector2(360, 64));
-            bankLabel = Station(bankDesk, Texts.Get("office.bank"));
-            var hr = Ui.Button("HrDesk", root, "", Ui.ButtonStyle.Secondary, () => teamPanel.Show());
-            hr.Rect.Place(Vector2.zero, new Vector2(Margin + 380, BottomHeight + 20), new Vector2(360, 64));
-            teamLabel = Station(hr, Texts.Get("office.hr"));
+            bankLabel = Station("BankDesk", OfficeProps.Prop.Bank, Margin, Texts.Get("office.bank"), Texts.Get("office.hint.bank"), () => bank.Show());
+            teamLabel = Station("HrDesk", OfficeProps.Prop.Hr, Margin + StationWidth + 40, Texts.Get("office.hr"), Texts.Get("office.hint.hr"), () => teamPanel.Show());
             BuildProps();
         }
 
-        /// <summary>Canto do café, à direita no chão: máquina, planta e estante. Quem está livre vai até a máquina.</summary>
+        /// <summary>
+        /// Objetos do canto: servidor, estante, planta e café. Clicar no servidor ou na estante mostra uma dica
+        /// curta de engenharia; o café manda alguém para uma pausa. Nada disso muda números (ADR-0052).
+        /// </summary>
         void BuildProps()
         {
-            coffee = Prop(OfficeProps.Prop.Coffee, -Margin);
-            Prop(OfficeProps.Prop.Plant, -Margin - 100);
-            Prop(OfficeProps.Prop.Shelf, -Margin - 220);
+            server = Prop("Server", OfficeProps.Prop.Server, new Vector2(0, 0), Margin + 2 * (StationWidth + 40), 4, Texts.Get("office.hint.server"),
+                () => Tip("office.tip.server"));
+            coffee = Prop("Coffee", OfficeProps.Prop.Coffee, new Vector2(1, 0), -Margin, PropScale, Texts.Get("office.hint.coffee"), CoffeeNow);
+            Prop("Plant", OfficeProps.Prop.Plant, new Vector2(1, 0), -Margin - 100, PropScale, null, null);
+            shelf = Prop("Shelf", OfficeProps.Prop.Shelf, new Vector2(1, 0), -Margin - 220, PropScale, Texts.Get("office.hint.shelf"),
+                () => Tip("office.tip.shelf"));
             Ui.Label("CoffeeSign", coffee, Texts.Get("office.coffee"), Theme.MonoBold, 11, Theme.TextMuted, TextAnchor.MiddleCenter)
                 .rectTransform.HBand(true, -18, 14, -20, -20);
+            StartCoroutine(BlinkServer());
         }
 
-        RectTransform Prop(OfficeProps.Prop p, float x)
+        /// <summary>Objeto do chão. Com <paramref name="hint"/>, vira objeto clicável com destaque.</summary>
+        RectTransform Prop(string name, OfficeProps.Prop p, Vector2 anchor, float x, int scale, string hint, System.Action onClick)
         {
-            var size = OfficeProps.Size(p);
-            var img = Ui.Rect("Prop " + p, root).gameObject.AddComponent<Image>();
-            img.sprite = OfficeProps.Get(p);
-            img.raycastTarget = false;
-            img.rectTransform.Place(new Vector2(1, 0), new Vector2(x, BottomHeight + 20), new Vector2(size.x * PropScale, size.y * PropScale));
-            return img.rectTransform;
+            var size = (Vector2)OfficeProps.Size(p) * scale;
+            RectTransform rt;
+            if (hint != null) rt = SceneObject.Create(name, root, OfficeProps.Get(p), size, hint, onClick).Rect;
+            else
+            {
+                var img = Ui.Rect("Prop " + name, root).gameObject.AddComponent<Image>();
+                img.sprite = OfficeProps.Get(p);
+                img.raycastTarget = false;
+                rt = img.rectTransform;
+            }
+            rt.anchorMin = rt.anchorMax = anchor;
+            rt.pivot = new Vector2(anchor.x, 0);
+            rt.anchoredPosition = new Vector2(x, BottomHeight + 20);
+            rt.sizeDelta = size;
+            return rt;
         }
 
-        static Text Station(Ui.UiButton b, string title)
+        /// <summary>Mesa clicável com placa: o desenho à esquerda, título e situação à direita.</summary>
+        Text Station(string name, OfficeProps.Prop p, float x, string title, string hint, System.Action onClick)
         {
-            Ui.Box("Mark", b.Background.transform, Theme.Safety).rectTransform.VBand(true, 0, 6);
-            Ui.Label("Title", b.Rect, title, Theme.Display, 22, Theme.Text).rectTransform.HBand(true, 6, 30, 20, 12);
-            var detail = Ui.Label("Detail", b.Rect, "", Theme.Mono, 13, Theme.TextMuted);
-            detail.rectTransform.HBand(false, 8, 20, 20, 12);
+            var art = (Vector2)OfficeProps.Size(p) * PropScale;
+            var o = SceneObject.Create(name, root, OfficeProps.Get(p), art, hint, onClick);
+            o.Rect.Place(Vector2.zero, new Vector2(x, BottomHeight + 20), new Vector2(StationWidth, art.y));
+            var plate = Ui.Box("Plate", o.Rect, Theme.PanelRaised).rectTransform;
+            plate.Place(Vector2.zero, new Vector2(art.x + 12, 10), new Vector2(StationWidth - art.x - 12, 64));
+            plate.GetComponent<Image>().raycastTarget = false;
+            Ui.Box("Mark", plate, Theme.Safety).rectTransform.VBand(true, 0, 6);
+            Ui.Label("Title", plate, title, Theme.Display, 18, Theme.Text).rectTransform.HBand(true, 6, 28, 18, 8);
+            var detail = Ui.Label("Detail", plate, "", Theme.Mono, 12, Theme.TextMuted);
+            detail.rectTransform.HBand(false, 8, 20, 18, 8);
             return detail;
+        }
+
+        void Tip(string key)
+        {
+            message.text = Texts.Get(key);
+            Tween.Flash(message, Theme.Safety);
+        }
+
+        /// <summary>As luzes do servidor piscam devagar: o escritório parece ligado.</summary>
+        IEnumerator BlinkServer()
+        {
+            var art = server.Find("Art").GetComponent<Image>();
+            var wait = new WaitForSeconds(0.7f);
+            bool dim = false;
+            while (true)
+            {
+                yield return wait;
+                dim = !dim;
+                art.color = dim ? new Color(0.85f, 0.85f, 0.85f) : Color.white;
+            }
         }
 
         void BuildZone(string title, float side, float x, float width)
@@ -259,6 +314,7 @@ namespace KanbanFactory.UI
                 : Texts.Format("office.bank.free", Theme.Money(company.CreditAvailable));
             teamLabel.text = Texts.Plural("office.hr.detail", company.Candidates.Count, d.team.Count);
             doorAction.gameObject.SetActive(company.HasActive);
+            doorButton.interactable = company.HasActive;
             noProject.gameObject.SetActive(!company.HasActive);
             RefreshNotes();
             RefreshLast();
@@ -329,6 +385,7 @@ namespace KanbanFactory.UI
             workerDefs.Clear();
             crewVersion++;
             if (walker != null) Destroy(walker.gameObject);
+            walker = null;
 
             var team = company.Data.team;
             var devs = team.FindAll(m => m.skill == Skill.Development);
@@ -356,33 +413,57 @@ namespace KanbanFactory.UI
 
         // ---- Pessoas andando ----------------------------------------------------------------
 
-        /// <summary>
-        /// Entre projetos, uma pessoa por vez levanta da mesa, vai até a máquina de café e volta. É só ambiente:
-        /// não muda nenhum número. Durante o projeto todos estão no quadro; na falência ninguém anda.
-        /// </summary>
-        IEnumerator CoffeeRuns()
+        enum Errand
         {
-            var wait = new WaitForSeconds(CoffeeEvery);
+            Coffee,
+            Mural,
+            Desk,
+            Server
+        }
+
+        /// <summary>
+        /// Entre projetos, uma pessoa por vez levanta da mesa e vai ao café, ao mural, à mesa de um colega ou ao
+        /// servidor, fala uma frase curta num balão e volta. É só ambiente: não muda nenhum número. Durante o projeto
+        /// todos estão no quadro; na falência ninguém anda.
+        /// </summary>
+        IEnumerator Errands()
+        {
+            float waited = 0;
             while (true)
             {
-                yield return wait;
-                if (company.HasActive || company.IsBankrupt || workers.Count == 0) continue;
+                yield return null;
+                waited += Time.deltaTime;
+                if (waited < ErrandEvery && !coffeeAsked) continue;
 
-                yield return CoffeeTrip(nextCoffee++ % workers.Count, crewVersion);
+                waited = 0;
+                if (company.HasActive || company.IsBankrupt || workers.Count == 0) { coffeeAsked = false; continue; }
+
+                int n = nextErrand++;
+                var errand = coffeeAsked ? Errand.Coffee : (Errand)(n % 4);
+                if (errand == Errand.Desk && workers.Count < 2) errand = Errand.Coffee;
+                coffeeAsked = false;
+                yield return Trip(n % workers.Count, errand, n, crewVersion);
             }
         }
 
-        IEnumerator CoffeeTrip(int index, int version)
+        /// <summary>O café clicado manda alguém agora, se ninguém estiver andando.</summary>
+        void CoffeeNow()
+        {
+            coffeeAsked = walker == null;
+            Tip("office.tip.coffee");
+        }
+
+        IEnumerator Trip(int index, Errand errand, int n, int version)
         {
             var desk = workers[index];
             var member = workerDefs[index];
-            // Corredor entre as mesas e as estações; a pessoa para logo atrás da máquina (fica desenhada atrás dela).
-            var machine = LocalOf(coffee, new Vector2(0.5f, 0));
-            float y = machine.y + CorridorAbove;
+            // Corredor entre as mesas e as estações; no café a pessoa para logo atrás da máquina.
+            float y = LocalOf(coffee, new Vector2(0.5f, 0)).y + CorridorAbove;
             var start = new Vector2(LocalOf(desk.Rect, new Vector2(0.5f, 0)).x, y);
-            var spot = new Vector2(machine.x, y);
+            var spot = new Vector2(DestinationX(errand, index), y);
+            string line = Texts.Get(LineOf(errand, n));
 
-            desk.Set(Pose.Absent, Texts.Get("office.state.coffee"), Theme.TextMuted);
+            desk.Set(Pose.Absent, Texts.Get(errand == Errand.Coffee ? "office.state.coffee" : "office.state.away"), Theme.TextMuted);
             walker = WorkerView.Create(crew, member.appearance, WalkerScale, false);
             walker.Rect.anchorMin = walker.Rect.anchorMax = new Vector2(0.5f, 0.5f);
             walker.Rect.pivot = new Vector2(0.5f, 0);
@@ -390,19 +471,62 @@ namespace KanbanFactory.UI
             walker.Set(Pose.Walk, "", Theme.Text);
 
             yield return Walk(start, spot, version);
-            if (version == crewVersion)
+            if (version == crewVersion && walker != null)
             {
-                walker.Hold(true);
-                yield return new WaitForSeconds(CoffeePause);
+                walker.Hold(errand == Errand.Coffee);
+                walker.Set(errand == Errand.Coffee ? Pose.Walk : Pose.Idle, "", Theme.Text);
+                var balloon = Balloon(walker.Rect, line);
+                yield return new WaitForSeconds(ErrandPause);
+                if (balloon != null) Destroy(balloon.gameObject);
             }
-            if (version == crewVersion) walker.Hold(false);
+            if (version == crewVersion && walker != null)
+            {
+                walker.Hold(false);
+                walker.Set(Pose.Walk, "", Theme.Text);
+            }
             yield return Walk(spot, start, version);
 
             if (version != crewVersion) yield break;
-            Destroy(walker.gameObject);
+            if (walker != null) Destroy(walker.gameObject);
+            walker = null;
             ShowState(desk, member);
         }
 
+        float DestinationX(Errand errand, int index)
+        {
+            switch (errand)
+            {
+                case Errand.Mural: return LocalOf(muralRect, new Vector2(0.5f, 0)).x;
+                case Errand.Server: return LocalOf(server, new Vector2(0.5f, 0)).x;
+                case Errand.Desk:
+                    var mate = workers[(index + 1) % workers.Count];
+                    return LocalOf(mate.Rect, new Vector2(0.5f, 0)).x + 70;
+                default: return LocalOf(coffee, new Vector2(0.5f, 0)).x;
+            }
+        }
+
+        static string LineOf(Errand errand, int n)
+        {
+            var lines = errand == Errand.Mural ? MuralLines : errand == Errand.Desk ? DeskLines : errand == Errand.Server ? ServerLines : CoffeeLines;
+            return lines[(n / 4) % lines.Length];
+        }
+
+        /// <summary>Balão de fala em papel acima da cabeça, com a ponta para baixo.</summary>
+        static RectTransform Balloon(RectTransform walker, string text)
+        {
+            var b = Ui.Box("Balloon", walker, Theme.Paper).rectTransform;
+            b.anchorMin = b.anchorMax = new Vector2(0.5f, 1);
+            b.pivot = new Vector2(0.5f, 0);
+            b.sizeDelta = new Vector2(Mathf.Clamp(text.Length * 9 + 28, 120, 360), 36);
+            b.anchoredPosition = new Vector2(0, 14);
+            b.GetComponent<Image>().raycastTarget = false;
+            Ui.Box("Tail", b, Theme.Paper).rectTransform.Place(new Vector2(0.5f, 0), new Vector2(0, -6), new Vector2(12, 8));
+            var label = Ui.Label("Text", b, text, Theme.MonoBold, 14, Theme.Ink, TextAnchor.MiddleCenter);
+            label.raycastTarget = false;
+            label.rectTransform.Fill();
+            Tween.Pop(b, 1.1f, 0.2f);
+            return b;
+        }
         IEnumerator Walk(Vector2 from, Vector2 to, int version)
         {
             float duration = Vector2.Distance(from, to) / WalkSpeed;

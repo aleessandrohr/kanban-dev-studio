@@ -14,7 +14,11 @@ namespace KanbanFactory.UI
             Coffee,
             Plant,
             Shelf,
-            Board
+            Board,
+            Bank,
+            Hr,
+            Server,
+            Reception
         }
 
         static readonly Dictionary<Prop, Sprite> cache = new Dictionary<Prop, Sprite>();
@@ -28,6 +32,10 @@ namespace KanbanFactory.UI
                 case Prop.Coffee: return new Vector2Int(12, 18);
                 case Prop.Plant: return new Vector2Int(12, 18);
                 case Prop.Board: return new Vector2Int(26, 22);
+                case Prop.Bank: return new Vector2Int(26, 20);
+                case Prop.Hr: return new Vector2Int(26, 20);
+                case Prop.Server: return new Vector2Int(14, 26);
+                case Prop.Reception: return new Vector2Int(30, 18);
                 default: return new Vector2Int(20, 22);
             }
         }
@@ -45,6 +53,10 @@ namespace KanbanFactory.UI
                 case Prop.Coffee: DrawCoffee(); break;
                 case Prop.Plant: DrawPlant(); break;
                 case Prop.Board: DrawBoard(); break;
+                case Prop.Bank: DrawBank(); break;
+                case Prop.Hr: DrawHr(); break;
+                case Prop.Server: DrawServer(); break;
+                case Prop.Reception: DrawReception(); break;
                 default: DrawShelf(); break;
             }
             Outline();
@@ -102,6 +114,78 @@ namespace KanbanFactory.UI
             Fill(19, 16, 2, 6, Theme.CrewChairDark);
             Fill(12, 16, 2, 5, Theme.CrewChairDark);
         }
+        /// <summary>Mesa comum: tampo claro e corpo de madeira, com pés.</summary>
+        static void DrawDesk(int top)
+        {
+            Fill(0, top, w, 2, Theme.CrewDeskTop);
+            Fill(1, top + 2, w - 2, h - top - 4, Theme.CrewDesk);
+            Fill(2, h - 2, 2, 2, Theme.CrewChairDark);
+            Fill(w - 4, h - 2, 2, 2, Theme.CrewChairDark);
+        }
+
+        /// <summary>Mesa do banco: cofre com segredo, maço de notas e calculadora.</summary>
+        static void DrawBank()
+        {
+            DrawDesk(9);
+            Fill(2, 1, 8, 8, Theme.Steel);
+            Fill(3, 2, 6, 6, Color.Lerp(Theme.Steel, Theme.Ink, 0.3f));
+            Fill(5, 4, 2, 2, Theme.Safety);
+            Fill(12, 6, 6, 3, Theme.Ok);
+            Fill(12, 5, 6, 1, Color.Lerp(Theme.Ok, Theme.Paper, 0.5f));
+            Fill(14, 6, 2, 3, Theme.Paper);
+            Fill(19, 4, 5, 5, Theme.CrewLaptop);
+            Fill(20, 5, 3, 1, Theme.Safety);
+            Fill(20, 7, 1, 1, Theme.Paper);
+            Fill(22, 7, 1, 1, Theme.Paper);
+            Fill(10, 12, 6, 2, Theme.Safety);
+        }
+
+        /// <summary>Mesa do RH: arquivo de gavetas, pastas empilhadas e um crachá.</summary>
+        static void DrawHr()
+        {
+            DrawDesk(9);
+            Fill(1, 1, 7, 18, Theme.Steel);
+            for (int i = 0; i < 3; i++)
+            {
+                Fill(2, 2 + i * 6, 5, 5, Color.Lerp(Theme.Steel, Theme.Paper, 0.25f));
+                Fill(4, 4 + i * 6, 1, 1, Theme.Ink);
+            }
+            Fill(10, 6, 7, 1, Theme.Safety);
+            Fill(10, 7, 7, 1, Theme.Steel);
+            Fill(11, 8, 7, 1, Theme.Error);
+            Fill(19, 3, 4, 6, Theme.Paper);
+            Fill(19, 3, 4, 1, Theme.Steel);
+            Fill(20, 5, 2, 2, Theme.CrewHair[1]);
+        }
+
+        /// <summary>Rack do servidor: gavetas com luzes verdes e amarelas, onde o Deploy chega.</summary>
+        static void DrawServer()
+        {
+            Fill(1, 1, 12, 24, Theme.CrewChairDark);
+            for (int i = 0; i < 6; i++)
+            {
+                int y = 2 + i * 4;
+                Fill(2, y, 10, 3, Theme.CrewLaptop);
+                Fill(3, y + 1, 1, 1, i % 3 == 2 ? Theme.Safety : Theme.Ok);
+                Fill(5, y + 1, 1, 1, Theme.Ok);
+                Fill(7, y + 1, 4, 1, Color.Lerp(Theme.CrewLaptop, Theme.Ink, 0.4f));
+            }
+        }
+
+        /// <summary>Recepção: balcão com faixa da marca, monitor e campainha.</summary>
+        static void DrawReception()
+        {
+            Fill(3, 1, 7, 4, Theme.CrewLaptop);
+            Fill(4, 2, 5, 2, Theme.Steel);
+            Fill(6, 5, 1, 1, Theme.CrewLaptop);
+            Fill(22, 3, 3, 2, Theme.Safety);
+            Fill(21, 5, 5, 1, Theme.CrewChairDark);
+            Fill(0, 6, w, 2, Theme.CrewDeskTop);
+            Fill(1, 8, w - 2, h - 9, Theme.CrewDesk);
+            Fill(1, 11, w - 2, 2, Theme.Safety);
+            Fill(12, 14, 6, 2, Theme.Paper);
+        }
+
         /// <summary>Estante com livros e pastas coloridas: a "documentação" da empresa.</summary>
         static void DrawShelf()
         {

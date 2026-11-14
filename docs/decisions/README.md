@@ -66,3 +66,4 @@ Cada decisão estrutural vira um arquivo `ADR-NNNN-<titulo>.md` com o [template]
 | [0049](ADR-0049-fluxo-dev-qa-cliente-e-tech-lead.md) | Fluxo Dev → Code Review → QA → Pronto → Deploy, revisão do cliente e Tech Lead | usuário | Ajustes 2 |
 | [0050](ADR-0050-banco-financas-e-emprestimos.md) | Banco como central financeira, com empréstimos parcelados | usuário | Ajustes 2 |
 | [0051](ADR-0051-rh-xp-promocao-e-propostas-pela-equipe.md) | RH com equipe inicial de júniores, XP, promoção e propostas pela equipe | usuário | Ajustes 2 |
+| [0052](ADR-0052-objetos-do-cenario-e-equipe-andando.md) | Objetos do cenário clicáveis e equipe andando pelo escritório | usuário | Ajustes 2 |

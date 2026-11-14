@@ -12,7 +12,7 @@ Decisões do usuário: previsão do mural só no Fácil; colunas novas liberadas
 | C | Papéis Dev, QA e Tech Lead; fluxo Desenvolvimento → Code Review → Testes (QA) → Pronto (cliente revisa) → Deploy | Feita (beta.18, [ADR-0049](../decisions/ADR-0049-fluxo-dev-qa-cliente-e-tech-lead.md)) |
 | D | Banco como central financeira, com empréstimos em opções e parcelas | Feita (beta.19, [ADR-0050](../decisions/ADR-0050-banco-financas-e-emprestimos.md)) |
 | E | RH: equipe inicial de 3 júniores, XP por etapa, promoção com bônus, rescisão pela senioridade, candidatos com salário pedido, propostas pela equipe | Feita (beta.20, [ADR-0051](../decisions/ADR-0051-rh-xp-promocao-e-propostas-pela-equipe.md)) |
-| F | Escritório e tela inicial como cenário clicável: objetos para banco, RH, mural e sala; devs andando e interagindo | Pendente |
+| F | Objetos do cenário clicáveis (banco, RH, mural, porta, servidor, estante, café), equipe andando com balões, servidor e recepção no menu | Feita (beta.21, [ADR-0052](../decisions/ADR-0052-objetos-do-cenario-e-equipe-andando.md)) |
 | H | Trilha sonora original (música de fundo sintetizada, por tela: menu, escritório, quadro, tensão no fim do prazo) e mais efeitos sonoros | Pendente (pedido em 14/11/2026) |
 | I | Pesquisa de mecânicas de jogos de gestão de estúdio (Game Dev Tycoon e outros) para aprofundar o jogo | Em andamento |
 | G | Ferramentas e upgrades da empresa: assentos (notebook e mesa) para contratar mais, licenças de software por projeto como despesa fixa, IA como ferramenta escolhida com custo, ganho e risco, e upgrades do próprio quadro Kanban | Pendente (pedido em 14/11/2026, a pesquisar) |

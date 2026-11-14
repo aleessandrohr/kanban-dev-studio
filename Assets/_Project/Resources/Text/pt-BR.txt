@@ -9,6 +9,7 @@ game.name	KANBAN DEV STUDIO
 credits.summary	KANBAN DEV STUDIO {0} · JOGO DIDÁTICO SOBRE KANBAN
 
 # ---- Menu ----
+menu.reception	RECEPÇÃO
 menu.caption	JOGO DIDÁTICO · ENGENHARIA DE SOFTWARE
 menu.title	KANBAN\nDEV STUDIO
 menu.credits	CRÉDITOS
@@ -145,6 +146,29 @@ office.state.delivered	ENTREGAMOS
 office.state.fined	DEU MULTA
 office.state.free	{0} · LIVRE
 office.state.coffee	NO CAFÉ
+office.state.away	ANDANDO
+office.hint.mural	VER PROPOSTAS
+office.hint.door	ENTRAR NO PROJETO
+office.hint.bank	CAIXA E EMPRÉSTIMOS
+office.hint.hr	EQUIPE, XP E CANDIDATOS
+office.hint.server	SERVIDOR
+office.hint.coffee	PAUSA PARA O CAFÉ
+office.hint.shelf	DOCUMENTAÇÃO
+office.tip.server	O servidor recebe o Deploy. Cartão em produção é cartão que o cliente já usa; até lá, ele ainda não gerou valor.
+office.tip.shelf	A documentação mora aqui. A regra de cada coluna (o que precisa para o cartão entrar e sair) também é documentação: com ela clara, ninguém puxa trabalho pela metade.
+office.tip.coffee	Pausa curta também é trabalho. Quem descansa erra menos; no quadro, isso aparece como stamina.
+office.chat.coffee.0	Café e já volto.
+office.chat.coffee.1	Alguém viu minha caneca?
+office.chat.coffee.2	Cinco minutos e eu destravo.
+office.chat.mural.0	Essa proposta cabe no prazo?
+office.chat.mural.1	Escopo grande para o nosso tamanho.
+office.chat.mural.2	A segura paga pouco, mas paga.
+office.chat.desk.0	Revisa meu código depois?
+office.chat.desk.1	Travei num teste. Me ajuda?
+office.chat.desk.2	O cliente pediu ajuste de novo.
+office.chat.desk.3	Termina esse antes de puxar outro.
+office.chat.server.0	Deploy na sexta? Melhor não.
+office.chat.server.1	O CI passou de primeira.
 office.area.dev	DESENV.
 office.area.test	QA
 office.msg.bankrupt	A empresa faliu e não pode ser reaberta. Funde outra para continuar jogando.

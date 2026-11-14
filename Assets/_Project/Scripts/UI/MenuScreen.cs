@@ -235,7 +235,16 @@ namespace KanbanFactory.UI
         void BuildFloor()
         {
             var board = Prop(OfficeProps.Prop.Board, new Vector2(Pad, 36), 6);
-            Prop(OfficeProps.Prop.Plant, new Vector2(Pad + board.sizeDelta.x + 24, 36), 5);
+            var plant = Prop(OfficeProps.Prop.Plant, new Vector2(Pad + board.sizeDelta.x + 24, 36), 5);
+            // Objetos de empresa (ADR-0052): o servidor pisca e a recepção recebe quem chega.
+            float propX = plant.anchoredPosition.x + plant.sizeDelta.x + 32;
+            var server = Prop(OfficeProps.Prop.Server, new Vector2(propX, 36), 5);
+            StartCoroutine(Blink(server.GetComponent<Image>()));
+            propX += server.sizeDelta.x + 32;
+            var desk = Prop(OfficeProps.Prop.Reception, new Vector2(propX, 36), 5);
+            Ui.Label("ReceptionSign", desk, Texts.Get("menu.reception"), Theme.MonoBold, 11, Theme.TextMuted, TextAnchor.MiddleCenter)
+                .rectTransform.HBand(true, -18, 14, -20, -20);
+            float visitorStart = propX + desk.sizeDelta.x + 60;
 
             bool has = CompanyStore.HasCampaign;
             var team = has ? CompanyStore.Current.Data.team : Hiring.StartingTeam();
@@ -255,7 +264,7 @@ namespace KanbanFactory.UI
             Ui.Label("CrewCaption", root, caption, Theme.MonoBold, 13, Theme.TextMuted, TextAnchor.MiddleRight)
                 .rectTransform.Place(new Vector2(1, 0), new Vector2(-Pad, FloorHeight - 44), new Vector2(CardWidth + 120, 18));
 
-            StartCoroutine(Visitor(Pad + board.sizeDelta.x + 120, team.Count * slot + Pad + 40));
+            StartCoroutine(Visitor(visitorStart, team.Count * slot + Pad + 40));
         }
 
         RectTransform Prop(OfficeProps.Prop p, Vector2 pos, int scale)
@@ -266,6 +275,18 @@ namespace KanbanFactory.UI
             img.raycastTarget = false;
             img.rectTransform.Place(Vector2.zero, pos, new Vector2(size.x * scale, size.y * scale));
             return img.rectTransform;
+        }
+
+        static IEnumerator Blink(Image art)
+        {
+            var wait = new WaitForSeconds(0.7f);
+            bool dim = false;
+            while (true)
+            {
+                yield return wait;
+                dim = !dim;
+                art.color = dim ? new Color(0.85f, 0.85f, 0.85f) : Color.white;
+            }
         }
 
         /// <summary>Alguém do estúdio atravessa o chão de vez em quando, entre o quadro e as mesas. Só ambiente.</summary>

@@ -1,5 +1,11 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-14 — Versão 2.0.0-beta.21: objetos do cenário e equipe andando (ajustes, parte 2F)
+
+- Banco, RH, mural, porta do projeto, servidor, estante e café viram objetos do cenário: destaque e etiqueta ao passar o mouse ([ADR-0052](decisions/ADR-0052-objetos-do-cenario-e-equipe-andando.md)).
+- Servidor, estante e café mostram dicas curtas (Deploy, regra das colunas, ritmo sustentável).
+- Entre projetos, a equipe vai ao café, ao mural, à mesa do colega e ao servidor, com falas em balão.
+- O menu ganha o servidor e a recepção.
 ## 2026-11-14 — Versão 2.0.0-beta.20: RH com XP, promoção e propostas pela equipe (ajustes, parte 2E)
 
 - A campanha começa com três júniores: dois devs e um QA ([ADR-0051](decisions/ADR-0051-rh-xp-promocao-e-propostas-pela-equipe.md)).
