@@ -37,11 +37,12 @@ namespace KanbanFactory.Gameplay
         /// </remarks>
         /// <param name="team">Equipe da empresa, com os salários da campanha; null usa a equipe de 5 da Partida rápida.</param>
         public static List<ProjectOffer> OffersFor(int contracts, int reputation = CampaignRules.StartReputation,
-            Difficulty difficulty = Difficulty.Normal, TeamDef team = null)
+            Difficulty difficulty = Difficulty.Normal, TeamDef team = null, int maxTemplate = -1)
         {
             team = team ?? TeamContent.CreateTeam();
             int payroll = new TeamState(team).DailyCost();
-            int t = ProjectTemplates.UnlockedFor(contracts);
+            // Sem teto, vale a curva antiga por contratos; a empresa passa o teto do seu porte (ADR-0055).
+            int t = maxTemplate < 0 ? ProjectTemplates.UnlockedFor(contracts) : maxTemplate;
             int people = team.members.Length;
             var safe = Offer(contracts, OfferFit.Segura, SafeClients, ProjectTemplates.Academic, SafeCards(people), difficulty, team, payroll, reputation, 0);
             var fit = Offer(contracts, OfferFit.NoTamanho, FitClients, t, FitCards(people), difficulty, team, payroll, reputation, 0);

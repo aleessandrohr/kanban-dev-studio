@@ -1,5 +1,15 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-14 — Versão 2.0.0-beta.24: porte da empresa, escritório que cresce e modo desenvolvedor
+
+- Porte da empresa, da startup de garagem à Big Tech, em 6 níveis. Cada porte pede metas (entregas, reputação, sem dívidas, promoção, caixa, ranking, contratos seguidos no prazo) e libera conteúdo ([ADR-0055](decisions/ADR-0055-porte-da-empresa.md)).
+- O que estava preso ao número de contratos agora vem do porte: portal e app no mural, IA, sênior, Tech Lead, testes automatizados, melhorias do quadro e o teto de estações (4, 6 e 8). Item bloqueado aparece com "LIBERA: porte".
+- Placa do porte na parede com as metas do próximo; painel com a escada completa; aviso e bônus em caixa ao subir.
+- O escritório muda com o porte: a garagem tem portão de enrolar e caixas, e depois vêm piso, planta, tapete, sofá, pingue-pongue, fliperama e o letreiro de Big Tech.
+- Banco e RH ficam no canto esquerdo; servidor, estante, planta e café no direito.
+- Modo desenvolvedor (F2 ou Ctrl+Shift+D no escritório): ir para qualquer porte, dinheiro, reputação, XP, quitar dívidas e contratos jogados pelo robô.
+- Simulador: comando `tiers` joga 30 contratos por dificuldade e mostra em que contrato cada porte chega.
+
 ## 2026-11-14 — Versão 2.0.0-beta.23: trilha sonora e efeitos (ajustes, parte 2H)
 
 - Trilha original gerada no próprio jogo, sem arquivos de áudio: menu, escritório, quadro e tensão no fim do prazo, com troca suave entre telas ([ADR-0054](decisions/ADR-0054-trilha-sonora-e-efeitos.md)).

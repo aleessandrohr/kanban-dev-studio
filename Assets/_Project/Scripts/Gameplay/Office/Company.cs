@@ -45,6 +45,14 @@ namespace KanbanFactory.Gameplay
         public List<string> upgrades = new List<string>();
         /// <summary>Falso em saves de antes das ferramentas: o construtor completa os dados uma vez.</summary>
         public bool toolsReady;
+        /// <summary>Porte da empresa (ADR-0055) e o último porte que o escritório já anunciou.</summary>
+        public int tier;
+        public int tierSeen;
+        public int promotions;
+        /// <summary>Contratos concluídos seguidos; zera quando um não fecha.</summary>
+        public int onTimeStreak;
+        /// <summary>Falso em saves de antes do porte: o construtor calcula o porte uma vez.</summary>
+        public bool tiersReady;
 
         public int Contracts => completed + failed;
     }
@@ -66,6 +74,7 @@ namespace KanbanFactory.Gameplay
             Gameplay.Ranking.Upgrade(Data.competitors, Data.Contracts);
             UpgradeXp(Data.team);
             UpgradeTools(Data);
+            UpgradeTiers(Data);
         }
 
         public const string DefaultName = "MINHA EMPRESA";
@@ -101,6 +110,7 @@ namespace KanbanFactory.Gameplay
             seats = Tools.StartSeats,
             licenses = new List<string> { Tools.Repo },
             toolsReady = true,
+            tiersReady = true,
             competitors = Gameplay.Ranking.Start()
         };
 
@@ -111,7 +121,49 @@ namespace KanbanFactory.Gameplay
         public ProjectOffer Active => Data.hasActive ? Data.active : null;
         public ContractSettlement Last => Data.hasLast ? Data.last : null;
 
-        public List<ProjectOffer> Offers => OfficeContent.OffersFor(Data.Contracts, Data.reputation, Data.difficulty, BuildTeamDef());
+        public List<ProjectOffer> Offers =>
+            OfficeContent.OffersFor(Data.Contracts, Data.reputation, Data.difficulty, BuildTeamDef(), Tiers.TemplateFor(Data.tier));
+
+        // ---- Porte da empresa (ADR-0055) ---------------------------------------------------------
+
+        public int Tier => Data.tier;
+
+        public TierDef CurrentTier => Tiers.Get(Data.tier);
+
+        /// <summary>O próximo porte, ou null na Big Tech.</summary>
+        public TierDef NextTier => Data.tier >= Tiers.Max ? null : Tiers.Get(Data.tier + 1);
+
+        public List<GoalProgress> NextTierProgress => NextTier == null ? new List<GoalProgress>() : Tiers.ProgressOf(NextTier, this);
+
+        /// <summary>Há porte novo que o escritório ainda não anunciou.</summary>
+        public bool HasNewTier => Data.tierSeen < Data.tier;
+
+        public void MarkTierSeen() => Data.tierSeen = Data.tier;
+
+        /// <summary>Sobe de porte enquanto as metas do próximo estiverem cumpridas, pagando o bônus de cada um.</summary>
+        public bool CheckTier()
+        {
+            if (IsBankrupt) return false;
+
+            bool up = false;
+            while (NextTier != null && Tiers.Reached(NextTier, this))
+            {
+                Data.tier++;
+                Data.cash += Tiers.BonusOf(CurrentTier, Settings);
+                up = true;
+            }
+            return up;
+        }
+
+        /// <summary>Saves de antes do porte: o porte que libera o que a curva por contratos já tinha liberado.</summary>
+        static void UpgradeTiers(CompanyData d)
+        {
+            if (d.tiersReady) return;
+
+            d.tier = d.Contracts >= 4 ? Tiers.Small : d.Contracts >= 2 ? Tiers.Micro : Tiers.Garage;
+            d.tierSeen = d.tier;
+            d.tiersReady = true;
+        }
 
         // ---- Equipe ------------------------------------------------------------------------
 
@@ -124,7 +176,7 @@ namespace KanbanFactory.Gameplay
                 members = Data.team.ToArray(),
                 levels = Hiring.LevelsFor(Settings),
                 officeCostPerDay = Tools.LicenseCost(Data.licenses, Data.team.Count, Settings),
-                aiAvailable = ProjectTemplates.AiUnlocked(Data.Contracts) && Data.aiPlan != AiPlan.None,
+                aiAvailable = Data.aiPlan != AiPlan.None,
                 aiLicensePerDay = Tools.AiLicense(Data.aiPlan, Settings),
                 aiDevPercent = ai.DevPercent,
                 aiTestPercent = ai.TestPercent,
@@ -136,7 +188,8 @@ namespace KanbanFactory.Gameplay
 
         public int Payroll => new TeamState(BuildTeamDef()).DailyCost();
 
-        public List<DeveloperDef> Candidates => Hiring.CandidatesFor(Data.Contracts).FindAll(c => !Data.hired.Contains(c.id));
+        public List<DeveloperDef> Candidates =>
+            Hiring.CandidatesFor(Data.Contracts, Tiers.SeniorsFor(Data.tier)).FindAll(c => !Data.hired.Contains(c.id));
 
         public bool CanChangeTeam => !HasActive && !IsBankrupt;
 
@@ -176,7 +229,7 @@ namespace KanbanFactory.Gameplay
         /// <summary>Pode promover agora: XP suficiente, entre projetos, caixa para o bônus e no máximo um Tech Lead.</summary>
         public bool CanPromote(DeveloperDef d) =>
             d != null && CanChangeTeam && Hiring.CanPromote(d) && Data.cash >= Hiring.PromoteCost(d, Settings) &&
-            !(d.seniority == Seniority.Senior && HasTechLead);
+            !(d.seniority == Seniority.Senior && (HasTechLead || !Tiers.TechLeadFor(Data.tier)));
 
         /// <summary>Promove: paga o bônus, sobe o nível e o salário passa a ser o padrão do novo nível.</summary>
         public bool Promote(string id)
@@ -188,6 +241,8 @@ namespace KanbanFactory.Gameplay
             d.xp -= Hiring.XpToPromote(d.seniority);
             d.seniority = Hiring.Next(d.seniority);
             d.payPercent = 100;
+            Data.promotions++;
+            CheckTier();
             return true;
         }
 
@@ -211,12 +266,21 @@ namespace KanbanFactory.Gameplay
 
         // ---- Ferramentas (ADR-0053) ---------------------------------------------------------
 
-        /// <summary>Contratar exige estação livre; as estações vão até o tamanho máximo da equipe.</summary>
-        int FreeSeatsLimit => Math.Min(Data.seats, CampaignRules.MaxTeam);
+        /// <summary>Contratar exige estação livre; as estações vão até o teto do porte (ADR-0055).</summary>
+        int FreeSeatsLimit => Math.Min(Data.seats, SeatCap);
+
+        /// <summary>Quantas estações cabem no escritório do porte atual.</summary>
+        public int SeatCap => Tiers.SeatCapFor(Data.tier);
 
         public bool HasFreeSeat => Data.team.Count < FreeSeatsLimit;
 
-        public bool CanBuySeat => CanChangeTeam && Data.seats < CampaignRules.MaxTeam;
+        public bool CanBuySeat => CanChangeTeam && Data.seats < SeatCap;
+
+        public bool IsLicenseUnlocked(string id) => Tiers.LicenseLevel(id) <= Data.tier;
+
+        public bool IsAiUnlocked(AiPlan plan) => Tiers.LevelOf(plan) <= Data.tier;
+
+        public bool IsUpgradeUnlocked(string id) => Tiers.UpgradeLevel(id) <= Data.tier;
 
         public int SeatPrice => Tools.SeatPrice(Data.seats, Settings);
 
@@ -234,7 +298,7 @@ namespace KanbanFactory.Gameplay
         /// <summary>Assina ou cancela uma licença entre projetos. A despesa sai por dia de projeto, como a folha.</summary>
         public bool SetLicense(string id, bool on)
         {
-            if (Tools.License(id) == null || !CanChangeTeam || HasLicense(id) == on) return false;
+            if (Tools.License(id) == null || !CanChangeTeam || HasLicense(id) == on || (on && !IsLicenseUnlocked(id))) return false;
 
             if (on) Data.licenses.Add(id);
             else Data.licenses.Remove(id);
@@ -249,7 +313,7 @@ namespace KanbanFactory.Gameplay
 
         public bool SetAiPlan(AiPlan plan)
         {
-            if (!CanChangeTeam || Data.aiPlan == plan) return false;
+            if (!CanChangeTeam || Data.aiPlan == plan || !IsAiUnlocked(plan)) return false;
 
             Data.aiPlan = plan;
             return true;
@@ -260,7 +324,7 @@ namespace KanbanFactory.Gameplay
         public bool BuyUpgrade(string id)
         {
             var u = Tools.Upgrade(id);
-            if (u == null || HasUpgrade(id) || IsBankrupt || HasActive) return false;
+            if (u == null || HasUpgrade(id) || IsBankrupt || HasActive || !IsUpgradeUnlocked(id)) return false;
 
             int price = Tools.UpgradePrice(u, Settings);
             if (Data.cash < price) return false;
@@ -323,6 +387,7 @@ namespace KanbanFactory.Gameplay
 
             Data.cash -= l.Remaining;
             Data.loans.RemoveAt(index);
+            CheckTier();
             return true;
         }
 
@@ -346,6 +411,8 @@ namespace KanbanFactory.Gameplay
             int a = Math.Max(0, Math.Min(amount, Math.Min(Data.debt, Data.cash)));
             Data.debt -= a;
             Data.cash -= a;
+            // Entre projetos, quitar pode completar a meta "sem dívidas"; no acerto do contrato, o Settle confere no fim.
+            if (!HasActive) CheckTier();
             return a;
         }
 
@@ -415,6 +482,7 @@ namespace KanbanFactory.Gameplay
             s.reputationAfter = Data.reputation;
             if (s.completed) Data.completed++;
             else Data.failed++;
+            Data.onTimeStreak = s.completed ? Data.onTimeStreak + 1 : 0;
             GrantXp(result, s.completed);
             Gameplay.Ranking.Evolve(Data.competitors, Data.Contracts);
 
@@ -426,6 +494,7 @@ namespace KanbanFactory.Gameplay
             Data.history.Add(s);
             if (Data.history.Count > HistorySize) Data.history.RemoveAt(0);
             Data.bankrupt = Data.cash < 0;
+            CheckTier();
             return s;
         }
 

@@ -16,6 +16,8 @@ Decisões do usuário: previsão do mural só no Fácil; colunas novas liberadas
 | H | Trilha sonora original gerada no jogo (menu, escritório, quadro e tensão no fim do prazo), volume da trilha nas opções e 9 efeitos novos | Feita (beta.23, [ADR-0054](../decisions/ADR-0054-trilha-sonora-e-efeitos.md)) |
 | I | Pesquisa de mecânicas de jogos de gestão de estúdio (Game Dev Tycoon e outros) para aprofundar o jogo | Feita ([relatório](../pesquisa/reports/Mecânicas%20de%20jogos%20de%20estúdio.md)) |
 | G | Ferramentas: estações de trabalho, licenças por projeto, plano de IA, melhorias do quadro (simulação de prazo, alerta de cartão parado) | Feita (beta.22, [ADR-0053](../decisions/ADR-0053-ferramentas-estacoes-licencas-e-ia.md)) |
+| J | Porte da empresa (garagem → Big Tech) com metas que liberam conteúdo, escritório que muda com o porte, banco e RH à esquerda e o resto à direita, modo desenvolvedor | Feita (beta.24, [ADR-0055](../decisions/ADR-0055-porte-da-empresa.md)) |
+| K | Ferramentas mais trabalhadas (pedido do usuário, depois do porte) | A fazer |
 
 ## A. Mural
 - `forecastVisible` só no Fácil.

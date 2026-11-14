@@ -137,9 +137,10 @@ namespace KanbanFactory.Tests
             Assert.AreEqual(ProjectTemplates.Academic, OfficeContent.OffersFor(4)[0].template, "A segura continua pequena e sem revisão.");
 
             var c = Company.New(Difficulty.Normal);
-            c.SetAiPlan(AiPlan.Assistant);
+            Assert.IsFalse(c.SetAiPlan(AiPlan.Assistant), "Na garagem a IA ainda não chegou (ADR-0055).");
             Assert.IsFalse(c.BuildTeamDef().aiAvailable);
-            c.Data.completed = 2;
+            c.Data.tier = Tiers.Micro;
+            Assert.IsTrue(c.SetAiPlan(AiPlan.Assistant));
             Assert.IsTrue(c.BuildTeamDef().aiAvailable);
         }
     }

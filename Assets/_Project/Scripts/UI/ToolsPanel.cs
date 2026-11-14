@@ -76,11 +76,23 @@ namespace KanbanFactory.UI
 
         static void Place(Ui.UiButton b, float width = 200) => b.Rect.Place(new Vector2(1, 0.5f), new Vector2(-8, 0), new Vector2(width, 46));
 
+        /// <summary>Botão de item bloqueado: o porte que libera (ADR-0055).</summary>
+        static string Locked(int tier) => Texts.Format("tier.locked", Tiers.Get(tier).Short.ToUpperInvariant());
+
+        /// <summary>Próximo porte que aumenta o teto de estações.</summary>
+        int SeatTier()
+        {
+            int t = Company.Tier;
+            while (t < Tiers.Max && Tiers.SeatCapFor(t) <= Company.Data.seats) t++;
+            return t;
+        }
+
         float SeatRow(RectTransform list, float y, bool free)
         {
             var d = Company.Data;
-            var row = Row(list, "Seats", y, Texts.Format("tools.seats.title", d.team.Count, d.seats, CampaignRules.MaxTeam), Texts.Get("tools.seats.detail"));
-            string label = Company.CanBuySeat ? Texts.Format("tools.buy", Theme.Money(Company.SeatPrice)) : Texts.Get("tools.seats.full");
+            var row = Row(list, "Seats", y, Texts.Format("tools.seats.title", d.team.Count, d.seats, Company.SeatCap), Texts.Get("tools.seats.detail"));
+            string label = Company.CanBuySeat ? Texts.Format("tools.buy", Theme.Money(Company.SeatPrice))
+                : d.seats < CampaignRules.MaxTeam ? Locked(SeatTier()) : Texts.Get("tools.seats.full");
             Place(SmallButton("BuySeat", row, label, Company.CanBuySeat && Company.Cash >= Company.SeatPrice, () => Act(Company.BuySeat), Ui.ButtonStyle.Primary));
             return y + RowHeight + RowGap;
         }
@@ -92,8 +104,9 @@ namespace KanbanFactory.UI
                 ? Texts.Format("tools.price.person", Theme.Money(l.PerPersonPerDay * s.salaryPercent / 100))
                 : Texts.Format("tools.price.day", Theme.Money(l.PerDay * s.salaryPercent / 100));
             var row = Row(list, "License " + l.Id, y, l.Name + " · " + price, l.Detail);
-            string label = Texts.Get(on ? "tools.cancel" : "tools.subscribe");
-            Place(SmallButton("License" + l.Id, row, label, free, () => Act(() => Company.SetLicense(l.Id, !on)), on ? Ui.ButtonStyle.Ghost : Ui.ButtonStyle.Primary));
+            bool open = Company.IsLicenseUnlocked(l.Id) || on;
+            string label = !open ? Locked(Tiers.LicenseLevel(l.Id)) : Texts.Get(on ? "tools.cancel" : "tools.subscribe");
+            Place(SmallButton("License" + l.Id, row, label, free && open, () => Act(() => Company.SetLicense(l.Id, !on)), on ? Ui.ButtonStyle.Ghost : Ui.ButtonStyle.Primary));
             return y + RowHeight + RowGap;
         }
 
@@ -104,8 +117,9 @@ namespace KanbanFactory.UI
             string detail = p.Plan == AiPlan.None ? p.Detail
                 : p.Detail + " " + Texts.Format("tools.ai.effect", p.DevPercent - 100, p.UnreviewedBug.ToString("0.0#", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ','));
             var row = Row(list, "Ai " + p.Plan, y, title, detail);
-            string label = Texts.Get(current ? "tools.ai.current" : "tools.ai.choose");
-            Place(SmallButton("Ai" + (int)p.Plan, row, label, free && !current, () => Act(() => Company.SetAiPlan(p.Plan))));
+            bool open = Company.IsAiUnlocked(p.Plan);
+            string label = !open ? Locked(Tiers.LevelOf(p.Plan)) : Texts.Get(current ? "tools.ai.current" : "tools.ai.choose");
+            Place(SmallButton("Ai" + (int)p.Plan, row, label, free && !current && open, () => Act(() => Company.SetAiPlan(p.Plan))));
             return y + RowHeight + RowGap;
         }
 
@@ -114,8 +128,9 @@ namespace KanbanFactory.UI
             bool owned = Company.HasUpgrade(u.Id);
             int price = Tools.UpgradePrice(u, s);
             var row = Row(list, "Upgrade " + u.Id, y, u.Name, u.Detail);
-            string label = owned ? Texts.Get("tools.owned") : Texts.Format("tools.buy", Theme.Money(price));
-            bool can = !owned && Company.CanChangeTeam && Company.Cash >= price;
+            bool open = Company.IsUpgradeUnlocked(u.Id);
+            string label = owned ? Texts.Get("tools.owned") : !open ? Locked(Tiers.UpgradeLevel(u.Id)) : Texts.Format("tools.buy", Theme.Money(price));
+            bool can = !owned && open && Company.CanChangeTeam && Company.Cash >= price;
             Place(SmallButton("Upgrade" + u.Id, row, label, can, () => Act(() => Company.BuyUpgrade(u.Id)), Ui.ButtonStyle.Primary));
             return y + RowHeight + RowGap;
         }

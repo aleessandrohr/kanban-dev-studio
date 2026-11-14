@@ -130,6 +130,8 @@ namespace KanbanFactory.Tests
             int xp = Hiring.XpToPromote(Seniority.Senior);
             var senior = new DeveloperDef("s", "S", Seniority.Senior, Skill.Development, 8) { xp = xp };
             c.Data.team.Add(senior);
+            Assert.IsFalse(c.Promote(senior.id), "Tech Lead só na grande empresa (ADR-0055).");
+            c.Data.tier = Tiers.Large;
 
             Assert.IsTrue(c.Promote(senior.id));
             Assert.AreEqual(Seniority.TechLead, senior.seniority);

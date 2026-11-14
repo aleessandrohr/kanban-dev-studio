@@ -18,7 +18,11 @@ namespace KanbanFactory.UI
         const float Margin = 60, ZoneTop = WallBottom + 50;
         const float DevZoneWidth = 760, TestZoneWidth = 520, MaxSlot = 240;
         const int WorkerScale = 6, WalkerScale = 4, PropScale = 5;
-        const float WalkSpeed = 220, ErrandEvery = 4f, ErrandPause = 2.2f, CorridorAbove = 72, StationWidth = 420;
+        const float WalkSpeed = 220, ErrandEvery = 4f, ErrandPause = 2.2f, CorridorAbove = 72, StationWidth = 420, PropGap = 24;
+        /// <summary>Centro das faixas livres do chão, medido do centro da tela (ver <see cref="Decor"/>).</summary>
+        const float FloorStrip = 254, MiddleGap = 120;
+        /// <summary>Largura (em unidades da tela) a partir da qual a placa do porte cabe na parede, antes da porta.</summary>
+        const float PlaqueMinWidth = 1900;
 
         /// <summary>Falas curtas de quem anda pelo escritório, por destino (ADR-0052). Só ambiente.</summary>
         static readonly string[] CoffeeLines = { "office.chat.coffee.0", "office.chat.coffee.1", "office.chat.coffee.2" };
@@ -38,6 +42,16 @@ namespace KanbanFactory.UI
         TeamPanel teamPanel;
         ToolsPanel tools;
         CampaignPanel campaign;
+        TierPanel tierPanel;
+        TierUpPanel tierUp;
+        DevPanel dev;
+        RectTransform decor, plant;
+        RawImage grid;
+        Text tierLabel;
+        Ui.UiButton tierBadge;
+        RectTransform plaqueRect;
+        float lastWidth = -1;
+        int decorTier = -1;
         readonly List<WorkerView> workers = new List<WorkerView>();
         readonly List<DeveloperDef> workerDefs = new List<DeveloperDef>();
         RectTransform coffee, server, shelf, muralRect;
@@ -60,6 +74,7 @@ namespace KanbanFactory.UI
                 return;
             }
             if (company.IsBankrupt) campaign.Show();
+            else if (company.HasNewTier) tierUp.Show();
             StartCoroutine(Errands());
         }
 
@@ -78,6 +93,7 @@ namespace KanbanFactory.UI
             BuildMural();
             BuildLastContract();
             BuildRanking();
+            BuildTierPlaque();
             BuildDoor();
             BuildFloor();
             BuildBottom();
@@ -86,6 +102,23 @@ namespace KanbanFactory.UI
             teamPanel = TeamPanel.Create(root, company, OnChanged);
             tools = ToolsPanel.Create(root, company, OnChanged);
             campaign = CampaignPanel.Create(root, company, NewCompany, GoToMenu);
+            tierPanel = TierPanel.Create(root, company, OnChanged);
+            tierUp = TierUpPanel.Create(root, company);
+            dev = DevPanel.Create(root, company, OnDevChanged);
+        }
+
+        void Update()
+        {
+            // Modo desenvolvedor (ADR-0055): F2 ou Ctrl+Shift+D abre e fecha o painel de testes.
+            FitPlaque();
+            var k = UnityEngine.InputSystem.Keyboard.current;
+            if (k == null) return;
+            bool ctrlShift = k.ctrlKey.isPressed && k.shiftKey.isPressed;
+            if (k.f2Key.wasPressedThisFrame || (ctrlShift && k.dKey.wasPressedThisFrame))
+            {
+                if (dev.IsOpen) dev.Hide();
+                else dev.Show();
+            }
         }
 
         // ---- Cenário ---------------------------------------------------------------------
@@ -93,13 +126,99 @@ namespace KanbanFactory.UI
         void BuildRoom()
         {
             Ui.Box("Floor", root, Theme.Floor).rectTransform.Fill();
-            var grid = Ui.Rect("Grid", root).gameObject.AddComponent<RawImage>();
+            grid = Ui.Rect("Grid", root).gameObject.AddComponent<RawImage>();
             grid.texture = Sprites.GridTexture;
             grid.uvRect = new Rect(0, 0, Ui.RefWidth / 128f, Ui.RefHeight / 128f);
             grid.raycastTarget = false;
             grid.rectTransform.Fill();
             Ui.Box("Wall", root, Theme.Panel).rectTransform.HBand(true, TopHeight, WallBottom - TopHeight);
             Ui.Box("Baseboard", root, Theme.Rule).rectTransform.HBand(true, WallBottom, 10);
+            decor = Ui.Rect("Decor", root);
+            decor.Fill();
+        }
+
+        /// <summary>Placa do porte na parede (ADR-0055): o nome do porte e as metas do próximo.</summary>
+        void BuildTierPlaque()
+        {
+            var plaque = Ui.Button("TierPlaque", root, "", Ui.ButtonStyle.Secondary, () => tierPanel.Show());
+            plaque.Rect.Place(new Vector2(0, 1), new Vector2(Margin + 1290, -(TopHeight + 36)), new Vector2(260, 300));
+            plaqueRect = plaque.Rect;
+            Ui.Box("Stripe", plaque.Rect, Theme.Safety).rectTransform.HBand(true, 0, 6);
+            Ui.Label("Heading", plaque.Rect, Texts.Get("tier.plaque"), Theme.MonoBold, 13, Theme.Safety).rectTransform.HBand(true, 18, 18, 16, 16);
+            tierLabel = Ui.Label("Tier", plaque.Rect, "", Theme.Body, 17, Theme.Text, TextAnchor.UpperLeft, wrap: true);
+            tierLabel.lineSpacing = 1.2f;
+            tierLabel.rectTransform.HBand(true, 44, 240, 16, 12);
+            SceneObject.Attach(plaque.Rect, Texts.Get("tier.hint"));
+        }
+
+        /// <summary>Em telas estreitas (4:3) a porta cobriria a placa: ela some e fica a etiqueta do topo.</summary>
+        void FitPlaque()
+        {
+            float width = root.rect.width;
+            if (Mathf.Approximately(width, lastWidth)) return;
+
+            lastWidth = width;
+            plaqueRect.gameObject.SetActive(width >= PlaqueMinWidth);
+        }
+
+        /// <summary>
+        /// O escritório cresce com o porte (ADR-0055): a garagem tem portão de enrolar e caixas; a microempresa ganha
+        /// piso e planta; depois vêm tapete e sofá, pingue-pongue, fliperama e, na Big Tech, o letreiro luminoso.
+        /// </summary>
+        void BuildDecor()
+        {
+            decorTier = company.Tier;
+            for (int i = decor.childCount - 1; i >= 0; i--) Destroy(decor.GetChild(i).gameObject);
+
+            int t = decorTier;
+            bool garage = t == Tiers.Garage;
+            grid.enabled = !garage;
+            if (plant != null) plant.gameObject.SetActive(!garage);
+            if (garage)
+            {
+                // Portão de enrolar: ripas horizontais na parede toda.
+                for (float y = TopHeight + 14; y < WallBottom - 6; y += 26)
+                    Ui.Box("Slat", decor, Theme.Rule).rectTransform.HBand(true, y, 4);
+                Decor(OfficeProps.Prop.Boxes, FloorStrip - 120, 0);
+                Decor(OfficeProps.Prop.Boxes, FloorStrip + 20, 0);
+                return;
+            }
+
+            var rug = Ui.Box("Rug", decor, new Color(Theme.Steel.r, Theme.Steel.g, Theme.Steel.b, 0.22f)).rectTransform;
+            rug.Place(new Vector2(0.5f, 0), new Vector2(FloorStrip, BottomHeight + 10), new Vector2(260, 150));
+            if (t >= Tiers.Small) Decor(OfficeProps.Prop.Sofa, FloorStrip - 130, 0);
+            if (t >= Tiers.Medium)
+            {
+                Decor(OfficeProps.Prop.PingPong, MiddleGap - 115, 200);
+                Ui.Box("Accent", decor, Theme.Steel).rectTransform.HBand(true, TopHeight + 8, 6);
+            }
+            if (t >= Tiers.Large)
+            {
+                Decor(OfficeProps.Prop.Arcade, MiddleGap + 55, 200);
+                Decor(OfficeProps.Prop.Plant, FloorStrip + 5, 0);
+            }
+            if (t >= Tiers.BigTech)
+            {
+                // Letreiro luminoso no alto da parede, acima do mural e do ranking.
+                Ui.Box("Neon", decor, Theme.Safety).rectTransform.HBand(true, TopHeight + 28, 4);
+                var sign = Ui.Box("NeonPlate", decor, Theme.Floor).rectTransform;
+                sign.Place(new Vector2(0.5f, 1), new Vector2(0, -(TopHeight + 2)), new Vector2(Mathf.Max(240, (company.Data.name.Length + 11) * 13 + 40), 30));
+                Ui.Label("NeonSign", sign, company.Data.name + " · BIG TECH", Theme.Display, 20, Theme.Safety, TextAnchor.MiddleCenter).rectTransform.Fill();
+                Decor(OfficeProps.Prop.Plant, FloorStrip + 70, 0);
+            }
+        }
+        /// <summary>
+        /// Objeto de decoração no chão, sem clique. <paramref name="x"/> é a borda esquerda medida do centro da tela:
+        /// as faixas livres (entre o RH e o servidor; entre as áreas de Dev e QA) ficam no mesmo lugar em relação ao
+        /// centro de 4:3 a 16:9.
+        /// </summary>
+        void Decor(OfficeProps.Prop p, float x, float above)
+        {
+            var img = Ui.Rect("Decor " + p, decor).gameObject.AddComponent<Image>();
+            img.sprite = OfficeProps.Get(p);
+            img.raycastTarget = false;
+            var size = (Vector2)OfficeProps.Size(p) * PropScale;
+            img.rectTransform.Place(new Vector2(0.5f, 0), new Vector2(x + size.x / 2, BottomHeight + 20 + above), size);
         }
 
         void BuildTopBar()
@@ -116,6 +235,12 @@ namespace KanbanFactory.UI
                 .rectTransform.Place(new Vector2(1, 1), new Vector2(-600, -8), new Vector2(360, 16));
             statsLabel = Ui.Label("Stats", bar, "", Theme.MonoBold, 14, Theme.TextMuted, TextAnchor.MiddleLeft);
             statsLabel.rectTransform.Place(new Vector2(1, 1), new Vector2(-200, -12), new Vector2(380, 72));
+
+            // Porte sempre à vista no topo (ADR-0055); a placa da parede só aparece onde cabe antes da porta.
+            tierBadge = Ui.Button("TierBadge", bar, "", Ui.ButtonStyle.Ghost, () => tierPanel.Show(), 13);
+            tierBadge.Rect.Place(new Vector2(0, 1), new Vector2(330, -6), new Vector2(460, 26));
+            tierBadge.Label.alignment = TextAnchor.MiddleLeft;
+            tierBadge.Label.color = Theme.Safety;
 
             var menu = Ui.Button("Menu", bar, Texts.Get("common.menu"), Ui.ButtonStyle.Ghost, GoToMenu, 24);
             menu.Rect.Place(new Vector2(1, 1), new Vector2(-40, -22), new Vector2(140, 52));
@@ -210,14 +335,20 @@ namespace KanbanFactory.UI
         /// </summary>
         void BuildProps()
         {
-            server = Prop("Server", OfficeProps.Prop.Server, new Vector2(0, 0), Margin + 2 * (StationWidth + 40), 4, Texts.Get("office.hint.server"),
+            // Finanças e RH ficam à esquerda; o resto vai para a direita, da borda para dentro.
+            var right = new Vector2(1, 0);
+            float x = -Margin;
+            coffee = Prop("Coffee", OfficeProps.Prop.Coffee, right, x, PropScale, Texts.Get("office.hint.coffee"), CoffeeNow);
+            x -= coffee.sizeDelta.x + PropGap;
+            plant = Prop("Plant", OfficeProps.Prop.Plant, right, x, PropScale, null, null);
+            x -= plant.sizeDelta.x + PropGap;
+            shelf = Prop("Shelf", OfficeProps.Prop.Shelf, right, x, PropScale, Texts.Get("office.hint.shelf"),
+                () => Tip("office.tip.shelf"));
+            x -= shelf.sizeDelta.x + PropGap * 2;
+            server = Prop("Server", OfficeProps.Prop.Server, right, x, 4, Texts.Get("office.hint.server"),
                 () => tools.Show());
             Ui.Label("ServerSign", server, Texts.Get("office.server"), Theme.MonoBold, 11, Theme.TextMuted, TextAnchor.MiddleCenter)
                 .rectTransform.HBand(true, -18, 14, -40, -40);
-            coffee = Prop("Coffee", OfficeProps.Prop.Coffee, new Vector2(1, 0), -Margin, PropScale, Texts.Get("office.hint.coffee"), CoffeeNow);
-            Prop("Plant", OfficeProps.Prop.Plant, new Vector2(1, 0), -Margin - 100, PropScale, null, null);
-            shelf = Prop("Shelf", OfficeProps.Prop.Shelf, new Vector2(1, 0), -Margin - 220, PropScale, Texts.Get("office.hint.shelf"),
-                () => Tip("office.tip.shelf"));
             Ui.Label("CoffeeSign", coffee, Texts.Get("office.coffee"), Theme.MonoBold, 11, Theme.TextMuted, TextAnchor.MiddleCenter)
                 .rectTransform.HBand(true, -18, 14, -20, -20);
             StartCoroutine(BlinkServer());
@@ -304,6 +435,17 @@ namespace KanbanFactory.UI
         {
             CompanyStore.Save();
             Refresh();
+            // Promover ou quitar um empréstimo pode completar as metas do porte.
+            if (company.HasNewTier && !tierUp.IsOpen) tierUp.Show();
+        }
+
+        /// <summary>O painel de testes pode trocar a empresa inteira: redesenha tudo e mostra o porte novo.</summary>
+        void OnDevChanged()
+        {
+            CompanyStore.Save();
+            company = CompanyStore.Current;
+            Refresh();
+            if (company.HasNewTier && !tierUp.IsOpen) tierUp.Show();
         }
 
         void Refresh()
@@ -325,7 +467,27 @@ namespace KanbanFactory.UI
             RefreshLast();
             RefreshRanking();
             RebuildCrew();
+            RefreshTier();
             message.text = MessageText();
+        }
+
+        void RefreshTier()
+        {
+            if (decorTier != company.Tier) BuildDecor();
+            var next = company.NextTier;
+            string text = "<b>" + company.CurrentTier.Name.ToUpperInvariant() + "</b>";
+            if (next == null) text += "\n\n" + Texts.Get("tier.max");
+            else
+            {
+                text += "\n\n" + Texts.Format("tier.next", next.Short.ToUpperInvariant());
+                foreach (var g in company.NextTierProgress)
+                    text += "\n" + (g.Done ? "<color=#5FA777>OK </color>" : "· ") + Tiers.Describe(g);
+            }
+            tierLabel.text = text;
+
+            int done = company.NextTierProgress.FindAll(g => g.Done).Count, total = company.NextTierProgress.Count;
+            tierBadge.Label.text = Texts.Get("tier.plaque") + ": " + company.CurrentTier.Name.ToUpperInvariant() +
+                                   (next == null ? "" : " · METAS " + done + "/" + total + " PARA " + next.Short.ToUpperInvariant());
         }
 
         void RefreshNotes()

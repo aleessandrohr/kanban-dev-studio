@@ -23,6 +23,7 @@ namespace KanbanFactory.Simulator
             if (command == "forecast") return PrintForecasts();
             if (command == "diag") return Diagnose(args.Length > 1 ? args[1] : "Pesadelo");
             if (command == "trace") return Trace();
+            if (command == "tiers") return Tiers();
 
             Console.Error.WriteLine("Uso: dotnet run --project Tools/Simulator -- [write|check|forecast] [pasta]");
             return 2;
@@ -77,6 +78,57 @@ namespace KanbanFactory.Simulator
                 Console.WriteLine(sb);
             }
             return 0;
+        }
+
+        /// <summary>
+        /// Campanha inteira jogada por um robô cuidadoso (ADR-0055): em que contrato a empresa chega a cada porte,
+        /// em cada dificuldade, com 4 sementes. O robô pega a proposta no tamanho, assina o que falta, promove,
+        /// contrata com folga de caixa e quita empréstimos.
+        /// </summary>
+        static int Tiers()
+        {
+            const int Contracts = 30;
+            foreach (var d in Gameplay.Difficulties.All)
+            {
+                for (int seed = 0; seed < 4; seed++)
+                {
+                    var c = Gameplay.Company.New(d);
+                    var reached = new int[Gameplay.Tiers.All.Length];
+                    for (int k = 1; k <= Contracts && !c.IsBankrupt; k++)
+                    {
+                        Prepare(c);
+                        var offers = c.Offers;
+                        var pick = c.MissingFor(offers[1]).Count == 0 ? offers[1] : offers[0];
+                        if (!c.Accept(pick.id)) break;
+                        var def = c.CreateProject();
+                        def.seed = 5000 + seed * 100 + k;
+                        var s = new Gameplay.GameState(def);
+                        s.UseCredit(c.CreateCredit());
+                        var r = Gameplay.AutoPlayer.PlayToEnd(s, true);
+                        int before = c.Tier;
+                        c.Settle(r, s.Credit);
+                        for (int t = before + 1; t <= c.Tier; t++) reached[t] = k;
+                    }
+                    var sb = new System.Text.StringBuilder($"{d,-9} semente {seed}: ");
+                    for (int t = 1; t < reached.Length; t++) sb.Append($"{Gameplay.Tiers.All[t].Name}={(reached[t] == 0 ? "-" : reached[t].ToString())}  ");
+                    sb.Append($"| {c.Data.completed}/{c.Data.Contracts} entregues, caixa {c.Cash}, dívida {c.TotalDebt}, rep {c.Data.reputation}, {c.Position}º{(c.IsBankrupt ? ", FALIU" : "")}");
+                    Console.WriteLine(sb);
+                }
+            }
+            return 0;
+        }
+
+        static void Prepare(Gameplay.Company c)
+        {
+            foreach (var id in new[] { Gameplay.Tools.Cloud, Gameplay.Tools.TestKit }) c.SetLicense(id, true);
+            if (c.IsAiUnlocked(Gameplay.AiPlan.Assistant)) c.SetAiPlan(Gameplay.AiPlan.Assistant);
+            for (int i = c.Data.loans.Count - 1; i >= 0; i--) c.PayOffLoan(i);
+            if (c.Data.debt > 0) c.Repay(c.Data.debt);
+            foreach (var m in c.Data.team.ToArray()) c.Promote(m.id);
+            int reserve = c.Payroll * 25;
+            if (c.HasFreeSeat == false && c.CanBuySeat && c.Cash > c.SeatPrice + reserve) c.BuySeat();
+            foreach (var cand in c.Candidates)
+                if (c.HasFreeSeat && c.Cash > Gameplay.Hiring.HireCost(cand, c.Settings) + reserve) c.Hire(cand.id);
         }
 
         /// <summary>Previsão das 3 propostas do mural (ADR-0043), para balancear valores e prazos.</summary>

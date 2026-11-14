@@ -286,6 +286,7 @@ namespace KanbanFactory.UI
             int need = Hiring.XpToPromote(d.seniority);
             string xp = top ? "nível máximo"
                 : d.seniority == Seniority.Senior && Company.HasTechLead ? "XP " + d.xp + " · já há Tech Lead"
+                : d.seniority == Seniority.Senior && !Tiers.TechLeadFor(Company.Tier) ? "XP " + d.xp + " · Tech Lead na " + Tiers.Get(Tiers.Large).Name
                 : "XP " + Mathf.Min(d.xp, need) + "/" + need;
             Detail(row, Area(d.skill) + " · " + Theme.Money(Hiring.SalaryOf(d, s)) + "/dia · " + xp, 300);
             XpBar(row, top ? 1f : Mathf.Clamp01(d.xp / (float)need));

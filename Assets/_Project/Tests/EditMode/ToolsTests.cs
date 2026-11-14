@@ -36,6 +36,7 @@ namespace KanbanFactory.Tests
         {
             var c = Company.New(Difficulty.Normal);
             c.Data.cash = 1000000;
+            c.Data.tier = Tiers.Large;
             while (c.BuySeat()) { }
 
             Assert.AreEqual(CampaignRules.MaxTeam, c.Data.seats);
@@ -72,6 +73,7 @@ namespace KanbanFactory.Tests
         {
             var c = Company.New(Difficulty.Normal);
             c.Data.completed = 4;
+            c.Data.tier = Tiers.Small;
             var app = c.Offers[1];
             Assert.AreEqual(ProjectTemplates.App, app.template);
             CollectionAssert.Contains(Tools.RequiredFor(app), Tools.TestKit);
@@ -104,6 +106,7 @@ namespace KanbanFactory.Tests
         {
             var c = Company.New(Difficulty.Normal);
             c.Data.completed = 2;
+            c.Data.tier = Tiers.Medium;
             Assert.IsFalse(c.BuildTeamDef().aiAvailable, "Sem plano, sem IA.");
 
             c.SetAiPlan(AiPlan.Agent);
@@ -122,6 +125,7 @@ namespace KanbanFactory.Tests
         {
             var c = Company.New(Difficulty.Normal);
             Assert.IsFalse(c.ForecastVisible, "Normal não mostra a simulação.");
+            c.Data.tier = Tiers.Medium;
             int cash = c.Cash;
 
             Assert.IsTrue(c.BuyUpgrade(Tools.ForecastUpgrade));
@@ -164,6 +168,7 @@ namespace KanbanFactory.Tests
         public void Tools_SurviveJsonRoundTrip()
         {
             var c = Company.New(Difficulty.Normal);
+            c.Data.tier = Tiers.Medium;
             c.BuySeat();
             c.SetLicense(Tools.TestKit, true);
             c.SetAiPlan(AiPlan.Agent);

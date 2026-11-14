@@ -34,10 +34,13 @@ namespace KanbanFactory.Gameplay
         /// Três candidatos por rodada, alternando a especialidade. No começo só aparecem júniores e plenos;
         /// sênior a partir do 3º contrato. Cada um pede um salário um pouco diferente do padrão do nível.
         /// </summary>
-        public static List<DeveloperDef> CandidatesFor(int round)
+        public static List<DeveloperDef> CandidatesFor(int round) => CandidatesFor(round, round >= 3);
+
+        /// <summary>Candidatos da rodada; sênior só quando o porte da empresa libera (ADR-0055).</summary>
+        public static List<DeveloperDef> CandidatesFor(int round, bool seniors)
         {
             var list = new List<DeveloperDef>();
-            var levels = LevelsOfRound(round);
+            var levels = LevelsOfRound(round, seniors);
             int[] asks = { 90, 100, 115 };
             for (int i = 0; i < levels.Length; i++)
             {
@@ -50,10 +53,10 @@ namespace KanbanFactory.Gameplay
             return list;
         }
 
-        static Seniority[] LevelsOfRound(int round)
+        static Seniority[] LevelsOfRound(int round, bool seniors)
         {
             if (round == 0) return new[] { Seniority.Junior, Seniority.Junior, Seniority.Pleno };
-            if (round < 3) return new[] { Seniority.Junior, Seniority.Pleno, Seniority.Pleno };
+            if (!seniors) return new[] { Seniority.Junior, Seniority.Pleno, Seniority.Pleno };
             return new[] { Seniority.Junior, Seniority.Pleno, Seniority.Senior };
         }
 

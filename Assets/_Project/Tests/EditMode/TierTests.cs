@@ -1,0 +1,192 @@
+using System;
+using KanbanFactory.Gameplay;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace KanbanFactory.Tests
+{
+    /// <summary>ADR-0055: porte da empresa, da garagem à Big Tech, o que cada porte libera e o modo desenvolvedor.</summary>
+    public class TierTests
+    {
+        [Test]
+        public void NewCompany_StartsInTheGarage_WithOnlyTheBasics()
+        {
+            var c = Company.New(Difficulty.Normal);
+
+            Assert.AreEqual(Tiers.Garage, c.Tier);
+            Assert.IsFalse(c.HasNewTier);
+            Assert.IsTrue(c.Offers.TrueForAll(o => o.template == ProjectTemplates.Academic));
+            Assert.IsFalse(c.IsAiUnlocked(AiPlan.Assistant));
+            Assert.IsFalse(c.IsUpgradeUnlocked(Tools.StalledUpgrade));
+            Assert.AreEqual(Tiers.Micro, c.NextTier.Level);
+        }
+
+        [Test]
+        public void TwoDeliveries_MakeAMicroCompany_AndPayTheBonus()
+        {
+            var c = Company.New(Difficulty.Normal);
+            c.Data.completed = 2;
+            int cash = c.Cash;
+
+            Assert.IsTrue(c.CheckTier());
+
+            Assert.AreEqual(Tiers.Micro, c.Tier);
+            Assert.AreEqual(cash + Tiers.BonusOf(Tiers.Get(Tiers.Micro), c.Settings), c.Cash);
+            Assert.IsTrue(c.HasNewTier, "O escritório anuncia o porte novo.");
+            c.MarkTierSeen();
+            Assert.IsFalse(c.HasNewTier);
+            Assert.AreEqual(ProjectTemplates.Portal, c.Offers[1].template);
+            Assert.IsTrue(c.SetAiPlan(AiPlan.Assistant));
+            Assert.IsFalse(c.SetAiPlan(AiPlan.Agent), "O agente vem depois.");
+        }
+
+        [Test]
+        public void SmallCompany_NeedsNoDebt()
+        {
+            var c = Company.New(Difficulty.Normal);
+            c.Data.tier = Tiers.Micro;
+            c.Data.completed = 5;
+            c.Data.reputation = 30;
+            c.Data.debt = 500;
+
+            Assert.IsFalse(c.CheckTier(), "Com dívida não sobe.");
+            c.Repay(500);
+
+            Assert.AreEqual(Tiers.Small, c.Tier, "Quitar a dívida confere as metas de novo.");
+        }
+
+        [Test]
+        public void Goals_ShowProgress_AndTheCashGoalScalesWithDifficulty()
+        {
+            var normal = Company.New(Difficulty.Normal);
+            normal.Data.tier = Tiers.Small;
+            normal.Data.completed = 4;
+            var goals = normal.NextTierProgress;
+
+            Assert.AreEqual(3, goals.Count);
+            Assert.IsFalse(goals[0].Done);
+            Assert.AreEqual(4, goals[0].Current);
+            StringAssert.Contains("4/9", Tiers.Describe(goals[0]));
+
+            var cashGoal = Array.Find(Tiers.Get(Tiers.Medium).Goals, g => g.Kind == GoalKind.Cash);
+            Assert.Greater(Tiers.TargetOf(cashGoal, CampaignRules.For(Difficulty.Dificil)), Tiers.TargetOf(cashGoal, CampaignRules.For(Difficulty.Normal)));
+        }
+
+        [Test]
+        public void Seats_Seniors_AndTechLead_GrowWithTheTier()
+        {
+            var c = Company.New(Difficulty.Normal);
+            c.Data.cash = 1000000;
+            while (c.BuySeat()) { }
+            Assert.AreEqual(Tiers.SeatCapFor(Tiers.Garage), c.Data.seats, "A garagem cabe 4.");
+
+            c.Data.completed = 5;
+            c.Data.tier = Tiers.Small;
+            Assert.IsFalse(c.Candidates.Exists(d => d.seniority == Seniority.Senior), "Sênior só na média empresa.");
+            c.Data.tier = Tiers.Medium;
+            Assert.IsTrue(c.Candidates.Exists(d => d.seniority == Seniority.Senior));
+
+            Assert.IsTrue(c.BuySeat());
+            Assert.IsTrue(c.BuySeat());
+            Assert.IsFalse(c.BuySeat(), "A média empresa cabe 6.");
+            Assert.IsFalse(Tiers.TechLeadFor(Tiers.Medium));
+            Assert.IsTrue(Tiers.TechLeadFor(Tiers.Large));
+        }
+
+        [Test]
+        public void Locks_FollowTheTier()
+        {
+            var c = Company.New(Difficulty.Normal);
+            c.Data.cash = 100000;
+
+            Assert.IsFalse(c.SetLicense(Tools.TestKit, true), "Testes automatizados chegam com o app.");
+            Assert.IsFalse(c.BuyUpgrade(Tools.ForecastUpgrade));
+            Assert.IsTrue(c.SetLicense(Tools.Cloud, true), "A nuvem acompanha o Deploy, que não depende de porte.");
+
+            c.Data.tier = Tiers.Medium;
+            Assert.IsTrue(c.SetLicense(Tools.TestKit, true));
+            Assert.IsTrue(c.BuyUpgrade(Tools.ForecastUpgrade));
+            Assert.IsTrue(c.SetAiPlan(AiPlan.Agent));
+        }
+
+        [Test]
+        public void Settle_CountsTheStreak_AndChecksTheTier()
+        {
+            var c = Company.New(Difficulty.Facil);
+            c.Data.completed = 1;
+
+            var s = DevTools.PlayContract(c, 0, 7);
+
+            Assert.IsNotNull(s);
+            Assert.AreEqual(s.completed ? 1 : 0, c.Data.onTimeStreak);
+            Assert.AreEqual(s.completed ? Tiers.Micro : Tiers.Garage, c.Tier);
+        }
+
+        [Test]
+        public void OldSaves_GetTheTierOfWhatTheyHadUnlocked()
+        {
+            var data = new CompanyData { completed = 3, failed = 1 };
+            data.team.AddRange(Hiring.StartingTeam());
+
+            var c = new Company(data);
+
+            Assert.AreEqual(Tiers.Small, c.Tier, "4 contratos já tinham liberado o app.");
+            Assert.IsFalse(c.HasNewTier, "Sem aviso de porte para o que já existia.");
+        }
+
+        [Test]
+        public void Tier_SurvivesJsonRoundTrip()
+        {
+            var c = Company.New(Difficulty.Normal);
+            c.Data.completed = 2;
+            c.CheckTier();
+            c.Data.promotions = 1;
+            c.Data.onTimeStreak = 2;
+
+            var copy = new Company(JsonUtility.FromJson<CompanyData>(JsonUtility.ToJson(c.Data)));
+
+            Assert.AreEqual(Tiers.Micro, copy.Tier);
+            Assert.IsTrue(copy.HasNewTier);
+            Assert.AreEqual(1, copy.Data.promotions);
+            Assert.AreEqual(2, copy.Data.onTimeStreak);
+        }
+
+        [Test]
+        public void Every_Goal_HasAText()
+        {
+            var c = Company.New(Difficulty.Normal);
+            foreach (var t in Tiers.All)
+                foreach (var p in Tiers.ProgressOf(t, c))
+                    Assert.IsNotEmpty(Tiers.Describe(p), t.Name);
+        }
+
+        [Test]
+        public void DevTools_JumpToAnyTier_MeetingItsGoals()
+        {
+            for (int t = 0; t <= Tiers.Max; t++)
+            {
+                var c = Company.New(Difficulty.Normal);
+                c.Data.debt = 2000;
+
+                DevTools.JumpToTier(c, t);
+
+                Assert.AreEqual(t, c.Tier);
+                Assert.IsTrue(Tiers.Reached(Tiers.Get(t), c), Tiers.Get(t).Name);
+                Assert.AreEqual(t > 0, c.HasNewTier);
+                Assert.IsFalse(c.CheckTier(), "As metas de um porte não completam as do próximo.");
+            }
+        }
+
+        [Test]
+        public void DevTools_PlayContracts_AdvanceTheCampaign()
+        {
+            var c = Company.New(Difficulty.Facil);
+
+            var list = DevTools.PlayContracts(c, 3, 0, 40);
+
+            Assert.AreEqual(3, list.Count);
+            Assert.AreEqual(3, c.Data.Contracts);
+            Assert.IsFalse(c.HasActive);
+        }
+    }
+}

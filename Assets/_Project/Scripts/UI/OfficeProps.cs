@@ -18,7 +18,11 @@ namespace KanbanFactory.UI
             Bank,
             Hr,
             Server,
-            Reception
+            Reception,
+            Boxes,
+            Sofa,
+            PingPong,
+            Arcade
         }
 
         static readonly Dictionary<Prop, Sprite> cache = new Dictionary<Prop, Sprite>();
@@ -36,6 +40,10 @@ namespace KanbanFactory.UI
                 case Prop.Hr: return new Vector2Int(26, 20);
                 case Prop.Server: return new Vector2Int(14, 26);
                 case Prop.Reception: return new Vector2Int(30, 18);
+                case Prop.Boxes: return new Vector2Int(18, 16);
+                case Prop.Sofa: return new Vector2Int(28, 14);
+                case Prop.PingPong: return new Vector2Int(30, 16);
+                case Prop.Arcade: return new Vector2Int(12, 22);
                 default: return new Vector2Int(20, 22);
             }
         }
@@ -57,6 +65,10 @@ namespace KanbanFactory.UI
                 case Prop.Hr: DrawHr(); break;
                 case Prop.Server: DrawServer(); break;
                 case Prop.Reception: DrawReception(); break;
+                case Prop.Boxes: DrawBoxes(); break;
+                case Prop.Sofa: DrawSofa(); break;
+                case Prop.PingPong: DrawPingPong(); break;
+                case Prop.Arcade: DrawArcade(); break;
                 default: DrawShelf(); break;
             }
             Outline();
@@ -184,6 +196,68 @@ namespace KanbanFactory.UI
             Fill(1, 8, w - 2, h - 9, Theme.CrewDesk);
             Fill(1, 11, w - 2, 2, Theme.Safety);
             Fill(12, 14, 6, 2, Theme.Paper);
+        }
+
+        /// <summary>Caixas de papelão empilhadas: a startup ainda está na garagem.</summary>
+        static void DrawBoxes()
+        {
+            var card = Theme.Partial;
+            var dark = Color.Lerp(Theme.Partial, Theme.Ink, 0.3f);
+            Fill(1, 8, 9, 7, card);
+            Fill(1, 8, 9, 1, dark);
+            Fill(5, 8, 1, 3, Theme.Paper);
+            Fill(9, 6, 8, 9, card);
+            Fill(9, 6, 8, 1, dark);
+            Fill(12, 6, 2, 3, Theme.Paper);
+            Fill(3, 1, 8, 7, Color.Lerp(card, Theme.Paper, 0.2f));
+            Fill(3, 1, 8, 1, dark);
+            Fill(6, 3, 3, 2, Theme.Steel);
+        }
+
+        /// <summary>Sofá de dois lugares com almofadas.</summary>
+        static void DrawSofa()
+        {
+            var cloth = Theme.Steel;
+            var dark = Color.Lerp(Theme.Steel, Theme.Ink, 0.35f);
+            Fill(2, 1, 24, 6, dark);
+            Fill(0, 4, 4, 8, cloth);
+            Fill(24, 4, 4, 8, cloth);
+            Fill(4, 6, 20, 5, cloth);
+            Fill(4, 6, 10, 1, Color.Lerp(cloth, Theme.Paper, 0.3f));
+            Fill(14, 6, 10, 1, Color.Lerp(cloth, Theme.Paper, 0.3f));
+            Fill(6, 3, 4, 3, Theme.Safety);
+            Fill(1, 12, 2, 2, Theme.CrewChairDark);
+            Fill(25, 12, 2, 2, Theme.CrewChairDark);
+        }
+
+        /// <summary>Mesa de pingue-pongue com rede, raquetes e bolinha.</summary>
+        static void DrawPingPong()
+        {
+            var top = Theme.Ok;
+            Fill(0, 3, 30, 6, Color.Lerp(top, Theme.Ink, 0.2f));
+            Fill(0, 3, 30, 1, Color.Lerp(top, Theme.Paper, 0.3f));
+            Fill(14, 0, 2, 9, Theme.Paper);
+            Fill(4, 1, 3, 2, Theme.Error);
+            Fill(23, 1, 3, 2, Theme.Error);
+            Fill(9, 1, 1, 1, Theme.Paper);
+            Fill(2, 9, 2, 7, Theme.CrewChairDark);
+            Fill(26, 9, 2, 7, Theme.CrewChairDark);
+            Fill(14, 9, 2, 6, Theme.CrewChairDark);
+        }
+
+        /// <summary>Fliperama: gabinete com tela, controle e luz no topo.</summary>
+        static void DrawArcade()
+        {
+            Fill(1, 0, 10, 22, Theme.CrewChairDark);
+            Fill(2, 1, 8, 3, Theme.Safety);
+            Fill(2, 5, 8, 7, Theme.Ink);
+            Fill(3, 6, 2, 2, Theme.Ok);
+            Fill(6, 8, 3, 2, Theme.Error);
+            Fill(1, 12, 10, 3, Theme.CrewDeskTop);
+            Fill(3, 13, 1, 1, Theme.Error);
+            Fill(6, 13, 1, 1, Theme.Steel);
+            Fill(8, 13, 1, 1, Theme.Safety);
+            Fill(2, 16, 8, 5, Color.Lerp(Theme.CrewChairDark, Theme.Steel, 0.3f));
         }
 
         /// <summary>Estante com livros e pastas coloridas: a "documentação" da empresa.</summary>
