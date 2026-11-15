@@ -129,7 +129,7 @@ office.last.reputation	Reputação {0} → {1}
 office.ranking	RANKING DE MERCADO
 office.ranking.reputation	REPUTAÇÃO
 office.ranking.value	VALOR
-office.door	SALA DO\nPROJETO
+office.door	SALA DO PROJETO
 office.door.enter	ENTRAR NO\nPROJETO
 office.door.none	SEM PROJETO\nATIVO
 office.zone.dev	DEV
@@ -173,7 +173,6 @@ tools.ai.current	EM USO
 tools.ai.choose	ESCOLHER
 tools.note	Licenças somam {0} por dia de projeto, já na folha de {1}/dia. Compras valem em todo projeto. Cada porte libera itens novos em todas as abas, e o resultado do projeto mostra o que renderam.
 tier.locked	LIBERA: {0}
-tier.hint	PORTE E METAS
 tier.plaque	PORTE
 tier.next	PARA VIRAR {0}
 tier.unlocks	LIBERA
@@ -199,9 +198,9 @@ office.area.dev	DESENV.
 office.area.test	QA
 office.msg.bankrupt	A empresa faliu e não pode ser reaberta. Funde outra para continuar jogando.
 office.msg.active	O contrato com {0} está em andamento. Entre na sala do projeto para mexer no quadro.
-office.msg.welcome	Bem-vindo ao escritório. Clique no mural para ver as propostas. Clique numa pessoa para ver o perfil, numa mesa vazia para contratar, e no caixa, lá em cima, para abrir o menu da empresa.
-office.msg.ai	A empresa cresceu e a IA chegou: escolha um plano em Stack e processos (menu da empresa, no topo) e ligue a IA de cada pessoa na daily. Sem revisão por Pull Request, código feito com IA volta como bug.
-office.msg.debt	A dívida cobra {0} de juros por dia de projeto. Quando sobrar caixa, pague em Finanças, no menu da empresa.
+office.msg.welcome	Bem-vindo ao escritório. Clique no mural para ver as propostas. Clique numa pessoa para ver o perfil, numa mesa vazia para contratar; os blocos no centro abrem visão geral, finanças, melhorias e porte.
+office.msg.ai	A empresa cresceu e a IA chegou: escolha um plano em Melhorias (bloco no centro do escritório) e ligue a IA de cada pessoa na daily. Sem revisão por Pull Request, código feito com IA volta como bug.
+office.msg.debt	A dívida cobra {0} de juros por dia de projeto. Quando sobrar caixa, pague em Finanças, no bloco do centro do escritório.
 office.msg.delivered	Projeto entregue e pago. Há propostas novas no mural; escolha uma que caiba no ritmo da equipe.
 office.msg.failed	O projeto não foi concluído: a empresa pagou multa e perdeu reputação. Antes de aceitar o próximo, compare o escopo com o que a equipe entrega por dia.
 
@@ -213,4 +212,4 @@ office.hint.person	PERFIL DE {0}
 office.hint.desk	MESA LIVRE: CONTRATAR
 office.desk.free	MESA LIVRE
 office.desk.open	VAGA ABERTA
-office.desk.hire	clique para contratar
+office.desk.hire	contratar

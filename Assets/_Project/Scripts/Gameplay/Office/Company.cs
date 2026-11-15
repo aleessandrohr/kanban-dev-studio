@@ -64,6 +64,8 @@ namespace KanbanFactory.Gameplay
         public int dividendsPaid;
         /// <summary>Falso em saves de antes dos traços: o construtor dá um traço a cada pessoa uma vez.</summary>
         public bool traitsReady;
+        /// <summary>Caixa no fim de cada projeto, o mais recente no fim (ADR-0059); o primeiro ponto é o caixa inicial.</summary>
+        public List<int> cashHistory = new List<int>();
 
         public int Contracts => completed + failed;
     }
@@ -87,6 +89,7 @@ namespace KanbanFactory.Gameplay
             UpgradeTools(Data);
             UpgradeTiers(Data);
             UpgradeTraits(Data);
+            if (Data.cashHistory.Count == 0) Data.cashHistory.Add(Data.cash);
         }
 
         /// <summary>Saves de antes dos traços (ADR-0058): a equipe inicial ganha os traços de sempre; quem foi contratado, um traço pelo id.</summary>
@@ -110,6 +113,8 @@ namespace KanbanFactory.Gameplay
         public const int MaxNameLength = 22;
         /// <summary>Quantos projetos o banco guarda no histórico.</summary>
         public const int HistorySize = 8;
+        /// <summary>Quantos pontos de caixa o gráfico de fluxo guarda.</summary>
+        public const int CashHistorySize = 12;
 
         /// <summary>Nova campanha: a dificuldade fica fixa até a falência ou um recomeço.</summary>
         public static Company New(Difficulty difficulty) => new Company(NewData(difficulty));
@@ -140,6 +145,7 @@ namespace KanbanFactory.Gameplay
             toolsReady = true,
             tiersReady = true,
             traitsReady = true,
+            cashHistory = new List<int> { CampaignRules.For(difficulty).startCash },
             competitors = Gameplay.Ranking.Start()
         };
 
@@ -413,6 +419,9 @@ namespace KanbanFactory.Gameplay
         }
 
         /// <summary>Compra feita, ou prática essencial que já vem com a empresa (quadro Kanban, daily).</summary>
+        /// <summary>Planejamento financeiro em Finanças (ADR-0059): projeção de caixa e orçamento das propostas.</summary>
+        public bool HasCashPlanning => HasLicense(Tools.Erp);
+
         public bool HasUpgrade(string id) => Data.upgrades.Contains(id) || (Tools.Upgrade(id)?.Starter ?? false);
 
         public bool BuyUpgrade(string id)
@@ -591,6 +600,8 @@ namespace KanbanFactory.Gameplay
             Data.history.Add(s);
             if (Data.history.Count > HistorySize) Data.history.RemoveAt(0);
             Data.bankrupt = Data.cash < 0;
+            Data.cashHistory.Add(Data.cash);
+            if (Data.cashHistory.Count > CashHistorySize) Data.cashHistory.RemoveAt(0);
             CheckTier();
             return s;
         }

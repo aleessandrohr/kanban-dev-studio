@@ -156,7 +156,7 @@ namespace KanbanFactory.UI
         {
             string text;
             if (!company.ForecastVisible)
-                text = "Sem previsão: quem estima o prazo é você. A previsão de entrega (Monte Carlo) se compra em Stack e processos.";
+                text = "Sem previsão: quem estima o prazo é você. A previsão de entrega (Monte Carlo) se compra em Melhorias.";
             else
             {
                 var f = ForecastOf(offer);

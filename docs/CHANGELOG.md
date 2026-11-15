@@ -1,5 +1,16 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-14 — Versão 2.0.0-beta.28: coluna central, Melhorias e fluxo de caixa
+
+- A sala do projeto vai para o meio do escritório, entre Dev e QA, com quatro blocos embaixo: Visão geral, Finanças, Melhorias e Porte. Cada bloco tem um resumo e fica amarelo quando algo pede atenção ([ADR-0059](decisions/ADR-0059-coluna-central-e-fluxo-de-caixa.md)).
+- A placa do porte sai da parede, que ganha uma janela.
+- "Stack e processos" passa a se chamar Melhorias.
+- Finanças em três partes:
+  - Fluxo de caixa: caixa projeto a projeto, demonstrativo do último projeto, fôlego e despesa por dia.
+  - Projetos: receita, custo e prazo.
+  - Banco e investidores.
+- Nova licença Gestão financeira (ERP), liberada na Micro: projeção do caixa nos próximos 4 projetos e orçamento de cada proposta do mural.
+
 ## 2026-11-14 — Versão 2.0.0-beta.27: menu da empresa, RH nas mesas e investidores
 
 - Menu da empresa no bloco central do topo, com abas Visão geral, Finanças, Stack e processos e Porte ([ADR-0058](decisions/ADR-0058-menu-da-empresa-mesas-e-investidores.md)).

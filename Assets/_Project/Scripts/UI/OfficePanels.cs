@@ -58,7 +58,7 @@ namespace KanbanFactory.UI
 
         public const int HubOverview = 0, HubFinance = 1, HubStack = 2, HubTier = 3;
 
-        static readonly string[] HubNames = { "VISÃO GERAL", "FINANÇAS", "STACK E PROCESSOS", "PORTE" };
+        static readonly string[] HubNames = { "VISÃO GERAL", "FINANÇAS", "MELHORIAS", "PORTE" };
 
         /// <summary>Troca de aba do menu da empresa; quem monta o escritório decide qual janela abre.</summary>
         public static Action<int> HubNavigate;

@@ -76,7 +76,7 @@ namespace KanbanFactory.Gameplay
     {
         // Licenças
         public const string Repo = "repo", Chat = "chat", Cloud = "nuvem", Prototype = "prototipo", TestKit = "testes", Lint = "lint";
-        public const string DevEnv = "devenv", Monitoring = "monitor", Platform = "plataforma";
+        public const string DevEnv = "devenv", Monitoring = "monitor", Platform = "plataforma", Erp = "erp";
         // IA (licenças da aba IA)
         public const string AiChat = "iachat", AiReview = "iarevisao", AiCodebase = "iabase";
         // Infraestrutura
@@ -119,6 +119,8 @@ namespace KanbanFactory.Gameplay
                 Tiers.Garage, perPerson: 2, starter: true, effects: new ToolEffects { contextSwitchBonus = 10 }),
             License(Cloud, ToolTab.Licenses, "Hospedagem na nuvem", "Servidor para publicar o portal e o app. Esses projetos pedem.", "Entrega em produção",
                 Tiers.Garage, perDay: 35),
+            License(Erp, ToolTab.Licenses, "Gestão financeira (ERP)", "Em Finanças, a projeção do caixa nos próximos projetos e o orçamento de cada proposta.", "Planejamento financeiro",
+                Tiers.Micro, perDay: 8),
             License(Prototype, ToolTab.Licenses, "Protótipo de telas", "O cliente aprova o desenho antes do código: 20% menos ajustes.", "Validar cedo",
                 Tiers.Micro, perDay: 20, effects: new ToolEffects { clientReviewPercent = 80 }),
             License(TestKit, ToolTab.Licenses, "Testes automatizados", "QA rende 15% a mais e 15% menos bugs escapam. O app pede.", "Testes de regressão",

@@ -20,6 +20,7 @@ Decisões do usuário: previsão do mural só no Fácil; colunas novas liberadas
 | K | Ferramentas que otimizam o quadro (15 itens em abas, efeito e retorno visível, CFD), fluxo sem Review e Deploy, "Previsão de entrega (Monte Carlo)" | Feita (beta.25, [ADR-0056](../decisions/ADR-0056-ferramentas-que-otimizam-o-quadro.md)) |
 | L | Stack e processos: estações automáticas por porte, itens novos em todas as abas em todo porte, essenciais já inclusos, placa clicável | Feita (beta.26, [ADR-0057](../decisions/ADR-0057-stack-e-processos-por-porte.md)) |
 | M | Menu da empresa (visão geral, finanças, stack, porte) no topo, cenário só decorativo que cresce com o porte, RH nas mesas com perfil, vaga paga, traços e entrevista, investidores por porte | Feita (beta.27, [ADR-0058](../decisions/ADR-0058-menu-da-empresa-mesas-e-investidores.md)) |
+| N | Coluna central (porta e blocos do menu) entre Dev e QA, Melhorias no lugar de Stack e processos, Finanças com fluxo de caixa e demonstrativo, ERP com projeção e orçamento | Feita (beta.28, [ADR-0059](../decisions/ADR-0059-coluna-central-e-fluxo-de-caixa.md)) |
 
 ## A. Mural
 - `forecastVisible` só no Fácil.

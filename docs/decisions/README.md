@@ -73,3 +73,4 @@ Cada decisão estrutural vira um arquivo `ADR-NNNN-<titulo>.md` com o [template]
 | [0056](ADR-0056-ferramentas-que-otimizam-o-quadro.md) | Ferramentas que otimizam o quadro e fluxo enxuto sem Review e Deploy | usuário | Ajustes 3 |
 | [0057](ADR-0057-stack-e-processos-por-porte.md) | Stack e processos por porte e estações que crescem sozinhas | usuário | Ajustes 3 |
 | [0058](ADR-0058-menu-da-empresa-mesas-e-investidores.md) | Menu da empresa, RH nas mesas, traços com entrevista e investidores | usuário | Ajustes 3 |
+| [0059](ADR-0059-coluna-central-e-fluxo-de-caixa.md) | Coluna central no escritório, Melhorias e fluxo de caixa | usuário | Ajustes 3 |

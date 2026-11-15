@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace KanbanFactory.UI
 {
     /// <summary>
-    /// Stack e processos (ADR-0053, ADR-0056, ADR-0057), aberto pelo servidor do escritório. Quatro abas
+    /// Melhorias (ADR-0053, ADR-0056, ADR-0057), aberto pelo servidor do escritório. Quatro abas
     /// (infraestrutura, licenças, IA e práticas do quadro); em cada uma, os itens agrupados pelo porte que libera,
     /// da garagem à Big Tech, com rolagem. Item essencial já vem com a empresa. Tudo se decide entre projetos.
     /// </summary>
@@ -270,7 +270,7 @@ namespace KanbanFactory.UI
 
         static readonly Dictionary<string, string> Icons = new Dictionary<string, string>
         {
-            { Tools.Repo, "GIT" }, { Tools.Chat, "CHT" }, { Tools.Cloud, "NUV" }, { Tools.Prototype, "UX" }, { Tools.TestKit, "QA" },
+            { Tools.Repo, "GIT" }, { Tools.Erp, "ERP" }, { Tools.Chat, "CHT" }, { Tools.Cloud, "NUV" }, { Tools.Prototype, "UX" }, { Tools.TestKit, "QA" },
             { Tools.Lint, "LNT" }, { Tools.DevEnv, "ENV" }, { Tools.Monitoring, "MON" }, { Tools.Platform, "IDP" },
             { Tools.AiChat, "IA?" }, { Tools.AiReview, "IAR" }, { Tools.AiCodebase, "IAB" },
             { Tools.Backup, "UPS" }, { Tools.Pantry, "CAF" }, { Tools.Ergonomics, "ERG" }, { Tools.Pipeline, "CI" }, { Tools.Staging, "HML" },

@@ -47,10 +47,12 @@ namespace KanbanFactory.Tests
             Assert.IsFalse(IsActive("Campaign"), "Empresa nova não abre o painel de falência.");
 
             // ADR-0058: o caixa no topo abre o menu da empresa; as abas trocam entre visão geral, finanças e stack.
-            Click("CompanyHub");
+            Click("TileOverview");
             yield return null;
-            Assert.IsTrue(IsActive("OverviewPanel"), "O menu abre na visão geral.");
+            Assert.IsTrue(IsActive("OverviewPanel"), "O bloco do centro abre a visão geral (ADR-0059).");
             Click("HubTab1");
+            yield return null;
+            Click("View2");
             yield return null;
             Click("Take0");
             yield return null;
