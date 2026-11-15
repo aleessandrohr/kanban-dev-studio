@@ -304,7 +304,7 @@ namespace KanbanFactory.UI
             var interview = SmallButton("Interview" + i, card, known ? "ENTREVISTADO" : "ENTREVISTAR " + Theme.Money(Company.InterviewCost),
                 !known && Company.Cash >= Company.InterviewCost, () => Act(() => Company.Interview(d.id)), Ui.ButtonStyle.Secondary);
             interview.Rect.Place(new Vector2(0, 0), new Vector2(20, 82), new Vector2(CardW / 2 - 26, 50));
-            var view = SmallButton("Profile" + i, card, "VER PERFIL", true, () => profile.ShowFor(d, true), Ui.ButtonStyle.Ghost);
+            var view = SmallButton("Profile" + i, card, "VER PERFIL", true, () => profile.ShowFor(d, true), Ui.ButtonStyle.Secondary);
             view.Rect.Place(new Vector2(1, 0), new Vector2(-20, 82), new Vector2(CardW / 2 - 26, 50));
             int cost = Hiring.HireCost(d, Company.Settings);
             var hire = SmallButton("Hire" + i, card, "CONTRATAR " + Theme.Money(cost), Company.CanChangeTeam && Company.HasFreeSeat && Company.Cash >= cost, () => HireNow(d.id),

@@ -18,9 +18,11 @@ namespace KanbanFactory.UI
         const float Margin = 60, ZoneTop = WallBottom + 50;
         const float DevZoneWidth = 560, TestZoneWidth = 500, MaxSlot = 240;
         /// <summary>Coluna central entre Dev e QA (ADR-0059): a porta da sala do projeto e os blocos do menu.</summary>
-        const float HubWidth = 400, DoorHeight = 196, TileHeight = 128, TileGap = 12;
+        const float HubWidth = 400, DoorHeight = 270, DoorTop = WallBottom + 50;
         /// <summary>Quadro de visão geral na parede (ADR-0060), depois do ranking, e a janela no canto.</summary>
-        const float OverviewX = 1290, OverviewWidth = 260, WindowWidth = 240;
+        const float OverviewX = 1290, OverviewWidth = 260, MenuWidth = 240, MenuTileHeight = 96, MenuTileGap = 6;
+        /// <summary>Equipe andando até a porta e de volta (ADR-0061): velocidade e intervalo entre uma pessoa e a próxima.</summary>
+        const float ParadeSpeed = 620, ParadeStagger = 0.14f;
         const int WorkerScale = 6, WalkerScale = 4, PropScale = 5;
         const float WalkSpeed = 220, ErrandEvery = 4f, ErrandPause = 2.2f, CorridorAbove = 72, PropGap = 24;
 
@@ -44,7 +46,11 @@ namespace KanbanFactory.UI
         ProfilePanel profile;
         VacancyPanel vacancy;
         OfficeModal[] hub;
-        RectTransform window, windowFrame;
+        RectTransform menuTiles, doorFrame, blocker;
+        readonly RectTransform[] tileIcons = new RectTransform[3], tileRects = new RectTransform[3];
+        readonly Text[] tileTitles = new Text[3];
+        Image doorLeaf;
+        bool parading;
         Text doorClient;
         readonly Text[] tileStatus = new Text[3];
         readonly List<RectTransform> emptyDesks = new List<RectTransform>();
@@ -78,6 +84,10 @@ namespace KanbanFactory.UI
                 StartCoroutine(FoundCompanyNextFrame());
                 return;
             }
+            // De volta do quadro (ADR-0061): a equipe sai pela porta e volta para as mesas.
+            bool back = GameSession.OfficeRun;
+            GameSession.OfficeRun = false;
+            if (back && workers.Count > 0) StartCoroutine(WalkOutOfProject());
             if (company.IsBankrupt) campaign.Show();
             else if (company.HasNewTier) tierUp.Show();
             StartCoroutine(Errands());
@@ -99,7 +109,7 @@ namespace KanbanFactory.UI
             BuildLastContract();
             BuildRanking();
             BuildOverviewBoard();
-            BuildWindow();
+            BuildMenuTiles();
             BuildFloor();
             BuildBottom();
             offers = OffersPanel.Create(root, company, Accept);
@@ -148,31 +158,73 @@ namespace KanbanFactory.UI
             decor.Fill();
         }
 
-        /// <summary>Janela na parede, à direita do ranking: só cenário (o céu muda de cor na Big Tech).</summary>
-        void BuildWindow()
+        /// <summary>
+        /// Blocos de Finanças, Melhorias e Porte (ADR-0061): na parede, no canto direito, um embaixo do outro. Em tela
+        /// estreita (4:3) não cabem ao lado do quadro de visão geral e descem para baixo da porta, lado a lado.
+        /// </summary>
+        void BuildMenuTiles()
         {
-            var frame = Ui.Box("Window", root, Theme.Rule).rectTransform;
-            frame.Place(new Vector2(1, 1), new Vector2(-Margin, -(TopHeight + 40)), new Vector2(WindowWidth, 250));
-            windowFrame = frame;
-            window = Ui.Box("Sky", frame, Theme.Steel).rectTransform;
-            window.Fill(10);
-            Ui.Box("MullionV", frame, Theme.Rule).rectTransform.VBand(true, 115, 10);
-            Ui.Box("MullionH", frame, Theme.Rule).rectTransform.HBand(true, 120, 10);
-            Ui.Box("Sill", frame, Theme.CrewChairDark).rectTransform.HBand(false, -8, 10, -10, -10);
+            menuTiles = Ui.Rect("MenuTiles", root);
+            string[] names = { "TileFinance", "TileUpgrades", "TileTier" };
+            string[] titles = { "FINANÇAS", "MELHORIAS", "PORTE" };
+            string[] icons = { "R$", "+", "P" };
+            int[] tabs = { OfficeModal.HubFinance, OfficeModal.HubStack, OfficeModal.HubTier };
+            for (int i = 0; i < 3; i++)
+            {
+                int tab = tabs[i];
+                var tile = Ui.Button(names[i], menuTiles, "", Ui.ButtonStyle.Secondary, () => OpenHub(tab), 13);
+                Ui.Box("Mark", tile.Rect, Theme.Safety).rectTransform.VBand(true, 0, 5);
+                var icon = Ui.Box("Icon", tile.Rect, Theme.Safety).rectTransform;
+                icon.Place(new Vector2(0, 1), new Vector2(16, -12), new Vector2(32, 32));
+                icon.GetComponent<Image>().raycastTarget = false;
+                Ui.Label("Glyph", icon, icons[i], Theme.Display, 18, Theme.Ink, TextAnchor.MiddleCenter).rectTransform.Fill();
+                var title = Ui.Label("Title", tile.Rect, titles[i], Theme.Display, 19, Theme.Text);
+                title.rectTransform.Place(new Vector2(0, 1), new Vector2(58, -12), new Vector2(170, 30));
+                title.raycastTarget = false;
+                var status = Ui.Label("Status", tile.Rect, "", Theme.Mono, 12, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true);
+                status.rectTransform.Anchor(0, 0, 1, 1, 16, 6, 8, 50);
+                status.raycastTarget = false;
+                tileStatus[i] = status;
+                tileIcons[i] = icon;
+                tileTitles[i] = title;
+                tileRects[i] = tile.Rect;
+                SceneObject.Attach(tile.Rect, titles[i]);
+            }
         }
 
-        /// <summary>A decoração do chão depende da largura da tela: redesenha quando ela muda (4:3 a 16:9).</summary>
+        /// <summary>Parede (16:9) ou embaixo da porta (4:3).</summary>
+        void LayoutMenuTiles(bool onWall)
+        {
+            if (onWall)
+            {
+                menuTiles.Place(new Vector2(1, 1), new Vector2(-Margin, -(TopHeight + 36)), new Vector2(MenuWidth, 3 * MenuTileHeight + 2 * MenuTileGap));
+                for (int i = 0; i < 3; i++)
+                    tileRects[i].Place(new Vector2(0, 1), new Vector2(0, -i * (MenuTileHeight + MenuTileGap)), new Vector2(MenuWidth, MenuTileHeight));
+            }
+            else
+            {
+                menuTiles.Place(new Vector2(0.5f, 1), new Vector2(0, -(DoorTop + DoorHeight + MenuTileGap * 2)), new Vector2(HubWidth, MenuTileHeight));
+                float w = (HubWidth - 2 * MenuTileGap) / 3;
+                for (int i = 0; i < 3; i++)
+                    tileRects[i].Place(new Vector2(0, 1), new Vector2(i * (w + MenuTileGap), 0), new Vector2(w, MenuTileHeight));
+            }
+            for (int i = 0; i < 3; i++)
+            {
+                tileIcons[i].gameObject.SetActive(onWall);
+                tileTitles[i].rectTransform.anchoredPosition = new Vector2(onWall ? 58 : 16, -12);
+            }
+        }
+
+        /// <summary>A decoração e os blocos dependem da largura da tela: redesenha quando ela muda (4:3 a 16:9).</summary>
         void FitWidth()
         {
             float width = root.rect.width;
             if (Mathf.Approximately(width, lastWidth)) return;
 
             lastWidth = width;
-            // Em tela estreita (4:3) a janela não cabe ao lado do quadro de visão geral.
-            windowFrame.gameObject.SetActive(width >= Margin + OverviewX + OverviewWidth + 10 + WindowWidth + Margin);
+            LayoutMenuTiles(width + 2 >= Margin + OverviewX + OverviewWidth + 10 + MenuWidth + Margin);
             BuildDecor();
         }
-
         /// <summary>
         /// Quadro de visão geral na parede (ADR-0060), à direita do ranking: caixa, fôlego, reputação, valor, dívida, folha
         /// e entregas. Clicar abre a visão geral completa.
@@ -213,7 +265,6 @@ namespace KanbanFactory.UI
             bool garage = t == Tiers.Garage;
             grid.enabled = !garage;
             if (plant != null) plant.gameObject.SetActive(!garage);
-            if (window != null) window.GetComponent<Image>().color = t >= Tiers.BigTech ? Theme.Safety : t >= Tiers.Medium ? Theme.Steel : Theme.Rule;
             if (garage)
                 for (float y = TopHeight + 14; y < WallBottom - 6; y += 26)
                     Ui.Box("Slat", decor, Theme.Rule).rectTransform.HBand(true, y, 4);
@@ -340,58 +391,33 @@ namespace KanbanFactory.UI
         }
 
         /// <summary>
-        /// Coluna central do chão, entre Dev e QA (ADR-0059): em cima a porta da sala do projeto; embaixo, quatro
-        /// blocos que abrem o menu da empresa (visão geral, finanças, melhorias e porte), cada um com um resumo.
+        /// Sala do projeto no centro do chão, entre Dev e QA (ADR-0061): uma porta grande com o cliente do contrato e o
+        /// botão de entrar. A equipe entra por ela ao começar e sai por ela ao voltar.
         /// </summary>
         void BuildCenter()
         {
-            var column = Ui.Rect("Center", root);
-            column.Place(new Vector2(0.5f, 1), new Vector2(0, -(WallBottom + 26)), new Vector2(HubWidth, DoorHeight + 2 * (TileHeight + TileGap) + TileGap));
-
-            var frame = Ui.Box("Door", column, Theme.Rule).rectTransform;
-            frame.HBand(true, 0, DoorHeight);
+            var frame = Ui.Box("Door", root, Theme.Rule).rectTransform;
+            frame.Place(new Vector2(0.5f, 1), new Vector2(0, -DoorTop), new Vector2(HubWidth, DoorHeight));
+            doorFrame = frame;
             var door = frame.gameObject.AddComponent<Button>();
             door.transition = Selectable.Transition.None;
             door.onClick.AddListener(EnterProject);
             doorButton = door;
             SceneObject.Attach(frame, Texts.Get("office.hint.door"));
-            Ui.Box("Leaf", frame, Theme.CrewChairDark).rectTransform.Anchor(0, 0, 1, 1, 10, 0, 10, 10);
-            Ui.Label("Sign", frame, Texts.Get("office.door"), Theme.MonoBold, 16, Theme.Text, TextAnchor.UpperCenter).rectTransform.HBand(true, 22, 22, 16, 16);
-            doorClient = Ui.Label("Client", frame, "", Theme.Display, 24, Theme.Safety, TextAnchor.UpperCenter, wrap: true);
-            doorClient.rectTransform.HBand(true, 52, 60, 20, 20);
+            Ui.Label("Sign", frame, Texts.Get("office.door"), Theme.MonoBold, 16, Theme.Text, TextAnchor.MiddleCenter).rectTransform.HBand(true, 10, 24, 16, 16);
+            var leaf = Ui.Box("Leaf", frame, Theme.CrewChairDark).rectTransform;
+            leaf.Anchor(0, 0, 1, 1, 14, 0, 14, 42);
+            doorLeaf = leaf.GetComponent<Image>();
+            Ui.Box("Glass", leaf, Theme.Panel).rectTransform.HBand(true, 18, 70, 40, 40);
+            Ui.Box("Knob", leaf, Theme.Safety).rectTransform.Place(new Vector2(1, 0.5f), new Vector2(-18, -20), new Vector2(12, 12));
+            doorClient = Ui.Label("Client", leaf, "", Theme.Display, 26, Theme.Safety, TextAnchor.MiddleCenter, wrap: true);
+            doorClient.rectTransform.HBand(true, 22, 62, 48, 48);
             doorClient.raycastTarget = false;
-            var enter = Ui.Button("Enter", frame, Texts.Get("office.door.enter"), Ui.ButtonStyle.Primary, EnterProject, 22);
-            enter.Rect.HBand(false, 16, 54, 60, 60);
+            var enter = Ui.Button("Enter", leaf, Texts.Get("office.door.enter"), Ui.ButtonStyle.Primary, EnterProject, 22);
+            enter.Rect.HBand(false, 24, 56, 50, 50);
             doorAction = enter.Rect;
-            noProject = Ui.Label("NoProject", frame, Texts.Get("office.door.none"), Theme.MonoBold, 14, Theme.TextMuted, TextAnchor.MiddleCenter, wrap: true).rectTransform;
-            noProject.HBand(false, 24, 60, 24, 24);
-
-            // Finanças e Melhorias lado a lado; Porte embaixo, na largura toda (ADR-0060).
-            string[] names = { "TileFinance", "TileUpgrades", "TileTier" };
-            string[] titles = { "FINANÇAS", "MELHORIAS", "PORTE" };
-            string[] icons = { "R$", "+", "P" };
-            int[] tabs = { OfficeModal.HubFinance, OfficeModal.HubStack, OfficeModal.HubTier };
-            float half = (HubWidth - TileGap) / 2;
-            for (int i = 0; i < 3; i++)
-            {
-                int tab = tabs[i];
-                float w = i < 2 ? half : HubWidth;
-                var tile = Ui.Button(names[i], column, "", Ui.ButtonStyle.Secondary, () => OpenHub(tab), 13);
-                tile.Rect.Place(new Vector2(0, 1), new Vector2(i == 1 ? half + TileGap : 0, -(DoorHeight + TileGap + i / 2 * (TileHeight + TileGap))), new Vector2(w, TileHeight));
-                Ui.Box("Mark", tile.Rect, Theme.Safety).rectTransform.HBand(true, 0, 5);
-                var icon = Ui.Box("Icon", tile.Rect, Theme.Safety).rectTransform;
-                icon.Place(new Vector2(0, 1), new Vector2(14, -18), new Vector2(40, 40));
-                icon.GetComponent<Image>().raycastTarget = false;
-                Ui.Label("Glyph", icon, icons[i], Theme.Display, icons[i].Length > 2 ? 15 : 22, Theme.Ink, TextAnchor.MiddleCenter).rectTransform.Fill();
-                var title = Ui.Label("Title", tile.Rect, titles[i], Theme.Display, 20, Theme.Text);
-                title.rectTransform.Place(new Vector2(0, 1), new Vector2(64, -22), new Vector2(w - 72, 30));
-                title.raycastTarget = false;
-                var status = Ui.Label("Status", tile.Rect, "", Theme.Mono, 13, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true);
-                status.rectTransform.Anchor(0, 0, 1, 1, 14, 8, 10, 66);
-                status.raycastTarget = false;
-                tileStatus[i] = status;
-                SceneObject.Attach(tile.Rect, titles[i]);
-            }
+            noProject = Ui.Label("NoProject", leaf, Texts.Get("office.door.none"), Theme.MonoBold, 14, Theme.TextMuted, TextAnchor.MiddleCenter, wrap: true).rectTransform;
+            noProject.HBand(false, 30, 60, 30, 30);
         }
 
         /// <summary>O resumo de cada bloco: o que pede atenção aparece em amarelo.</summary>
@@ -725,7 +751,7 @@ namespace KanbanFactory.UI
                 if (waited < ErrandEvery && !coffeeAsked) continue;
 
                 waited = 0;
-                if (company.HasActive || company.IsBankrupt || workers.Count == 0) { coffeeAsked = false; continue; }
+                if (parading || company.HasActive || company.IsBankrupt || workers.Count == 0) { coffeeAsked = false; continue; }
 
                 int n = nextErrand++;
                 var errand = coffeeAsked ? Errand.Coffee : (Errand)(n % 4);
@@ -867,6 +893,102 @@ namespace KanbanFactory.UI
                 : Texts.Get("office.msg.failed");
         }
 
+        // ---- Equipe entrando e saindo pela porta (ADR-0061) ------------------------------------
+
+        /// <summary>Entrar no projeto: cada pessoa levanta da mesa e anda até a porta; quando a última entra, o quadro abre.</summary>
+        IEnumerator WalkIntoProject()
+        {
+            parading = true;
+            Block(true);
+            StopErrand();
+            doorLeaf.color = Theme.Ink;
+            SynthAudioService.Instance.Play(Sfx.Whoosh);
+            var door = DoorPoint();
+            int running = 0;
+            for (int i = 0; i < workers.Count; i++)
+            {
+                var desk = workers[i];
+                var from = LocalOf(desk.Rect, new Vector2(0.5f, 0));
+                desk.Set(Pose.Absent, "", Theme.TextMuted);
+                running++;
+                StartCoroutine(Parade(workerDefs[i].appearance, from, door, () => running--));
+                yield return new WaitForSeconds(ParadeStagger);
+            }
+            while (running > 0) yield return null;
+            yield return new WaitForSeconds(0.15f);
+
+            GameSession.OfficeRun = true;
+            SceneManager.LoadScene(GameSession.GameScene);
+        }
+
+        /// <summary>De volta do projeto: a equipe sai pela porta e cada um volta para a sua mesa.</summary>
+        IEnumerator WalkOutOfProject()
+        {
+            parading = true;
+            yield return null; // espera o layout para as posições valerem
+            doorLeaf.color = Theme.Ink;
+            var door = DoorPoint();
+            foreach (var w in workers) w.Set(Pose.Absent, "", Theme.TextMuted);
+            int running = 0;
+            for (int i = 0; i < workers.Count; i++)
+            {
+                var desk = workers[i];
+                var member = workerDefs[i];
+                var to = LocalOf(desk.Rect, new Vector2(0.5f, 0));
+                running++;
+                StartCoroutine(Parade(member.appearance, door, to, () =>
+                {
+                    running--;
+                    if (desk != null) ShowState(desk, member);
+                }));
+                yield return new WaitForSeconds(ParadeStagger);
+            }
+            while (running > 0) yield return null;
+            doorLeaf.color = Theme.CrewChairDark;
+            parading = false;
+        }
+
+        IEnumerator Parade(int appearance, Vector2 from, Vector2 to, System.Action done)
+        {
+            var w = WorkerView.Create(crew, appearance, WalkerScale, false);
+            w.Rect.anchorMin = w.Rect.anchorMax = new Vector2(0.5f, 0.5f);
+            w.Rect.pivot = new Vector2(0.5f, 0);
+            w.Rect.anchoredPosition = from;
+            w.Set(Pose.Walk, "", Theme.Text);
+            float duration = Mathf.Max(0.3f, Vector2.Distance(from, to) / ParadeSpeed);
+            for (float t = 0; t < duration; t += Time.deltaTime)
+            {
+                if (w == null) break;
+                w.Rect.anchoredPosition = Vector2.Lerp(from, to, t / duration);
+                yield return null;
+            }
+            if (w != null) Destroy(w.gameObject);
+            done();
+        }
+
+        /// <summary>O pé da porta, no espaço da camada da equipe.</summary>
+        Vector2 DoorPoint() => LocalOf(doorFrame, new Vector2(0.5f, 0)) + new Vector2(0, 6);
+
+        /// <summary>Durante a entrada ninguém clica em nada: um véu transparente segura os cliques.</summary>
+        void Block(bool on)
+        {
+            if (blocker == null)
+            {
+                blocker = Ui.Box("ParadeBlocker", root, new Color(0, 0, 0, 0), raycast: true).rectTransform;
+                blocker.Fill();
+            }
+            blocker.gameObject.SetActive(on);
+            blocker.SetAsLastSibling();
+        }
+
+        /// <summary>Interrompe a ida ao café de alguém: a pessoa volta para a mesa na hora.</summary>
+        void StopErrand()
+        {
+            crewVersion++;
+            if (walker != null) Destroy(walker.gameObject);
+            walker = null;
+        }
+
         // ---- Intenções do jogador ---------------------------------------------------------
 
         void ShowOffers()
@@ -883,15 +1005,17 @@ namespace KanbanFactory.UI
             SynthAudioService.Instance.Play(Sfx.Coin);
 
             CompanyStore.Save();
+            offers.Hide();
+            Refresh();
             EnterProject();
         }
 
+        /// <summary>A equipe entra pela porta (ADR-0061) e o quadro do contrato abre.</summary>
         void EnterProject()
         {
-            if (!company.HasActive) return;
+            if (!company.HasActive || parading) return;
 
-            GameSession.OfficeRun = true;
-            SceneManager.LoadScene(GameSession.GameScene);
+            StartCoroutine(WalkIntoProject());
         }
 
         /// <summary>Depois da falência: o menu abre direto na fundação de outra empresa (a falida continua nos saves).</summary>

@@ -197,7 +197,7 @@ office.area.dev	DESENV.
 office.area.test	QA
 office.msg.bankrupt	A empresa faliu e não pode ser reaberta. Funde outra para continuar jogando.
 office.msg.active	O contrato com {0} está em andamento. Entre na sala do projeto para mexer no quadro.
-office.msg.welcome	Bem-vindo ao escritório. Clique no mural para ver as propostas. Clique numa pessoa para ver o perfil, numa mesa vazia para contratar. O quadro na parede resume a empresa, e os blocos no centro abrem finanças, melhorias e porte.
+office.msg.welcome	Bem-vindo ao escritório. Clique no mural para ver as propostas. Clique numa pessoa para ver o perfil, numa mesa vazia para contratar. Na parede, o quadro resume a empresa e os blocos abrem finanças, melhorias e porte; a sala do projeto fica no centro.
 office.msg.ai	A empresa cresceu e a IA chegou: escolha um plano em Melhorias (bloco no centro do escritório) e ligue a IA de cada pessoa na daily. Sem revisão por Pull Request, código feito com IA volta como bug.
 office.msg.debt	A dívida cobra {0} de juros por dia de projeto. Quando sobrar caixa, pague em Finanças, no bloco do centro do escritório.
 office.msg.delivered	Projeto entregue e pago. Há propostas novas no mural; escolha uma que caiba no ritmo da equipe.

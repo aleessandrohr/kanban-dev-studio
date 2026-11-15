@@ -75,3 +75,4 @@ Cada decisão estrutural vira um arquivo `ADR-NNNN-<titulo>.md` com o [template]
 | [0058](ADR-0058-menu-da-empresa-mesas-e-investidores.md) | Menu da empresa, RH nas mesas, traços com entrevista e investidores | usuário | Ajustes 3 |
 | [0059](ADR-0059-coluna-central-e-fluxo-de-caixa.md) | Coluna central no escritório, Melhorias e fluxo de caixa | usuário | Ajustes 3 |
 | [0060](ADR-0060-visao-geral-na-parede-e-menus-separados.md) | Visão geral na parede e menus separados | usuário | Ajustes 3 |
+| [0061](ADR-0061-porta-no-centro-e-equipe-entrando.md) | Porta no centro, menus na parede e a equipe entrando e saindo | usuário | Ajustes 3 |

@@ -1,5 +1,11 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-15 — Versão 2.0.0-beta.30: porta no centro e a equipe entrando
+
+- Os blocos de Finanças, Melhorias e Porte ficam na parede, no lugar da janela. Em 4:3, descem para baixo da porta ([ADR-0061](decisions/ADR-0061-porta-no-centro-e-equipe-entrando.md)).
+- A sala do projeto fica sozinha no centro do chão, com uma porta maior.
+- Ao entrar no projeto, a equipe levanta e entra pela porta. Ao voltar, sai pela porta e volta para as mesas.
+
 ## 2026-11-14 — Versão 2.0.0-beta.29: visão geral na parede e menus separados
 
 - Quadro de visão geral na parede, ao lado da janela: caixa, fôlego, reputação, valor, dívida, folha e entregas. Os números saem do topo ([ADR-0060](decisions/ADR-0060-visao-geral-na-parede-e-menus-separados.md)).

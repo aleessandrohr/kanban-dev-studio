@@ -117,8 +117,8 @@ namespace KanbanFactory.Tests
 
             int cash = CompanyStore.Current.Cash;
             Click("Accept1");
-            yield return null;
-            yield return null;
+            // ADR-0061: a equipe anda até a porta antes de o quadro abrir.
+            for (float t = 0; t < 8 && SceneManager.GetActiveScene().name != GameSession.GameScene; t += Time.unscaledDeltaTime) yield return null;
 
             Assert.IsTrue(CompanyStore.Current.HasActive, "O contrato fica aberto.");
             Assert.Greater(CompanyStore.Current.Cash, cash, "O sinal entra no caixa.");
