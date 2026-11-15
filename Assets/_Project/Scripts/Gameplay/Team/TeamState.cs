@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace KanbanFactory.Gameplay
@@ -156,12 +157,14 @@ namespace KanbanFactory.Gameplay
             if (!dev.WorksToday) return 0;
 
             var level = LevelOf(dev);
+            var trait = Traits.Get(dev.Def.trait);
             int output = level.output;
+            if (trait.OutputPercent != 100) output = output * trait.OutputPercent / 100;
 
             var col = board.Columns[card.ColumnIndex];
-            if (!IsHome(dev, col)) output = output * (Def.offSkillPercent + Tools.offSkillBonus) / 100;
+            if (!IsHome(dev, col)) output = output * (Def.offSkillPercent + Tools.offSkillBonus + trait.OffSkillBonus) / 100;
             if (card.Def.Complexity > level.maxComplexity) output = output * Def.overComplexityPercent / 100;
-            if (dev.SwitchedContext) output = output * (Def.contextSwitchPercent + Tools.contextSwitchBonus) / 100;
+            if (dev.SwitchedContext) output = output * Math.Min(100, Def.contextSwitchPercent + Tools.contextSwitchBonus + trait.SwitchBonus) / 100;
             if (col.IsReview && dev.Def.seniority == Seniority.TechLead) output = output * Def.techLeadReviewPercent / 100;
             if (col.Area == Skill.Testing && Def.testToolPercent != 100) output = output * Def.testToolPercent / 100;
             int tool = ToolPercent(col);
@@ -190,6 +193,8 @@ namespace KanbanFactory.Gameplay
                 double m = d.Def.seniority == Seniority.Junior && hasSenior ? 1.0 : level.bugModifier;
                 if (card.Def.Complexity > level.maxComplexity) m *= Def.overComplexityBugModifier;
                 if (d.IsExhausted) m *= Def.exhaustedBugModifier;
+                double traitBug = Traits.Get(d.Def.trait).BugModifier;
+                if (traitBug != 1.0) m *= traitBug;
                 if (d.UsingAi) m *= AiBugModifier(d, hasSenior, board);
                 if (m > worst) worst = m;
             }

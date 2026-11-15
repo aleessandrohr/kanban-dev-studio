@@ -231,6 +231,8 @@ namespace KanbanFactory.Tests
             var c = Company.New(Difficulty.Normal);
             Assert.IsTrue(c.HasFreeSeat, "A garagem tem uma mesa livre (ADR-0057).");
             var candidate = c.Candidates[0];
+            Assert.IsFalse(c.Hire(candidate.id), "Sem vaga aberta no RH (ADR-0058), não há candidatos.");
+            Assert.IsTrue(c.OpenVacancy());
             int cash = c.Cash;
 
             Assert.IsTrue(c.Hire(candidate.id));
@@ -275,6 +277,7 @@ namespace KanbanFactory.Tests
         public void CampaignData_SurvivesJsonRoundTrip()
         {
             var c = Company.New(Difficulty.Dificil);
+            c.OpenVacancy();
             c.Hire(c.Candidates[1].id);
             c.Borrow(1000);
 

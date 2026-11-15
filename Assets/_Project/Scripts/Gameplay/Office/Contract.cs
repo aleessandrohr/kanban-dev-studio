@@ -52,6 +52,11 @@ namespace KanbanFactory.Gameplay
         public int repaid;
         /// <summary>Parcelas de empréstimo cobradas no fim deste projeto (ADR-0050).</summary>
         public int loanPaid;
+        /// <summary>Parte do lucro repassada aos investidores (ADR-0058).</summary>
+        public int investors;
+        /// <summary>Dias usados e prazo do contrato, para o histórico mostrar o atraso.</summary>
+        public int days;
+        public int deadline;
         public int reputationBefore;
         public int reputationAfter;
 

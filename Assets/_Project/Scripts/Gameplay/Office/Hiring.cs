@@ -25,10 +25,19 @@ namespace KanbanFactory.Gameplay
         /// <summary>Equipe inicial da campanha: 2 devs e 1 QA, todos júniores (ADR-0051).</summary>
         public static List<DeveloperDef> StartingTeam() => new List<DeveloperDef>
         {
-            new DeveloperDef("ana", "ANA", Seniority.Junior, Skill.Development, 0),
-            new DeveloperDef("beto", "BETO", Seniority.Junior, Skill.Development, 1),
-            new DeveloperDef("duda", "DUDA", Seniority.Junior, Skill.Testing, 3)
+            new DeveloperDef("ana", "ANA", Seniority.Junior, Skill.Development, 0) { trait = Trait.Careful },
+            new DeveloperDef("beto", "BETO", Seniority.Junior, Skill.Development, 1) { trait = Trait.Fast },
+            new DeveloperDef("duda", "DUDA", Seniority.Junior, Skill.Testing, 3) { trait = Trait.Tireless }
         };
+
+        /// <summary>Abrir uma vaga no RH (ADR-0058): anúncio e triagem. Só depois disso os candidatos da rodada aparecem.</summary>
+        public const int RecruitBase = 300;
+        /// <summary>Entrevista técnica com um candidato: revela o traço antes de contratar.</summary>
+        public const int InterviewBase = 100;
+
+        public static int RecruitCost(CampaignSettings c) => RecruitBase * c.salaryPercent / 100;
+
+        public static int InterviewCost(CampaignSettings c) => InterviewBase * c.salaryPercent / 100;
 
         /// <summary>
         /// Três candidatos por rodada, alternando a especialidade. No começo só aparecem júniores e plenos;
@@ -48,6 +57,7 @@ namespace KanbanFactory.Gameplay
                 var skill = (round + i) % 2 == 0 ? Skill.Development : Skill.Testing;
                 var d = new DeveloperDef(Names[n].ToLowerInvariant() + "-" + round, Names[n], levels[i], skill, FirstHireAppearance + n);
                 d.payPercent = asks[(round + i) % asks.Length];
+                d.trait = Traits.ForCandidate(round, i);
                 list.Add(d);
             }
             return list;

@@ -27,6 +27,7 @@ namespace KanbanFactory.Tests
         {
             var c = Company.New(Difficulty.Normal);
             c.Data.cash = 1000000;
+            Assert.IsTrue(c.OpenVacancy());
             Assert.IsTrue(c.Hire(c.Candidates[0].id));
             Assert.IsFalse(c.HasFreeSeat);
             Assert.IsFalse(c.Hire(c.Candidates[0].id), "Sem estação livre.");

@@ -58,6 +58,10 @@ namespace KanbanFactory.Gameplay
         public int xp;
         /// <summary>Salário em % do salário do nível (o que a pessoa pediu ao ser contratada); 0 vale 100.</summary>
         public int payPercent;
+        /// <summary>Traço de personalidade (ADR-0058); sem traço, neutro.</summary>
+        public Trait trait;
+        /// <summary>Campanha: etapas de cartão que a pessoa ajudou a terminar na empresa (para o perfil).</summary>
+        public int stagesDone;
 
         public int PayPercent => payPercent > 0 ? payPercent : 100;
 

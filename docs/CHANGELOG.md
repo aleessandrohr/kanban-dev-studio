@@ -1,5 +1,14 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-14 — Versão 2.0.0-beta.27: menu da empresa, RH nas mesas e investidores
+
+- Menu da empresa no bloco central do topo, com abas Visão geral, Finanças, Stack e processos e Porte ([ADR-0058](decisions/ADR-0058-menu-da-empresa-mesas-e-investidores.md)).
+- Banco, RH, servidor e estante viram só cenário. O canto esquerdo ganha objetos a cada porte: caixas, planta e quadro Kanban, recepção, mesa de RH, mesa do financeiro.
+- RH nas mesas: clicar numa pessoa abre o perfil, com retrato, de onde vem, do que gosta, traço, carreira, promover e demitir. Clicar numa mesa vazia abre a vaga.
+- Abrir vaga custa R$ 300 e mostra os candidatos em fichas. Cada um tem um traço (veloz, detalhista, incansável, ensina bem, versátil, boa comunicação), revelado pela entrevista técnica (R$ 100).
+- Finanças: fôlego de caixa em dias, despesa por dia (salários, licenças, IA) e gráfico dos últimos projetos com receita, custo e dias usados do prazo.
+- Investidores por porte: anjo, seed, Série A, Série B e IPO. O dinheiro entra sem juros, mas os investidores levam parte do lucro de cada projeto.
+
 ## 2026-11-14 — Versão 2.0.0-beta.26: Stack e processos por porte
 
 - Ferramentas da empresa passa a se chamar Stack e processos, com uma placa clicável acima do servidor que mostra quantos itens estão em uso e quantos há para comprar ([ADR-0057](decisions/ADR-0057-stack-e-processos-por-porte.md)).

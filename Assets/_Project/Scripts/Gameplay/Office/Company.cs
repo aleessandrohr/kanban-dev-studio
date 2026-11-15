@@ -52,6 +52,18 @@ namespace KanbanFactory.Gameplay
         public int onTimeStreak;
         /// <summary>Falso em saves de antes do porte: o construtor calcula o porte uma vez.</summary>
         public bool tiersReady;
+        /// <summary>Vaga aberta no RH (ADR-0058) e a rodada em que foi aberta; fechar um contrato troca a rodada e fecha a vaga.</summary>
+        public bool recruiting;
+        public int recruitRound;
+        /// <summary>Candidatos já entrevistados: o traço deles aparece.</summary>
+        public List<string> interviewed = new List<string>();
+        /// <summary>Rodadas de investimento aceitas (ADR-0058) e a parte da empresa que os investidores têm, em %.</summary>
+        public List<string> rounds = new List<string>();
+        public int equity;
+        /// <summary>Lucro já repassado aos investidores na campanha.</summary>
+        public int dividendsPaid;
+        /// <summary>Falso em saves de antes dos traços: o construtor dá um traço a cada pessoa uma vez.</summary>
+        public bool traitsReady;
 
         public int Contracts => completed + failed;
     }
@@ -74,6 +86,24 @@ namespace KanbanFactory.Gameplay
             UpgradeXp(Data.team);
             UpgradeTools(Data);
             UpgradeTiers(Data);
+            UpgradeTraits(Data);
+        }
+
+        /// <summary>Saves de antes dos traços (ADR-0058): a equipe inicial ganha os traços de sempre; quem foi contratado, um traço pelo id.</summary>
+        static void UpgradeTraits(CompanyData d)
+        {
+            if (d.traitsReady) return;
+
+            var starters = Hiring.StartingTeam();
+            foreach (var m in d.team)
+            {
+                if (m.trait != Trait.None) continue;
+                var s = starters.Find(x => x.id == m.id);
+                int h = 0;
+                foreach (char c in m.id ?? "") h = (h * 31 + c) & 0xFFFF;
+                m.trait = s != null ? s.trait : (Trait)(1 + h % (Traits.All.Length - 1));
+            }
+            d.traitsReady = true;
         }
 
         public const string DefaultName = "MINHA EMPRESA";
@@ -109,6 +139,7 @@ namespace KanbanFactory.Gameplay
             licenses = new List<string>(Tools.StarterLicenses),
             toolsReady = true,
             tiersReady = true,
+            traitsReady = true,
             competitors = Gameplay.Ranking.Start()
         };
 
@@ -196,7 +227,7 @@ namespace KanbanFactory.Gameplay
         public bool Hire(string candidateId)
         {
             var c = Candidates.Find(d => d.id == candidateId);
-            if (c == null || !CanChangeTeam || !HasFreeSeat) return false;
+            if (c == null || !CanChangeTeam || !HasFreeSeat || !IsRecruiting) return false;
 
             int cost = Hiring.HireCost(c, Settings);
             if (Data.cash < cost) return false;
@@ -204,8 +235,78 @@ namespace KanbanFactory.Gameplay
             Data.cash -= cost;
             Data.team.Add(c);
             Data.hired.Add(c.id);
+            Data.recruiting = false;
             return true;
         }
+
+        // ---- RH: vaga e entrevista (ADR-0058) -----------------------------------------------
+
+        /// <summary>Há vaga aberta nesta rodada: os candidatos aparecem.</summary>
+        public bool IsRecruiting => Data.recruiting && Data.recruitRound == Data.Contracts;
+
+        public int RecruitCost => Hiring.RecruitCost(Settings);
+
+        public int InterviewCost => Hiring.InterviewCost(Settings);
+
+        public bool CanOpenVacancy => CanChangeTeam && HasFreeSeat && !IsRecruiting && Data.cash >= RecruitCost;
+
+        /// <summary>Paga o RH para anunciar a vaga e fazer a triagem: os candidatos da rodada aparecem até alguém ser contratado.</summary>
+        public bool OpenVacancy()
+        {
+            if (!CanOpenVacancy) return false;
+
+            Data.cash -= RecruitCost;
+            Data.recruiting = true;
+            Data.recruitRound = Data.Contracts;
+            Data.interviewed.Clear();
+            return true;
+        }
+
+        public bool IsInterviewed(string candidateId) => Data.interviewed.Contains(candidateId);
+
+        /// <summary>Entrevista técnica: revela o traço do candidato antes da contratação.</summary>
+        public bool Interview(string candidateId)
+        {
+            if (!IsRecruiting || IsInterviewed(candidateId) || Data.cash < InterviewCost || !Candidates.Exists(d => d.id == candidateId)) return false;
+
+            Data.cash -= InterviewCost;
+            Data.interviewed.Add(candidateId);
+            return true;
+        }
+
+        // ---- Investidores (ADR-0058) ---------------------------------------------------------
+
+        /// <summary>Rodadas que o porte já abriu e a empresa ainda não aceitou.</summary>
+        public List<InvestorRound> InvestorOffers =>
+            new List<InvestorRound>(Array.FindAll(Investors.All, r => r.Tier <= Data.tier && !Data.rounds.Contains(r.Id)));
+
+        public bool HasRound(string id) => Data.rounds.Contains(id);
+
+        /// <summary>Parte da empresa que continua com quem fundou, em %.</summary>
+        public int Ownership => 100 - Data.equity;
+
+        /// <summary>Aceita a rodada entre projetos: o dinheiro entra e os investidores ficam com a parte combinada.</summary>
+        public bool TakeInvestment(string id)
+        {
+            var r = Investors.Find(id);
+            if (r == null || !CanChangeTeam || HasRound(id) || r.Tier > Data.tier) return false;
+
+            Data.cash += Investors.CashOf(r, Settings);
+            Data.equity += r.Percent;
+            Data.rounds.Add(id);
+            return true;
+        }
+
+        // ---- Fôlego e despesas ---------------------------------------------------------------
+
+        /// <summary>Quantos dias de projeto o caixa paga com a folha de agora (runway).</summary>
+        public int RunwayDays => Payroll > 0 ? Math.Max(0, Data.cash) / Payroll : 999;
+
+        /// <summary>Só os salários, por dia de projeto.</summary>
+        public int SalariesPerDay => Payroll - LicenseCostPerDay;
+
+        /// <summary>IA por dia se toda a equipe ligar a IA na daily.</summary>
+        public int AiCostPerDayMax => Data.aiPlan == AiPlan.None ? 0 : Tools.AiLicense(Data.aiPlan, Settings) * Data.team.Count;
 
         /// <summary>
         /// Demite pagando dias de salário pela senioridade (ADR-0051). Precisa sobrar ao menos uma pessoa de cada
@@ -258,7 +359,12 @@ namespace KanbanFactory.Gameplay
             foreach (var d in Data.team)
             {
                 result.StagesByDeveloper.TryGetValue(d.id, out int stages);
-                d.xp += Hiring.XpFor(d, stages, completed, mentor) * percent / 100;
+                // Quem "ensina bem" (ADR-0058) dá XP a mais aos outros; o melhor mentor da equipe vale.
+                int teamPercent = 100;
+                foreach (var o in Data.team)
+                    if (o != d) teamPercent = Math.Max(teamPercent, Traits.Get(o.trait).TeamXpPercent);
+                d.stagesDone += stages;
+                d.xp += Hiring.XpFor(d, stages, completed, mentor) * percent / 100 * teamPercent / 100;
                 d.projects++;
             }
         }
@@ -461,6 +567,9 @@ namespace KanbanFactory.Gameplay
             var s = Contract.Settle(Data.active, result, Data.projectBudget);
             if (credit != null) ApplyCredit(s, credit);
             Data.cash = result.BudgetLeft + s.Payment;
+            s.days = result.DaysPlayed;
+            s.deadline = Data.active.days;
+            PayInvestors(s);
             AutoRepay(s);
             PayInstallments(s);
             CoverNegativeCash();
@@ -493,6 +602,16 @@ namespace KanbanFactory.Gameplay
             s.cost += credit.Borrowed;
             Data.debt = credit.Debt;
             Data.interestPaid += credit.InterestPaid;
+        }
+
+        /// <summary>Os investidores levam a parte deles do lucro do projeto (ADR-0058); projeto no prejuízo não paga nada.</summary>
+        void PayInvestors(ContractSettlement s)
+        {
+            if (s.Profit <= 0 || Data.equity <= 0) return;
+
+            s.investors = s.Profit * Data.equity / 100;
+            Data.cash -= s.investors;
+            Data.dividendsPaid += s.investors;
         }
 
         void AutoRepay(ContractSettlement s)

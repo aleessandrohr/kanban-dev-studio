@@ -46,15 +46,20 @@ namespace KanbanFactory.Tests
             yield return null;
             Assert.IsFalse(IsActive("Campaign"), "Empresa nova não abre o painel de falência.");
 
-            Click("BankDesk");
+            // ADR-0058: o caixa no topo abre o menu da empresa; as abas trocam entre visão geral, finanças e stack.
+            Click("CompanyHub");
+            yield return null;
+            Assert.IsTrue(IsActive("OverviewPanel"), "O menu abre na visão geral.");
+            Click("HubTab1");
             yield return null;
             Click("Take0");
             yield return null;
-            Assert.AreEqual(1, CompanyStore.Current.Data.loans.Count, "Contratou o capital de giro no banco.");
-            Click("Close");
+            Assert.AreEqual(1, CompanyStore.Current.Data.loans.Count, "Contratou o capital de giro em Finanças.");
+            Click("Invest0");
             yield return null;
+            Assert.AreEqual(10, CompanyStore.Current.Data.equity, "Aceitou o investimento-anjo.");
 
-            Click("ToolsPlate");
+            Click("HubTab2");
             yield return null;
             Click("Upgrade" + Tools.Backup);
             yield return null;
@@ -62,14 +67,20 @@ namespace KanbanFactory.Tests
             Click("Close");
             yield return null;
 
-            Click("HrDesk");
+            // A mesa vazia abre a vaga; com a vaga aberta, os candidatos aparecem.
+            Click("EmptyDesk0");
+            yield return null;
+            Click("OpenVacancy");
+            yield return null;
+            Assert.IsTrue(CompanyStore.Current.IsRecruiting);
+            Click("Interview0");
             yield return null;
             Click("Hire0");
             yield return null;
             Assert.AreEqual(4, CompanyStore.Current.Data.team.Count, "Contratou um candidato.");
         }
 
-        /// <summary>ADR-0052: objetos do cenário são clicáveis; a estante e o café mostram dicas sem mudar a empresa.</summary>
+        /// <summary>ADR-0052 e ADR-0058: o café ainda manda alguém para a pausa; o resto do canto é cenário.</summary>
         [UnityTest]
         public IEnumerator Office_SceneObjects_ShowTips_WithoutChangingTheCompany()
         {
@@ -79,12 +90,10 @@ namespace KanbanFactory.Tests
             yield return null;
             int cash = CompanyStore.Current.Cash;
 
-            Assert.IsNotNull(GameObject.Find("Server").GetComponent<UI.SceneObject>());
-            Click("Shelf");
-            yield return null;
-            Assert.AreEqual(Texts.Get("office.tip.shelf"), GameObject.Find("Message").GetComponent<Text>().text);
+            Assert.IsNull(GameObject.Find("Prop Server").GetComponent<UI.SceneObject>(), "O servidor é só cenário (ADR-0058).");
             Click("Coffee");
             yield return null;
+            Assert.AreEqual(Texts.Get("office.tip.coffee"), GameObject.Find("Message").GetComponent<Text>().text);
             Assert.AreEqual(cash, CompanyStore.Current.Cash);
         }
 

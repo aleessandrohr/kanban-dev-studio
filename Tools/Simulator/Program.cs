@@ -192,7 +192,10 @@ namespace KanbanFactory.Simulator
             foreach (var m in c.Data.team.ToArray()) c.Promote(m.id);
             int reserve = c.Payroll * 25;
             foreach (var cand in c.Candidates)
+            {
+                if (c.HasFreeSeat && !c.IsRecruiting && c.Cash > c.RecruitCost + reserve) c.OpenVacancy();
                 if (c.HasFreeSeat && c.Cash > Gameplay.Hiring.HireCost(cand, c.Settings) + reserve) c.Hire(cand.id);
+            }
         }
 
         /// <summary>Previsão das 3 propostas do mural (ADR-0043), para balancear valores e prazos.</summary>

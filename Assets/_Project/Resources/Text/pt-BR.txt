@@ -110,7 +110,7 @@ privacy.body	<b>O que o jogo coleta:</b> nada. Não há conta, anúncio ou rastr
 
 # ---- Escritório ----
 office.caption	CAMPANHA · DIFICULDADE {0}
-office.cash	CAIXA DA EMPRESA
+office.cash	CAIXA · MENU DA EMPRESA
 office.stats	REPUTAÇÃO {0} ({1}º) · VALOR {6} ({7}º)\nDÍVIDA {2} · FOLHA {3}/DIA\nENTREGAS {4} · MULTAS {5}
 office.mural	MURAL DE PROPOSTAS
 office.mural.hint	CLIQUE PARA ABRIR
@@ -134,12 +134,6 @@ office.door.enter	ENTRAR NO\nPROJETO
 office.door.none	SEM PROJETO\nATIVO
 office.zone.dev	DEV
 office.zone.test	QA
-office.bank	BANCO · FINANÇAS
-office.bank.debt	Deve {0} · juros {1}/dia
-office.bank.free	Sem dívida · crédito {0}
-office.hr	RH · EQUIPE E CONTRATAÇÃO
-office.hr.detail	{1} na equipe · {0} candidatos nesta rodada
-office.hr.detail.one	{1} na equipe · 1 candidato nesta rodada
 office.coffee	CAFÉ
 office.state.bankrupt	SEM EMPRESA
 office.state.project	NO PROJETO
@@ -151,16 +145,8 @@ office.state.coffee	NO CAFÉ
 office.state.away	ANDANDO
 office.hint.mural	VER PROPOSTAS
 office.hint.door	ENTRAR NO PROJETO
-office.hint.bank	CAIXA E EMPRÉSTIMOS
-office.hint.hr	EQUIPE, XP E CANDIDATOS
-office.hint.server	STACK E PROCESSOS
 office.hint.coffee	PAUSA PARA O CAFÉ
-office.hint.shelf	DOCUMENTAÇÃO
-office.tip.shelf	A documentação mora aqui. A regra de cada coluna (o que precisa para o cartão entrar e sair) também é documentação: com ela clara, ninguém puxa trabalho pela metade.
 office.tip.coffee	Pausa curta também é trabalho. Quem descansa erra menos; no quadro, isso aparece como stamina.
-office.server	STACK E PROCESSOS
-office.server.detail	{0} em uso · {1} para comprar
-tools.title	STACK E PROCESSOS
 tools.seats	ESTAÇÕES DE TRABALHO
 tools.seats.title	{0} pessoas em {1} estações
 tools.seats.detail	Mesa e notebook para cada pessoa. O escritório ganha uma estação a cada porte; sem estação livre, não dá para contratar.
@@ -187,7 +173,6 @@ tools.ai.current	EM USO
 tools.ai.choose	ESCOLHER
 tools.note	Licenças somam {0} por dia de projeto, já na folha de {1}/dia. Compras valem em todo projeto. Cada porte libera itens novos em todas as abas, e o resultado do projeto mostra o que renderam.
 tier.locked	LIBERA: {0}
-tier.title	PORTE DA EMPRESA
 tier.hint	PORTE E METAS
 tier.plaque	PORTE
 tier.next	PARA VIRAR {0}
@@ -214,12 +199,18 @@ office.area.dev	DESENV.
 office.area.test	QA
 office.msg.bankrupt	A empresa faliu e não pode ser reaberta. Funde outra para continuar jogando.
 office.msg.active	O contrato com {0} está em andamento. Entre na sala do projeto para mexer no quadro.
-office.msg.welcome	Bem-vindo ao escritório. Clique no mural para ver as propostas; se quiser, passe antes no RH ou no banco.
-office.msg.ai	A empresa cresceu e a IA chegou: escolha um plano em Stack e processos (o servidor) e ligue a IA de cada pessoa na daily. Sem revisão por Pull Request, código feito com IA volta como bug.
-office.msg.debt	A dívida cobra {0} de juros por dia de projeto. Quando sobrar caixa, pague no banco.
+office.msg.welcome	Bem-vindo ao escritório. Clique no mural para ver as propostas. Clique numa pessoa para ver o perfil, numa mesa vazia para contratar, e no caixa, lá em cima, para abrir o menu da empresa.
+office.msg.ai	A empresa cresceu e a IA chegou: escolha um plano em Stack e processos (menu da empresa, no topo) e ligue a IA de cada pessoa na daily. Sem revisão por Pull Request, código feito com IA volta como bug.
+office.msg.debt	A dívida cobra {0} de juros por dia de projeto. Quando sobrar caixa, pague em Finanças, no menu da empresa.
 office.msg.delivered	Projeto entregue e pago. Há propostas novas no mural; escolha uma que caiba no ritmo da equipe.
 office.msg.failed	O projeto não foi concluído: a empresa pagou multa e perdeu reputação. Antes de aceitar o próximo, compare o escopo com o que a equipe entrega por dia.
 
 # ---- Equipe no quadro ----
 crew.tired	CANSADO
 crew.exhausted	EXAUSTO
+office.hint.hub	MENU DA EMPRESA
+office.hint.person	PERFIL DE {0}
+office.hint.desk	MESA LIVRE: CONTRATAR
+office.desk.free	MESA LIVRE
+office.desk.open	VAGA ABERTA
+office.desk.hire	clique para contratar

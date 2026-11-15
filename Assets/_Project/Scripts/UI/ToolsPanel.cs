@@ -36,7 +36,7 @@ namespace KanbanFactory.UI
 
         void Build(RectTransform root)
         {
-            BuildFrame(root, "ToolsPanel", Texts.Get("tools.title"), new Vector2(1500, 840), true);
+            BuildHubFrame(root, "ToolsPanel", HubStack);
             tabButtons = new Ui.UiButton[Tabs.Length];
             for (int i = 0; i < Tabs.Length; i++)
             {

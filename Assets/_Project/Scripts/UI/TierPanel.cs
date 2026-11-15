@@ -28,7 +28,7 @@ namespace KanbanFactory.UI
 
         void Build(RectTransform root)
         {
-            BuildFrame(root, "TierPanel", Texts.Get("tier.title"), new Vector2(1440, 800), true);
+            BuildHubFrame(root, "TierPanel", HubTier);
             Caption("LadderCaption", Texts.Get("tier.ladder"), 0);
             ladder = Ui.Rect("Ladder", Body);
             ladder.Place(new Vector2(0, 1), new Vector2(0, -28), new Vector2(Half, Tiers.All.Length * (StepHeight + StepGap)));
