@@ -14,7 +14,7 @@ Referências que o projeto segue:
 | Q4 Incentivo a estudar | Jogar de novo | Refazer projeto, falência e recomeço, desafio em dificuldade maior |
 | Q5 Confiança | HUD com métricas | Métricas crescem por projeto: ciclo, vazão, depois envelhecimento e fluxo cumulativo; previsão no mural |
 | Q6 Compreensão | Resultado por conceito | Mantém por projeto; histórico mostra evolução por conceito entre projetos |
-| Q7 Apoio | Botão de dica | Mantém; dica também na daily e no mural |
+| Q7 Apoio | Botão de dica | Mantém; dica também no mural e no resumo do dia |
 | Q8 Relação com o já visto | Tarefas de software reais | Clientes e projetos reais de software (app, sistema, site) |
 
 ## Práticas do Kanban e onde cada ideia ensina
@@ -23,9 +23,9 @@ Referências que o projeto segue:
 |---|---|---|
 | Visualizar o fluxo | Quadro e colunas | Escritório (ideia 6) mostrando quem trabalha no quê; bloqueios visíveis |
 | Limitar o WIP | Limite por coluna | Capacidade por dev e senioridade (ideia 9) |
-| Gerenciar o fluxo | Puxar cartão pronto | Realocar dev para o gargalo, ajudar o teste em vez de abrir tarefa (ideia 1) |
+| Gerenciar o fluxo | Puxar cartão pronto | WIP pelo tamanho da equipe: o gargalo aparece na área com menos gente; a equipe se escala sozinha e quem sobra ajuda em par (ADR-0062) |
 | Políticas explícitas | Regras no briefing | Definição de pronto por coluna, colunas novas (Code Review, Deploy) |
-| Ciclos de feedback (cadências) | Fim do dia, tela final | Daily percorrendo o quadro da direita para a esquerda (ideia 2); reunião de reabastecimento = mural; revisão de entrega = fim de projeto; retrospectiva = resultado por conceito |
+| Ciclos de feedback (cadências) | Fim do dia, tela final | Resumo do fim do dia nos dias com problema (ADR-0062); reunião de reabastecimento = mural; revisão de entrega = fim de projeto; retrospectiva = resultado por conceito |
 | Melhorar em colaboração | Jogar de novo | Entre projetos: mudar políticas, contratar, treinar |
 | Classes de serviço | Urgente e crítico | Expedite, data fixa, padrão, intangível (dívida técnica) |
 | Métricas e previsão | Ciclo, vazão | Previsão pelo throughput no mural ([ADR-0023](../decisions/ADR-0023-mural-de-propostas.md)), lei de Little, custo do atraso em reais (salários, juros) |

@@ -14,7 +14,16 @@ namespace KanbanFactory.Gameplay
             def.id = PhaseId;
             def.team = CreateTeam();
             foreach (var c in def.cards) c.complexity = ComplexityOf(c);
+            Depend(def.cards, "KF-02", "KF-03");
+            Depend(def.cards, "KF-06", "KF-01");
             return def;
+        }
+
+        /// <summary>Dependência escondida (ADR-0062): <paramref name="id"/> só termina o desenvolvimento depois de <paramref name="on"/>.</summary>
+        public static void Depend(CardDef[] cards, string id, string on)
+        {
+            foreach (var c in cards)
+                if (c.id == id) c.dependsOn = on;
         }
 
         /// <summary>Equipe inicial. Na Partida rápida com equipe a IA fica disponível (sem Code Review, ADR-0037).</summary>

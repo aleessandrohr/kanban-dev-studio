@@ -172,6 +172,12 @@ namespace KanbanFactory.UI
                 status.text = "ENTREGUE · " + Card.CycleTime + "D";
                 status.color = Card.CycleTime <= board.State.Def.targetCycleTime ? Theme.Ok : Theme.Partial;
             }
+            else if (Card.IsBlocked)
+            {
+                // Dependência descoberta (ADR-0062): o cartão espera o outro terminar o desenvolvimento.
+                status.text = "TRAVADO · ESPERA " + Card.BlockedBy;
+                status.color = Theme.Error;
+            }
             else if (ready && board.State.Def.stalledAlert && Card.WaitingDays >= Tools.StalledDays)
             {
                 // Melhoria do quadro (ADR-0053): pronto e parado há dias, ninguém puxou.
@@ -269,12 +275,6 @@ namespace KanbanFactory.UI
 
         public void OnPointerClick(PointerEventData e)
         {
-            // Modo com equipe: com alguém selecionado, o clique realoca em vez de puxar.
-            if (board.HasSelectedDeveloper && !Dragging)
-            {
-                board.AssignSelectedTo(this);
-                return;
-            }
             if (e.clickCount == 2 && CanDrag && !Dragging) board.PullNext(this);
         }
 

@@ -23,6 +23,7 @@ Decisões do usuário: previsão do mural só no Fácil; colunas novas liberadas
 | N | Coluna central (porta e blocos do menu) entre Dev e QA, Melhorias no lugar de Stack e processos, Finanças com fluxo de caixa e demonstrativo, ERP com projeção e orçamento | Feita (beta.28, [ADR-0059](../decisions/ADR-0059-coluna-central-e-fluxo-de-caixa.md)) |
 | O | Visão geral como quadro na parede, topo limpo, menus separados para Finanças, Melhorias e Porte | Feita (beta.29, [ADR-0060](../decisions/ADR-0060-visao-geral-na-parede-e-menus-separados.md)) |
 | P | Blocos de Finanças, Melhorias e Porte na parede, porta no centro, equipe entrando e saindo pela porta | Feita (beta.30, [ADR-0061](../decisions/ADR-0061-porta-no-centro-e-equipe-entrando.md)) |
+| Q | Quadro sem daily: resumo do fim do dia, equipe que se escala sozinha, WIP pelo tamanho da equipe, menu de ações da pessoa (hora extra, folga, IA), dependências escondidas | Feita (beta.31, [ADR-0062](../decisions/ADR-0062-equipe-se-escala-acoes-e-dependencias.md)) |
 
 ## A. Mural
 - `forecastVisible` só no Fácil.

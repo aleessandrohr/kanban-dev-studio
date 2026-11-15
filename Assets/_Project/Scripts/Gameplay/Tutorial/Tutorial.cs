@@ -17,8 +17,8 @@ namespace KanbanFactory.Gameplay
         Deliver,
         /// <summary>Tentou um movimento errado do conceito <c>concept</c> (o erro também ensina).</summary>
         MoveError,
-        /// <summary>Alguém trabalha num cartão fora da especialidade (realocação).</summary>
-        AssignOffSkill
+        /// <summary>Alguém da equipe está com hora extra pedida (menu da pessoa, ADR-0062).</summary>
+        AskOvertime
     }
 
     [Serializable]
@@ -109,8 +109,8 @@ namespace KanbanFactory.Gameplay
                     return state.Delivered >= step.count;
                 case TutorialGoal.MoveError:
                     return sawError;
-                case TutorialGoal.AssignOffSkill:
-                    return HasOffSkillWork();
+                case TutorialGoal.AskOvertime:
+                    return state.HasTeam && state.Team.Members.Exists(d => d.Overtime);
                 default:
                     return false;
             }
@@ -145,20 +145,6 @@ namespace KanbanFactory.Gameplay
             daysAtStart = state.DaysPlayed;
             errorsAtStart = state.Log.Errors;
             sawError = false;
-        }
-
-        bool HasOffSkillWork()
-        {
-            if (!state.HasTeam) return false;
-
-            foreach (var d in state.Team.Members)
-            {
-                if (d.IsFree) continue;
-
-                var card = state.Board.Find(d.CardId);
-                if (card != null && !state.Team.IsHome(d, state.Board.Columns[card.ColumnIndex])) return true;
-            }
-            return false;
         }
     }
 }

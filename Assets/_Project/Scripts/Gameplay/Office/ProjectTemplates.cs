@@ -43,6 +43,7 @@ namespace KanbanFactory.Gameplay
             def.cards = template == App ? AppCards() : template == Portal ? PortalCards() : def.cards;
             def.columns = Columns(clientReview);
             foreach (var c in def.cards) c.complexity = TeamContent.ComplexityOf(c);
+            AddDependencies(template, def.cards);
             def.clientReviewChance = clientReview ? ClientReviewChance : 0;
             def.briefing = BriefingOf(template, clientReview) + "\n" + def.briefing;
             return def;
@@ -92,6 +93,25 @@ namespace KanbanFactory.Gameplay
             Card("AP-08", "Pagamento por Pix", "Mensalidade direto no app", 2, 2),
             Card("AP-09", "Acessibilidade", "Leitor de tela e fonte maior", 2, 1)
         };
+
+        /// <summary>
+        /// Dependências escondidas (ADR-0062), como na vida real: não aparecem no cartão; quem puxa fora de ordem
+        /// descobre quando o desenvolvimento trava. O acadêmico já vem com as dele de <see cref="TeamContent"/>.
+        /// </summary>
+        static void AddDependencies(int template, CardDef[] cards)
+        {
+            if (template == Portal)
+            {
+                TeamContent.Depend(cards, "PA-02", "PA-01");
+                TeamContent.Depend(cards, "PA-04", "PA-01");
+            }
+            else if (template == App)
+            {
+                TeamContent.Depend(cards, "AP-03", "AP-02");
+                TeamContent.Depend(cards, "AP-08", "AP-01");
+                TeamContent.Depend(cards, "AP-06", "AP-05");
+            }
+        }
 
         static CardDef Card(string id, string title, string detail, int dev, int test, CardKind kind = CardKind.Funcionalidade) =>
             new CardDef(id, title, detail, kind, dev, test);

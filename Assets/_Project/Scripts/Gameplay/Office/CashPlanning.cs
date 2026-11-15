@@ -8,7 +8,7 @@ namespace KanbanFactory.Gameplay
     {
         public int Days;
         public int Value;
-        /// <summary>Folha (salários e licenças) vezes o prazo; a IA fica de fora, porque depende de quem liga na daily.</summary>
+        /// <summary>Folha (salários e licenças) vezes o prazo; a IA fica de fora, porque depende de quem liga no menu da pessoa.</summary>
         public int Cost;
         public int Margin => Value - Cost;
         /// <summary>Até quantos dias de trabalho o valor do contrato paga a folha.</summary>

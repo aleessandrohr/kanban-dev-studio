@@ -96,6 +96,7 @@ namespace KanbanFactory.Gameplay
 
             Phase = GamePhase.Playing;
             Log.Add(new LogEntry { Day = Day, Kind = LogKind.Start, Message = Def.id });
+            Restaff();
             CheckEvents();
 
             Changed?.Invoke();
@@ -161,7 +162,7 @@ namespace KanbanFactory.Gameplay
             Board.Move(card, outcome.To);
             var dst = Board.Columns[outcome.To];
             if (dst.Kind == ColumnKind.Work && card.StartDay < 0) card.StartDay = Day;
-            UpdateStaffing(card, Board.Columns[outcome.From], dst);
+            UpdateStaffing(card, Board.Columns[outcome.From]);
 
             // Pontos
             int delta = Def.scoring.validMove;

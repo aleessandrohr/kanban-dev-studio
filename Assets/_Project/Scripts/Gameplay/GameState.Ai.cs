@@ -8,7 +8,7 @@ namespace KanbanFactory.Gameplay
 
         public bool AiAvailable => HasTeam && Team.Def.aiAvailable;
 
-        /// <summary>Liga ou desliga a IA para a pessoa (na daily). Vale até mudar de novo.</summary>
+        /// <summary>Liga ou desliga a IA para a pessoa (no menu da pessoa). Vale até mudar de novo.</summary>
         public bool SetAi(string developerId, bool on)
         {
             if (!AiAvailable) return false;

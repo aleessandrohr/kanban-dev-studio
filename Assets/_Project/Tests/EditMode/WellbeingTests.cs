@@ -20,7 +20,8 @@ namespace KanbanFactory.Tests
             return s;
         }
 
-        static CardDef Card(string id, int dev, int test) => new CardDef(id, "Cartão " + id, "", CardKind.Funcionalidade, dev, test);
+        static CardDef Card(string id, int dev, int test, int complexity = 1) =>
+            new CardDef(id, "Cartão " + id, "", CardKind.Funcionalidade, dev, test) { complexity = complexity };
 
         static void Pull(GameState s, string id, int to)
         {
@@ -31,7 +32,8 @@ namespace KanbanFactory.Tests
 
         static GameState WithAnaOnBigCard()
         {
-            var s = Team(Card("A", 30, 1));
+            // Complexidade 3: a escala automática dá o cartão à pleno (Ana), a menos sênior que dá conta (ADR-0062).
+            var s = Team(Card("A", 30, 1, complexity: 3));
             Pull(s, "A", Dev);
             Assume.That(Ana(s).CardId, Is.EqualTo("A"));
             return s;
@@ -54,7 +56,6 @@ namespace KanbanFactory.Tests
 
             Assert.AreEqual(s.Def.dailyCost, s.DailyCost);
             Assert.IsFalse(s.SetOvertime("ana", true));
-            Assert.IsNull(s.BuildDaily());
         }
 
         [Test]
@@ -83,23 +84,55 @@ namespace KanbanFactory.Tests
             Assert.AreEqual(550, report.Cost);
             Assert.AreEqual(80, Ana(s).Stamina);
             Assert.AreEqual(60, s.Team.Morale, "Dia organizado (+2) menos a hora extra (−2).");
-            Assert.IsFalse(Ana(s).Overtime, "A escolha vale só para o dia.");
+            Assert.IsTrue(Ana(s).Overtime, "A hora extra vale até desligar (ADR-0062).");
+
+            s.SetOvertime("ana", false);
+            Assert.IsFalse(Ana(s).Overtime);
         }
 
         [Test]
-        public void Rest_StopsTheCard_AndRecoversStamina()
+        public void Rest_HandsTheCardToSomeoneElse_AndRecoversStamina()
         {
             var s = WithAnaOnBigCard();
             s.EndDay();
             s.EndDay();
-            int remaining = s.Board.Find("A").Remaining[0];
 
             s.SetRest("ana", true);
+            Assert.IsTrue(Ana(s).IsFree, "Quem folga sai do cartão.");
+            Assert.IsNotEmpty(s.Team.On(s.Board.Find("A")), "Outra pessoa da área assume.");
+
             var report = s.EndDay();
 
-            Assert.AreEqual(remaining, s.Board.Find("A").Remaining[0], "Ninguém trabalhou no cartão.");
-            Assert.Contains(s.Board.Find("A"), report.Unstaffed);
+            Assert.IsEmpty(report.Unstaffed);
             Assert.AreEqual(100, Ana(s).Stamina, "90 + 25, limitado a 100.");
+            Assert.IsFalse(Ana(s).Resting, "A folga vale um dia.");
+        }
+
+        [Test]
+        public void EveryoneOfTheAreaResting_LeavesTheCardUnstaffed()
+        {
+            var s = WithAnaOnBigCard();
+            foreach (var d in s.Team.Members) s.SetRest(d.Id, true);
+
+            var report = s.EndDay();
+
+            Assert.Contains(s.Board.Find("A"), report.Unstaffed);
+        }
+
+        [Test]
+        public void CrossingIntoExhaustion_MakesTheDayNotable()
+        {
+            var s = WithAnaOnBigCard();
+            s.SetOvertime("ana", true);
+            DayReport crossed = null;
+            for (int i = 0; i < 10 && crossed == null; i++)
+            {
+                var r = s.EndDay();
+                if (r.Exhausted.Contains(Ana(s))) crossed = r;
+            }
+
+            Assert.IsNotNull(crossed, "Com hora extra todo dia, Ana chega à exaustão.");
+            Assert.IsTrue(crossed.IsNotable);
         }
 
         [Test]
@@ -151,41 +184,6 @@ namespace KanbanFactory.Tests
             Assert.AreEqual(morale, s.Team.Morale, "Até 2 dias parado, a moral não cai.");
             s.EndDay();
             Assert.AreEqual(morale - 1, s.Team.Morale, "No 3º dia parado: −1.");
-        }
-
-        [Test]
-        public void Daily_GoesFromRightToLeft_ReadyFirst()
-        {
-            var s = Team(Card("A", 1, 2), Card("B", 3, 1), Card("C", 1, 1));
-            Pull(s, "A", Dev);
-            s.EndDay();
-            Pull(s, "A", Test);
-            Pull(s, "C", Dev); // ANA (pleno) termina C em 1 dia
-            Pull(s, "B", Dev);
-            s.EndDay();
-
-            var daily = s.BuildDaily();
-
-            Assert.AreEqual(Test, daily.Items[0].Column.Index, "Começa pela coluna mais perto de Pronto.");
-            var devItems = daily.Items.FindAll(i => i.Column.Index == Dev);
-            Assert.AreEqual(DailyItemKind.ReadyToPull, devItems[0].Kind, "Na coluna, o pronto para puxar vem primeiro.");
-            Assert.AreEqual("C", devItems[0].Card.Id);
-        }
-
-        [Test]
-        public void Daily_FlagsFreeAndTiredPeople()
-        {
-            var s = WithAnaOnBigCard();
-            for (int i = 0; i < 11; i++) s.EndDay();
-
-            var daily = s.BuildDaily();
-            var ana = daily.People.Find(p => p.Developer.Id == "ana");
-            var duda = daily.People.Find(p => p.Developer.Id == "duda");
-
-            StringAssert.StartsWith("CANSADO", ana.Alert);
-            Assert.IsTrue(ana.IsWarning);
-            Assert.AreEqual("LIVRE", duda.Alert);
-            Assert.AreEqual(s.DailyCost, daily.Cost);
         }
     }
 }

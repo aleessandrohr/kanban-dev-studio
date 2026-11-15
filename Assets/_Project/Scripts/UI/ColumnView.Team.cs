@@ -13,16 +13,14 @@ namespace KanbanFactory.UI
         TeamState team;
         Board board;
         Action<Developer> developerClicked;
-        Func<string> selectedDeveloper;
         readonly List<string> shownIds = new List<string>();
 
         /// <summary>Liga a faixa da equipe ao modelo: quem está em cartão desta coluna, ou livre e desta área.</summary>
-        public void UseTeam(TeamState teamState, Board boardState, Action<Developer> onClick, Func<string> selected)
+        public void UseTeam(TeamState teamState, Board boardState, Action<Developer> onClick)
         {
             team = teamState;
             board = boardState;
             developerClicked = onClick;
-            selectedDeveloper = selected;
             ClearWorkers();
         }
 
@@ -33,9 +31,8 @@ namespace KanbanFactory.UI
             var shown = team.Members.FindAll(IsShownHere);
             if (!IsSameList(shown)) RebuildTeamSlots(shown);
 
-            string selected = selectedDeveloper?.Invoke();
             for (int i = 0; i < shown.Count; i++)
-                ShowDeveloper(workers[i], shown[i], shown[i].Id == selected);
+                ShowDeveloper(workers[i], shown[i]);
         }
 
         bool IsShownHere(Developer d)
@@ -80,19 +77,19 @@ namespace KanbanFactory.UI
             shownIds.Clear();
         }
 
-        void ShowDeveloper(WorkerView w, Developer d, bool selected)
+        void ShowDeveloper(WorkerView w, Developer d)
         {
             w.SetName(d.Name + " · " + SeniorityTag(d.Def.seniority));
-            w.SetSelected(selected);
+            w.SetSelected(false);
             w.SetStamina(d.Stamina);
 
             var card = d.IsFree ? null : board.Find(d.CardId);
             bool offSkill = card != null && !team.IsHome(d, Column);
             int stage = Column.WorkStage;
 
-            if (selected) w.Set(Pose.Idle, "ESCOLHA O CARTÃO", Theme.Safety);
-            else if (d.Absent) w.Set(Pose.Absent, "FALTOU", Theme.Error);
-            else if (d.Resting) w.Set(Pose.Idle, "DESCANSO", Theme.Ok);
+            if (d.Absent) w.Set(Pose.Absent, "FALTOU", Theme.Error);
+            else if (d.Resting) w.Set(Pose.Idle, "FOLGA", Theme.Ok);
+            else if (card == null && d.Overtime) w.Set(Pose.Idle, "LIVRE · HORA EXTRA", Theme.Safety);
             else if (Column.Stopped) w.Set(Pose.Stuck, "SEM AMBIENTE", Theme.Error);
             else if (card == null) w.Set(Pose.Idle, "LIVRE", Theme.TextMuted);
             // Exausto (abaixo de 25) troca a pose (ADR-0033); só cansado mostra o aviso no texto.
@@ -101,7 +98,7 @@ namespace KanbanFactory.UI
             else if (d.Overtime && card.Remaining[stage] > 0) w.Set(WorkPose(d), card.Id + " · HORA EXTRA", Theme.Safety);
             else if (card.Delayed) w.Set(Pose.Stuck, card.Id + " TRAVOU", Theme.Error);
             else if (card.Remaining[stage] == 0) w.Set(Pose.Happy, card.Id + " PRONTO", Theme.Ok);
-            else w.Set(WorkPose(d), card.Id + (offSkill ? " · FORA" : "") + (d.UsingAi ? " · IA" : ""), offSkill ? Theme.Partial : d.UsingAi ? Theme.Steel : Theme.Text);
+            else w.Set(WorkPose(d), card.Id + (d.Helping ? " · PAR" : "") + (offSkill ? " · FORA" : "") + (d.UsingAi ? " · IA" : ""), offSkill ? Theme.Partial : d.UsingAi ? Theme.Steel : Theme.Text);
         }
 
         /// <summary>Quem trabalha com IA ganha a tela cor de aço (ADR-0037).</summary>

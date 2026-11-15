@@ -23,11 +23,11 @@ namespace KanbanFactory.UI
         BoardView board;
         BottomBar bottom;
         BriefingOverlay briefing;
-        DailyOverlay daily;
+        DevMenu devMenu;
+        DaySummaryOverlay summary;
         DialogueBox dialogue;
         TutorialRun tutorial;
         ResultOverlay result;
-        bool dailyPending;
         string lastJson;
         System.Collections.Generic.List<AchievementDef> newAchievements;
 
@@ -55,9 +55,9 @@ namespace KanbanFactory.UI
             }
             if (IsOfficeRun)
                 bottom.ShowFeedback("CONTRATO", Theme.Rule, "CONTRATO · " + CompanyStore.Current.Active.client,
-                    "Entregue tudo no prazo para receber o valor cheio. Cartão em trabalho só anda com alguém nele: clique numa pessoa e depois num cartão para realocar.");
+                    "Entregue tudo no prazo para receber o valor cheio. A equipe escolhe sozinha quem pega cada cartão; clique numa pessoa para pedir hora extra, dar folga ou ligar a IA.");
             else if (state.HasTeam)
-                bottom.ShowFeedback("EQUIPE", Theme.Rule, "COMO JOGAR COM EQUIPE", "Cartão em trabalho só anda com alguém nele. Clique numa pessoa e depois num cartão para realocar.");
+                bottom.ShowFeedback("EQUIPE", Theme.Rule, "COMO JOGAR COM EQUIPE", "A equipe escolhe sozinha quem pega cada cartão, e cada coluna cabe tantos cartões quanto as pessoas da área. Clique numa pessoa para pedir hora extra, dar folga ou ligar a IA.");
             else
                 bottom.ShowFeedback("PRONTO", Theme.Rule, "COMO JOGAR", "Arraste um cartão do Backlog para A Fazer. Depois puxe-o para Desenvolvimento.");
 
@@ -138,8 +138,10 @@ namespace KanbanFactory.UI
             bottom = BottomBar.Create(root, OnEndDay, OnOption);
 
             briefing = BriefingOverlay.Create(root, OnBegin);
-            daily = DailyOverlay.Create(root, CloseDaily, SkipDailies);
-            daily.Hide();
+            devMenu = DevMenu.Create(root, CloseDevMenu);
+            devMenu.Hide();
+            summary = DaySummaryOverlay.Create(root, CloseSummary);
+            summary.Hide();
             // Sobre a área de retorno da barra inferior: o ENCERRAR DIA continua livre à direita.
             dialogue = DialogueBox.Create(root, BottomBar.EndDayWidth + Theme.Gutter * 2, BottomBar.Height);
             dialogue.Hide();
@@ -156,6 +158,7 @@ namespace KanbanFactory.UI
         void Wire()
         {
             board.Feedback += (stamp, color, head, body) => bottom.ShowFeedback(stamp, color, head, body);
+            board.DeveloperClicked += OpenDevMenu;
             state.Changed += RefreshChrome;
             state.MoveResolved += OnMoveResolved;
             state.EventRaised += OnEventRaised;
@@ -208,49 +211,32 @@ namespace KanbanFactory.UI
         {
             briefing.Hide();
             state.Begin();
-            RequestDaily();
         }
 
-        void OnEndDay()
+        void OnEndDay() => state.EndDay();
+
+        // ---- Menu da pessoa e resumo do dia (ADR-0062) -------------------------------------------
+
+        void OpenDevMenu(Developer dev)
         {
-            state.EndDay();
-            RequestDaily();
+            audioService.Play(Sfx.Pick);
+            devMenu.ShowFor(state, dev);
         }
 
-        // ---- Daily (ADR-0036) ------------------------------------------------------------------
-
-        /// <summary>Com equipe, cada dia começa pela daily; se um evento abriu antes, ela espera a decisão.</summary>
-        void RequestDaily()
+        void CloseDevMenu()
         {
-            bool isDemo = GameSession.AutoPlay || GameSession.AutoShotDir != null;
-            if (!state.HasTeam || GameSession.SkipDaily || isDemo || Lesson != null) return;
-
-            dailyPending = true;
-            ShowPendingDaily();
-        }
-
-        void ShowPendingDaily()
-        {
-            if (!dailyPending || state.Phase != GamePhase.Playing) return;
-
-            dailyPending = false;
-            daily.Bind(state);
-            daily.Show();
-        }
-
-        void CloseDaily()
-        {
-            daily.Hide();
+            devMenu.Hide();
             RefreshChrome();
         }
 
-        void SkipDailies()
+        /// <summary>Resumo só nos dias com algo importante; a opção "pular o resumo" e a demonstração não mostram.</summary>
+        bool ShowsSummary(DayReport r)
         {
-            GameSession.SkipDaily = true;
-            CloseDaily();
-            bottom.ShowFeedback("DAILY", Theme.Rule, "DAILIES PULADAS",
-                "Os próximos dias começam direto no quadro, sem hora extra nem descanso. Para voltar a ver a daily, recarregue o jogo.");
+            bool isDemo = GameSession.AutoPlay || GameSession.AutoShotDir != null;
+            return state.HasTeam && r.IsNotable && !GameSession.SkipDaily && !isDemo && Lesson == null && state.Phase != GamePhase.Result;
         }
+
+        void CloseSummary() => summary.Hide();
 
         void OnOption(int index) => state.ChooseOption(index);
 
@@ -347,7 +333,6 @@ namespace KanbanFactory.UI
             bottom.ShowFeedback(Theme.OutcomeLabel(o.outcome), Theme.OutcomeColor(o.outcome),
                 Concepts.Name(r.Event.Def.concept).ToUpperInvariant() + " · " + o.label.ToUpperInvariant() + "   " + delta,
                 o.explanation, shake: o.outcome == OutcomeKind.Wrong);
-            ShowPendingDaily();
         }
 
         void OnDayEnded(DayReport report)
@@ -378,6 +363,13 @@ namespace KanbanFactory.UI
 
         void ShowSetbacks(DayReport report)
         {
+            if (ShowsSummary(report))
+            {
+                if (report.Setbacks.Count > 0) audioService.Play(Sfx.Error);
+                summary.Bind(state, report);
+                summary.Show();
+                return;
+            }
             if (report.Setbacks.Count == 0) return;
             audioService.Play(Sfx.Error);
             bottom.ShowSetbacks(report.Setbacks);

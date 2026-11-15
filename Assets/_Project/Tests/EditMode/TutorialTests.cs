@@ -104,7 +104,7 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void Lesson3_ReassigningToTheBottleneckAdvances()
+        public void Lesson3_AskingOvertimeAtTheBottleneckAdvances()
         {
             var (s, run) = Start(2);
             ReadAll(run);
@@ -112,11 +112,10 @@ namespace KanbanFactory.Tests
                 for (int c = Todo; c <= Dev; c++) s.TryMove(id, c);
             s.EndDay();
             s.TryMove("E1", Test);
-            s.TryMove("E2", Test);
-            Assert.AreEqual(TutorialGoal.AssignOffSkill, run.Current.goal);
+            Assert.IsFalse(s.TryMove("E2", Test).Check.Ok, "Testes cabe só 1: só Duda testa.");
+            Assert.AreEqual(TutorialGoal.AskOvertime, run.Current.goal);
 
-            var stuck = s.Board.Columns[Test].Cards.Find(c => s.Team.On(c).Count == 0);
-            s.Assign("caio", stuck.Id);
+            s.SetOvertime("duda", true);
 
             Assert.AreEqual(TutorialGoal.EndDays, run.Current.goal);
         }

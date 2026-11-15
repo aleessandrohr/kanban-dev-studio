@@ -10,9 +10,9 @@ namespace KanbanFactory.Gameplay
         {
             if (!CanAct) return null;
 
-            // Com equipe, o custo do dia são os salários de hoje (com a hora extra escolhida na daily).
+            // Com equipe, o custo do dia são os salários de hoje (com a hora extra pedida no menu da pessoa).
             int cost = DailyCost;
-            var report = new DayReport { Day = Day, Cost = cost, Errors = errorsToday };
+            var report = new DayReport { Day = Day, Cost = cost, Errors = errorsToday, MoraleBefore = HasTeam ? Team.Morale : 0 };
 
             // Antes de trabalhar: algum cartão pronto podia ter sido puxado e ficou esquecido?
             CollectWaitingCards(report);
@@ -21,6 +21,7 @@ namespace KanbanFactory.Gameplay
             // Trabalho do dia
             if (HasTeam) WorkColumnsWithTeam(report);
             else WorkColumns(report);
+            Unblock(report);
 
             // Custo e recompensa
             Budget -= cost;
@@ -42,6 +43,9 @@ namespace KanbanFactory.Gameplay
                 report.Setbacks.Add(new SetbackResult { Title = "ATRASO", Text = DelayText(report.Delayed) });
             CheckCriticalDeadlines(report);
             RollSetbacks(report);
+            if (HasTeam) report.MoraleAfter = Team.Morale;
+            // Quem descansou volta, quem faltou some do quadro e cartões destravados recebem gente.
+            Restaff();
 
             // Avisos
             DayEnded?.Invoke(report);

@@ -42,6 +42,11 @@ namespace KanbanFactory.Gameplay
             if (to == from)
                 return new MoveCheck { Error = MoveError.SameColumn };
 
+            // Cartão travado por dependência pode voltar uma coluna, para a fila (ADR-0062): libera a vaga sem perder o feito.
+            if (to == from - 1 && card.IsBlocked && src.Kind == ColumnKind.Work && dst.Kind == ColumnKind.Queue)
+                return Pass(Concept.Impedimentos, "Impedimento devolvido à fila",
+                    $"\"{card.Title}\" voltou para {dst.Title} sem perder o que já foi feito. A vaga em {src.Title} ficou livre para a dependência entrar.");
+
             if (to < from)
                 return Fail(MoveError.Backward, Concept.Fluxo, "Coluna errada",
                     $"\"{card.Title}\" já passou por {dst.Title}. No Kanban o trabalho anda da esquerda para a direita; " +

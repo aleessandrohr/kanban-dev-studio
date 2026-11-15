@@ -26,7 +26,7 @@ namespace KanbanFactory.Gameplay
         /// <summary>Custo do próximo dia: salários com equipe (ADR-0035), <c>dailyCost</c> no modo clássico.</summary>
         public int DailyCost => HasTeam ? Team.DailyCost() : Def.dailyCost;
 
-        /// <summary>Hora extra para hoje (decidida na daily). Tira o descanso, se houver.</summary>
+        /// <summary>Hora extra pedida no menu da pessoa (ADR-0062): vale todo dia até desligar. Tira a folga, se houver.</summary>
         public bool SetOvertime(string developerId, bool on)
         {
             var dev = EditableDeveloper(developerId);
@@ -34,11 +34,12 @@ namespace KanbanFactory.Gameplay
 
             dev.Overtime = on;
             if (on) dev.Resting = false;
+            Restaff();
             Changed?.Invoke();
             return true;
         }
 
-        /// <summary>Descanso hoje (decidido na daily): a pessoa não trabalha e recupera stamina. Tira a hora extra.</summary>
+        /// <summary>Folga hoje: a pessoa não trabalha, recupera stamina e volta amanhã. Tira a hora extra; o cartão passa para outra pessoa.</summary>
         public bool SetRest(string developerId, bool on)
         {
             var dev = EditableDeveloper(developerId);
@@ -46,12 +47,10 @@ namespace KanbanFactory.Gameplay
 
             dev.Resting = on;
             if (on) dev.Overtime = false;
+            Restaff();
             Changed?.Invoke();
             return true;
         }
-
-        /// <summary>A daily do dia: o quadro da direita para a esquerda e o estado de cada pessoa (ADR-0036).</summary>
-        public DailyBrief BuildDaily() => HasTeam ? DailyBrief.From(this) : null;
 
         Developer EditableDeveloper(string id)
         {
@@ -103,13 +102,17 @@ namespace KanbanFactory.Gameplay
             var def = Team.Def;
             foreach (var d in Team.Members)
             {
-                if (workedToday.Contains(d))
+                bool wasExhausted = d.IsExhausted;
+                bool worked = workedToday.Contains(d);
+                if (worked)
                     d.Stamina = TeamState.Clamp(d.Stamina - (d.Overtime ? def.staminaOvertimeCost : def.staminaWorkCost) * Team.Tools.staminaCostPercent / 100 *
                         Traits.Get(d.Def.trait).StaminaPercent / 100);
                 else
                     d.Stamina = TeamState.Clamp(d.Stamina + (d.Resting ? def.staminaRestGain : def.staminaFreeGain) + Team.Tools.restGainBonus);
-                if (d.Overtime) ChangeMorale(MoraleDeltas.OvertimePerPerson);
-                d.Overtime = d.Resting = d.Absent = false;
+                if (d.Overtime && worked) ChangeMorale(MoraleDeltas.OvertimePerPerson);
+                if (d.IsExhausted && !wasExhausted) report.Exhausted.Add(d);
+                // A hora extra continua até o jogador desligar (ADR-0062); folga e falta valem um dia.
+                d.Resting = d.Absent = false;
             }
             workedToday.Clear();
             RollAbsence(report);

@@ -36,23 +36,67 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void PullingIntoWork_AssignsAFreePersonOfThatArea()
+        public void PullingIntoWork_StaffsTheCard_AndAnIdlePersonOfTheAreaPairs()
         {
             var s = Team(Card("A", 2, 1));
 
             Pull(s, "A", Dev);
 
             var devs = s.Team.On(s.Board.Find("A"));
-            Assert.AreEqual(1, devs.Count);
-            Assert.AreEqual(Skill.Development, devs[0].Def.skill);
+            Assert.AreEqual(TeamState.MaxPerCard, devs.Count, "Quem sobra ajuda em par, até duas pessoas por cartão.");
+            Assert.IsTrue(devs.All(d => d.Def.skill == Skill.Development));
+            Assert.AreEqual(1, devs.Count(d => d.Helping));
+        }
+
+        [Test]
+        public void WipLimit_IsTheHeadcountOfTheArea()
+        {
+            var s = Team(Card("A", 1, 1));
+
+            Assert.AreEqual(3, s.Board.Columns[Dev].WipLimit, "Ana, Beto e Caio desenvolvem.");
+            Assert.AreEqual(2, s.Board.Columns[Test].WipLimit, "Duda e Eli testam.");
+        }
+
+        [Test]
+        public void SimpleCard_GoesToTheLeastSeniorWhoCanDoIt()
+        {
+            var s = Team(Card("A", 2, 1, complexity: 1));
+
+            Pull(s, "A", Dev);
+
+            Assert.AreEqual("A", s.Team.Find("beto").CardId);
+            Assert.IsFalse(s.Team.Find("beto").Helping);
+        }
+
+        [Test]
+        public void ComplexCard_SkipsTheJunior_AndTheSeniorPairs()
+        {
+            var s = Team(Card("A", 3, 1, complexity: 3));
+
+            Pull(s, "A", Dev);
+
+            var ana = s.Team.Find("ana");
+            Assert.AreEqual("A", ana.CardId, "Júnior vai até complexidade 2: a pleno assume.");
+            Assert.IsFalse(ana.Helping);
+            Assert.IsTrue(s.Team.Find("caio").Helping, "Quem sobra e é mais sênior ajuda em par.");
+            Assert.IsNull(s.Team.Find("beto").CardId);
+        }
+
+        [Test]
+        public void CardsInTheQueue_HaveNobody()
+        {
+            var s = Team(Card("A", 1, 1));
+            s.TryMove("A", Todo);
+
+            Assert.IsEmpty(s.Team.On(s.Board.Find("A")));
         }
 
         [Test]
         public void CardWithoutPeople_DoesNotMove_AndSpoilsTheDay()
         {
-            var s = Team(Card("A", 1, 1), Card("B", 1, 1), Card("C", 1, 1), Card("D", 1, 1));
-            foreach (var d in s.Team.Members.Where(m => m.Def.skill == Skill.Development)) d.Def.skill = Skill.Testing;
+            var s = Team(Card("A", 1, 1));
             Pull(s, "A", Dev);
+            foreach (var d in s.Team.Members) s.SetRest(d.Id, true);
 
             var report = s.EndDay();
 
@@ -121,41 +165,115 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void ThirdPerson_CannotJoinTheCard()
-        {
-            var s = Team(Card("A", 3, 1));
-            Pull(s, "A", Dev);
-            var card = s.Board.Find("A");
-            var others = s.Team.Members.Where(m => s.Team.On(card).All(d => d != m)).ToList();
-
-            Assert.AreEqual(AssignResult.Assigned, s.Assign(others[0].Id, "A"));
-            Assert.AreEqual(AssignResult.CardFull, s.Assign(others[1].Id, "A"));
-        }
-
-        [Test]
-        public void PeopleOnlyGoToCardsInWork()
-        {
-            var s = Team(Card("A", 1, 1));
-
-            Assert.AreEqual(AssignResult.CardNotInWork, s.Assign("ana", "A"));
-        }
-
-        [Test]
-        public void SwitchingMidStage_CostsHalfADay_Once()
+        public void NewCard_TakesTheHelper_NotSomeoneMidStage()
         {
             var s = Team(Card("A", 3, 1), Card("B", 3, 1));
             Pull(s, "A", Dev);
+            var owner = s.Team.On(s.Board.Find("A")).First(d => !d.Helping);
+
             Pull(s, "B", Dev);
-            var onA = s.Team.On(s.Board.Find("A"))[0];
 
-            Assert.AreEqual(AssignResult.Assigned, s.Assign(onA.Id, "B"));
-            Assert.IsTrue(onA.SwitchedContext);
-            int full = s.Team.LevelOf(onA).output;
-            Assert.AreEqual(full / 2, s.Team.GetOutput(onA, s.Board.Find("B"), s.Board, false));
+            Assert.AreEqual("A", owner.CardId, "Quem responde pelo cartão não é tirado no meio da etapa.");
+            Assert.IsNotEmpty(s.Team.On(s.Board.Find("B")));
+            Assert.IsFalse(s.Team.Members.Exists(d => d.SwitchedContext), "A escala automática não cobra troca de contexto.");
+        }
 
+        // ---- Dependência escondida (ADR-0062) ------------------------------------------------
+
+        static GameState WithDependency()
+        {
+            var a = Card("A", 2, 1);
+            var b = Card("B", 1, 1);
+            b.dependsOn = "A";
+            return Team(a, b);
+        }
+
+        [Test]
+        public void CardWithUnfinishedDependency_LocksAtTheEndOfDevelopment()
+        {
+            var s = WithDependency();
+            Pull(s, "B", Dev);
+            var b = s.Board.Find("B");
+
+            var report = s.EndDay();
+
+            Assert.IsTrue(b.IsBlocked);
+            Assert.AreEqual("A", b.BlockedBy);
+            Assert.AreEqual(1, b.Remaining[0], "Não conclui: fica a um ponto do fim.");
+            Assert.Contains(b, report.Blocked);
+            Assert.IsTrue(report.IsNotable, "Travar por dependência abre o resumo do dia.");
+            Assert.IsEmpty(s.Team.On(b), "A equipe sai do cartão travado.");
+            Assert.IsTrue(report.Setbacks.Exists(x => x.Title == "DEPENDÊNCIA" && x.Text.Contains("\"Cartão A\"")), "O aviso diz do que dependia.");
+        }
+
+        [Test]
+        public void LockedCard_StillCountsInTheWip()
+        {
+            var s = WithDependency();
+            Pull(s, "B", Dev);
             s.EndDay();
 
-            Assert.IsFalse(onA.SwitchedContext, "A troca custa só o dia seguinte.");
+            Assert.AreEqual(1, s.Board.Columns[Dev].Count, "O cartão travado ocupa a vaga.");
+        }
+
+        [Test]
+        public void LockedCard_CanGoBackToTheQueue_WithoutLosingWork()
+        {
+            var s = WithDependency();
+            Pull(s, "B", Dev);
+            s.EndDay();
+            int errors = s.Log.Errors;
+
+            var outcome = s.TryMove("B", Todo);
+
+            Assert.IsTrue(outcome.Check.Ok, "Devolver o impedimento à fila não é erro.");
+            Assert.AreEqual(errors, s.Log.Errors);
+            Assert.AreEqual(1, s.Board.Find("B").Remaining[0]);
+            Pull(s, "A", Dev);
+            Assert.AreEqual(MoveError.Backward, s.TryMove("A", Todo).Check.Error, "Só o cartão travado pode voltar.");
+        }
+
+        [Test]
+        public void FinishingTheDependency_UnlocksTheCard()
+        {
+            var s = WithDependency();
+            Pull(s, "B", Dev);
+            s.EndDay();
+            Pull(s, "A", Dev);
+
+            DayReport unlocked = null;
+            for (int i = 0; i < 4 && unlocked == null; i++)
+            {
+                var r = s.EndDay();
+                if (r.Unblocked.Count > 0) unlocked = r;
+            }
+
+            Assert.IsNotNull(unlocked);
+            Assert.IsFalse(s.Board.Find("B").IsBlocked);
+            s.EndDay();
+            Assert.AreEqual(0, s.Board.Find("B").Remaining[0], "Destravado, termina no dia seguinte.");
+        }
+
+        [Test]
+        public void DependencyAlreadyDone_DoesNotLock()
+        {
+            var s = WithDependency();
+            Pull(s, "A", Dev);
+            s.EndDay();
+            s.EndDay();
+            Pull(s, "B", Dev);
+
+            var report = s.EndDay();
+
+            Assert.IsEmpty(report.Blocked);
+            Assert.AreEqual(0, s.Board.Find("B").Remaining[0]);
+        }
+
+        [Test]
+        public void TeamContent_HasHiddenDependencies_AndClassicHasNone()
+        {
+            Assert.IsTrue(TeamContent.Create().cards.Any(c => !string.IsNullOrEmpty(c.dependsOn)));
+            Assert.IsTrue(Phase1Content.Create().cards.All(c => string.IsNullOrEmpty(c.dependsOn)));
         }
 
         [Test]

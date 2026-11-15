@@ -102,8 +102,8 @@ classDiagram
 
 ## Máquinas de estado
 
-**Partida (projeto)** — `GamePhase` ganha o estado `Daily` ([ADR-0036](../decisions/ADR-0036-daily.md)):
-`Briefing → Daily → Playing ⇄ Event → (fim do dia) → Daily … → Result`. No modo clássico, `Daily` é pulado.
+**Partida (projeto)** — sem daily desde o ADR-0062; a equipe se escala sozinha (`TeamState.Staff`) a cada mudança:
+`Briefing → Playing ⇄ Event → (fim do dia, resumo se houve algo importante) → Playing … → Result`.
 
 **Campanha** — novo `CampaignPhase` ([ADR-0021](../decisions/ADR-0021-campanha-de-projetos.md)):
 `Office → Project → Settlement → Office`, com saída para `Bankrupt` ([ADR-0026](../decisions/ADR-0026-falencia-definitiva.md)).
@@ -125,7 +125,7 @@ classDiagram
 | `Company`, `Campaign`, `Client`, `ProjectOffer`, `OfferGenerator`, `Contract`, `Bank`, `Loan`, `Ranking` | `Gameplay/Campaign/` | 8 |
 | `History`, `MatchSummary`, `Achievement` | `Gameplay/Progress/` | 5 |
 | `IStorage`, `WebStorage` (localStorage), `FileStorage`, `SaveService` | `Core/Storage/` | 5 |
-| `DialogueBox`, `DailyScreen`, `OfficeScreen`, `HistoryScreen`, `CreditsScreen` | `UI/` | 5–11 |
+| `DialogueBox`, `DevMenu`, `DaySummaryOverlay`, `OfficeScreen`, `HistoryScreen`, `CreditsScreen` | `UI/` | 5–11 |
 
 ## Dados de configuração novos
 | Dado | Contém | Onde |

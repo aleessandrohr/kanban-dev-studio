@@ -2,7 +2,8 @@ using System.Collections.Generic;
 
 namespace KanbanFactory.Gameplay
 {
-    // Modo com equipe (ADR-0030 a ADR-0032): quem trabalha em qual cartão e quanto rende.
+    // Modo com equipe (ADR-0030, ADR-0062): o jogo escala quem trabalha em cada cartão; o limite de WIP das
+    // colunas de trabalho é o tamanho da equipe da área; cartões podem depender de outros sem avisar.
     public partial class GameState
     {
         /// <summary>Equipe da partida; null no modo clássico.</summary>
@@ -10,58 +11,36 @@ namespace KanbanFactory.Gameplay
 
         public bool HasTeam => Team != null;
 
-        /// <summary>Antes de aplicar: a pessoa pode ir para o cartão?</summary>
-        public AssignResult PreviewAssign(string developerId, string cardId)
-        {
-            if (!HasTeam || !CanAct) return AssignResult.UnknownDeveloper;
-
-            var card = Board.Find(cardId);
-            if (card == null) return AssignResult.CardNotInWork;
-            return Team.Check(Team.Find(developerId), card, Board);
-        }
-
-        /// <summary>Põe a pessoa no cartão (realocação). Trocar no meio de uma etapa custa troca de contexto.</summary>
-        public AssignResult Assign(string developerId, string cardId)
-        {
-            var check = PreviewAssign(developerId, cardId);
-            if (check != AssignResult.Assigned) return check;
-
-            var dev = Team.Find(developerId);
-            var card = Board.Find(cardId);
-            Team.Assign(dev, card, Board);
-            var col = Board.Columns[card.ColumnIndex];
-            bool offSkill = !Team.IsHome(dev, col);
-            Log.Add(new LogEntry
-            {
-                Day = Day, Kind = LogKind.Assign, CardId = card.Id, Title = dev.Name,
-                Message = $"{dev.Name} foi para \"{card.Title}\" em {col.Title}" + (offSkill ? " (fora da especialidade)." : ".")
-            });
-
-            Changed?.Invoke();
-            return check;
-        }
-
         void CreateTeam()
         {
             Team = Def.HasTeam ? new TeamState(Def.team) : null;
             workedToday.Clear();
+            if (!HasTeam) return;
+
+            // WIP = pessoas da área (ADR-0062): Code Review conta quem desenvolve; Deploy, quem testa.
+            foreach (var col in Board.Columns)
+                if (col.Kind == ColumnKind.Work) col.WipLimit = System.Math.Max(1, Team.AreaCount(col.Area));
         }
 
-        /// <summary>Quando o cartão anda: quem estava nele fica livre; na coluna de trabalho nova, entra alguém livre da área.</summary>
-        void UpdateStaffing(Card card, Column from, Column to)
+        /// <summary>Refaz o arranjo da equipe depois de qualquer mudança no quadro ou nas pessoas.</summary>
+        void Restaff()
+        {
+            if (HasTeam) Team.Staff(Board);
+        }
+
+        /// <summary>Quando o cartão sai de uma coluna de trabalho, quem estava nele fica livre; depois a equipe se rearranja.</summary>
+        void UpdateStaffing(Card card, Column from)
         {
             if (!HasTeam) return;
 
             if (from.Kind == ColumnKind.Work) Team.ReleaseAll(card);
-            if (to.Kind != ColumnKind.Work) return;
-
-            var dev = Team.Members.Find(d => d.IsFree && Team.IsHome(d, to));
-            if (dev != null) Team.Assign(dev, card, Board);
+            Restaff();
         }
 
         /// <summary>Trabalho do dia com equipe: cada cartão anda conforme quem está nele.</summary>
         void WorkColumnsWithTeam(DayReport report)
         {
+            Restaff();
             foreach (var col in Board.Columns)
             {
                 if (col.Kind != ColumnKind.Work) continue;
@@ -83,7 +62,7 @@ namespace KanbanFactory.Gameplay
         void WorkCardWithTeam(Card card, Column col, DayReport report)
         {
             int stage = col.WorkStage;
-            if (card.Remaining[stage] <= 0) return;
+            if (card.Remaining[stage] <= 0 || card.IsBlocked) return;
 
             var devs = Team.WorkingOn(card);
             if (devs.Count == 0)
@@ -97,6 +76,7 @@ namespace KanbanFactory.Gameplay
             int points = GetTeamOutput(devs, card);
             int perDay = Team.Def.pointsPerDay;
             bool finishesToday = card.Remaining[stage] == 1 && card.Points[stage] + points >= perDay;
+            if (finishesToday && TryBlock(card, col, devs, report)) return;
             if (finishesToday && RollDelay(card, col))
             {
                 report.Delayed.Add(card);
@@ -118,6 +98,58 @@ namespace KanbanFactory.Gameplay
             card.Points[stage] = 0;
             foreach (var d in devs) d.StagesDone++;
             report.Finished.Add(card);
+        }
+
+        // ---- Dependências escondidas (ADR-0062) ----------------------------------------------
+
+        /// <summary>
+        /// No último ponto do desenvolvimento, o cartão que depende de outro ainda não desenvolvido trava:
+        /// o trabalho do dia fica a um ponto do fim, a equipe sai dele e ele ocupa a vaga até destravar.
+        /// </summary>
+        bool TryBlock(Card card, Column col, List<Developer> devs, DayReport report)
+        {
+            if (col.WorkStage != 0 || IsDependencyMet(card)) return false;
+
+            var dep = Board.Find(card.Def.dependsOn);
+            card.Points[0] = Team.Def.pointsPerDay - 1;
+            card.BlockedBy = dep.Id;
+            card.DependencyKnown = true;
+            report.Blocked.Add(card);
+            report.Progressed++;
+            string text = Names(devs) + (devs.Count > 1 ? " não conseguiram" : " não conseguiu") + " concluir \"" + card.Title + "\": precisa que \"" + dep.Title + "\" (" + dep.Id +
+                          ") esteja desenvolvido antes. O cartão fica travado ocupando a vaga de " + col.Title + " até lá.";
+            Log.Add(new LogEntry { Day = Day, Kind = LogKind.Delay, CardId = card.Id, Title = "Dependência", Message = text });
+            report.Setbacks.Add(new SetbackResult { Title = "DEPENDÊNCIA", Text = text, Card = card });
+            foreach (var d in devs) Team.Release(d);
+            return true;
+        }
+
+        /// <summary>A dependência terminou o desenvolvimento (ou não existe neste quadro).</summary>
+        bool IsDependencyMet(Card card)
+        {
+            var dep = Board.Find(card.Def.dependsOn);
+            return dep == null || dep.Remaining[0] == 0;
+        }
+
+        /// <summary>No começo do dia de trabalho, destrava quem já pode terminar.</summary>
+        void Unblock(DayReport report)
+        {
+            if (!HasTeam) return;
+
+            foreach (var card in Board.AllCards)
+            {
+                if (!card.IsBlocked || !IsDependencyMet(card)) continue;
+
+                card.BlockedBy = null;
+                report?.Unblocked.Add(card);
+            }
+        }
+
+        static string Names(List<Developer> devs)
+        {
+            var names = new List<string>();
+            foreach (var d in devs) names.Add(d.Name);
+            return string.Join(" e ", names);
         }
 
         int GetTeamOutput(List<Developer> devs, Card card)

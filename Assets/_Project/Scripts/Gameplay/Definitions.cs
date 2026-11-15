@@ -77,6 +77,11 @@ namespace KanbanFactory.Gameplay
         public bool rework;
         /// <summary>Complexidade 1 a 3 (ADR-0032). Só pesa no modo com equipe; 0 conta como 1.</summary>
         public int complexity;
+        /// <summary>
+        /// Dependência escondida (ADR-0062): o desenvolvimento só termina depois que este cartão terminar o dele.
+        /// Não aparece no cartão; o jogador descobre quando trava. Só vale no modo com equipe.
+        /// </summary>
+        public string dependsOn;
 
         public int Complexity => Math.Max(1, complexity);
 

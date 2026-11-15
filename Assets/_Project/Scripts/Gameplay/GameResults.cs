@@ -73,6 +73,16 @@ namespace KanbanFactory.Gameplay
         /// <summary>Sem erro, com a equipe trabalhando e sem cartão pronto esquecido.</summary>
         public bool Organized;
         public int Bonus;
+        /// <summary>Modo com equipe (ADR-0062): cartões que travaram hoje por depender de outro ainda não desenvolvido.</summary>
+        public readonly List<Card> Blocked = new List<Card>();
+        /// <summary>Cartões travados que destravaram hoje (a dependência ficou pronta).</summary>
+        public readonly List<Card> Unblocked = new List<Card>();
+        /// <summary>Quem ficou exausto hoje (passou do cansaço para a exaustão).</summary>
+        public readonly List<Developer> Exhausted = new List<Developer>();
+        public int MoraleBefore, MoraleAfter;
+
+        /// <summary>O dia merece o resumo (ADR-0062): bug, imprevisto, atraso, dependência, exaustão ou falta.</summary>
+        public bool IsNotable => Setbacks.Count > 0 || Delayed.Count > 0 || Blocked.Count > 0 || Unblocked.Count > 0 || Exhausted.Count > 0;
     }
 
     public class SetbackResult

@@ -3,12 +3,11 @@ namespace KanbanFactory.Gameplay
     /// <summary>Dica contextual: olha o quadro e sugere o próximo passo, explicando o conceito por trás.</summary>
     public static class HintAdvisor
     {
-        /// <summary>Modo com equipe: cartão em trabalho sem ninguém, ou gargalo em Testes com gente livre (ADR-0031).</summary>
+        /// <summary>Modo com equipe (ADR-0062): cartão travado por dependência, cartão sem ninguém ou alguém exausto.</summary>
         static string TeamHint(GameState state)
         {
             var board = state.Board;
             var team = state.Team;
-            var free = team.Members.Find(d => d.IsFree);
 
             for (int i = board.Columns.Count - 1; i >= 0; i--)
             {
@@ -17,17 +16,17 @@ namespace KanbanFactory.Gameplay
 
                 foreach (var c in col.Cards)
                 {
+                    if (c.IsBlocked)
+                        return $"\"{c.Title}\" está travado esperando {c.BlockedBy}. Puxe {c.BlockedBy} para o trabalho; se não houver vaga, devolva \"{c.Title}\" para {board.Columns[i - 1].Title}.";
                     if (c.Remaining[col.WorkStage] == 0 || team.On(c).Count > 0) continue;
 
-                    return free != null
-                        ? $"\"{c.Title}\" está em {col.Title} sem ninguém. Clique em {free.Name} e depois no cartão: trabalho começado sem gente só vira fila."
-                        : $"\"{c.Title}\" está em {col.Title} sem ninguém e a equipe toda está ocupada. Não comece mais do que a equipe consegue fazer.";
+                    return $"\"{c.Title}\" está em {col.Title} sem ninguém: quem é da área está de folga, faltou ou ocupado. Trabalho começado sem gente só vira fila.";
                 }
             }
 
-            var test = board.LastWorkColumn;
-            if (free != null && test != null && test.IsFull && !team.IsHome(free, test))
-                return $"{test.Title} está cheio e {free.Name} está livre. Em vez de começar outro cartão, ajude a terminar o que já está em {test.Title}.";
+            var tired = team.Members.Find(d => d.IsExhausted && !d.Resting && !d.Absent);
+            if (tired != null)
+                return $"{tired.Name} está exausto e rende menos, com mais bug. Clique em {tired.Name} e dê folga hoje.";
             return null;
         }
 

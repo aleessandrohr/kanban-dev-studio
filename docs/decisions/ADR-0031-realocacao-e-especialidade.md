@@ -1,6 +1,6 @@
 # ADR-0031: Realocação entre Desenvolvimento e Testes, com especialidade
 
-- **Status:** Aceito; implementado na Fase 6 (12/11/2026)
+- **Status:** Substituído pelo [ADR-0062](ADR-0062-equipe-se-escala-acoes-e-dependencias.md) em 15/11/2026 (a equipe se escala sozinha; a especialidade continua valendo)
 - **Data:** 2026-11-12
 - **Origem:** usuário (ideia 1: "poder realocar devs para teste ou dev")
 - **Relacionado a:** [ADR-0030](ADR-0030-dev-como-entidade.md), Fase 6

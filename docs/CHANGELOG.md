@@ -1,5 +1,14 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-15 — Versão 2.0.0-beta.31: a equipe se escala sozinha, ações por pessoa e dependências
+
+- A daily sai. Nos dias com bug, imprevisto, atraso, dependência, exaustão ou falta, abre um resumo do fim do dia ([ADR-0062](decisions/ADR-0062-equipe-se-escala-acoes-e-dependencias.md)).
+- Não dá mais para pôr pessoa em cartão: a equipe se escala sozinha, o cartão difícil vai para quem tem mais experiência e quem sobra ajuda em par.
+- O limite de WIP de cada coluna de trabalho é o número de pessoas da área. A hora extra não aumenta o WIP.
+- Clicar numa pessoa abre o menu dela: stamina, moral, quanto rende, e as ações trabalho normal, hora extra (até desligar), folga hoje e IA.
+- Alguns cartões dependem de outro sem avisar. Quem puxa fora de ordem descobre quando o desenvolvimento trava; o cartão travado pode voltar para a fila.
+- A lição 3 do tutorial ensina o WIP pela equipe e a hora extra no gargalo.
+
 ## 2026-11-15 — Versão 2.0.0-beta.30: porta no centro e a equipe entrando
 
 - Os blocos de Finanças, Melhorias e Porte ficam na parede, no lugar da janela. Em 4:3, descem para baixo da porta ([ADR-0061](decisions/ADR-0061-porta-no-centro-e-equipe-entrando.md)).

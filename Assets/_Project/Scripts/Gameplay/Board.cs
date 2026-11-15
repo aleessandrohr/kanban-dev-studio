@@ -29,6 +29,10 @@ namespace KanbanFactory.Gameplay
         public int WaitingDays;
         /// <summary>Desenvolvido com IA por alguém (ADR-0037).</summary>
         public bool AiTouched;
+        /// <summary>Travado esperando o cartão de que depende (ADR-0062); null = livre.</summary>
+        public string BlockedBy;
+        /// <summary>A dependência já foi descoberta (o cartão mostra o aviso daí em diante).</summary>
+        public bool DependencyKnown;
 
         public Card(CardDef def, int workStages)
         {
@@ -44,6 +48,7 @@ namespace KanbanFactory.Gameplay
         public string Title => Def.title;
         public bool IsDelivered => DoneDay >= 0;
         public bool IsCritical => Def.kind == CardKind.Critico;
+        public bool IsBlocked => BlockedBy != null;
 
         /// <summary>Tempo de ciclo em dias (do início do desenvolvimento até Pronto), mínimo 1.</summary>
         public int CycleTime => IsDelivered && StartDay >= 0 ? Math.Max(1, DoneDay - StartDay) : -1;

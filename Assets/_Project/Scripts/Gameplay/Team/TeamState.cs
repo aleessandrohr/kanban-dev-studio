@@ -17,16 +17,19 @@ namespace KanbanFactory.Gameplay
         /// <summary>0 a 100 (ADR-0033). Trabalhar gasta; ficar livre ou descansar recupera.</summary>
         public int Stamina { get; internal set; } = 100;
 
-        /// <summary>Escolhido na daily: rende 150% hoje, cansa mais e custa mais.</summary>
+        /// <summary>Entrou no cartão para ajudar quem já estava (par); sai no próximo arranjo da equipe.</summary>
+        public bool Helping { get; internal set; }
+
+        /// <summary>Pedida no menu da pessoa (ADR-0062): rende 150%, cansa e custa mais; vale até desligar.</summary>
         public bool Overtime { get; internal set; }
 
-        /// <summary>Escolhido na daily: não trabalha hoje e recupera stamina; o cartão fica parado.</summary>
+        /// <summary>Folga pedida no menu da pessoa: não trabalha hoje e recupera stamina; volta no dia seguinte.</summary>
         public bool Resting { get; internal set; }
 
         /// <summary>Faltou hoje (moral muito baixa, ADR-0034).</summary>
         public bool Absent { get; internal set; }
 
-        /// <summary>Trabalha com IA (ADR-0037): ligado na daily e mantido até desligar; paga licença por dia.</summary>
+        /// <summary>Trabalha com IA (ADR-0037): ligado no menu da pessoa e mantido até desligar; paga licença por dia.</summary>
         public bool UsingAi { get; internal set; }
 
         /// <summary>Etapas de cartão que a pessoa ajudou a terminar nesta partida (XP da campanha, ADR-0051).</summary>
@@ -45,19 +48,10 @@ namespace KanbanFactory.Gameplay
         public bool IsExhausted => Stamina < TeamState.ExhaustedBelow;
     }
 
-    public enum AssignResult
-    {
-        Assigned,
-        AlreadyThere,
-        UnknownDeveloper,
-        CardNotInWork,
-        CardFull,
-        StageDone
-    }
-
     /// <summary>
-    /// A equipe e quem está em qual cartão (ADR-0030, ADR-0031). Não valida o fluxo do quadro: isso é do
-    /// <see cref="RuleEngine"/>. Aqui só cabe "uma pessoa, um cartão" e "até duas pessoas por cartão".
+    /// A equipe e quem está em qual cartão (ADR-0030, ADR-0062). Não valida o fluxo do quadro: isso é do
+    /// <see cref="RuleEngine"/>. Quem pega cada cartão é decidido aqui, em <see cref="Staff"/>: o jogador
+    /// gerencia o fluxo e o ritmo das pessoas, não a escala.
     /// </summary>
     public class TeamState
     {
@@ -111,34 +105,118 @@ namespace KanbanFactory.Gameplay
 
         public SeniorityDef LevelOf(Developer d) => Def.Level(d.Def.seniority);
 
-        /// <summary>Verifica se a pessoa pode ir para o cartão, sem aplicar.</summary>
-        public AssignResult Check(Developer dev, Card card, Board board)
-        {
-            if (dev == null) return AssignResult.UnknownDeveloper;
-            if (dev.CardId == card.Id) return AssignResult.AlreadyThere;
+        /// <summary>Quantas pessoas são da área: é o limite de WIP das colunas de trabalho dela (ADR-0062).</summary>
+        public int AreaCount(Skill area) => Members.FindAll(d => d.Def.skill == area).Count;
 
+        /// <summary>
+        /// Arranjo da equipe (ADR-0062), refeito a cada mudança no quadro ou nas pessoas:
+        /// 1. quem não trabalha hoje, quem ajudava e quem está em cartão travado ou terminado sai;
+        /// 2. cada cartão sem ninguém, do mais perto de Pronto para a fila, recebe a pessoa livre da área que
+        ///    dá conta da complexidade com a menor senioridade (cartão difícil vai para quem é mais sênior);
+        /// 3. cartão ainda sem ninguém recebe alguém livre de outra área (rende 60%);
+        /// 4. quem sobrou ajuda em par um cartão da área, primeiro o de quem está acima da própria complexidade.
+        /// Quem continua no mesmo cartão não perde rendimento; ninguém é tirado de um cartão no meio da etapa.
+        /// </summary>
+        internal void Staff(Board board)
+        {
+            ReleaseIdle(board);
+            var cards = CardsNeedingWork(board);
+            foreach (var card in cards)
+                if (On(card).Count == 0) Put(BestFor(card, board, true), card);
+            foreach (var card in cards)
+                if (On(card).Count == 0) Put(BestFor(card, board, false), card);
+            PairTheRest(board, cards);
+        }
+
+        void ReleaseIdle(Board board)
+        {
+            foreach (var d in Members)
+            {
+                if (d.CardId == null) continue;
+
+                var card = board.Find(d.CardId);
+                if (card == null || !d.WorksToday || d.Helping || card.IsBlocked || IsStageDone(card, board)) Release(d);
+            }
+        }
+
+        /// <summary>Cartões das colunas de trabalho com etapa por fazer e sem trava, da direita para a esquerda.</summary>
+        static List<Card> CardsNeedingWork(Board board)
+        {
+            var list = new List<Card>();
+            for (int i = board.Columns.Count - 1; i >= 0; i--)
+            {
+                var col = board.Columns[i];
+                if (col.Kind != ColumnKind.Work || col.Stopped) continue;
+
+                foreach (var card in col.Cards)
+                    if (!card.IsBlocked && card.Remaining[col.WorkStage] > 0) list.Add(card);
+            }
+            return list;
+        }
+
+        Developer BestFor(Card card, Board board, bool homeOnly)
+        {
             var col = board.Columns[card.ColumnIndex];
-            if (col.Kind != ColumnKind.Work) return AssignResult.CardNotInWork;
-            if (card.Remaining[col.WorkStage] == 0) return AssignResult.StageDone;
-            if (On(card).Count >= MaxPerCard) return AssignResult.CardFull;
-            return AssignResult.Assigned;
+            Developer best = null;
+            foreach (var d in Members)
+            {
+                if (!d.IsFree || !d.WorksToday || homeOnly != IsHome(d, col)) continue;
+                if (best == null || IsBetterFit(d, best, card)) best = d;
+            }
+            return best;
         }
 
-        /// <summary>Põe a pessoa no cartão. Sair de um cartão com a etapa por terminar custa troca de contexto.</summary>
-        internal void Assign(Developer dev, Card card, Board board)
+        /// <summary>Quem dá conta da complexidade vence; entre esses, o menos sênior (guarda o sênior para o difícil).</summary>
+        bool IsBetterFit(Developer candidate, Developer best, Card card)
         {
-            var previous = dev.CardId != null ? board.Find(dev.CardId) : null;
-            if (previous != null && !IsStageDone(previous, board)) dev.SwitchedContext = true;
-            dev.CardId = card.Id;
+            bool candidateFits = LevelOf(candidate).maxComplexity >= card.Def.Complexity;
+            bool bestFits = LevelOf(best).maxComplexity >= card.Def.Complexity;
+            if (candidateFits != bestFits) return candidateFits;
+            return candidateFits ? candidate.Def.seniority < best.Def.seniority : candidate.Def.seniority > best.Def.seniority;
         }
 
-        internal void Release(Developer dev) => dev.CardId = null;
+        void PairTheRest(Board board, List<Card> cards)
+        {
+            var solo = cards.FindAll(c => On(c).Count == 1);
+            // Primeiro o cartão de quem está acima da própria complexidade: o par baixa o risco de bug.
+            solo.Sort((a, b) => NeedsHelp(b).CompareTo(NeedsHelp(a)));
+            foreach (var card in solo)
+            {
+                var col = board.Columns[card.ColumnIndex];
+                Developer helper = null;
+                foreach (var d in Members)
+                    if (d.IsFree && d.WorksToday && IsHome(d, col) && (helper == null || d.Def.seniority > helper.Def.seniority)) helper = d;
+                if (helper == null) continue;
+
+                Put(helper, card);
+                helper.Helping = true;
+            }
+        }
+
+        bool NeedsHelp(Card card)
+        {
+            var devs = On(card);
+            return devs.Count == 1 && LevelOf(devs[0]).maxComplexity < card.Def.Complexity;
+        }
+
+        void Put(Developer dev, Card card)
+        {
+            if (dev == null) return;
+            dev.CardId = card.Id;
+            dev.Helping = false;
+        }
+
+        internal void Release(Developer dev)
+        {
+            dev.CardId = null;
+            dev.Helping = false;
+        }
 
         /// <summary>Libera todos do cartão (ele saiu da etapa ou foi entregue).</summary>
         internal void ReleaseAll(Card card)
         {
             foreach (var d in Members)
-                if (d.CardId == card.Id) d.CardId = null;
+                if (d.CardId == card.Id) Release(d);
         }
 
         /// <summary>Coluna de trabalho onde a pessoa rende 100% (a primeira para Desenvolvimento, a última para Testes).</summary>

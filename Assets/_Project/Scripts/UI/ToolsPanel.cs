@@ -275,7 +275,7 @@ namespace KanbanFactory.UI
             { Tools.AiChat, "IA?" }, { Tools.AiReview, "IAR" }, { Tools.AiCodebase, "IAB" },
             { Tools.Backup, "UPS" }, { Tools.Pantry, "CAF" }, { Tools.Ergonomics, "ERG" }, { Tools.Pipeline, "CI" }, { Tools.Staging, "HML" },
             { Tools.RestRoom, "ZZZ" }, { Tools.Canary, "CAN" }, { Tools.Hybrid, "HIB" },
-            { Tools.KanbanBoard, "KB" }, { Tools.Daily, "DLY" }, { Tools.Wiki, "WIK" }, { Tools.PullRequest, "PR" },
+            { Tools.KanbanBoard, "KB" }, { Tools.Daily, "RES" }, { Tools.Wiki, "WIK" }, { Tools.PullRequest, "PR" },
             { Tools.DefinitionOfDone, "DOD" }, { Tools.StalledUpgrade, "!" }, { Tools.Retro, "RET" }, { Tools.Mentoring, "MEN" },
             { Tools.ForecastUpgrade, "MC" }, { Tools.FlowDiagram, "CFD" }, { Tools.Pairing, "PAR" }, { Tools.Portfolio, "PTF" }
         };

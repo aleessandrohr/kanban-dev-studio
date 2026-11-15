@@ -1,6 +1,6 @@
 # ADR-0036: Daily no início de cada dia
 
-- **Status:** Aceito; implementado na Fase 7 (12/11/2026)
+- **Status:** Substituído pelo [ADR-0062](ADR-0062-equipe-se-escala-acoes-e-dependencias.md) em 15/11/2026 (a daily saiu; ficou o resumo do fim do dia)
 - **Data:** 2026-11-12
 - **Origem:** usuário (ideia 2: desenvolver melhor a daily para discutir as tarefas)
 - **Relacionado a:** [ADR-0030](ADR-0030-dev-como-entidade.md), [ADR-0038](ADR-0038-caixa-de-dialogo.md), Fase 7

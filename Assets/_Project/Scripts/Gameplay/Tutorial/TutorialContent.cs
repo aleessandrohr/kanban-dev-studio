@@ -82,32 +82,28 @@ namespace KanbanFactory.Gameplay
                 Card("E1", "Boletim online", 1, 2), Card("E2", "Aviso de faltas", 1, 2)),
             steps = new[]
             {
-                TutorialStep.Say("Agora com equipe de verdade: cartão em Desenvolvimento ou Testes só anda se alguém estiver nele.",
-                    "Ana e Caio desenvolvem. Duda testa. Quando você puxa um cartão, alguém livre da área entra nele sozinho."),
+                TutorialStep.Say("Agora com equipe de verdade. Você não escolhe quem pega cada cartão: a equipe se organiza sozinha, e o cartão mais difícil vai para quem tem mais experiência.",
+                    "O limite de cada coluna é o tamanho da equipe daquela área. Ana e Caio desenvolvem: cabem 2 em Desenvolvimento. Só Duda testa: cabe 1 em Testes."),
                 new TutorialStep
                 {
                     goal = TutorialGoal.ColumnCount, column = Dev, count = 2, task = "Leve E1 e E2 até Desenvolvimento.",
                     lines = new[] { "Leve E1 e E2 até Desenvolvimento. Veja quem entrou em cada um." }
                 },
                 Days(1, "Encerre o dia.", "Encerre o dia."),
+                Move("E1", Test, "Puxe E1 para Testes.", "Os dois terminaram o desenvolvimento, mas Testes só cabe um. Puxe E1 para Testes."),
                 new TutorialStep
                 {
-                    goal = TutorialGoal.ColumnCount, column = Test, count = 2, task = "Puxe E1 e E2 para Testes.",
-                    lines = new[] { "Os dois terminaram o desenvolvimento. Puxe os dois para Testes." }
-                },
-                new TutorialStep
-                {
-                    goal = TutorialGoal.AssignOffSkill, task = "Clique em Caio e depois no cartão parado em Testes.",
+                    goal = TutorialGoal.AskOvertime, task = "Clique em Duda e peça hora extra.",
                     lines = new[]
                     {
-                        "Repare: Duda só consegue testar um cartão. O outro está parado, sem ninguém. Esse é o gargalo.",
-                        "Ana e Caio estão livres. Em vez de começar coisa nova, ajude a terminar: clique em Caio e depois no cartão parado em Testes."
+                        "Repare: Ana e Caio ficaram parados, e E2 espera. Testes é o gargalo, porque só Duda testa.",
+                        "Clique em Duda para ver o estado dela e peça hora extra: ela rende mais, mas cansa mais rápido e custa mais."
                     }
                 },
-                Days(1, "Encerre o dia.", "Fora da especialidade a pessoa rende menos, mas o fluxo anda. Encerre o dia."),
-                Deliver(2, "Leve E1 e E2 até Pronto.", "Agora leve os dois até Pronto."),
-                TutorialStep.Say("É isso: gerenciar o fluxo, não as pessoas. Quando um lugar engarrafa, quem está livre ajuda a desafogar.",
-                    "No jogo completo ainda tem daily, cansaço, salário e banco. Você está pronto para a Partida rápida e para a Campanha!")
+                Days(1, "Encerre o dia.", "A hora extra vale até você desligar. Encerre o dia."),
+                Deliver(2, "Leve E1 e E2 até Pronto.", "Agora leve os dois até Pronto. Se Duda cansar, clique nela e desligue a hora extra ou dê folga."),
+                TutorialStep.Say("É isso: você gerencia o fluxo e o ritmo da equipe, não quem faz cada tarefa. Hora extra resolve um aperto, mas não resolve um gargalo: para isso, contrate quem falta.",
+                    "No jogo completo ainda tem cartões que dependem de outros, cansaço, salário e banco. Você está pronto para a Partida rápida e para a Campanha!")
             }
         };
 

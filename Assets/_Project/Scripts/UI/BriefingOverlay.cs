@@ -55,7 +55,7 @@ namespace KanbanFactory.UI
                 ("WIP", WipText(def)),
                 ("PRONTO", "Só avança o cartão que terminou o trabalho da coluna (blocos verdes)."),
                 ("DIA", def.HasTeam
-                    ? "Cada dia começa pela daily. Encerrar o dia paga os salários (" + Theme.Money(new TeamState(def.team).DailyCost()) + ") e cansa quem trabalhou."
+                    ? "A equipe escolhe quem pega cada cartão. Clique numa pessoa para hora extra, folga ou IA. Encerrar o dia paga os salários (" + Theme.Money(new TeamState(def.team).DailyCost()) + ") e cansa quem trabalhou."
                     : "Encerrar o dia faz a equipe trabalhar e custa " + Theme.Money(def.dailyCost) + "."),
                 ("EVENTO", def.difficulty == Difficulty.Pesadelo
                     ? "Contratempos aparecem sem aviso e algumas decisões não podem ser adiadas. Cartão crítico passa na frente de todos."
@@ -81,10 +81,13 @@ namespace KanbanFactory.UI
 
         static string WipText(PhaseDefinition def)
         {
+            // Com equipe, o limite das colunas de trabalho é o tamanho da equipe da área (ADR-0062).
+            var board = new GameState(def).Board;
             var parts = new List<string>();
-            foreach (var c in def.columns)
-                if (c.wipLimit > 0) parts.Add(c.title + " " + c.wipLimit);
-            return "Limite de WIP: " + string.Join(", ", parts) + ". Coluna cheia não recebe cartão.";
+            foreach (var c in board.Columns)
+                if (c.HasLimit) parts.Add(c.Title + " " + c.WipLimit);
+            string why = def.HasTeam ? " Em Desenvolvimento e Testes, o limite é o número de pessoas da área." : "";
+            return "Limite de WIP: " + string.Join(", ", parts) + ". Coluna cheia não recebe cartão." + why;
         }
     }
 }

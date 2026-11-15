@@ -1,4 +1,5 @@
 using System;
+using KanbanFactory.Gameplay;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -100,8 +101,12 @@ namespace KanbanFactory.UI
             }
             float f = Mathf.Clamp01(stamina / 100f);
             staminaBar.rectTransform.anchorMax = new Vector2(f, 1);
-            staminaBar.color = DailyOverlay.StaminaColor(stamina);
+            staminaBar.color = StaminaColor(stamina);
         }
+
+        /// <summary>Verde descansado, amarelo cansado, vermelho exausto.</summary>
+        public static Color StaminaColor(int stamina) =>
+            stamina < TeamState.ExhaustedBelow ? Theme.Error : stamina < TeamState.TiredBelow ? Theme.Partial : Theme.Ok;
 
         public void SetSelected(bool on)
         {

@@ -74,7 +74,10 @@ namespace KanbanFactory.Tests
         {
             var def = TeamContent.Create();
             def.risk = new RiskDef(0, 1.0, 5);
-            var s = Team(def, Card("A", 1, 1));
+            // Complexidade 3: a escala automática dá o cartão à Ana (ADR-0062), que está com IA.
+            var card = Card("A", 1, 1);
+            card.complexity = 3;
+            var s = Team(def, card);
             s.SetAi("ana", true);
             Pull(s, "A", Dev);
             s.EndDay();

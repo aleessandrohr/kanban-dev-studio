@@ -62,7 +62,6 @@ namespace KanbanFactory.UI
             foreach (Transform child in rect) Destroy(child.gameObject);
             columns.Clear();
             cards.Clear();
-            selectedDeveloper = null;
 
             int n = State.Board.Columns.Count;
             int member = 0;
@@ -70,7 +69,7 @@ namespace KanbanFactory.UI
             {
                 var column = State.Board.Columns[i];
                 var cv = ColumnView.Create(column, rect, member);
-                if (State.HasTeam && column.Kind == ColumnKind.Work) cv.UseTeam(State.Team, State.Board, SelectDeveloper, () => selectedDeveloper);
+                if (State.HasTeam && column.Kind == ColumnKind.Work) cv.UseTeam(State.Team, State.Board, OnDeveloperClicked);
                 if (column.Kind == ColumnKind.Work) member += Mathf.Max(1, column.Def.wipLimit);
                 float w = 1f / n;
                 cv.Rect.Anchor(i * w, 0, (i + 1) * w, 1, i == 0 ? 0 : Theme.Gap / 2, 0, i == n - 1 ? 0 : Theme.Gap / 2, 0);
@@ -276,6 +275,7 @@ namespace KanbanFactory.UI
             var card = view.Card;
             string work = "DEV " + card.TotalWork(0) + "d · TESTES " + card.TotalWork(1) + "d";
             if (card.DueDay >= 0) work += " · PRAZO DIA " + card.DueDay;
+            if (card.DependencyKnown) work += "\nDEPENDE DE " + card.Def.dependsOn + (card.IsBlocked ? " · TRAVADO" : " · LIBERADO");
             tooltipText.text = "<b>" + card.Title + "</b>\n" + card.Def.detail + "\n<color=#959CA6>" + work + "</color>";
             tooltip.gameObject.SetActive(true);
             tooltip.SetAsLastSibling();

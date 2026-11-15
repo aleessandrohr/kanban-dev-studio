@@ -57,7 +57,7 @@ namespace KanbanFactory.Gameplay
         public string Detail;
         /// <summary>Porte que libera o plano (ADR-0055).</summary>
         public int Tier;
-        /// <summary>Licença por dia de cada pessoa que liga a IA na daily.</summary>
+        /// <summary>Licença por dia de cada pessoa que liga a IA.</summary>
         public int LicensePerDay;
         public int DevPercent;
         public int TestPercent;
@@ -144,7 +144,7 @@ namespace KanbanFactory.Gameplay
 
             // ---- Práticas do quadro (compra única: treinamento ou ferramenta de informação) ----
             Starter(KanbanBoard, "Quadro Kanban", "Todo o trabalho à vista, coluna por coluna, com limite de WIP.", "Visualizar o fluxo"),
-            Starter(Daily, "Daily de 15 minutos", "Toda manhã, o quadro da direita para a esquerda e quem faz o quê.", "Cadência"),
+            Starter(Daily, "Resumo do dia", "No fim do dia com problema: o que travou, o que andou e quem está cansado.", "Cadência"),
             Purchase(Wiki, ToolTab.Practices, "Wiki da equipe", "Contexto escrito: trocar de cartão custa menos (rendimento de 50% para 75%).", "Conhecimento compartilhado",
                 Tiers.Garage, 800, new ToolEffects { contextSwitchBonus = 25 }),
             Purchase(PullRequest, ToolTab.Practices, "Revisão por Pull Request", "Outra pessoa revisa cada mudança: 30% menos bugs, e a IA passa a correr o risco baixo.", "Code Review",

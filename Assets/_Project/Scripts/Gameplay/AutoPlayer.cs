@@ -37,53 +37,35 @@ namespace KanbanFactory.Gameplay
                 {
                     var card = col.Cards[k];
                     if (!s.Preview(card.Id, i + 1).Ok) continue;
+                    // Travado por dependência só volta ao trabalho depois de destravar.
+                    if (card.IsBlocked && board.Columns[i + 1].Kind == ColumnKind.Work) continue;
                     // Não abastecer demais a fila: A Fazer com até 3 cartões.
                     if (col.Kind == ColumnKind.Queue && board.Columns[i + 1].Kind == ColumnKind.Queue && board.Columns[i + 1].Count >= 3) continue;
                     s.TryMove(card.Id, i + 1);
                     return true;
                 }
             }
-            if (s.HasTeam && careful && MoveToOwnArea(s)) return true;
-            if (s.HasTeam && StaffOneCard(s)) return true;
+            // A equipe se escala sozinha (ADR-0062); o jogador automático só devolve à fila o travado que segura a vaga.
+            if (s.HasTeam && ReturnBlocked(s)) return true;
 
             if (s.HasTeam && careful) RestTheExhausted(s);
             s.EndDay();
             return s.Phase != GamePhase.Result;
         }
 
-        /// <summary>
-        /// Modo com equipe: põe uma pessoa livre num cartão parado, da direita para a esquerda, preferindo quem é
-        /// da área; sem cartão parado, a pessoa livre ajuda (swarming) um cartão da própria área. Devolve se agiu.
-        /// </summary>
-        static bool StaffOneCard(GameState s)
+        /// <summary>Coluna de trabalho cheia com cartão travado: ele volta para a fila e libera a vaga para a dependência.</summary>
+        static bool ReturnBlocked(GameState s)
         {
-            var board = s.Board;
-            var team = s.Team;
-            for (int i = board.Columns.Count - 1; i >= 0; i--)
+            foreach (var col in s.Board.Columns)
             {
-                var col = board.Columns[i];
-                if (col.Kind != ColumnKind.Work) continue;
+                if (col.Kind != ColumnKind.Work || !col.IsFull) continue;
 
                 foreach (var card in col.Cards)
-                {
-                    if (card.Remaining[col.WorkStage] == 0 || team.On(card).Count > 0) continue;
-
-                    var dev = team.Members.Find(d => d.IsFree && team.IsHome(d, col)) ?? team.Members.Find(d => d.IsFree);
-                    if (dev != null && s.Assign(dev.Id, card.Id) == AssignResult.Assigned) return true;
-                }
-            }
-
-            foreach (var dev in team.Members)
-            {
-                if (!dev.IsFree) continue;
-
-                foreach (var col in board.Columns)
-                {
-                    if (!team.IsHome(dev, col)) continue;
-
-                    foreach (var card in col.Cards)
-                        if (team.On(card).Count == 1 && s.Assign(dev.Id, card.Id) == AssignResult.Assigned) return true;
-                }
+                    if (card.IsBlocked && s.Preview(card.Id, col.Index - 1).Ok)
+                    {
+                        s.TryMove(card.Id, col.Index - 1);
+                        return true;
+                    }
             }
             return false;
         }
@@ -94,36 +76,6 @@ namespace KanbanFactory.Gameplay
         {
             for (int i = 0; i < maxSteps && Step(s, careful); i++) { }
             return s.Result;
-        }
-
-        /// <summary>Quem está fora da própria área (ou livre) vai para um cartão parado da área, da direita para a esquerda.</summary>
-        static bool MoveToOwnArea(GameState s)
-        {
-            var board = s.Board;
-            var team = s.Team;
-            foreach (var dev in team.Members)
-            {
-                if (!dev.IsFree)
-                {
-                    var current = board.Find(dev.CardId);
-                    if (current != null && IsBusyAtHome(team, dev, current, board)) continue;
-                }
-                for (int i = board.Columns.Count - 1; i >= 0; i--)
-                {
-                    var col = board.Columns[i];
-                    if (!team.IsHome(dev, col)) continue;
-
-                    foreach (var card in col.Cards)
-                        if (card.Remaining[col.WorkStage] > 0 && team.On(card).Count == 0 && s.Assign(dev.Id, card.Id) == AssignResult.Assigned) return true;
-                }
-            }
-            return false;
-        }
-
-        static bool IsBusyAtHome(TeamState team, Developer dev, Card card, Board board)
-        {
-            var col = board.Columns[card.ColumnIndex];
-            return team.IsHome(dev, col) && card.Remaining[col.WorkStage] > 0;
         }
 
         static void RestTheExhausted(GameState s)
