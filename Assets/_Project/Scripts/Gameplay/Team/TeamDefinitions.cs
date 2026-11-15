@@ -98,10 +98,29 @@ namespace KanbanFactory.Gameplay
         public bool codeReview;
         /// <summary>Bug que escapa chega diagnosticado: o conserto não passa por Testes.</summary>
         public bool smallBugs;
+        /// <summary>Pontos percentuais somados ao rendimento fora da especialidade (ADR-0057).</summary>
+        public int offSkillBonus;
+        /// <summary>Pontos percentuais somados ao rendimento da segunda pessoa no cartão.</summary>
+        public int pairBonus;
+        /// <summary>Moral a mais no início do projeto.</summary>
+        public int moraleStartBonus;
+        /// <summary>Stamina a mais por dia sem trabalho (descanso ou folga).</summary>
+        public int restGainBonus;
+        /// <summary>Quanto sobra do risco extra de bug da IA, em %.</summary>
+        public int aiRiskPercent = 100;
+        /// <summary>XP ganho no fim do projeto, em %.</summary>
+        public int xpPercent = 100;
 
         public void Add(ToolEffects o)
         {
             if (o == null) return;
+
+            offSkillBonus += o.offSkillBonus;
+            pairBonus += o.pairBonus;
+            moraleStartBonus += o.moraleStartBonus;
+            restGainBonus += o.restGainBonus;
+            aiRiskPercent = aiRiskPercent * o.aiRiskPercent / 100;
+            xpPercent = xpPercent * o.xpPercent / 100;
 
             devPercent = devPercent * o.devPercent / 100;
             testPercent = testPercent * o.testPercent / 100;

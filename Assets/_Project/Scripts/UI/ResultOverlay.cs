@@ -217,7 +217,7 @@ namespace KanbanFactory.UI
 
         static string ToolLines(ToolReport t)
         {
-            if (t.IsEmpty) return "<color=#959CA6>Nenhuma ferramenta fez diferença neste projeto. Em Ferramentas, no servidor do escritório, há práticas que evitam bugs, ajustes do cliente e etapas travadas.</color>";
+            if (t.IsEmpty) return "<color=#959CA6>Nenhuma ferramenta fez diferença neste projeto. Em Stack e processos, no servidor do escritório, há práticas que evitam bugs, ajustes do cliente e etapas travadas.</color>";
 
             var lines = new List<string>();
             if (t.BugsPrevented > 0) lines.Add(Line(t.BugsPrevented, t.BugsPrevented == 1 ? "bug evitado" : "bugs evitados", "análise estática, PR, testes e homologação"));

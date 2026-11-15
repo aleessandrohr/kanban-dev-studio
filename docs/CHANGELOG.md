@@ -1,5 +1,13 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-14 — Versão 2.0.0-beta.26: Stack e processos por porte
+
+- Ferramentas da empresa passa a se chamar Stack e processos, com uma placa clicável acima do servidor que mostra quantos itens estão em uso e quantos há para comprar ([ADR-0057](decisions/ADR-0057-stack-e-processos-por-porte.md)).
+- As estações de trabalho crescem sozinhas com o porte (4, 5, 6, 7 e 8) e não se compram mais.
+- Catálogo de 15 para 32 itens: todo porte traz um item novo em cada aba, da garagem à Big Tech, agrupado por porte e com rolagem.
+- Itens essenciais já vêm com a empresa: quadro Kanban, daily, repositório Git e chat da equipe.
+- Novos itens: nobreak, copa, sala de descanso, deploy canário, escritório híbrido, protótipo de telas, ambiente de dev na nuvem, plataforma interna, chat de IA, revisão por IA, IA treinada no código, squad de agentes, retrospectiva, mentoria, programação em par e Kanban de portfólio.
+
 ## 2026-11-14 — Versão 2.0.0-beta.25: ferramentas que otimizam o quadro e fluxo enxuto
 
 - Quadro da campanha sem as colunas Code Review e Deploy: Backlog, A Fazer, Desenvolvimento, Testes e Pronto ([ADR-0056](decisions/ADR-0056-ferramentas-que-otimizam-o-quadro.md)).

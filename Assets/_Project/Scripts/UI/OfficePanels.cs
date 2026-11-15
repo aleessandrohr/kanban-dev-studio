@@ -275,7 +275,7 @@ namespace KanbanFactory.UI
             note.text = Company.HasActive
                 ? "Durante um contrato a equipe fica como está. Contratações e demissões voltam quando o projeto terminar."
                 : "Cada etapa de cartão terminada dá XP a quem trabalhou nela. Promover paga um bônus e sobe o salário; demitir custa mais quanto mais sênior. " +
-                  "Com Tech Lead (um por empresa), júnior aprende mais rápido. Cada pessoa precisa de uma estação, comprada em Ferramentas (o servidor). Equipe: " + team.Count + " de " + Company.Data.seats + " estações" +
+                  "Com Tech Lead (um por empresa), júnior aprende mais rápido. Cada pessoa precisa de uma estação; o escritório ganha uma a cada porte. Equipe: " + team.Count + " de " + Company.Seats + " estações" +
                   " · folha " + Theme.Money(Company.Payroll) + "/dia.";
         }
 
@@ -308,7 +308,7 @@ namespace KanbanFactory.UI
             int cost = Hiring.HireCost(d, s);
             bool seat = Company.HasFreeSeat;
             bool can = Company.CanChangeTeam && seat && Company.Cash >= cost;
-            string label = seat ? "CONTRATAR " + Theme.Money(cost) : "SEM ESTAÇÃO LIVRE";
+            string label = seat ? "CONTRATAR " + Theme.Money(cost) : Company.NextTier != null ? "MESA NOVA: " + Company.NextTier.Short.ToUpperInvariant() : "SEM ESTAÇÃO LIVRE";
             var hire = SmallButton("Hire" + index, row, label, can, () => Act(() => Company.Hire(d.id)), Ui.ButtonStyle.Primary);
             hire.Rect.Place(new Vector2(1, 0.5f), new Vector2(-8, 0), new Vector2(220, 44));
         }

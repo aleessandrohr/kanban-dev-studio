@@ -73,7 +73,7 @@ namespace KanbanFactory.Gameplay
         public TeamState(TeamDef def)
         {
             Def = def;
-            Morale = def.moraleStart;
+            Morale = Clamp(def.moraleStart + Tools.moraleStartBonus);
             foreach (var m in def.members) Members.Add(new Developer(m));
         }
 
@@ -159,14 +159,14 @@ namespace KanbanFactory.Gameplay
             int output = level.output;
 
             var col = board.Columns[card.ColumnIndex];
-            if (!IsHome(dev, col)) output = output * Def.offSkillPercent / 100;
+            if (!IsHome(dev, col)) output = output * (Def.offSkillPercent + Tools.offSkillBonus) / 100;
             if (card.Def.Complexity > level.maxComplexity) output = output * Def.overComplexityPercent / 100;
             if (dev.SwitchedContext) output = output * (Def.contextSwitchPercent + Tools.contextSwitchBonus) / 100;
             if (col.IsReview && dev.Def.seniority == Seniority.TechLead) output = output * Def.techLeadReviewPercent / 100;
             if (col.Area == Skill.Testing && Def.testToolPercent != 100) output = output * Def.testToolPercent / 100;
             int tool = ToolPercent(col);
             if (tool != 100) output = output * tool / 100;
-            if (isSecondOnCard) output = output * Def.pairPercent / 100;
+            if (isSecondOnCard) output = output * (Def.pairPercent + Tools.pairBonus) / 100;
             output = output * StaminaPercent(dev) / 100;
             output = output * MoralePercent / 100;
             if (dev.Overtime) output = output * Def.overtimePercent / 100;
@@ -205,6 +205,8 @@ namespace KanbanFactory.Gameplay
             bool reviewed = (board != null && board.HasReview) || Tools.codeReview;
             double m = reviewed ? Def.aiReviewedBugModifier : Def.aiUnreviewedBugModifier;
             if (d.Def.seniority == Seniority.Junior && !pairedWithSenior) m *= Def.aiJuniorBugModifier;
+            // Revisão por IA e IA treinada na base (ADR-0057): só a parte extra do risco diminui.
+            if (Tools.aiRiskPercent != 100 && m > 1) m = 1 + (m - 1) * Tools.aiRiskPercent / 100.0;
             return m;
         }
 

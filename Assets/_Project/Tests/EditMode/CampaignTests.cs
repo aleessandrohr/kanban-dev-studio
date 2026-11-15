@@ -229,7 +229,7 @@ namespace KanbanFactory.Tests
         public void Hire_PaysAWeekOfSalary_AndJoinsTheTeam()
         {
             var c = Company.New(Difficulty.Normal);
-            Assert.IsTrue(c.BuySeat(), "Sem estação livre não dá para contratar.");
+            Assert.IsTrue(c.HasFreeSeat, "A garagem tem uma mesa livre (ADR-0057).");
             var candidate = c.Candidates[0];
             int cash = c.Cash;
 

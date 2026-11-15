@@ -1,5 +1,6 @@
 using System.Collections;
 using KanbanFactory.Core;
+using KanbanFactory.Gameplay;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -53,11 +54,11 @@ namespace KanbanFactory.Tests
             Click("Close");
             yield return null;
 
-            Click("Server");
+            Click("ToolsPlate");
             yield return null;
-            Click("BuySeat");
+            Click("Upgrade" + Tools.Backup);
             yield return null;
-            Assert.AreEqual(4, CompanyStore.Current.Data.seats, "Comprou uma estação em Ferramentas.");
+            Assert.IsTrue(CompanyStore.Current.HasUpgrade(Tools.Backup), "Comprou o nobreak em Stack e processos.");
             Click("Close");
             yield return null;
 

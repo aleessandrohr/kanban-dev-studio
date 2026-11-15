@@ -71,3 +71,4 @@ Cada decisão estrutural vira um arquivo `ADR-NNNN-<titulo>.md` com o [template]
 | [0054](ADR-0054-trilha-sonora-e-efeitos.md) | Trilha sonora original gerada no jogo e efeitos novos | usuário | Ajustes 2 |
 | [0055](ADR-0055-porte-da-empresa.md) | Porte da empresa, escritório que cresce e modo desenvolvedor | usuário | Ajustes 3 |
 | [0056](ADR-0056-ferramentas-que-otimizam-o-quadro.md) | Ferramentas que otimizam o quadro e fluxo enxuto sem Review e Deploy | usuário | Ajustes 3 |
+| [0057](ADR-0057-stack-e-processos-por-porte.md) | Stack e processos por porte e estações que crescem sozinhas | usuário | Ajustes 3 |

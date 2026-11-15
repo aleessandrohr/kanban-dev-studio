@@ -76,9 +76,7 @@ namespace KanbanFactory.Tests
         public void Seats_Seniors_AndTechLead_GrowWithTheTier()
         {
             var c = Company.New(Difficulty.Normal);
-            c.Data.cash = 1000000;
-            while (c.BuySeat()) { }
-            Assert.AreEqual(Tiers.SeatCapFor(Tiers.Garage), c.Data.seats, "A garagem cabe 4.");
+            Assert.AreEqual(4, c.Seats, "A garagem cabe 4.");
 
             c.Data.completed = 5;
             c.Data.tier = Tiers.Small;
@@ -86,9 +84,7 @@ namespace KanbanFactory.Tests
             c.Data.tier = Tiers.Medium;
             Assert.IsTrue(c.Candidates.Exists(d => d.seniority == Seniority.Senior));
 
-            Assert.IsTrue(c.BuySeat());
-            Assert.IsTrue(c.BuySeat());
-            Assert.IsFalse(c.BuySeat(), "A média empresa cabe 6.");
+            Assert.AreEqual(7, c.Seats, "A média empresa cabe 7, sem comprar nada.");
             Assert.IsFalse(Tiers.TechLeadFor(Tiers.Medium));
             Assert.IsTrue(Tiers.TechLeadFor(Tiers.Large));
         }

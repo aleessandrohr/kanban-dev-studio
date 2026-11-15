@@ -8,38 +8,123 @@ namespace KanbanFactory.Tests
     public class ToolsTests
     {
         [Test]
-        public void NewCompany_HasOneSeatPerPerson_AndTheRepository()
+        public void NewCompany_StartsWithTheEssentials()
         {
             var c = Company.New(Difficulty.Normal);
 
-            Assert.AreEqual(Tools.StartSeats, c.Data.seats);
-            Assert.IsFalse(c.HasFreeSeat);
+            Assert.AreEqual(Tiers.SeatsFor(Tiers.Garage), c.Seats);
+            Assert.IsTrue(c.HasFreeSeat, "A garagem tem uma mesa a mais para a primeira contratação.");
             Assert.IsTrue(c.HasLicense(Tools.Repo));
+            Assert.IsTrue(c.HasLicense(Tools.Chat));
+            Assert.IsTrue(c.HasUpgrade(Tools.KanbanBoard), "O quadro Kanban já vem com a empresa.");
+            Assert.IsTrue(c.HasUpgrade(Tools.Daily));
+            Assert.AreEqual(0, c.Data.upgrades.Count);
             Assert.AreEqual(AiPlan.None, c.Data.aiPlan);
         }
 
         [Test]
-        public void Hire_NeedsAFreeSeat_AndSeatsGetPricier()
-        {
-            var c = Company.New(Difficulty.Normal);
-            Assert.IsFalse(c.Hire(c.Candidates[0].id), "Sem estação livre.");
-
-            int first = c.SeatPrice, cash = c.Cash;
-            Assert.IsTrue(c.BuySeat());
-            Assert.AreEqual(cash - first, c.Cash);
-            Assert.Greater(c.SeatPrice, first, "A próxima estação custa mais.");
-            Assert.IsTrue(c.Hire(c.Candidates[0].id));
-        }
-
-        [Test]
-        public void Seats_StopAtTheMaximumTeam()
+        public void Seats_GrowWithTheTier_UpToTheMaximumTeam()
         {
             var c = Company.New(Difficulty.Normal);
             c.Data.cash = 1000000;
-            c.Data.tier = Tiers.Large;
-            while (c.BuySeat()) { }
+            Assert.IsTrue(c.Hire(c.Candidates[0].id));
+            Assert.IsFalse(c.HasFreeSeat);
+            Assert.IsFalse(c.Hire(c.Candidates[0].id), "Sem estação livre.");
 
-            Assert.AreEqual(CampaignRules.MaxTeam, c.Data.seats);
+            c.Data.tier = Tiers.Micro;
+            Assert.IsTrue(c.HasFreeSeat, "O porte novo traz uma estação a mais.");
+            for (int t = 1; t <= Tiers.Max; t++) Assert.GreaterOrEqual(Tiers.SeatsFor(t), Tiers.SeatsFor(t - 1));
+            Assert.AreEqual(CampaignRules.MaxTeam, Tiers.SeatsFor(Tiers.Max));
+        }
+
+        [Test]
+        public void EveryTab_HasSomethingNewInEveryTier()
+        {
+            foreach (ToolTab tab in System.Enum.GetValues(typeof(ToolTab)))
+                for (int tier = Tiers.Garage; tier <= Tiers.Max; tier++)
+                {
+                    bool any = System.Array.Exists(Tools.All, t => t.Tab == tab && t.Tier == tier && !t.Starter) ||
+                               (tab == ToolTab.Ai && System.Array.Exists(Tools.AiPlans, p => p.Tier == tier && p.Plan != AiPlan.None));
+                    Assert.IsTrue(any, tab + " sem item novo no porte " + Tiers.Get(tier).Name);
+                }
+        }
+
+        [Test]
+        public void StarterPractices_AreNotSold()
+        {
+            var c = Company.New(Difficulty.Normal);
+            int cash = c.Cash;
+
+            Assert.IsFalse(c.BuyUpgrade(Tools.KanbanBoard));
+            Assert.AreEqual(cash, c.Cash);
+        }
+
+        [Test]
+        public void SquadOfAgents_ArrivesAtBigTech()
+        {
+            var c = Company.New(Difficulty.Normal);
+            c.Data.tier = Tiers.Large;
+            Assert.IsFalse(c.SetAiPlan(AiPlan.Squad));
+            c.Data.tier = Tiers.BigTech;
+            Assert.IsTrue(c.SetAiPlan(AiPlan.Squad));
+            Assert.Greater(c.BuildTeamDef().aiDevPercent, Tools.Ai(AiPlan.Agent).DevPercent);
+        }
+
+        [Test]
+        public void Pantry_RaisesTheStartingMorale()
+        {
+            var def = TeamContent.Create();
+            int plain = new TeamState(def.team).Morale;
+            def.team.tools = Tools.Find(Tools.Pantry).Effects;
+
+            Assert.AreEqual(plain + 20, new TeamState(def.team).Morale);
+        }
+
+        [Test]
+        public void Pairing_MakesTheSecondPersonProduceMore()
+        {
+            var def = ProjectTemplates.Create(ProjectTemplates.Academic, 0);
+            var board = new Board(def.columns);
+            var card = board.Add(new CardDef("T", "T", "", CardKind.Funcionalidade, 1, 9, 2), 0);
+            board.Move(card, board.IndexOf(Phase1Content.Dev));
+            var plain = new TeamState(def.team);
+            int second = plain.GetOutput(plain.Members[0], card, board, true);
+            def.team.tools = Tools.Find(Tools.Pairing).Effects;
+            var paired = new TeamState(def.team);
+
+            Assert.Greater(paired.GetOutput(paired.Members[0], card, board, true), second);
+        }
+
+        [Test]
+        public void AiReview_CutsOnlyTheExtraRiskOfTheAi()
+        {
+            var def = ProjectTemplates.Create(ProjectTemplates.Portal, 3);
+            var plain = new TeamState(def.team);
+            var withReview = ProjectTemplates.Create(ProjectTemplates.Portal, 3);
+            withReview.team.tools = Tools.Find(Tools.AiReview).Effects;
+            var reviewed = new TeamState(withReview.team);
+            var board = new Board(def.columns);
+
+            double before = plain.AiBugModifier(plain.Members[0], true, board);
+            double after = reviewed.AiBugModifier(reviewed.Members[0], true, board);
+
+            Assert.AreEqual(1 + (before - 1) * 0.7, after, 1e-9);
+        }
+
+        [Test]
+        public void Mentoring_GivesMoreXp()
+        {
+            var plain = Company.New(Difficulty.Normal);
+            plain.Data.tier = Tiers.Small;
+            var mentored = Company.New(Difficulty.Normal);
+            mentored.Data.tier = Tiers.Small;
+            mentored.Data.cash = 100000;
+            Assert.IsTrue(mentored.BuyUpgrade(Tools.Mentoring));
+
+            DevTools.PlayContract(plain, 0, 3);
+            DevTools.PlayContract(mentored, 0, 3);
+
+            Assert.Greater(mentored.Data.team[0].xp, plain.Data.team[0].xp);
         }
 
         [Test]
@@ -148,7 +233,6 @@ namespace KanbanFactory.Tests
             c.Data.cash = 100000;
             c.Accept(c.Offers[0].id);
 
-            Assert.IsFalse(c.BuySeat());
             Assert.IsFalse(c.SetLicense(Tools.Cloud, true));
             Assert.IsFalse(c.SetAiPlan(AiPlan.Agent));
             Assert.IsFalse(c.BuyUpgrade(Tools.StalledUpgrade));
@@ -284,7 +368,7 @@ namespace KanbanFactory.Tests
 
             var c = new Company(data);
 
-            Assert.AreEqual(5, c.Data.seats);
+            Assert.AreEqual(5, c.Seats);
             Assert.IsTrue(c.HasLicense(Tools.Repo));
             Assert.AreEqual(AiPlan.Assistant, c.Data.aiPlan);
         }
@@ -294,14 +378,12 @@ namespace KanbanFactory.Tests
         {
             var c = Company.New(Difficulty.Normal);
             c.Data.tier = Tiers.Medium;
-            c.BuySeat();
             c.SetLicense(Tools.TestKit, true);
             c.SetAiPlan(AiPlan.Agent);
             c.BuyUpgrade(Tools.StalledUpgrade);
 
             var copy = new Company(JsonUtility.FromJson<CompanyData>(JsonUtility.ToJson(c.Data)));
 
-            Assert.AreEqual(4, copy.Data.seats);
             Assert.IsTrue(copy.HasLicense(Tools.TestKit));
             Assert.AreEqual(AiPlan.Agent, copy.Data.aiPlan);
             Assert.IsTrue(copy.HasUpgrade(Tools.StalledUpgrade));

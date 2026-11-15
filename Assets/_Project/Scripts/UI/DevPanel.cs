@@ -99,7 +99,7 @@ namespace KanbanFactory.UI
                 "Reputação " + d.reputation + " · " + Company.Position + "º no ranking\n" +
                 "Entregues " + d.completed + " · falhas " + d.failed + "\n" +
                 "Seguidos no prazo " + d.onTimeStreak + " · promoções " + d.promotions + "\n" +
-                "Equipe " + d.team.Count + " · estações " + d.seats + "/" + Company.SeatCap + "\n" +
+                "Equipe " + d.team.Count + " · estações " + Company.Seats + "\n" +
                 (Company.HasActive ? "Contrato ativo: " + d.active.client : "Sem contrato ativo") +
                 (Company.IsBankrupt ? "\nFALIDA" : "");
         }

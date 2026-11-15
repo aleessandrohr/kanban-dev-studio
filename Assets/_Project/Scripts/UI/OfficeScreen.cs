@@ -32,7 +32,7 @@ namespace KanbanFactory.UI
 
         Company company;
         RectTransform root, crew;
-        Text caption, cashLabel, statsLabel, lastLabel, rankingLabel, message, bankLabel, teamLabel;
+        Text caption, cashLabel, statsLabel, lastLabel, rankingLabel, message, bankLabel, teamLabel, toolsLabel;
         Ui.UiButton reputationTab, valueTab;
         RankingKind rankingKind = RankingKind.Reputation;
         RectTransform doorAction, noProject, muralNotes;
@@ -347,11 +347,43 @@ namespace KanbanFactory.UI
             x -= shelf.sizeDelta.x + PropGap * 2;
             server = Prop("Server", OfficeProps.Prop.Server, right, x, 4, Texts.Get("office.hint.server"),
                 () => tools.Show());
-            Ui.Label("ServerSign", server, Texts.Get("office.server"), Theme.MonoBold, 11, Theme.TextMuted, TextAnchor.MiddleCenter)
-                .rectTransform.HBand(true, -18, 14, -40, -40);
+            BuildToolsPlate();
             Ui.Label("CoffeeSign", coffee, Texts.Get("office.coffee"), Theme.MonoBold, 11, Theme.TextMuted, TextAnchor.MiddleCenter)
                 .rectTransform.HBand(true, -18, 14, -20, -20);
             StartCoroutine(BlinkServer());
+        }
+
+        /// <summary>Placa clicável acima do servidor (ADR-0057): ícone, "Stack e processos" e quanto há em uso e para comprar.</summary>
+        void BuildToolsPlate()
+        {
+            var plate = Ui.Button("ToolsPlate", server, "", Ui.ButtonStyle.Secondary, () => tools.Show(), 13);
+            plate.Rect.Place(new Vector2(0.5f, 1), new Vector2(0, 74), new Vector2(250, 60));
+            Ui.Box("Mark", plate.Rect, Theme.Safety).rectTransform.VBand(true, 0, 6);
+            var icon = Ui.Box("Icon", plate.Rect, Theme.Safety).rectTransform;
+            icon.Place(new Vector2(0, 0.5f), new Vector2(14, 0), new Vector2(40, 40));
+            icon.GetComponent<Image>().raycastTarget = false;
+            Ui.Label("Glyph", icon, "</>", Theme.MonoBold, 15, Theme.Ink, TextAnchor.MiddleCenter).rectTransform.Fill();
+            var title = Ui.Label("Title", plate.Rect, Texts.Get("office.server"), Theme.Display, 17, Theme.Text);
+            title.rectTransform.HBand(true, 8, 24, 64, 8);
+            title.raycastTarget = false;
+            toolsLabel = Ui.Label("Detail", plate.Rect, "", Theme.Mono, 12, Theme.TextMuted);
+            toolsLabel.rectTransform.HBand(false, 8, 18, 64, 8);
+            toolsLabel.raycastTarget = false;
+        }
+
+        /// <summary>Itens em uso (sem os essenciais) e itens liberados que ainda dá para comprar ou assinar.</summary>
+        void RefreshToolsPlate()
+        {
+            int used = company.Data.aiPlan != AiPlan.None ? 1 : 0, open = 0;
+            foreach (var t in Tools.All)
+            {
+                if (t.Starter) continue;
+                bool owned = t.IsSubscription ? company.HasLicense(t.Id) : company.HasUpgrade(t.Id);
+                if (owned) used++;
+                else if (t.Tier <= company.Tier) open++;
+            }
+            toolsLabel.text = Texts.Format("office.server.detail", used, open);
+            toolsLabel.color = open > 0 ? Theme.Safety : Theme.TextMuted;
         }
 
         /// <summary>Objeto do chão. Com <paramref name="hint"/>, vira objeto clicável com destaque.</summary>
@@ -468,6 +500,7 @@ namespace KanbanFactory.UI
             RefreshRanking();
             RebuildCrew();
             RefreshTier();
+            RefreshToolsPlate();
             message.text = MessageText();
         }
 

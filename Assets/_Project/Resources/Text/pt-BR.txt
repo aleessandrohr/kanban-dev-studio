@@ -153,17 +153,19 @@ office.hint.mural	VER PROPOSTAS
 office.hint.door	ENTRAR NO PROJETO
 office.hint.bank	CAIXA E EMPRÉSTIMOS
 office.hint.hr	EQUIPE, XP E CANDIDATOS
-office.hint.server	FERRAMENTAS E TI
+office.hint.server	STACK E PROCESSOS
 office.hint.coffee	PAUSA PARA O CAFÉ
 office.hint.shelf	DOCUMENTAÇÃO
 office.tip.shelf	A documentação mora aqui. A regra de cada coluna (o que precisa para o cartão entrar e sair) também é documentação: com ela clara, ninguém puxa trabalho pela metade.
 office.tip.coffee	Pausa curta também é trabalho. Quem descansa erra menos; no quadro, isso aparece como stamina.
-office.server	FERRAMENTAS
-tools.title	FERRAMENTAS DA EMPRESA
+office.server	STACK E PROCESSOS
+office.server.detail	{0} em uso · {1} para comprar
+tools.title	STACK E PROCESSOS
 tools.seats	ESTAÇÕES DE TRABALHO
-tools.seats.title	Estações: {0} pessoas em {1} (máximo {2})
-tools.seats.detail	Mesa e notebook. Sem estação livre, não dá para contratar.
-tools.seats.full	NO MÁXIMO
+tools.seats.title	{0} pessoas em {1} estações
+tools.seats.detail	Mesa e notebook para cada pessoa. O escritório ganha uma estação a cada porte; sem estação livre, não dá para contratar.
+tools.seats.next	Próximo porte ({0}): {1} estações
+tools.seats.full	Escritório completo
 tools.tab.infra	INFRAESTRUTURA
 tools.tab.licenses	LICENÇAS
 tools.tab.ai	IA
@@ -173,6 +175,8 @@ tools.asked.web	Portal e app pedem
 tools.asked.app	O app pede
 tools.buy	COMPRAR
 tools.owned	COMPRADA
+tools.starter	JÁ VEM COM A EMPRESA
+tools.starter.sub	Já vem assinada
 tools.subscribe	ASSINAR
 tools.cancel	CANCELAR
 tools.price.person	{0} por pessoa/dia
@@ -181,7 +185,7 @@ tools.price.user	{0} por pessoa que usa/dia
 tools.ai.effect	Dev +{0}%. Risco de bug ×{1} sem revisão por PR, ×{2} com.
 tools.ai.current	EM USO
 tools.ai.choose	ESCOLHER
-tools.note	Licenças somam {0} por dia de projeto, já na folha de {1}/dia. Compras valem em todo projeto. O resultado de cada projeto mostra o que as ferramentas renderam.
+tools.note	Licenças somam {0} por dia de projeto, já na folha de {1}/dia. Compras valem em todo projeto. Cada porte libera itens novos em todas as abas, e o resultado do projeto mostra o que renderam.
 tier.locked	LIBERA: {0}
 tier.title	PORTE DA EMPRESA
 tier.hint	PORTE E METAS
@@ -193,7 +197,7 @@ tier.ladder	DA GARAGEM À BIG TECH
 tier.up.title	A EMPRESA CRESCEU
 tier.up.body	Agora vocês são uma {0}. Bônus de {1} no caixa.
 tier.up.ok	VER O ESCRITÓRIO NOVO
-tools.note.active	Durante o contrato as ferramentas ficam como estão. Mudanças voltam quando o projeto terminar.
+tools.note.active	Durante o contrato a stack fica como está. Mudanças voltam quando o projeto terminar.
 office.chat.coffee.0	Café e já volto.
 office.chat.coffee.1	Alguém viu minha caneca?
 office.chat.coffee.2	Cinco minutos e eu destravo.
@@ -211,7 +215,7 @@ office.area.test	QA
 office.msg.bankrupt	A empresa faliu e não pode ser reaberta. Funde outra para continuar jogando.
 office.msg.active	O contrato com {0} está em andamento. Entre na sala do projeto para mexer no quadro.
 office.msg.welcome	Bem-vindo ao escritório. Clique no mural para ver as propostas; se quiser, passe antes no RH ou no banco.
-office.msg.ai	A empresa cresceu e a IA chegou: escolha um plano em Ferramentas e ligue a IA de cada pessoa na daily. Sem revisão por Pull Request, código feito com IA volta como bug.
+office.msg.ai	A empresa cresceu e a IA chegou: escolha um plano em Stack e processos (o servidor) e ligue a IA de cada pessoa na daily. Sem revisão por Pull Request, código feito com IA volta como bug.
 office.msg.debt	A dívida cobra {0} de juros por dia de projeto. Quando sobrar caixa, pague no banco.
 office.msg.delivered	Projeto entregue e pago. Há propostas novas no mural; escolha uma que caiba no ritmo da equipe.
 office.msg.failed	O projeto não foi concluído: a empresa pagou multa e perdeu reputação. Antes de aceitar o próximo, compare o escopo com o que a equipe entrega por dia.

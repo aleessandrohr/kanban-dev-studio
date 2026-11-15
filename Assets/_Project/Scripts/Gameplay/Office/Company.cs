@@ -38,8 +38,7 @@ namespace KanbanFactory.Gameplay
         public List<Loan> loans = new List<Loan>();
         /// <summary>Acerto dos últimos projetos, o mais recente no fim (no máximo <see cref="Company.HistorySize"/>).</summary>
         public List<ContractSettlement> history = new List<ContractSettlement>();
-        /// <summary>Ferramentas (ADR-0053): estações compradas, licenças assinadas, plano de IA e melhorias do quadro.</summary>
-        public int seats;
+        /// <summary>Stack e processos (ADR-0053, ADR-0057): licenças assinadas, plano de IA e compras. As estações vêm do porte.</summary>
         public List<string> licenses = new List<string>();
         public AiPlan aiPlan;
         public List<string> upgrades = new List<string>();
@@ -107,8 +106,7 @@ namespace KanbanFactory.Gameplay
             difficulty = difficulty,
             cash = CampaignRules.For(difficulty).startCash,
             team = Hiring.StartingTeam(),
-            seats = Tools.StartSeats,
-            licenses = new List<string> { Tools.Repo },
+            licenses = new List<string>(Tools.StarterLicenses),
             toolsReady = true,
             tiersReady = true,
             competitors = Gameplay.Ranking.Start()
@@ -198,7 +196,7 @@ namespace KanbanFactory.Gameplay
         public bool Hire(string candidateId)
         {
             var c = Candidates.Find(d => d.id == candidateId);
-            if (c == null || !CanChangeTeam || Data.team.Count >= FreeSeatsLimit) return false;
+            if (c == null || !CanChangeTeam || !HasFreeSeat) return false;
 
             int cost = Hiring.HireCost(c, Settings);
             if (Data.cash < cost) return false;
@@ -256,42 +254,31 @@ namespace KanbanFactory.Gameplay
         void GrantXp(GameResult result, bool completed)
         {
             bool mentor = HasTechLead;
+            int percent = Tools.EffectsOf(Data.licenses, Data.upgrades).xpPercent;
             foreach (var d in Data.team)
             {
                 result.StagesByDeveloper.TryGetValue(d.id, out int stages);
-                d.xp += Hiring.XpFor(d, stages, completed, mentor);
+                d.xp += Hiring.XpFor(d, stages, completed, mentor) * percent / 100;
                 d.projects++;
             }
         }
 
         // ---- Ferramentas (ADR-0053) ---------------------------------------------------------
 
-        /// <summary>Contratar exige estação livre; as estações vão até o teto do porte (ADR-0055).</summary>
-        int FreeSeatsLimit => Math.Min(Data.seats, SeatCap);
+        /// <summary>
+        /// Estações de trabalho: o escritório cresce com o porte (ADR-0057). Save antigo com mais gente que o porte
+        /// mantém uma mesa por pessoa.
+        /// </summary>
+        public int Seats => Math.Max(Tiers.SeatsFor(Data.tier), Data.team.Count);
 
-        /// <summary>Quantas estações cabem no escritório do porte atual.</summary>
-        public int SeatCap => Tiers.SeatCapFor(Data.tier);
-
-        public bool HasFreeSeat => Data.team.Count < FreeSeatsLimit;
-
-        public bool CanBuySeat => CanChangeTeam && Data.seats < SeatCap;
+        /// <summary>Contratar exige estação livre.</summary>
+        public bool HasFreeSeat => Data.team.Count < Seats;
 
         public bool IsLicenseUnlocked(string id) => Tiers.LicenseLevel(id) <= Data.tier;
 
         public bool IsAiUnlocked(AiPlan plan) => Tiers.LevelOf(plan) <= Data.tier;
 
         public bool IsUpgradeUnlocked(string id) => Tiers.UpgradeLevel(id) <= Data.tier;
-
-        public int SeatPrice => Tools.SeatPrice(Data.seats, Settings);
-
-        public bool BuySeat()
-        {
-            if (!CanBuySeat || Data.cash < SeatPrice) return false;
-
-            Data.cash -= SeatPrice;
-            Data.seats++;
-            return true;
-        }
 
         public bool HasLicense(string id) => Data.licenses.Contains(id);
 
@@ -319,7 +306,8 @@ namespace KanbanFactory.Gameplay
             return true;
         }
 
-        public bool HasUpgrade(string id) => Data.upgrades.Contains(id);
+        /// <summary>Compra feita, ou prática essencial que já vem com a empresa (quadro Kanban, daily).</summary>
+        public bool HasUpgrade(string id) => Data.upgrades.Contains(id) || (Tools.Upgrade(id)?.Starter ?? false);
 
         public bool BuyUpgrade(string id)
         {
@@ -344,7 +332,6 @@ namespace KanbanFactory.Gameplay
 
             if (d.licenses == null) d.licenses = new List<string>();
             if (d.upgrades == null) d.upgrades = new List<string>();
-            d.seats = Math.Max(Tools.StartSeats, d.team.Count);
             if (!d.licenses.Contains(Tools.Repo)) d.licenses.Add(Tools.Repo);
             if (d.Contracts >= 2) d.aiPlan = AiPlan.Assistant;
             d.toolsReady = true;

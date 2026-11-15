@@ -133,7 +133,8 @@ namespace KanbanFactory.Simulator
                 (Gameplay.Difficulty.Normal, Gameplay.Tiers.Micro, true, Gameplay.AiPlan.None),
                 (Gameplay.Difficulty.Normal, Gameplay.Tiers.Large, true, Gameplay.AiPlan.None),
                 (Gameplay.Difficulty.Normal, Gameplay.Tiers.Large, true, Gameplay.AiPlan.Agent),
-                (Gameplay.Difficulty.Dificil, Gameplay.Tiers.Large, true, Gameplay.AiPlan.Assistant)
+                (Gameplay.Difficulty.Dificil, Gameplay.Tiers.Large, true, Gameplay.AiPlan.Assistant),
+                (Gameplay.Difficulty.Normal, Gameplay.Tiers.BigTech, true, Gameplay.AiPlan.Squad)
             };
             foreach (var (d, tier, bigTeam, ai) in scenarios)
             {
@@ -141,7 +142,6 @@ namespace KanbanFactory.Simulator
                     var c = Gameplay.Company.New(d);
                     Gameplay.DevTools.JumpToTier(c, tier);
                     if (bigTeam) c.Data.team = new System.Collections.Generic.List<Gameplay.DeveloperDef>(Gameplay.TeamContent.CreateTeam().members);
-                    c.Data.seats = 8;
                     c.Data.aiPlan = ai;
                     var offer = c.Offers[1];
                     var required = Gameplay.Tools.RequiredFor(offer);
@@ -191,7 +191,6 @@ namespace KanbanFactory.Simulator
             if (c.Data.debt > 0) c.Repay(c.Data.debt);
             foreach (var m in c.Data.team.ToArray()) c.Promote(m.id);
             int reserve = c.Payroll * 25;
-            if (c.HasFreeSeat == false && c.CanBuySeat && c.Cash > c.SeatPrice + reserve) c.BuySeat();
             foreach (var cand in c.Candidates)
                 if (c.HasFreeSeat && c.Cash > Gameplay.Hiring.HireCost(cand, c.Settings) + reserve) c.Hire(cand.id);
         }
