@@ -135,8 +135,8 @@ namespace KanbanFactory.Gameplay
                 Tiers.BigTech, perDay: 60, effects: new ToolEffects { delayPercent = 60 }),
 
             // ---- IA (licenças; o plano de IA se escolhe à parte) ----
-            License(AiChat, ToolTab.Ai, "Chat de IA para dúvidas", "Explica código desconhecido: fora da especialidade, rende 70% em vez de 60%.", "Aprendizado contínuo",
-                Tiers.Garage, perPerson: 3, effects: new ToolEffects { offSkillBonus = 10 }),
+            License(AiChat, ToolTab.Ai, "Chat de IA para dúvidas", "Explica código desconhecido: trocar de cartão rende 10 pontos a mais.", "Aprendizado contínuo",
+                Tiers.Garage, perPerson: 3, effects: new ToolEffects { contextSwitchBonus = 10 }),
             License(AiReview, ToolTab.Ai, "Revisão de código por IA", "Uma IA revisa cada mudança: o risco extra do código feito com IA cai 30%.", "Code Review",
                 Tiers.Small, perDay: 20, effects: new ToolEffects { aiRiskPercent = 70 }),
             License(AiCodebase, ToolTab.Ai, "IA treinada no código da empresa", "Conhece a base inteira: risco da IA 40% menor e troca de cartão rende 10 a mais.", "Conhecimento do sistema",
@@ -144,7 +144,7 @@ namespace KanbanFactory.Gameplay
 
             // ---- Práticas do quadro (compra única: treinamento ou ferramenta de informação) ----
             Starter(KanbanBoard, "Quadro Kanban", "Todo o trabalho à vista, coluna por coluna, com limite de WIP.", "Visualizar o fluxo"),
-            Starter(Daily, "Resumo do dia", "No fim do dia com problema: o que travou, o que andou e quem está cansado.", "Cadência"),
+            Starter(Daily, "Avisos do dia", "No fim de cada dia, o canto do quadro conta o que andou, o que travou e quem está cansado.", "Cadência"),
             Purchase(Wiki, ToolTab.Practices, "Wiki da equipe", "Contexto escrito: trocar de cartão custa menos (rendimento de 50% para 75%).", "Conhecimento compartilhado",
                 Tiers.Garage, 800, new ToolEffects { contextSwitchBonus = 25 }),
             Purchase(PullRequest, ToolTab.Practices, "Revisão por Pull Request", "Outra pessoa revisa cada mudança: 30% menos bugs, e a IA passa a correr o risco baixo.", "Code Review",

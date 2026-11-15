@@ -18,7 +18,7 @@ Regras para desenhar e escrever as pessoas do jogo. Base técnica: `UI/Crew.cs` 
 | DUDA | coque | 3 |
 | ELI | curto | 4 |
 
-Modo clássico: uma pessoa por vaga de WIP; acima de 5, "PESSOA N". Modo com equipe (Fase 6): cada pessoa é um `Developer` com senioridade e especialidade (ANA PL e CAIO SR e BETO JR em Desenvolvimento; DUDA PL e ELI JR em Testes). A faixa da coluna mostra quem está em cartão dela ou livre da área; o nome fica amarelo quando a pessoa está selecionada para realocar; "· FORA" marca quem trabalha fora da especialidade.
+Modo clássico: uma pessoa por vaga de WIP; acima de 5, "PESSOA N". Modo com equipe (Fase 6): cada pessoa é um `Developer` com senioridade e especialidade (ANA PL e CAIO SR e BETO JR em Desenvolvimento; DUDA PL e ELI JR em Testes). A faixa da coluna mostra sempre as pessoas da área, com duas barras curtas (stamina verde, moral azul) e o estado: rendimento, cansado, desanimado, hora extra, folga, faltou, férias ou férias marcadas. Ninguém trabalha fora da área, e o cartão não mostra quem está nele ([ADR-0063](../decisions/ADR-0063-avisos-no-canto-hora-extra-automatica-e-moral-por-pessoa.md)).
 
 ## Poses (estado → pose)
 | Estado do jogo | Pose | Animação |

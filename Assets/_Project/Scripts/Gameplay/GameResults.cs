@@ -80,9 +80,14 @@ namespace KanbanFactory.Gameplay
         /// <summary>Quem ficou exausto hoje (passou do cansaço para a exaustão).</summary>
         public readonly List<Developer> Exhausted = new List<Developer>();
         public int MoraleBefore, MoraleAfter;
-
-        /// <summary>O dia merece o resumo (ADR-0062): bug, imprevisto, atraso, dependência, exaustão ou falta.</summary>
-        public bool IsNotable => Setbacks.Count > 0 || Delayed.Count > 0 || Blocked.Count > 0 || Unblocked.Count > 0 || Exhausted.Count > 0;
+        /// <summary>Quem atrasou hoje e entra em hora extra amanhã para terminar (ADR-0063).</summary>
+        public readonly List<Developer> Overtime = new List<Developer>();
+        /// <summary>Quem não vem amanhã, sem aviso.</summary>
+        public readonly List<Developer> Absent = new List<Developer>();
+        /// <summary>Férias marcadas hoje (começam em alguns dias), começando amanhã e terminando hoje.</summary>
+        public readonly List<Developer> VacationBooked = new List<Developer>();
+        public readonly List<Developer> VacationStarts = new List<Developer>();
+        public readonly List<Developer> VacationEnded = new List<Developer>();
     }
 
     public class SetbackResult

@@ -6,54 +6,57 @@ using UnityEngine.UI;
 namespace KanbanFactory.UI
 {
     /// <summary>
-    /// Barra superior (projeto, dia, orçamento, pontuação, dica) e faixa de métricas Kanban (Q5):
-    /// concluídos, WIP por coluna, tempo de ciclo médio e vazão.
+    /// Barra superior (empresa, projeto, dia, orçamento, pontuação, dica e volta) e faixa de métricas (ADR-0063):
+    /// concluídos, WIP por coluna e ritmo; com equipe, a ponta mostra moral e rendimento médios e o custo do dia.
     /// </summary>
     public class Hud : MonoBehaviour
     {
         public const float TopHeight = 72f, MetricsHeight = 48f;
+        const float BackWidth = 290f;
 
         GameState state;
-        Text day, budget, score, project, streak;
-        Text delivered, cycle, throughput, help;
+        Text day, budget, score, project, logo;
+        Text delivered, streak, help;
         Text[] wip;
         Column[] wipColumns;
-        Ui.UiButton hint;
+        Ui.UiButton hint, back;
         int shownScore, shownTier;
 
-        public static Hud Create(Transform parent, System.Action onHint, System.Action onMenu)
+        /// <param name="title">Nome no canto: a empresa na Campanha, o jogo fora dela.</param>
+        /// <param name="backLabel">Rótulo do botão de volta (ao escritório ou ao menu).</param>
+        public static Hud Create(Transform parent, System.Action onHint, System.Action onBack, string title, string backLabel)
         {
             var rt = Ui.Rect("Hud", parent);
             rt.Fill();
             var h = rt.gameObject.AddComponent<Hud>();
-            h.Build(rt, onHint, onMenu);
+            h.Build(rt, onHint, onBack, title, backLabel);
             return h;
         }
 
-        void Build(RectTransform rt, System.Action onHint, System.Action onMenu)
+        void Build(RectTransform rt, System.Action onHint, System.Action onBack, string title, string backLabel)
         {
             var top = Ui.Box("TopBar", rt, Theme.Panel);
             top.rectTransform.HBand(true, 0, TopHeight);
             var rule = Ui.Box("Rule", top.transform, Theme.Safety);
             rule.rectTransform.HBand(false, 0, 3);
 
-            var logo = Ui.Label("Logo", top.transform, Texts.Get("game.name"), Theme.Display, 34, Theme.Text);
-            logo.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(Theme.Gutter, 0), new Vector2(300, 60));
+            logo = Ui.Label("Logo", top.transform, title, Theme.Display, 34, Theme.Text, TextAnchor.MiddleLeft, wrap: true);
+            logo.resizeTextForBestFit = true;
+            logo.resizeTextMinSize = 18;
+            logo.resizeTextMaxSize = 34;
+            logo.verticalOverflow = VerticalWrapMode.Truncate;
+            logo.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(Theme.Gutter, 0), new Vector2(290, 60));
 
             float x = 330;
             project = Segment(top.transform, ref x, 270, "PROJETO", "");
             day = Segment(top.transform, ref x, 130, "DIA", "");
             budget = Segment(top.transform, ref x, 200, "ORÇAMENTO", "");
-            float scoreX = x;
             score = Segment(top.transform, ref x, 200, "PONTUAÇÃO", "");
-            // Ritmo: acertos seguidos, ao lado da pontuação.
-            streak = Ui.Label("Streak", top.transform, "", Theme.MonoBold, 16, Theme.TextMuted);
-            streak.rectTransform.Place(new Vector2(0, 1), new Vector2(scoreX + 96, -34), new Vector2(112, 24));
 
-            var menu = Ui.Button("Menu", top.transform, "MENU", Ui.ButtonStyle.Ghost, onMenu, 20);
-            menu.Rect.Place(new Vector2(1, 0.5f), new Vector2(-Theme.Gutter, 0), new Vector2(110, 44));
+            back = Ui.Button("Menu", top.transform, backLabel, Ui.ButtonStyle.Ghost, onBack, 20);
+            back.Rect.Place(new Vector2(1, 0.5f), new Vector2(-Theme.Gutter, 0), new Vector2(BackWidth, 44));
             hint = Ui.Button("Hint", top.transform, "DICA · 0", Ui.ButtonStyle.Secondary, onHint, 22);
-            hint.Rect.Place(new Vector2(1, 0.5f), new Vector2(-Theme.Gutter - 110 - Theme.Gap, 0), new Vector2(190, 44));
+            hint.Rect.Place(new Vector2(1, 0.5f), new Vector2(-Theme.Gutter - BackWidth - Theme.Gap, 0), new Vector2(190, 44));
             var mark = Ui.Box("HintMark", hint.Background.transform, Theme.Safety);
             mark.rectTransform.VBand(true, 0, 4);
 
@@ -65,12 +68,12 @@ namespace KanbanFactory.UI
             float mx = 0;
             delivered = Metric(strip, ref mx, 0.13f);
             wip = new Text[2];
-            wip[0] = Metric(strip, ref mx, 0.15f);
-            wip[1] = Metric(strip, ref mx, 0.14f);
-            cycle = Metric(strip, ref mx, 0.24f);
-            throughput = Metric(strip, ref mx, 0.14f);
+            wip[0] = Metric(strip, ref mx, 0.16f);
+            wip[1] = Metric(strip, ref mx, 0.15f);
+            // Ritmo: acertos seguidos (bônus a partir de 3).
+            streak = Metric(strip, ref mx, 0.14f);
             help = Ui.Label("Help", strip, "ARRASTE · DUPLO CLIQUE PUXA",
-                Theme.Mono, 13, Theme.TextMuted, TextAnchor.MiddleRight);
+                Theme.Mono, 15, Theme.TextMuted, TextAnchor.MiddleRight);
             help.rectTransform.Anchor(0, 0, 1, 1);
             var under = Ui.Box("Under", strip, Theme.Rule);
             under.rectTransform.HBand(false, 0, 1);
@@ -136,27 +139,25 @@ namespace KanbanFactory.UI
                 if (c == null) { wip[i].text = ""; continue; }
                 wip[i].text = M("WIP " + c.Def.shortTitle, c.Count + "/" + c.WipLimit, c.IsFull ? "#F2B705" : "#E9E6DF");
             }
-            var avg = state.AverageCycleTime;
-            string cycleValue = state.Delivered == 0 ? "—" : Theme.Number(avg) + " d";
-            string cycleColor = state.Delivered == 0 ? "#E9E6DF" : avg <= d.targetCycleTime ? "#5FA777" : "#D98E2B";
-            cycle.text = M("CICLO MÉDIO", cycleValue, cycleColor) + "   meta " + d.targetCycleTime + " d";
-            throughput.text = M("VAZÃO", Theme.Number(state.Throughput) + " /dia");
             if (state.HasTeam) help.text = TeamText();
             hint.Label.text = "DICA · " + state.HintsUsed;
 
             int tier = state.StreakTier;
-            streak.text = state.Streak >= 2 ? "RITMO " + state.Streak : "";
-            streak.color = tier > 0 ? Theme.Safety : Theme.TextMuted;
+            streak.text = M("RITMO", state.Streak.ToString(), tier > 0 ? "#F2B705" : "#E9E6DF");
             if (tier > shownTier) Tween.Pop(streak.transform, 1.3f, 0.3f);
             shownTier = tier;
         }
 
-        /// <summary>Com equipe, a ponta da faixa mostra moral (ADR-0034) e o custo do próximo dia (ADR-0035).</summary>
+        /// <summary>Com equipe, a ponta da faixa mostra moral e rendimento médios (ADR-0063) e o custo do próximo dia (ADR-0035).</summary>
         string TeamText()
         {
-            int morale = state.Team.Morale;
-            string color = morale < TeamState.LowMoraleBelow ? "#E0533D" : morale > TeamState.HighMoraleAbove ? "#5FA777" : "#E9E6DF";
-            return M("MORAL", morale.ToString(), color) + "    " + M("CUSTO/DIA", Theme.Money(state.DailyCost));
+            var team = state.Team;
+            int morale = team.Morale;
+            string moraleColor = morale < TeamState.LowMoraleBelow ? "#E0533D" : morale > TeamState.HighMoraleAbove ? "#5FA777" : "#E9E6DF";
+            int performance = team.PerformancePercent;
+            string performanceColor = performance < 60 ? "#E0533D" : performance >= 80 ? "#5FA777" : "#E9E6DF";
+            return M("MORAL", morale.ToString(), moraleColor) + "    " + M("RENDIMENTO", performance + "%", performanceColor) + "    " +
+                   M("CUSTO/DIA", Theme.Money(state.DailyCost));
         }
 
         public void PulseDay() => Tween.Pop(day.transform, 1.15f, 0.3f);

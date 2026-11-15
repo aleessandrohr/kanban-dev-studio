@@ -26,10 +26,9 @@ namespace KanbanFactory.Gameplay
                 if (c.id == id) c.dependsOn = on;
         }
 
-        /// <summary>Equipe inicial. Na Partida rápida com equipe a IA fica disponível (sem Code Review, ADR-0037).</summary>
+        /// <summary>Equipe inicial. Sem IA: ela é um plano da empresa na Campanha (ADR-0063).</summary>
         public static TeamDef CreateTeam() => new TeamDef
         {
-            aiAvailable = true,
             members = new[]
             {
                 new DeveloperDef("ana", "ANA", Seniority.Pleno, Skill.Development, 0),

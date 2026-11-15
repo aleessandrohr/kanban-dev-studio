@@ -26,31 +26,34 @@ namespace KanbanFactory.Tests
             for (int c = s.Board.Find(id).ColumnIndex + 1; c <= to; c++) s.TryMove(id, c);
         }
 
-        [Test]
-        public void Ai_RaisesOutput_AndCostsALicense()
+        static PhaseDefinition WithAiPlan()
         {
-            var s = Team(TeamContent.Create(), Card("A", 5, 1));
-            Pull(s, "A", Dev);
-            var ana = s.Team.Find("ana");
-            int cost = s.DailyCost;
-
-            Assert.IsTrue(s.SetAi("ana", true));
-
-            Assert.AreEqual(14, s.Team.GetOutput(ana, s.Board.Find("A"), s.Board, false), "Pleno com IA em Desenvolvimento: ×1,4.");
-            Assert.AreEqual(cost + s.Team.Def.aiLicensePerDay, s.DailyCost);
-            Assert.IsTrue(ana.UsingAi);
-            s.EndDay();
-            Assert.IsTrue(ana.UsingAi, "A IA continua ligada no dia seguinte.");
+            var def = TeamContent.Create();
+            def.team.aiAvailable = true;
+            return def;
         }
 
         [Test]
-        public void Ai_IsBlockedWhenTheCompanyHasNoLicense()
+        public void AiPlan_PutsTheWholeTeamOnAi_RaisingOutput_AndCostingALicenseEach()
         {
-            var def = TeamContent.Create();
-            def.team.aiAvailable = false;
-            var s = Team(def, Card("A", 1, 1));
+            var s = Team(WithAiPlan(), Card("A", 5, 1));
+            Pull(s, "A", Dev);
+            var ana = s.Team.Find("ana");
 
-            Assert.IsFalse(s.SetAi("ana", true));
+            Assert.IsTrue(s.Team.Members.TrueForAll(d => d.UsingAi), "Com o plano da empresa, todo mundo usa IA (ADR-0063).");
+            Assert.AreEqual(12, s.Team.GetOutput(ana, s.Board.Find("A"), s.Board, false), "Pleno com IA em Desenvolvimento: 10 × 90% × 1,4.");
+            Assert.AreEqual(500 + 5 * s.Team.Def.aiLicensePerDay, s.DailyCost);
+            s.EndDay();
+            Assert.IsTrue(ana.UsingAi, "A IA continua no dia seguinte.");
+        }
+
+        [Test]
+        public void WithoutThePlan_NobodyUsesAi()
+        {
+            var s = Team(TeamContent.Create(), Card("A", 1, 1));
+
+            Assert.IsFalse(s.AiAvailable);
+            Assert.IsFalse(s.Team.Members.Exists(d => d.UsingAi));
         }
 
         [Test]
@@ -72,13 +75,9 @@ namespace KanbanFactory.Tests
         [Test]
         public void BugsFromAiCards_AreCountedApart()
         {
-            var def = TeamContent.Create();
+            var def = WithAiPlan();
             def.risk = new RiskDef(0, 1.0, 5);
-            // Complexidade 3: a escala automática dá o cartão à Ana (ADR-0062), que está com IA.
-            var card = Card("A", 1, 1);
-            card.complexity = 3;
-            var s = Team(def, card);
-            s.SetAi("ana", true);
+            var s = Team(def, Card("A", 1, 1));
             Pull(s, "A", Dev);
             s.EndDay();
             Pull(s, "A", Dev + 1);

@@ -17,8 +17,8 @@ namespace KanbanFactory.Gameplay
         Deliver,
         /// <summary>Tentou um movimento errado do conceito <c>concept</c> (o erro também ensina).</summary>
         MoveError,
-        /// <summary>Alguém da equipe está com hora extra pedida (menu da pessoa, ADR-0062).</summary>
-        AskOvertime
+        /// <summary>Alguém da equipe está de folga dada no perfil da pessoa (ADR-0063).</summary>
+        GiveRest
     }
 
     [Serializable]
@@ -109,8 +109,8 @@ namespace KanbanFactory.Gameplay
                     return state.Delivered >= step.count;
                 case TutorialGoal.MoveError:
                     return sawError;
-                case TutorialGoal.AskOvertime:
-                    return state.HasTeam && state.Team.Members.Exists(d => d.Overtime);
+                case TutorialGoal.GiveRest:
+                    return state.HasTeam && state.Team.Members.Exists(d => d.Resting);
                 default:
                     return false;
             }

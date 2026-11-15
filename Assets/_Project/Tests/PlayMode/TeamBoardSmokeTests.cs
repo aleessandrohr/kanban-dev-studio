@@ -10,7 +10,7 @@ using UnityEngine.UI;
 
 namespace KanbanFactory.Tests
 {
-    /// <summary>Fumaça do quadro com equipe (ADR-0062): sem daily; clicar numa pessoa abre o menu de ações e ele fecha.</summary>
+    /// <summary>Fumaça do quadro com equipe (ADR-0062, ADR-0063): sem daily; clicar numa pessoa abre o perfil, a folga funciona e ele fecha.</summary>
     public class TeamBoardSmokeTests
     {
         [SetUp]
@@ -45,8 +45,9 @@ namespace KanbanFactory.Tests
             yield return null;
             Assert.IsTrue(IsActive("DevMenu"), "Clicar na pessoa abre o menu dela.");
 
-            Click("DevOvertime");
+            Click("DevRest");
             yield return null;
+            Assert.IsNull(GameObject.Find("DevOvertime"), "Hora extra não se escolhe: acontece depois de um atraso (ADR-0063).");
             Click("CloseDevMenu");
             yield return null;
             Assert.IsFalse(IsActive("DevMenu"), "Fechar o menu volta ao quadro.");

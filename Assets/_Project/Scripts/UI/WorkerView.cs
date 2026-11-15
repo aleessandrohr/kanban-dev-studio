@@ -18,7 +18,7 @@ namespace KanbanFactory.UI
         /// <summary>Clique no boneco; só chega quando <see cref="SetClickable"/> está ligado.</summary>
         public event Action Clicked;
 
-        Image figure, hitArea, selection, staminaBar;
+        Image figure, hitArea, selection, staminaBar, moraleBar;
         Text nameLabel, stateLabel;
         Pose pose = Pose.Idle;
         int frame = -1;
@@ -89,24 +89,37 @@ namespace KanbanFactory.UI
 
         public void SetClickable(bool on) => hitArea.raycastTarget = on;
 
-        /// <summary>Barra curta de stamina sob o boneco (ADR-0033); só aparece no modo com equipe.</summary>
-        public void SetStamina(int stamina)
+        /// <summary>Barras curtas sob o boneco (ADR-0063): stamina em cima, moral embaixo; só no modo com equipe.</summary>
+        public void SetWellbeing(int stamina, int morale)
         {
             if (staminaBar == null)
             {
-                var bg = Ui.Box("Stamina", Rect, Theme.Rule).rectTransform;
-                bg.HBand(false, nameLabel != null ? 32 : 0, 3, Rect.sizeDelta.x * 0.2f, Rect.sizeDelta.x * 0.2f);
-                staminaBar = Ui.Box("Fill", bg, Theme.Ok);
-                staminaBar.rectTransform.Fill();
+                float bottom = nameLabel != null ? 33 : 0;
+                staminaBar = MiniBar("Stamina", bottom + 4);
+                moraleBar = MiniBar("Morale", bottom);
             }
-            float f = Mathf.Clamp01(stamina / 100f);
-            staminaBar.rectTransform.anchorMax = new Vector2(f, 1);
+            staminaBar.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(stamina / 100f), 1);
             staminaBar.color = StaminaColor(stamina);
+            moraleBar.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(morale / 100f), 1);
+            moraleBar.color = MoraleColor(morale);
+        }
+
+        Image MiniBar(string name, float bottom)
+        {
+            var bg = Ui.Box(name, Rect, Theme.Rule).rectTransform;
+            bg.HBand(false, bottom, 3, Rect.sizeDelta.x * 0.2f, Rect.sizeDelta.x * 0.2f);
+            var fill = Ui.Box("Fill", bg, Theme.Ok);
+            fill.rectTransform.Fill();
+            return fill;
         }
 
         /// <summary>Verde descansado, amarelo cansado, vermelho exausto.</summary>
         public static Color StaminaColor(int stamina) =>
             stamina < TeamState.ExhaustedBelow ? Theme.Error : stamina < TeamState.TiredBelow ? Theme.Partial : Theme.Ok;
+
+        /// <summary>Azul-aço feliz, amarelo desanimado, vermelho em crise (cor diferente da stamina, para não confundir).</summary>
+        public static Color MoraleColor(int morale) =>
+            morale < TeamState.CrisisMoraleBelow ? Theme.Error : morale < TeamState.LowMoraleBelow ? Theme.Partial : Theme.Steel;
 
         public void SetSelected(bool on)
         {

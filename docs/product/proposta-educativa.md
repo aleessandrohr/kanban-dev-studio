@@ -14,7 +14,7 @@ Referências que o projeto segue:
 | Q4 Incentivo a estudar | Jogar de novo | Refazer projeto, falência e recomeço, desafio em dificuldade maior |
 | Q5 Confiança | HUD com métricas | Métricas crescem por projeto: ciclo, vazão, depois envelhecimento e fluxo cumulativo; previsão no mural |
 | Q6 Compreensão | Resultado por conceito | Mantém por projeto; histórico mostra evolução por conceito entre projetos |
-| Q7 Apoio | Botão de dica | Mantém; dica também no mural e no resumo do dia |
+| Q7 Apoio | Botão de dica | Mantém; dica também no mural, na janela do evento e nos avisos do fim do dia |
 | Q8 Relação com o já visto | Tarefas de software reais | Clientes e projetos reais de software (app, sistema, site) |
 
 ## Práticas do Kanban e onde cada ideia ensina

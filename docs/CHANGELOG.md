@@ -1,5 +1,19 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-15 — Versão 2.0.0-beta.32: avisos no canto, hora extra automática e moral por pessoa
+
+- Todos os avisos ficam no canto de baixo, à esquerda, com páginas: acertos, erros, dicas, o fim do dia, atrasos, dependências, bugs, faltas, férias e quem fez o quê ([ADR-0063](decisions/ADR-0063-avisos-no-canto-hora-extra-automatica-e-moral-por-pessoa.md)).
+- Imprevistos não abrem mais janela. Só o evento de decisão abre, no estilo do mural, com as opções embaralhadas e a dica dentro dela.
+- A barra de cima mostra o nome da empresa, e "MENU" vira "VOLTAR AO ESCRITÓRIO".
+- A faixa de métricas troca ciclo médio, meta e vazão pelo ritmo. Com equipe, a ponta mostra moral média, rendimento médio e custo do dia.
+- A equipe se escala ao encerrar o dia. O cartão não mostra quem está nele, e ninguém trabalha fora da própria área.
+- Cada pessoa tem moral própria, a felicidade dela. O rendimento é a média da stamina e da moral (a moral começa em 80, o que dá 90%), e as duas aparecem em barras sob o boneco e no perfil.
+- A hora extra acontece sozinha: quando o cartão atrasa, quem estava nele faz hora extra no dia seguinte para terminar.
+- Faltas sem aviso, mais comuns com a moral baixa, e férias de 3 dias avisadas 2 dias antes. A folga continua sendo dada pelo jogador.
+- A IA é plano da empresa: com ele, toda a equipe usa.
+- Clicar numa pessoa abre o perfil no mesmo desenho do escritório.
+- A lição 3 do tutorial ensina a folga para quem está parado no gargalo.
+
 ## 2026-11-15 — Versão 2.0.0-beta.31: a equipe se escala sozinha, ações por pessoa e dependências
 
 - A daily sai. Nos dias com bug, imprevisto, atraso, dependência, exaustão ou falta, abre um resumo do fim do dia ([ADR-0062](decisions/ADR-0062-equipe-se-escala-acoes-e-dependencias.md)).

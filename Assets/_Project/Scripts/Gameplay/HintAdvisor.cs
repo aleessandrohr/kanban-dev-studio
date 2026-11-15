@@ -3,7 +3,10 @@ namespace KanbanFactory.Gameplay
     /// <summary>Dica contextual: olha o quadro e sugere o próximo passo, explicando o conceito por trás.</summary>
     public static class HintAdvisor
     {
-        /// <summary>Modo com equipe (ADR-0062): cartão travado por dependência, cartão sem ninguém ou alguém exausto.</summary>
+        /// <summary>
+        /// Modo com equipe (ADR-0062, ADR-0063): cartão travado por dependência, mais cartão começado do que gente
+        /// disponível na área, alguém exausto ou infeliz.
+        /// </summary>
         static string TeamHint(GameState state)
         {
             var board = state.Board;
@@ -14,19 +17,24 @@ namespace KanbanFactory.Gameplay
                 var col = board.Columns[i];
                 if (col.Kind != ColumnKind.Work) continue;
 
+                int needing = 0;
                 foreach (var c in col.Cards)
                 {
                     if (c.IsBlocked)
                         return $"\"{c.Title}\" está travado esperando {c.BlockedBy}. Puxe {c.BlockedBy} para o trabalho; se não houver vaga, devolva \"{c.Title}\" para {board.Columns[i - 1].Title}.";
-                    if (c.Remaining[col.WorkStage] == 0 || team.On(c).Count > 0) continue;
-
-                    return $"\"{c.Title}\" está em {col.Title} sem ninguém: quem é da área está de folga, faltou ou ocupado. Trabalho começado sem gente só vira fila.";
+                    if (c.Remaining[col.WorkStage] > 0) needing++;
                 }
+                int people = team.AvailableIn(col.Area);
+                if (needing > people)
+                    return $"{col.Title} tem {needing} cartões por fazer e só {people} pessoa(s) da área trabalhando hoje: o que sobrar fica parado. Trabalho começado sem gente só vira fila.";
             }
 
-            var tired = team.Members.Find(d => d.IsExhausted && !d.Resting && !d.Absent);
+            var tired = team.Members.Find(d => d.IsExhausted && d.WorksToday);
             if (tired != null)
                 return $"{tired.Name} está exausto e rende menos, com mais bug. Clique em {tired.Name} e dê folga hoje.";
+            var unhappy = team.Members.Find(d => d.IsUnhappy && d.WorksToday);
+            if (unhappy != null)
+                return $"A moral de {unhappy.Name} está baixa: rende menos, erra mais e pode faltar. Uma folga e etapas terminadas sem atraso animam.";
             return null;
         }
 

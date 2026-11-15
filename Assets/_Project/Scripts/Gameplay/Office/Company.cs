@@ -311,7 +311,7 @@ namespace KanbanFactory.Gameplay
         /// <summary>Só os salários, por dia de projeto.</summary>
         public int SalariesPerDay => Payroll - LicenseCostPerDay;
 
-        /// <summary>IA por dia se toda a equipe ligar a IA.</summary>
+        /// <summary>IA por dia: com o plano, toda a equipe trabalha com ela (ADR-0063).</summary>
         public int AiCostPerDayMax => Data.aiPlan == AiPlan.None ? 0 : Tools.AiLicense(Data.aiPlan, Settings) * Data.team.Count;
 
         /// <summary>

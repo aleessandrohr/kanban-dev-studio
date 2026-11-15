@@ -8,32 +8,51 @@ namespace KanbanFactory.Gameplay
     {
         public readonly DeveloperDef Def;
 
-        /// <summary>Cartão em que a pessoa está (null = livre).</summary>
+        /// <summary>Cartão em que a pessoa está (null = livre). O jogo decide ao começar o dia de trabalho (ADR-0063).</summary>
         public string CardId { get; internal set; }
 
         /// <summary>Trocou de cartão no meio de uma etapa: rende menos no próximo dia de trabalho.</summary>
         public bool SwitchedContext { get; internal set; }
 
-        /// <summary>0 a 100 (ADR-0033). Trabalhar gasta; ficar livre ou descansar recupera.</summary>
+        /// <summary>0 a 100 (ADR-0033). Trabalhar gasta; ficar livre, folgar ou tirar férias recupera.</summary>
         public int Stamina { get; internal set; } = 100;
+
+        /// <summary>Moral da pessoa, 0 a 100: a felicidade dela (ADR-0063). Bug e atraso baixam; etapa terminada e folga sobem.</summary>
+        public int Morale { get; internal set; }
 
         /// <summary>Entrou no cartão para ajudar quem já estava (par); sai no próximo arranjo da equipe.</summary>
         public bool Helping { get; internal set; }
 
-        /// <summary>Pedida no menu da pessoa (ADR-0062): rende 150%, cansa e custa mais; vale até desligar.</summary>
+        /// <summary>
+        /// Hora extra de hoje (ADR-0063): entra sozinha no dia seguinte a um atraso, para terminar o cartão.
+        /// Rende 150%, cansa o quádruplo, custa 150% e baixa a moral. Vale um dia.
+        /// </summary>
         public bool Overtime { get; internal set; }
 
-        /// <summary>Folga pedida no menu da pessoa: não trabalha hoje e recupera stamina; volta no dia seguinte.</summary>
+        /// <summary>Atrasou hoje: amanhã entra em hora extra.</summary>
+        internal bool OvertimeNext;
+
+        /// <summary>Folga dada pelo jogador: não trabalha hoje, recupera stamina e moral; volta no dia seguinte.</summary>
         public bool Resting { get; internal set; }
 
-        /// <summary>Faltou hoje (moral muito baixa, ADR-0034).</summary>
+        /// <summary>Faltou hoje, sem aviso (ADR-0063): mais provável com a moral baixa.</summary>
         public bool Absent { get; internal set; }
 
-        /// <summary>Trabalha com IA (ADR-0037): ligado no menu da pessoa e mantido até desligar; paga licença por dia.</summary>
+        /// <summary>Dias de férias que faltam, contando hoje (0 = trabalhando).</summary>
+        public int VacationDaysLeft { get; internal set; }
+
+        /// <summary>Férias marcadas: começam em tantos dias (0 = nenhuma marcada).</summary>
+        public int VacationStartsIn { get; internal set; }
+
+        /// <summary>Trabalha com a IA do plano da empresa (ADR-0037, ADR-0063): todos ou ninguém.</summary>
         public bool UsingAi { get; internal set; }
 
         /// <summary>Etapas de cartão que a pessoa ajudou a terminar nesta partida (XP da campanha, ADR-0051).</summary>
         public int StagesDone { get; internal set; }
+
+        /// <summary>O que fez no último dia de trabalho: cartão e pontos (null = não trabalhou).</summary>
+        public string LastCardId { get; internal set; }
+        public int LastPoints { get; internal set; }
 
         public Developer(DeveloperDef def)
         {
@@ -43,15 +62,17 @@ namespace KanbanFactory.Gameplay
         public string Id => Def.id;
         public string Name => Def.name;
         public bool IsFree => CardId == null;
-        public bool WorksToday => !Resting && !Absent;
+        public bool OnVacation => VacationDaysLeft > 0;
+        public bool WorksToday => !Resting && !Absent && !OnVacation;
         public bool IsTired => Stamina < TeamState.TiredBelow;
         public bool IsExhausted => Stamina < TeamState.ExhaustedBelow;
+        public bool IsUnhappy => Morale < TeamState.LowMoraleBelow;
     }
 
     /// <summary>
-    /// A equipe e quem está em qual cartão (ADR-0030, ADR-0062). Não valida o fluxo do quadro: isso é do
-    /// <see cref="RuleEngine"/>. Quem pega cada cartão é decidido aqui, em <see cref="Staff"/>: o jogador
-    /// gerencia o fluxo e o ritmo das pessoas, não a escala.
+    /// A equipe e quem está em qual cartão (ADR-0030, ADR-0062, ADR-0063). Não valida o fluxo do quadro: isso é do
+    /// <see cref="RuleEngine"/>. Quem pega cada cartão é decidido aqui, em <see cref="Staff"/>, ao começar o dia de
+    /// trabalho: o jogador gerencia o fluxo e cuida das pessoas, não da escala.
     /// </summary>
     public class TeamState
     {
@@ -62,25 +83,43 @@ namespace KanbanFactory.Gameplay
         public readonly TeamDef Def;
         public readonly List<Developer> Members = new List<Developer>();
 
-        /// <summary>Moral da equipe, 0 a 100 (ADR-0034).</summary>
-        public int Morale { get; private set; }
-
         public TeamState(TeamDef def)
         {
             Def = def;
-            Morale = Clamp(def.moraleStart + Tools.moraleStartBonus);
-            foreach (var m in def.members) Members.Add(new Developer(m));
+            foreach (var m in def.members)
+                Members.Add(new Developer(m) { Morale = Clamp(def.moraleStart + Tools.moraleStartBonus), UsingAi = def.aiAvailable });
         }
 
-        internal void ChangeMorale(int delta) => Morale = Clamp(Morale + delta);
+        /// <summary>Moral da equipe: a média das pessoas (ADR-0063).</summary>
+        public int Morale => Average(d => d.Morale);
+
+        /// <summary>Rendimento da equipe: a média do rendimento das pessoas, em %.</summary>
+        public int PerformancePercent => Average(PerformancePercentOf);
+
+        int Average(Func<Developer, int> value)
+        {
+            if (Members.Count == 0) return 0;
+
+            int total = 0;
+            foreach (var d in Members) total += value(d);
+            return (int)Math.Round(total / (double)Members.Count, MidpointRounding.AwayFromZero);
+        }
+
+        /// <summary>Muda a moral de todo mundo (dia organizado, erro de movimento, prazo crítico).</summary>
+        internal void ChangeMorale(int delta)
+        {
+            foreach (var d in Members) ChangeMorale(d, delta);
+        }
+
+        internal static void ChangeMorale(Developer d, int delta) => d.Morale = Clamp(d.Morale + delta);
 
         internal static int Clamp(int value) => value < 0 ? 0 : value > 100 ? 100 : value;
 
-        /// <summary>Rendimento pela stamina, em %.</summary>
-        public int StaminaPercent(Developer d) => d.IsExhausted ? Def.exhaustedPercent : d.IsTired ? Def.tiredPercent : 100;
-
-        /// <summary>Rendimento pela moral da equipe, em %.</summary>
-        public int MoralePercent => Morale > HighMoraleAbove ? Def.highMoralePercent : Morale < LowMoraleBelow ? Def.lowMoralePercent : 100;
+        /// <summary>
+        /// Rendimento de hoje, em % (ADR-0063): a média entre a stamina e a moral da pessoa. Stamina 100 e a moral inicial 80
+        /// rendem 90%. O perfil (nível, traço, complexidade) vem por cima, em <see cref="GetOutput"/>.
+        /// </summary>
+        public int PerformancePercentOf(Developer d) => (d.Stamina + d.Morale) / 2;
 
         public int SalaryOf(Developer d)
         {
@@ -88,7 +127,7 @@ namespace KanbanFactory.Gameplay
             return d.Overtime ? salary * Def.overtimeSalaryPercent / 100 : salary;
         }
 
-        /// <summary>Custo do dia com equipe (ADR-0035): salários, com o acréscimo da hora extra, e o custo fixo.</summary>
+        /// <summary>Custo do dia com equipe (ADR-0035): salários (férias são pagas), o acréscimo da hora extra, o custo fixo e a IA.</summary>
         public int DailyCost()
         {
             int total = Def.officeCostPerDay;
@@ -96,7 +135,7 @@ namespace KanbanFactory.Gameplay
             return total;
         }
 
-        /// <summary>Quem está no cartão e trabalha hoje (sem quem descansa ou faltou).</summary>
+        /// <summary>Quem está no cartão e trabalha hoje.</summary>
         public List<Developer> WorkingOn(Card card) => Members.FindAll(d => d.CardId == card.Id && d.WorksToday);
 
         public Developer Find(string id) => Members.Find(d => d.Id == id);
@@ -108,23 +147,23 @@ namespace KanbanFactory.Gameplay
         /// <summary>Quantas pessoas são da área: é o limite de WIP das colunas de trabalho dela (ADR-0062).</summary>
         public int AreaCount(Skill area) => Members.FindAll(d => d.Def.skill == area).Count;
 
+        /// <summary>Quantas pessoas da área trabalham hoje (sem folga, falta nem férias).</summary>
+        public int AvailableIn(Skill area) => Members.FindAll(d => d.Def.skill == area && d.WorksToday).Count;
+
         /// <summary>
-        /// Arranjo da equipe (ADR-0062), refeito a cada mudança no quadro ou nas pessoas:
+        /// Arranjo da equipe (ADR-0062, ADR-0063), feito ao começar o dia de trabalho:
         /// 1. quem não trabalha hoje, quem ajudava e quem está em cartão travado ou terminado sai;
         /// 2. cada cartão sem ninguém, do mais perto de Pronto para a fila, recebe a pessoa livre da área que
         ///    dá conta da complexidade com a menor senioridade (cartão difícil vai para quem é mais sênior);
-        /// 3. cartão ainda sem ninguém recebe alguém livre de outra área (rende 60%);
-        /// 4. quem sobrou ajuda em par um cartão da área, primeiro o de quem está acima da própria complexidade.
-        /// Quem continua no mesmo cartão não perde rendimento; ninguém é tirado de um cartão no meio da etapa.
+        /// 3. quem sobrou ajuda em par um cartão da área, primeiro o de quem está acima da própria complexidade.
+        /// Ninguém trabalha fora da própria área. Quem continua no mesmo cartão não perde rendimento.
         /// </summary>
         internal void Staff(Board board)
         {
             ReleaseIdle(board);
             var cards = CardsNeedingWork(board);
             foreach (var card in cards)
-                if (On(card).Count == 0) Put(BestFor(card, board, true), card);
-            foreach (var card in cards)
-                if (On(card).Count == 0) Put(BestFor(card, board, false), card);
+                if (On(card).Count == 0) Put(BestFor(card, board), card);
             PairTheRest(board, cards);
         }
 
@@ -154,13 +193,13 @@ namespace KanbanFactory.Gameplay
             return list;
         }
 
-        Developer BestFor(Card card, Board board, bool homeOnly)
+        Developer BestFor(Card card, Board board)
         {
             var col = board.Columns[card.ColumnIndex];
             Developer best = null;
             foreach (var d in Members)
             {
-                if (!d.IsFree || !d.WorksToday || homeOnly != IsHome(d, col)) continue;
+                if (!d.IsFree || !d.WorksToday || !IsHome(d, col)) continue;
                 if (best == null || IsBetterFit(d, best, card)) best = d;
             }
             return best;
@@ -219,16 +258,16 @@ namespace KanbanFactory.Gameplay
                 if (d.CardId == card.Id) Release(d);
         }
 
-        /// <summary>Coluna de trabalho onde a pessoa rende 100% (a primeira para Desenvolvimento, a última para Testes).</summary>
+        /// <summary>Coluna de trabalho da pessoa (a primeira para Desenvolvimento, a última para Testes).</summary>
         public Column HomeColumn(Developer dev, Board board) =>
             board.FirstColumnOf(dev.Def.skill) ?? (dev.Def.skill == Skill.Testing ? board.LastWorkColumn : board.FirstWorkColumn);
 
-        /// <summary>A coluna é da área da pessoa (Code Review é de Desenvolvimento; Deploy, de Testes).</summary>
+        /// <summary>A coluna é da área da pessoa.</summary>
         public bool IsHome(Developer dev, Column col) => col.Kind == ColumnKind.Work && col.Area == dev.Def.skill;
 
         /// <summary>
-        /// Pontos que a pessoa produz hoje no cartão: base da senioridade × especialidade × complexidade
-        /// × troca de contexto × par × stamina × moral × hora extra. Contas inteiras, para o replay ser determinístico.
+        /// Pontos que a pessoa produz hoje no cartão: base da senioridade × traço × complexidade × troca de contexto
+        /// × ferramentas × par × rendimento (stamina e moral) × hora extra × IA. Contas inteiras, para o replay ser determinístico.
         /// </summary>
         public int GetOutput(Developer dev, Card card, Board board, bool isSecondOnCard)
         {
@@ -240,16 +279,14 @@ namespace KanbanFactory.Gameplay
             if (trait.OutputPercent != 100) output = output * trait.OutputPercent / 100;
 
             var col = board.Columns[card.ColumnIndex];
-            if (!IsHome(dev, col)) output = output * (Def.offSkillPercent + Tools.offSkillBonus + trait.OffSkillBonus) / 100;
-            if (card.Def.Complexity > level.maxComplexity) output = output * Def.overComplexityPercent / 100;
+            if (card.Def.Complexity > level.maxComplexity) output = output * (Def.overComplexityPercent + trait.OverComplexityBonus) / 100;
             if (dev.SwitchedContext) output = output * Math.Min(100, Def.contextSwitchPercent + Tools.contextSwitchBonus + trait.SwitchBonus) / 100;
             if (col.IsReview && dev.Def.seniority == Seniority.TechLead) output = output * Def.techLeadReviewPercent / 100;
             if (col.Area == Skill.Testing && Def.testToolPercent != 100) output = output * Def.testToolPercent / 100;
             int tool = ToolPercent(col);
             if (tool != 100) output = output * tool / 100;
             if (isSecondOnCard) output = output * (Def.pairPercent + Tools.pairBonus) / 100;
-            output = output * StaminaPercent(dev) / 100;
-            output = output * MoralePercent / 100;
+            output = output * PerformancePercentOf(dev) / 100;
             if (dev.Overtime) output = output * Def.overtimePercent / 100;
             if (dev.UsingAi) output = output * (col.Area == Skill.Development ? Def.aiDevPercent : Def.aiTestPercent) / 100;
             return output;
@@ -257,7 +294,8 @@ namespace KanbanFactory.Gameplay
 
         /// <summary>
         /// Multiplicador de bug que o cartão leva de quem trabalhou nele: o pior entre as pessoas, mas júnior
-        /// acompanhado de sênior não piora (ADR-0032). Cartão acima da complexidade de alguém dobra.
+        /// acompanhado de sênior não piora (ADR-0032). Cartão acima da complexidade de alguém dobra; quem está
+        /// exausto ou infeliz erra mais.
         /// </summary>
         public double GetBugModifier(List<Developer> devs, Card card, Board board = null)
         {
@@ -271,16 +309,17 @@ namespace KanbanFactory.Gameplay
                 double m = d.Def.seniority == Seniority.Junior && hasSenior ? 1.0 : level.bugModifier;
                 if (card.Def.Complexity > level.maxComplexity) m *= Def.overComplexityBugModifier;
                 if (d.IsExhausted) m *= Def.exhaustedBugModifier;
+                if (d.IsUnhappy) m *= Def.lowMoraleBugModifier;
                 double traitBug = Traits.Get(d.Def.trait).BugModifier;
                 if (traitBug != 1.0) m *= traitBug;
                 if (d.UsingAi) m *= AiBugModifier(d, hasSenior, board);
                 if (m > worst) worst = m;
             }
-            return Morale < LowMoraleBelow ? worst * Def.lowMoraleBugModifier : worst;
+            return worst;
         }
 
         /// <summary>
-        /// Risco extra do trabalho com IA (ADR-0037, ADR-0056): ×1,8 sem revisão (coluna de Code Review ou Pull Request), ×1,1 com; júnior sem sênior
+        /// Risco extra do trabalho com IA (ADR-0037, ADR-0056): ×1,8 sem revisão por Pull Request, ×1,1 com; júnior sem sênior
         /// no cartão leva ×1,5 a mais; sênior não leva extra.
         /// </summary>
         public double AiBugModifier(Developer d, bool pairedWithSenior, Board board)

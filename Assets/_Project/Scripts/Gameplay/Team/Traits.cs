@@ -24,7 +24,8 @@ namespace KanbanFactory.Gameplay
         public int OutputPercent = 100;
         public double BugModifier = 1.0;
         public int StaminaPercent = 100;
-        public int OffSkillBonus;
+        /// <summary>Pontos percentuais somados ao rendimento acima da própria complexidade (ADR-0063).</summary>
+        public int OverComplexityBonus;
         public int SwitchBonus;
         /// <summary>XP a mais que o resto da equipe ganha com esta pessoa por perto, em %.</summary>
         public int TeamXpPercent = 100;
@@ -43,7 +44,7 @@ namespace KanbanFactory.Gameplay
             new TraitDef { Trait = Trait.Careful, Name = "Detalhista", Detail = "Revisa tudo: 30% menos chance de bug, rendendo 10% a menos.", OutputPercent = 90, BugModifier = 0.7 },
             new TraitDef { Trait = Trait.Tireless, Name = "Incansável", Detail = "A stamina cai 30% mais devagar: aguenta a reta final.", StaminaPercent = 70 },
             new TraitDef { Trait = Trait.Mentor, Name = "Ensina bem", Detail = "Ensina quem está perto: o resto da equipe ganha 20% a mais de XP.", TeamXpPercent = 120 },
-            new TraitDef { Trait = Trait.Versatile, Name = "Versátil", Detail = "Fora da especialidade rende 80% em vez de 60%.", OffSkillBonus = 20 },
+            new TraitDef { Trait = Trait.Versatile, Name = "Versátil", Detail = "Se vira no que é difícil: acima da própria complexidade rende 75% em vez de 50%.", OverComplexityBonus = 25 },
             new TraitDef { Trait = Trait.Communicator, Name = "Boa comunicação", Detail = "Pega o contexto rápido: trocar de cartão rende 20 pontos a mais.", SwitchBonus = 20 }
         };
 

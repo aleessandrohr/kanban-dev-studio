@@ -55,7 +55,7 @@ namespace KanbanFactory.Gameplay
                 case Trait.Careful: return "\"Antes de mover para Pronto, deixa eu olhar mais uma vez.\"";
                 case Trait.Tireless: return "\"Prazo apertado? Respira, a gente chega.\"";
                 case Trait.Mentor: return "\"Senta aqui que eu te mostro como eu faria.\"";
-                case Trait.Versatile: return "\"Se o gargalo está nos testes, eu ajudo nos testes.\"";
+                case Trait.Versatile: return "\"Cartão cabeludo? Deixa comigo que eu me viro.\"";
                 case Trait.Communicator: return "\"Me conta onde você parou que eu continuo dali.\"";
                 default: return d.skill == Skill.Testing ? "\"Achei um bug. Calma, é pequeno.\"" : "\"Funciona na minha máquina.\"";
             }

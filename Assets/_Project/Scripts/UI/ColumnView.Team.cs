@@ -35,13 +35,8 @@ namespace KanbanFactory.UI
                 ShowDeveloper(workers[i], shown[i]);
         }
 
-        bool IsShownHere(Developer d)
-        {
-            if (d.IsFree) return team.HomeColumn(d, board) == Column;
-
-            var card = board.Find(d.CardId);
-            return card != null && card.ColumnIndex == Column.Index;
-        }
+        /// <summary>Cada pessoa fica sempre na coluna da própria área (ADR-0063): ninguém troca de área.</summary>
+        bool IsShownHere(Developer d) => team.HomeColumn(d, board) == Column;
 
         bool IsSameList(List<Developer> shown)
         {
@@ -77,37 +72,46 @@ namespace KanbanFactory.UI
             shownIds.Clear();
         }
 
+        /// <summary>
+        /// Nome, as duas barras e o estado da pessoa (ADR-0063). O cartão não aparece: quem pega cada um o jogo decide
+        /// ao encerrar o dia, e o perfil conta o que a pessoa fez.
+        /// </summary>
         void ShowDeveloper(WorkerView w, Developer d)
         {
             w.SetName(d.Name + " · " + SeniorityTag(d.Def.seniority));
             w.SetSelected(false);
-            w.SetStamina(d.Stamina);
+            w.SetWellbeing(d.Stamina, d.Morale);
 
-            var card = d.IsFree ? null : board.Find(d.CardId);
-            bool offSkill = card != null && !team.IsHome(d, Column);
-            int stage = Column.WorkStage;
-
-            if (d.Absent) w.Set(Pose.Absent, "FALTOU", Theme.Error);
+            if (d.OnVacation) w.Set(Pose.Absent, "FÉRIAS", Theme.Steel);
+            else if (d.Absent) w.Set(Pose.Absent, "FALTOU", Theme.Error);
             else if (d.Resting) w.Set(Pose.Idle, "FOLGA", Theme.Ok);
-            else if (card == null && d.Overtime) w.Set(Pose.Idle, "LIVRE · HORA EXTRA", Theme.Safety);
             else if (Column.Stopped) w.Set(Pose.Stuck, "SEM AMBIENTE", Theme.Error);
-            else if (card == null) w.Set(Pose.Idle, "LIVRE", Theme.TextMuted);
-            // Exausto (abaixo de 25) troca a pose (ADR-0033); só cansado mostra o aviso no texto.
-            else if (d.IsTired && card.Remaining[stage] > 0)
-                w.Set(d.IsExhausted ? Pose.Tired : WorkPose(d), card.Id + " · " + Texts.Get(d.IsExhausted ? "crew.exhausted" : "crew.tired"), Theme.Partial);
-            else if (d.Overtime && card.Remaining[stage] > 0) w.Set(WorkPose(d), card.Id + " · HORA EXTRA", Theme.Safety);
-            else if (card.Delayed) w.Set(Pose.Stuck, card.Id + " TRAVOU", Theme.Error);
-            else if (card.Remaining[stage] == 0) w.Set(Pose.Happy, card.Id + " PRONTO", Theme.Ok);
-            else w.Set(WorkPose(d), card.Id + (d.Helping ? " · PAR" : "") + (offSkill ? " · FORA" : "") + (d.UsingAi ? " · IA" : ""), offSkill ? Theme.Partial : d.UsingAi ? Theme.Steel : Theme.Text);
+            else if (d.Overtime) w.Set(WorkPose(d), LastWork(d, "HORA EXTRA"), Theme.Safety);
+            // Exausto (abaixo de 25) troca a pose (ADR-0033); cansado e infeliz só mostram o aviso no texto.
+            else if (d.IsTired) w.Set(d.IsExhausted ? Pose.Tired : WorkPose(d), LastWork(d, Texts.Get(d.IsExhausted ? "crew.exhausted" : "crew.tired")), Theme.Partial);
+            else if (d.IsUnhappy) w.Set(Pose.Stuck, LastWork(d, "DESANIMADO"), Theme.Partial);
+            else if (d.VacationStartsIn > 0) w.Set(WorkPose(d), "FÉRIAS EM " + d.VacationStartsIn + " D", Theme.Partial);
+            else if (d.LastCardId != null) w.Set(WorkPose(d), LastWork(d, team.PerformancePercentOf(d) + "%"), Theme.Text);
+            else w.Set(Pose.Idle, "SEM CARTÃO · " + team.PerformancePercentOf(d) + "%", Theme.TextMuted);
         }
+
+        /// <summary>O que a pessoa fez no último dia (ADR-0063): cartão e pontos, seguido do estado.</summary>
+        static string LastWork(Developer d, string state) =>
+            d.LastCardId == null ? state : d.LastCardId + " +" + d.LastPoints + " · " + state;
 
         /// <summary>Quem trabalha com IA ganha a tela cor de aço (ADR-0037).</summary>
         static Pose WorkPose(Developer d) => d.UsingAi ? Pose.AiWork : Pose.Work;
 
+
+        /// <summary>
+        /// Rosto no cartão: quem trabalhou nele no último dia (ADR-0063). Puxar não escala ninguém; o rosto aparece
+        /// depois de encerrar o dia e some quando o cartão muda de etapa.
+        /// </summary>
         int TeamMemberOf(Card card)
         {
-            var devs = team.On(card);
-            return devs.Count > 0 ? devs[0].Def.appearance : -1;
+            var dev = team.Members.Find(d => d.LastCardId == card.Id && d.CardId == card.Id && !d.Helping);
+            dev ??= team.Members.Find(d => d.LastCardId == card.Id && d.CardId == card.Id);
+            return dev != null ? dev.Def.appearance : -1;
         }
 
         internal static string SeniorityTag(Seniority s)

@@ -202,7 +202,8 @@ namespace KanbanFactory.UI
             else if (col.Kind == ColumnKind.Work)
             {
                 int left = Card.Remaining[col.WorkStage];
-                status.text = (Card.Delayed ? "ATRASOU · " : "") + "FALTA" + (left > 1 ? "M " : " ") + left + "D";
+                // Com equipe, o atraso põe quem estava no cartão em hora extra no dia seguinte (ADR-0063).
+                status.text = Card.Delayed && board.State.HasTeam ? "ATRASOU · HORA EXTRA" : (Card.Delayed ? "ATRASOU · " : "") + "FALTA" + (left > 1 ? "M " : " ") + left + "D";
                 status.color = Card.Delayed ? Theme.Error : Theme.InkMuted;
             }
             else

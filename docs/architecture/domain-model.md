@@ -109,7 +109,7 @@ classDiagram
 `Office → Project → Settlement → Office`, com saída para `Bankrupt` ([ADR-0026](../decisions/ADR-0026-falencia-definitiva.md)).
 
 ## Ordem de resolução do fim do dia (com equipe)
-1. **Trabalho:** para cada dev com cartão, `saída = base da senioridade × especialidade × stamina × moral × IA × hora extra`, em pontos inteiros; desconta do cartão ([ADR-0031](../decisions/ADR-0031-realocacao-e-especialidade.md), [ADR-0032](../decisions/ADR-0032-senioridade.md)).
+1. **Trabalho:** a equipe se escala (só na própria área) e, para cada dev com cartão, `saída = base da senioridade × traço × complexidade × ferramentas × par × rendimento ((stamina + moral) ÷ 2 da pessoa) × hora extra × IA`, em pontos inteiros; desconta do cartão. Atraso no último dia põe quem estava no cartão em hora extra no dia seguinte ([ADR-0032](../decisions/ADR-0032-senioridade.md), [ADR-0063](../decisions/ADR-0063-avisos-no-canto-hora-extra-automatica-e-moral-por-pessoa.md)).
 2. **Riscos:** atraso e bug da entrega, com a chance ajustada por senioridade, stamina, moral e IA ([ADR-0019](../decisions/ADR-0019-atraso-de-etapa-e-bug-depois-da-entrega-por-dificu.md), [ADR-0037](../decisions/ADR-0037-ia-no-desenvolvimento.md)).
 3. **Stamina:** quem trabalhou perde, quem descansou recupera ([ADR-0033](../decisions/ADR-0033-stamina-e-hora-extra.md)).
 4. **Custos:** salários + licenças de IA + juros da dívida ([ADR-0035](../decisions/ADR-0035-salario-e-custo-do-dia.md), [ADR-0025](../decisions/ADR-0025-banco-emprestimo-e-juros.md)).

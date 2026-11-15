@@ -24,7 +24,7 @@ namespace KanbanFactory.UI
         BottomBar bottom;
         BriefingOverlay briefing;
         DevMenu devMenu;
-        DaySummaryOverlay summary;
+        EventOverlay eventOverlay;
         DialogueBox dialogue;
         TutorialRun tutorial;
         ResultOverlay result;
@@ -55,9 +55,9 @@ namespace KanbanFactory.UI
             }
             if (IsOfficeRun)
                 bottom.ShowFeedback("CONTRATO", Theme.Rule, "CONTRATO · " + CompanyStore.Current.Active.client,
-                    "Entregue tudo no prazo para receber o valor cheio. A equipe escolhe sozinha quem pega cada cartão; clique numa pessoa para pedir hora extra, dar folga ou ligar a IA.");
+                    "Entregue tudo no prazo para receber o valor cheio. Ao encerrar o dia, a equipe decide quem pega cada cartão; clique numa pessoa para ver o perfil e dar folga.");
             else if (state.HasTeam)
-                bottom.ShowFeedback("EQUIPE", Theme.Rule, "COMO JOGAR COM EQUIPE", "A equipe escolhe sozinha quem pega cada cartão, e cada coluna cabe tantos cartões quanto as pessoas da área. Clique numa pessoa para pedir hora extra, dar folga ou ligar a IA.");
+                bottom.ShowFeedback("EQUIPE", Theme.Rule, "COMO JOGAR COM EQUIPE", "Cada coluna cabe tantos cartões quanto as pessoas da área, e ao encerrar o dia a equipe decide quem pega cada um. Clique numa pessoa para ver stamina, moral e rendimento e dar folga.");
             else
                 bottom.ShowFeedback("PRONTO", Theme.Rule, "COMO JOGAR", "Arraste um cartão do Backlog para A Fazer. Depois puxe-o para Desenvolvimento.");
 
@@ -134,14 +134,15 @@ namespace KanbanFactory.UI
             ((RectTransform)board.transform).Anchor(0, 0, 1, 1, Theme.Gutter, BottomBar.Height + Theme.Gap,
                 Theme.Gutter, Hud.TopHeight + Hud.MetricsHeight + Theme.Gap);
 
-            hud = Hud.Create(root, OnHint, GoToMenu);
-            bottom = BottomBar.Create(root, OnEndDay, OnOption);
+            hud = Hud.Create(root, OnHint, GoToMenu, IsOfficeRun ? CompanyStore.Current.Data.name.ToUpperInvariant() : Texts.Get("game.name"),
+                GameSession.OfficeRun ? "VOLTAR AO ESCRITÓRIO" : "VOLTAR AO MENU");
+            bottom = BottomBar.Create(root, OnEndDay);
 
             briefing = BriefingOverlay.Create(root, OnBegin);
             devMenu = DevMenu.Create(root, CloseDevMenu);
             devMenu.Hide();
-            summary = DaySummaryOverlay.Create(root, CloseSummary);
-            summary.Hide();
+            eventOverlay = EventOverlay.Create(root, OnOption, OnHint);
+            eventOverlay.Hide();
             // Sobre a área de retorno da barra inferior: o ENCERRAR DIA continua livre à direita.
             dialogue = DialogueBox.Create(root, BottomBar.EndDayWidth + Theme.Gutter * 2, BottomBar.Height);
             dialogue.Hide();
@@ -173,15 +174,9 @@ namespace KanbanFactory.UI
         void OnLoanGranted(int amount)
         {
             audioService.Play(Sfx.Event);
-            bottom.ShowSetbacks(new System.Collections.Generic.List<SetbackResult>
-            {
-                new SetbackResult
-                {
-                    Title = "EMPRÉSTIMO DE EMERGÊNCIA",
-                    Text = "O caixa zerou e o banco cobriu " + Theme.Money(amount) + ". A dívida agora é " + Theme.Money(state.Credit.Debt) +
-                           " e cobra " + Theme.Money(state.Credit.DailyInterest) + " de juros por dia até ser paga."
-                }
-            });
+            bottom.ShowFeedback("BANCO", Theme.Error, "EMPRÉSTIMO DE EMERGÊNCIA",
+                "O caixa zerou e o banco cobriu " + Theme.Money(amount) + ". A dívida agora é " + Theme.Money(state.Credit.Debt) +
+                " e cobra " + Theme.Money(state.Credit.DailyInterest) + " de juros por dia até ser paga.");
         }
 
         void OnDestroy()
@@ -215,7 +210,7 @@ namespace KanbanFactory.UI
 
         void OnEndDay() => state.EndDay();
 
-        // ---- Menu da pessoa e resumo do dia (ADR-0062) -------------------------------------------
+        // ---- Perfil da pessoa (ADR-0063) ----------------------------------------------------------
 
         void OpenDevMenu(Developer dev)
         {
@@ -228,15 +223,6 @@ namespace KanbanFactory.UI
             devMenu.Hide();
             RefreshChrome();
         }
-
-        /// <summary>Resumo só nos dias com algo importante; a opção "pular o resumo" e a demonstração não mostram.</summary>
-        bool ShowsSummary(DayReport r)
-        {
-            bool isDemo = GameSession.AutoPlay || GameSession.AutoShotDir != null;
-            return state.HasTeam && r.IsNotable && !GameSession.SkipDaily && !isDemo && Lesson == null && state.Phase != GamePhase.Result;
-        }
-
-        void CloseSummary() => summary.Hide();
 
         void OnOption(int index) => state.ChooseOption(index);
 
@@ -300,16 +286,15 @@ namespace KanbanFactory.UI
                             (o.FastCycle ? " (dentro da meta, bônus)." : " (acima da meta de " + state.Def.targetCycleTime + ").");
                 string header = Concepts.Name(c.Concept).ToUpperInvariant() + " · " + c.Title.ToUpperInvariant() + "   +" + o.ScoreDelta;
                 if (o.StreakBonus > 0) header += "   RITMO " + o.Streak + " (+" + o.StreakBonus + ")";
-                bottom.ShowFeedback("ACERTO", Theme.Ok, header, body + ToolNotes());
+                var batch = new System.Collections.Generic.List<Notice> { new Notice("ACERTO", Theme.Ok, header, body + ToolNotes()) };
                 if (o.Delivered) audioService.Play(Sfx.Deliver);
                 if (o.NewBug != null)
                 {
                     audioService.Play(Sfx.Bug);
-                    bottom.ShowSetbacks(new System.Collections.Generic.List<SetbackResult>
-                    {
-                        new SetbackResult { Title = "BUG NA ENTREGA", Text = o.Card.Id + " foi entregue, mas gerou " + o.NewBug.Id + ". O bug entrou no topo do Backlog e também precisa ser entregue." }
-                    });
+                    batch.Add(new Notice("BUG", Theme.Error, "BUG NA ENTREGA · " + o.Card.Id,
+                        o.Card.Id + " foi entregue, mas gerou " + o.NewBug.Id + ". O bug entrou no topo do Backlog e também precisa ser entregue." + WorkersText(o.Card)));
                 }
+                bottom.ShowBatch(batch);
             }
             else
             {
@@ -319,14 +304,30 @@ namespace KanbanFactory.UI
             }
         }
 
+        /// <summary>Quem fez o cartão que voltou como bug fica menos feliz (ADR-0063).</summary>
+        string WorkersText(Card card)
+        {
+            if (!state.HasTeam || card.WorkedBy.Count == 0) return "";
+
+            var names = new System.Collections.Generic.List<string>();
+            foreach (var id in card.WorkedBy)
+            {
+                var d = state.Team.Find(id);
+                if (d != null) names.Add(d.Name);
+            }
+            return " A moral de " + string.Join(" e ", names) + " caiu " + -MoraleDeltas.NewBug + ".";
+        }
+
+        /// <summary>O evento é a única janela sobre o quadro (ADR-0063).</summary>
         void OnEventRaised(ActiveEvent ev)
         {
             audioService.Play(Sfx.Event);
-            bottom.ShowEvent(ev);
+            eventOverlay.ShowFor(ev, state.Seed, state.Day);
         }
 
         void OnEventResolved(EventResolution r)
         {
+            eventOverlay.Hide();
             var o = r.Option;
             audioService.Play(o.outcome == OutcomeKind.Wrong ? Sfx.Error : Sfx.Drop);
             string delta = (o.scoreDelta >= 0 ? "+" : "") + o.scoreDelta + " PTS" + (o.budgetDelta != 0 ? " · " + Theme.Money(o.budgetDelta) : "");
@@ -335,10 +336,19 @@ namespace KanbanFactory.UI
                 o.explanation, shake: o.outcome == OutcomeKind.Wrong);
         }
 
+        /// <summary>Fim do dia (ADR-0063): sem janela; o resumo e cada acontecimento viram avisos na barra de baixo.</summary>
         void OnDayEnded(DayReport report)
         {
             audioService.Play(Sfx.Day);
             hud.PulseDay();
+            var batch = new System.Collections.Generic.List<Notice> { DayNotice(report) };
+            batch.AddRange(DayNotices.Build(state, report));
+            if (report.Setbacks.Count > 0 || report.Delayed.Count > 0 || report.Absent.Count > 0) audioService.Play(Sfx.Error);
+            bottom.ShowBatch(batch);
+        }
+
+        Notice DayNotice(DayReport report)
+        {
             string text = report.Progressed + report.Delayed.Count == 0
                 ? "Ninguém trabalhou porque não havia cartão em Desenvolvimento nem em Testes, e os salários do dia foram pagos mesmo assim."
                 : report.Finished.Count == 0
@@ -346,46 +356,26 @@ namespace KanbanFactory.UI
                         ? "A equipe trabalhou, mas nenhuma etapa terminou. O cartão precisa de mais um dia."
                         : (report.Progressed == 1 ? "1 dia de trabalho avançou" : report.Progressed + " dias de trabalho avançaram") + " nos cartões em andamento."
                     : (report.Finished.Count == 1 ? "1 cartão terminou a etapa e está pronto" : report.Finished.Count + " cartões terminaram a etapa e estão prontos") + " para puxar (borda verde).";
+            string stamp = "DIA " + report.Day.ToString("00");
             if (report.Organized)
-            {
-                text += " Nenhum erro e nenhum cartão parado hoje.";
-                bottom.ShowFeedback("DIA " + report.Day.ToString("00"), Theme.Ok, "DIA ORGANIZADO   +" + report.Bonus + " · CUSTO " + Theme.Money(report.Cost), text + ToolNotes());
-                ShowSetbacks(report);
-                return;
-            }
+                return new Notice(stamp, Theme.Ok, "DIA ORGANIZADO   +" + report.Bonus + " · CUSTO " + Theme.Money(report.Cost), text + " Nenhum erro e nenhum cartão parado hoje." + ToolNotes());
+
             if (report.Waiting.Count > 0)
                 text = report.Waiting[0].Id + " já estava pronto e ficou um dia parado. Puxe os cartões prontos antes de encerrar o dia para ganhar o bônus de dia organizado.";
             else if (report.Errors > 0)
                 text += " Como houve erro hoje, o dia não conta como organizado.";
-            bottom.ShowFeedback("DIA " + report.Day.ToString("00"), Theme.Rule, "DIA ENCERRADO · CUSTO " + Theme.Money(report.Cost), text + ToolNotes());
-            ShowSetbacks(report);
-        }
-
-        void ShowSetbacks(DayReport report)
-        {
-            if (ShowsSummary(report))
-            {
-                if (report.Setbacks.Count > 0) audioService.Play(Sfx.Error);
-                summary.Bind(state, report);
-                summary.Show();
-                return;
-            }
-            if (report.Setbacks.Count == 0) return;
-            audioService.Play(Sfx.Error);
-            bottom.ShowSetbacks(report.Setbacks);
+            return new Notice(stamp, Theme.Rule, "DIA ENCERRADO · CUSTO " + Theme.Money(report.Cost), text + ToolNotes());
         }
 
         void OnHintShown(string hint)
         {
             audioService.Play(Sfx.Hint);
+            if (state.Phase == GamePhase.Event && eventOverlay.gameObject.activeSelf)
+            {
+                eventOverlay.ShowHint(hint);
+                return;
+            }
             bottom.ShowFeedback("DICA", Theme.Safety, "DICA " + state.HintsUsed + " · O USO É CONTADO NO RESULTADO", hint);
-            if (state.Phase == GamePhase.Event) StartCoroutine(RestoreEventAfter(3.5f));
-        }
-
-        IEnumerator RestoreEventAfter(float seconds)
-        {
-            yield return new WaitForSeconds(seconds);
-            if (state.Phase == GamePhase.Event && state.PendingEvent != null) bottom.ShowEvent(state.PendingEvent);
         }
 
         void OnEnded(GameResult r)

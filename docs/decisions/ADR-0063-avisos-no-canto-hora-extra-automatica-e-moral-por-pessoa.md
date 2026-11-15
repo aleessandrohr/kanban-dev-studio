@@ -1,0 +1,107 @@
+# ADR-0063: Avisos no canto, hora extra automática e moral por pessoa
+
+- **Status:** Aceito; implementado em 15/11/2026 (beta.32)
+- **Data:** 2026-11-15
+- **Origem:** usuário, sobre o quadro da beta.31. Pediu:
+  - o nome da empresa no lugar de "Kanban Dev Studio";
+  - nenhum popup para imprevistos, só o aviso no cartão;
+  - popup só para o evento de decisão, no estilo do mural e com as opções embaralhadas;
+  - tirar ciclo médio, meta e vazão da barra e pôr o ritmo nela;
+  - nada de Code Review e Deploy;
+  - hora extra que acontece sozinha quando a tarefa trava;
+  - moral como felicidade de cada dev;
+  - férias e faltas automáticas, com a folga ainda nas mãos do jogador;
+  - barras de stamina e de moral, com o rendimento calculado das duas e do perfil, e o perfil igual ao do escritório;
+  - moral e rendimento da equipe na barra;
+  - ninguém trabalhando fora da área;
+  - a IA como melhoria da empresa;
+  - todos os avisos no canto de baixo;
+  - o botão de menu trocado por "voltar ao escritório";
+  - a tarefa sem ficar atribuída a uma pessoa.
+- **Respostas às perguntas:**
+  - a escala é feita ao encerrar o dia, e as informações ficam visíveis no perfil e nos avisos;
+  - a hora extra vem do atraso (imprevisto);
+  - as férias são avisadas antes e duram 3 dias.
+- **Muda:** [ADR-0062](ADR-0062-equipe-se-escala-acoes-e-dependencias.md) (resumo do dia em janela, hora extra pedida, IA por pessoa, ajuda de outra área), [ADR-0034](ADR-0034-moral-da-equipe.md) (moral só da equipe) e [ADR-0037](ADR-0037-ia-no-desenvolvimento.md) (IA ligada por pessoa).
+
+## Decisão
+
+### Quadro e avisos
+- **Avisos num só lugar.** O canto de baixo, à esquerda, recebe tudo:
+  - acerto, erro, parcial e dica;
+  - o fim do dia;
+  - o que aconteceu com os cartões: atraso, dependência, destravou, cartão sem gente, bug;
+  - o que aconteceu com as pessoas: quem fez o quê, exaustão, falta, férias;
+  - o banco.
+- **Avisos com páginas.** Vários avisos de uma vez viram páginas (`< 2/5 >`). O contador fica amarelo enquanto houver aviso novo do dia para ler.
+- **Sem janelas de resumo.** Saem o resumo do fim do dia em janela, o aviso flutuante de contratempo e a opção "Pular o resumo do dia". O cartão continua mostrando o próprio estado, por exemplo "TRAVADO · ESPERA KF-01" e "ATRASOU · HORA EXTRA".
+- **Evento em janela.** O evento de decisão é a única janela sobre o quadro:
+  - Quem traz o problema aparece no topo, com retrato e fala.
+  - Cada saída é um cartão de papel, como no mural de propostas, com o custo quando há.
+  - A janela tem "Pedir dica", e a dica aparece dentro dela.
+  - A ordem das opções é embaralhada pela semente, pelo dia e pelo evento. A opção certa não fica sempre no mesmo lugar, e a mesma partida mostra sempre a mesma ordem.
+- **Barra de cima:**
+  - mostra o nome da empresa, na Campanha;
+  - "MENU" vira "VOLTAR AO ESCRITÓRIO", ou "VOLTAR AO MENU" fora da Campanha.
+- **Faixa de métricas:**
+  - concluídos, WIP de cada coluna e ritmo (acertos seguidos);
+  - saem ciclo médio, meta e vazão;
+  - com equipe, a ponta mostra a moral média, o rendimento médio e o custo do dia.
+- **Sem Code Review e Deploy.** Nenhum projeto tem essas colunas, o que já valia desde o [ADR-0056](ADR-0056-ferramentas-que-otimizam-o-quadro.md). A revisão é a melhoria "Revisão por Pull Request".
+
+### A equipe
+- **A escala sai ao encerrar o dia.** Puxar um cartão não põe ninguém nele: ao virar o dia, a equipe se arranja (regras do ADR-0062) e trabalha.
+  - O cartão não mostra rosto nem nome.
+  - O perfil da pessoa conta o que ela fez no último dia: cartão e pontos.
+  - O aviso "Quem fez o quê" lista todo mundo.
+- **Ninguém trabalha fora da própria área.** Some o passo 3 do arranjo, em que alguém de outra área rendia 60%.
+  - Cada pessoa aparece sempre na coluna da área dela.
+  - O traço Versátil passa a valer acima da complexidade: rende 75% em vez de 50%.
+  - O "Chat de IA" passa a valer na troca de cartão: +10 pontos.
+- **Moral de cada pessoa** (a felicidade dela), de 0 a 100, começando em 60. A moral da equipe é a média.
+  - Acontecimentos de todos: dia organizado +2, entrega rápida +3, crítico no prazo +5, erro de movimento −2, crítico perdido −8, cartão parado 3 dias −1.
+  - Acontecimentos da pessoa:
+    - terminou a etapa: +2;
+    - estava no cartão que atrasou: −3;
+    - estava no cartão que travou por dependência: −3;
+    - trabalhou no cartão que voltou como bug: −5;
+    - hora extra: −2 por dia;
+    - folga: +6;
+    - férias: +5 por dia.
+  - Abaixo de 40 a pessoa fica infeliz: o risco de bug sobe 20% e ela falta mais.
+- **Rendimento = média de stamina e moral**, em %: (stamina + moral) ÷ 2. O perfil (nível, traço, complexidade) vem por cima.
+  - A moral inicial sobe de 60 para 80. Com stamina 100, a pessoa começa rendendo 90%. Com 60, ela rendia 80% e a fase com equipe no Normal não fechava no prazo. A equipe da lição 3 do tutorial começa com moral 100, para cada cartão fechar o desenvolvimento em um dia.
+  - O golden master foi regravado com essa fórmula; só os 8 cenários com equipe mudaram.
+- **Evento:** cada opção mostra o que ela faz em texto, sem o custo.
+- **Fim do dia:** o primeiro aviso diz quem ficou com cada cartão e quantos pontos fez. O rosto de quem trabalhou aparece no cartão.
+- **Hora extra automática.** Quando o cartão atrasa no último dia, quem estava nele faz hora extra no dia seguinte, para terminar. Ela não se escolhe e vale um dia.
+  - Rende 150%, gasta 20 de stamina (4 vezes o normal), paga 150% do salário e tira 2 de moral.
+  - Em hora extra, o cartão não sorteia atraso de novo.
+- **Folga** é a única ação sobre a pessoa. Ela não trabalha, recupera 25 de stamina e 6 de moral, e volta no dia seguinte.
+- **Faltas, sem aviso.**
+  - Cada pessoa tem 1% de chance por dia de faltar no dia seguinte.
+  - A chance é 3 vezes maior com a moral abaixo de 40 e 10 vezes maior abaixo de 20.
+- **Férias, com aviso.**
+  - Em cada dia sem férias marcadas, há 4% de chance de alguém marcar.
+  - O aviso sai 2 dias antes, e as férias duram 3 dias.
+  - Uma pessoa por vez, e cada pessoa no máximo uma vez por projeto.
+  - Férias são pagas, recuperam stamina e animam.
+  - Faltas e férias usam um sorteio separado do quadro, por isso não mudam atrasos, bugs e eventos.
+  - O tutorial não tem faltas nem férias.
+- **IA é plano da empresa.** Com o plano assinado em Melhorias, todo mundo trabalha com IA e cada pessoa paga a licença do dia. Sem plano, ninguém usa. A Partida rápida não tem IA.
+- **Perfil da pessoa no quadro**, no desenho do perfil do escritório:
+  - retrato, nome, área e nível, salário de hoje e a frase da pessoa;
+  - o estado de hoje: trabalha, folga, falta, férias, férias marcadas ou hora extra;
+  - o último dia;
+  - as barras de stamina e de moral, com o efeito de cada uma, e o rendimento;
+  - o traço, os números do nível e um conselho.
+- **A faixa da coluna** mostra cada pessoa com o nome, duas barras curtas (stamina verde, moral azul) e o estado: rendimento, cansado, desanimado, hora extra, folga, faltou, férias ou "férias em N dias".
+
+## Consequências
+- **O jogador avalia a equipe pelas médias da barra e depois cuida de cada pessoa no perfil.** A ação dele sobre as pessoas é uma só, a folga. Hora extra, falta e férias são acontecimentos a absorver, como num time de verdade.
+- **O conceito Kanban fica mais claro.** O atraso tem custo humano: hora extra, cansaço e moral. Trabalho começado sem gente vira fila. Férias anunciadas pedem que o WIP e a ordem de puxar se ajustem à capacidade real.
+- **Golden master.** Os 25 cenários do modo clássico continuam iguais. Os 8 com equipe foram regravados:
+  - Fácil e Normal ficaram parecidos com antes.
+  - Difícil e Pesadelo mudaram mais, porque o sorteio muda de caminho.
+- **Previsões do mural.** A equipe inicial ficou parecida ou um pouco melhor. A equipe de 5 no Normal e no Difícil fecha menos no prazo que antes: a proposta no tamanho caiu de 19 para 15 em 20 simulações. Os motivos são as faltas e férias e o fim da ajuda de outra área. Fica para balancear com jogadores.
+- **Compatibilidade.** O campo `skipDaily` continua no arquivo de opções, para não quebrar opções salvas, mas não é mais usado.

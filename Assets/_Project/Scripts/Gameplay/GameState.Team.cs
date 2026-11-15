@@ -2,8 +2,9 @@ using System.Collections.Generic;
 
 namespace KanbanFactory.Gameplay
 {
-    // Modo com equipe (ADR-0030, ADR-0062): o jogo escala quem trabalha em cada cartão; o limite de WIP das
-    // colunas de trabalho é o tamanho da equipe da área; cartões podem depender de outros sem avisar.
+    // Modo com equipe (ADR-0030, ADR-0062, ADR-0063): o jogo escala quem trabalha em cada cartão ao começar o dia de
+    // trabalho; o limite de WIP das colunas de trabalho é o tamanho da equipe da área; cartões podem depender de outros
+    // sem avisar; o atraso põe quem estava no cartão em hora extra no dia seguinte.
     public partial class GameState
     {
         /// <summary>Equipe da partida; null no modo clássico.</summary>
@@ -17,30 +18,27 @@ namespace KanbanFactory.Gameplay
             workedToday.Clear();
             if (!HasTeam) return;
 
-            // WIP = pessoas da área (ADR-0062): Code Review conta quem desenvolve; Deploy, quem testa.
+            // WIP = pessoas da área (ADR-0062).
             foreach (var col in Board.Columns)
                 if (col.Kind == ColumnKind.Work) col.WipLimit = System.Math.Max(1, Team.AreaCount(col.Area));
         }
 
-        /// <summary>Refaz o arranjo da equipe depois de qualquer mudança no quadro ou nas pessoas.</summary>
-        void Restaff()
-        {
-            if (HasTeam) Team.Staff(Board);
-        }
-
-        /// <summary>Quando o cartão sai de uma coluna de trabalho, quem estava nele fica livre; depois a equipe se rearranja.</summary>
+        /// <summary>Quando o cartão sai de uma coluna de trabalho, quem estava nele fica livre. A escala nova sai no fim do dia.</summary>
         void UpdateStaffing(Card card, Column from)
         {
-            if (!HasTeam) return;
-
-            if (from.Kind == ColumnKind.Work) Team.ReleaseAll(card);
-            Restaff();
+            if (HasTeam && from.Kind == ColumnKind.Work) Team.ReleaseAll(card);
         }
 
-        /// <summary>Trabalho do dia com equipe: cada cartão anda conforme quem está nele.</summary>
+        /// <summary>Trabalho do dia com equipe: a equipe se escala e cada cartão anda conforme quem está nele.</summary>
         void WorkColumnsWithTeam(DayReport report)
         {
-            Restaff();
+            Team.Staff(Board);
+            foreach (var d in Team.Members)
+            {
+                d.LastCardId = null;
+                d.LastPoints = 0;
+            }
+
             foreach (var col in Board.Columns)
             {
                 if (col.Kind != ColumnKind.Work) continue;
@@ -74,12 +72,15 @@ namespace KanbanFactory.Gameplay
             MarkAiWork(card, devs, col);
 
             int points = GetTeamOutput(devs, card);
+            RecordWork(card, devs);
             int perDay = Team.Def.pointsPerDay;
             bool finishesToday = card.Remaining[stage] == 1 && card.Points[stage] + points >= perDay;
             if (finishesToday && TryBlock(card, col, devs, report)) return;
-            if (finishesToday && RollDelay(card, col))
+            // Quem está em hora extra veio justamente terminar o cartão: não atrasa de novo.
+            if (finishesToday && !devs.Exists(d => d.Overtime) && RollDelay(card, col))
             {
                 report.Delayed.Add(card);
+                PutInOvertime(devs, report);
                 return;
             }
 
@@ -91,13 +92,40 @@ namespace KanbanFactory.Gameplay
                 card.Remaining[stage]--;
             }
             report.Progressed++;
-            // Quem desenvolve (ou revisa) define o risco de bug; teste e deploy não acrescentam.
+            // Quem desenvolve define o risco de bug; teste não acrescenta.
             if (col.Area == Skill.Development) card.BugModifier = System.Math.Max(card.BugModifier, Team.GetBugModifier(devs, card, Board));
             if (card.Remaining[stage] > 0) return;
 
             card.Points[stage] = 0;
-            foreach (var d in devs) d.StagesDone++;
+            foreach (var d in devs)
+            {
+                d.StagesDone++;
+                TeamState.ChangeMorale(d, MoraleDeltas.StageDone);
+            }
             report.Finished.Add(card);
+        }
+
+        /// <summary>Guarda quem trabalhou e quanto rendeu: aparece no perfil da pessoa e nos avisos do dia.</summary>
+        void RecordWork(Card card, List<Developer> devs)
+        {
+            for (int i = 0; i < devs.Count; i++)
+            {
+                var d = devs[i];
+                d.LastCardId = card.Id;
+                d.LastPoints = Team.GetOutput(d, card, Board, i > 0);
+                if (!card.WorkedBy.Contains(d.Id)) card.WorkedBy.Add(d.Id);
+            }
+        }
+
+        /// <summary>O atraso cobra de quem estava no cartão (ADR-0063): moral menor hoje e hora extra amanhã para terminar.</summary>
+        void PutInOvertime(List<Developer> devs, DayReport report)
+        {
+            foreach (var d in devs)
+            {
+                d.OvertimeNext = true;
+                TeamState.ChangeMorale(d, MoraleDeltas.Delayed);
+                report.Overtime.Add(d);
+            }
         }
 
         // ---- Dependências escondidas (ADR-0062) ----------------------------------------------
@@ -120,7 +148,11 @@ namespace KanbanFactory.Gameplay
                           ") esteja desenvolvido antes. O cartão fica travado ocupando a vaga de " + col.Title + " até lá.";
             Log.Add(new LogEntry { Day = Day, Kind = LogKind.Delay, CardId = card.Id, Title = "Dependência", Message = text });
             report.Setbacks.Add(new SetbackResult { Title = "DEPENDÊNCIA", Text = text, Card = card });
-            foreach (var d in devs) Team.Release(d);
+            foreach (var d in devs)
+            {
+                TeamState.ChangeMorale(d, MoraleDeltas.Blocked);
+                Team.Release(d);
+            }
             return true;
         }
 
@@ -131,7 +163,7 @@ namespace KanbanFactory.Gameplay
             return dep == null || dep.Remaining[0] == 0;
         }
 
-        /// <summary>No começo do dia de trabalho, destrava quem já pode terminar.</summary>
+        /// <summary>Depois do dia de trabalho, destrava quem já pode terminar.</summary>
         void Unblock(DayReport report)
         {
             if (!HasTeam) return;
@@ -145,7 +177,19 @@ namespace KanbanFactory.Gameplay
             }
         }
 
-        static string Names(List<Developer> devs)
+        /// <summary>Bug na entrega: a moral de quem trabalhou no cartão cai (ADR-0063).</summary>
+        void ChargeBugMorale(Card card)
+        {
+            if (!HasTeam) return;
+
+            foreach (var id in card.WorkedBy)
+            {
+                var d = Team.Find(id);
+                if (d != null) TeamState.ChangeMorale(d, MoraleDeltas.NewBug);
+            }
+        }
+
+        internal static string Names(List<Developer> devs)
         {
             var names = new List<string>();
             foreach (var d in devs) names.Add(d.Name);

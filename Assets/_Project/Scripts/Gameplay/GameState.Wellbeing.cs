@@ -1,53 +1,57 @@
+using System;
 using System.Collections.Generic;
 
 namespace KanbanFactory.Gameplay
 {
-    /// <summary>Quanto cada acontecimento muda a moral da equipe (ADR-0034).</summary>
+    /// <summary>Quanto cada acontecimento muda a moral (ADR-0034, ADR-0063). Os de equipe valem para todos; os de pessoa, só para quem viveu.</summary>
     public static class MoraleDeltas
     {
+        // Equipe inteira
         public const int FastDelivery = 3;
         public const int OrganizedDay = 2;
         public const int CriticalOnTime = 5;
         public const int MoveError = -2;
-        public const int NewBug = -3;
         public const int CriticalMissed = -8;
-        public const int OvertimePerPerson = -2;
         /// <summary>Por dia, para cada cartão pronto e parado há <see cref="WaitingDaysLimit"/> dias ou mais.</summary>
         public const int WaitingCard = -1;
         public const int WaitingDaysLimit = 3;
+
+        // Cada pessoa
+        /// <summary>Quem terminou a etapa do cartão.</summary>
+        public const int StageDone = 2;
+        /// <summary>Quem estava no cartão que atrasou.</summary>
+        public const int Delayed = -3;
+        /// <summary>Quem estava no cartão que travou por dependência.</summary>
+        public const int Blocked = -3;
+        /// <summary>Quem trabalhou no cartão que voltou como bug.</summary>
+        public const int NewBug = -5;
+        public const int OvertimePerPerson = -2;
+        public const int Rest = 6;
+        public const int VacationPerDay = 5;
     }
 
-    // Ritmo sustentável (Fase 7: ADR-0033 a ADR-0036): stamina, hora extra, descanso, moral e salário.
-    // Tudo aqui só vale com equipe; o modo clássico não passa por nenhum destes ganchos.
+    // Ritmo sustentável (ADR-0033 a ADR-0036, ADR-0063): stamina, moral de cada pessoa, hora extra automática, folga,
+    // faltas, férias e salário. Tudo aqui só vale com equipe; o modo clássico não passa por nenhum destes ganchos.
     public partial class GameState
     {
         readonly List<Developer> workedToday = new List<Developer>();
 
+        /// <summary>Sorteios de faltas e férias, separados dos do quadro para não mudar atrasos, bugs e eventos.</summary>
+        Random leaveRng;
+
         /// <summary>Custo do próximo dia: salários com equipe (ADR-0035), <c>dailyCost</c> no modo clássico.</summary>
         public int DailyCost => HasTeam ? Team.DailyCost() : Def.dailyCost;
 
-        /// <summary>Hora extra pedida no menu da pessoa (ADR-0062): vale todo dia até desligar. Tira a folga, se houver.</summary>
-        public bool SetOvertime(string developerId, bool on)
-        {
-            var dev = EditableDeveloper(developerId);
-            if (dev == null) return false;
-
-            dev.Overtime = on;
-            if (on) dev.Resting = false;
-            Restaff();
-            Changed?.Invoke();
-            return true;
-        }
-
-        /// <summary>Folga hoje: a pessoa não trabalha, recupera stamina e volta amanhã. Tira a hora extra; o cartão passa para outra pessoa.</summary>
+        /// <summary>
+        /// Folga hoje (a única ação sobre a pessoa, ADR-0063): ela não trabalha, recupera stamina e moral e volta amanhã.
+        /// Quem está de férias ou faltou não pode ser escalado nem dispensado.
+        /// </summary>
         public bool SetRest(string developerId, bool on)
         {
             var dev = EditableDeveloper(developerId);
             if (dev == null) return false;
 
             dev.Resting = on;
-            if (on) dev.Overtime = false;
-            Restaff();
             Changed?.Invoke();
             return true;
         }
@@ -57,7 +61,7 @@ namespace KanbanFactory.Gameplay
             if (!HasTeam || !CanAct) return null;
 
             var dev = Team.Find(id);
-            return dev == null || dev.Absent ? null : dev;
+            return dev == null || dev.Absent || dev.OnVacation ? null : dev;
         }
 
         void ChangeMorale(int delta)
@@ -92,41 +96,113 @@ namespace KanbanFactory.Gameplay
         }
 
         /// <summary>
-        /// Depois do trabalho: stamina de cada um, moral da hora extra, fim das escolhas do dia e,
-        /// com moral em crise, o sorteio de quem falta amanhã.
+        /// Depois do trabalho: stamina e moral de cada um, fim da folga e da falta, hora extra de quem atrasou,
+        /// o calendário das férias e o sorteio de quem falta amanhã.
         /// </summary>
         void EndDayForTeam(DayReport report)
         {
             if (!HasTeam) return;
 
-            var def = Team.Def;
             foreach (var d in Team.Members)
             {
                 bool wasExhausted = d.IsExhausted;
-                bool worked = workedToday.Contains(d);
-                if (worked)
-                    d.Stamina = TeamState.Clamp(d.Stamina - (d.Overtime ? def.staminaOvertimeCost : def.staminaWorkCost) * Team.Tools.staminaCostPercent / 100 *
-                        Traits.Get(d.Def.trait).StaminaPercent / 100);
-                else
-                    d.Stamina = TeamState.Clamp(d.Stamina + (d.Resting ? def.staminaRestGain : def.staminaFreeGain) + Team.Tools.restGainBonus);
-                if (d.Overtime && worked) ChangeMorale(MoraleDeltas.OvertimePerPerson);
+                RecoverOrTire(d);
                 if (d.IsExhausted && !wasExhausted) report.Exhausted.Add(d);
-                // A hora extra continua até o jogador desligar (ADR-0062); folga e falta valem um dia.
+
                 d.Resting = d.Absent = false;
+                d.Overtime = d.OvertimeNext;
+                d.OvertimeNext = false;
+                AdvanceVacation(d, report);
             }
             workedToday.Clear();
-            RollAbsence(report);
+            RollAbsences(report);
+            RollVacation(report);
         }
 
-        void RollAbsence(DayReport report)
+        void RecoverOrTire(Developer d)
         {
-            if (Team.Morale >= TeamState.CrisisMoraleBelow || rng.NextDouble() >= Team.Def.absenceChance) return;
+            var def = Team.Def;
+            if (workedToday.Contains(d))
+            {
+                int cost = d.Overtime ? def.staminaOvertimeCost : def.staminaWorkCost;
+                d.Stamina = TeamState.Clamp(d.Stamina - cost * Team.Tools.staminaCostPercent / 100 * Traits.Get(d.Def.trait).StaminaPercent / 100);
+                if (d.Overtime) TeamState.ChangeMorale(d, MoraleDeltas.OvertimePerPerson);
+                return;
+            }
 
-            var dev = Team.Members[rng.Next(Team.Members.Count)];
-            dev.Absent = true;
-            string text = dev.Name + " não vem amanhã: a moral da equipe está muito baixa. O cartão fica parado se ninguém assumir.";
-            Log.Add(new LogEntry { Day = Day, Kind = LogKind.Setback, Title = "Falta", Message = text });
-            report.Setbacks.Add(new SetbackResult { Title = "FALTA NA EQUIPE", Text = text });
+            bool resting = d.Resting || d.OnVacation;
+            d.Stamina = TeamState.Clamp(d.Stamina + (resting ? def.staminaRestGain : def.staminaFreeGain) + Team.Tools.restGainBonus);
+            if (d.Resting) TeamState.ChangeMorale(d, MoraleDeltas.Rest);
+            if (d.OnVacation) TeamState.ChangeMorale(d, MoraleDeltas.VacationPerDay);
+        }
+
+        /// <summary>Conta os dias das férias: as marcadas chegam, as em curso terminam.</summary>
+        void AdvanceVacation(Developer d, DayReport report)
+        {
+            if (d.OnVacation)
+            {
+                d.VacationDaysLeft--;
+                if (!d.OnVacation) report.VacationEnded.Add(d);
+                return;
+            }
+            if (d.VacationStartsIn <= 0) return;
+
+            d.VacationStartsIn--;
+            if (d.VacationStartsIn > 0) return;
+
+            d.VacationDaysLeft = Team.Def.vacationDays;
+            d.Overtime = false;
+            Team.Release(d);
+            report.VacationStarts.Add(d);
+        }
+
+        /// <summary>Cada pessoa pode faltar amanhã sem avisar; com a moral baixa, bem mais (ADR-0063).</summary>
+        void RollAbsences(DayReport report)
+        {
+            foreach (var d in Team.Members)
+            {
+                if (d.OnVacation || d.VacationStartsIn > 0) continue;
+
+                double chance = Team.Def.absenceChance * (d.Morale < TeamState.CrisisMoraleBelow ? 10 : d.IsUnhappy ? 3 : 1);
+                if (leaveRng.NextDouble() >= chance) continue;
+
+                d.Absent = true;
+                d.Overtime = false;
+                Team.Release(d);
+                report.Absent.Add(d);
+                Log.Add(new LogEntry { Day = Day, Kind = LogKind.Setback, Title = "Falta", Message = d.Name + " não vem amanhã." });
+            }
+        }
+
+        /// <summary>Uma pessoa por vez marca férias, com aviso: dá tempo de o jogador se planejar (ADR-0063).</summary>
+        void RollVacation(DayReport report)
+        {
+            if (Team.Members.Exists(d => d.OnVacation || d.VacationStartsIn > 0)) return;
+            if (leaveRng.NextDouble() >= Team.Def.vacationChance) return;
+
+            var free = Team.Members.FindAll(d => !d.Absent && !vacationTaken.Contains(d.Id));
+            if (free.Count == 0) return;
+
+            var dev = free[leaveRng.Next(free.Count)];
+            // Marcadas hoje: o jogador tem os próximos dias de aviso; as férias começam no dia seguinte a eles.
+            dev.VacationStartsIn = Team.Def.vacationNotice;
+            vacationTaken.Add(dev.Id);
+            report.VacationBooked.Add(dev);
+            Log.Add(new LogEntry { Day = Day, Kind = LogKind.Setback, Title = "Férias", Message = dev.Name + " sai de férias no dia " + (Day + 1 + dev.VacationStartsIn) + "." });
+        }
+
+        readonly HashSet<string> vacationTaken = new HashSet<string>();
+
+        /// <summary>Dia em que as férias marcadas começam, visto do dia atual (0 = nenhuma marcada).</summary>
+        public int VacationStartDay(Developer d) => d.VacationStartsIn > 0 ? Day + d.VacationStartsIn : 0;
+
+        /// <summary>Último dia das férias em curso (0 = não está de férias).</summary>
+        public int VacationEndDay(Developer d) => d.OnVacation ? Day + d.VacationDaysLeft - 1 : 0;
+
+        void ResetLeave()
+        {
+            leaveRng = new Random(Seed ^ 0x2F6B);
+            vacationTaken.Clear();
         }
     }
 }

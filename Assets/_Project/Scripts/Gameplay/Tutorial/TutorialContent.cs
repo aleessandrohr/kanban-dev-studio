@@ -82,28 +82,28 @@ namespace KanbanFactory.Gameplay
                 Card("E1", "Boletim online", 1, 2), Card("E2", "Aviso de faltas", 1, 2)),
             steps = new[]
             {
-                TutorialStep.Say("Agora com equipe de verdade. Você não escolhe quem pega cada cartão: a equipe se organiza sozinha, e o cartão mais difícil vai para quem tem mais experiência.",
+                TutorialStep.Say("Agora com equipe de verdade. Você não escolhe quem pega cada cartão: ao encerrar o dia, a equipe se organiza sozinha, e o cartão mais difícil vai para quem tem mais experiência.",
                     "O limite de cada coluna é o tamanho da equipe daquela área. Ana e Caio desenvolvem: cabem 2 em Desenvolvimento. Só Duda testa: cabe 1 em Testes."),
                 new TutorialStep
                 {
                     goal = TutorialGoal.ColumnCount, column = Dev, count = 2, task = "Leve E1 e E2 até Desenvolvimento.",
-                    lines = new[] { "Leve E1 e E2 até Desenvolvimento. Veja quem entrou em cada um." }
+                    lines = new[] { "Leve E1 e E2 até Desenvolvimento." }
                 },
-                Days(1, "Encerre o dia.", "Encerre o dia."),
+                Days(1, "Encerre o dia.", "Encerre o dia. Os avisos do canto de baixo contam quem trabalhou em quê."),
                 Move("E1", Test, "Puxe E1 para Testes.", "Os dois terminaram o desenvolvimento, mas Testes só cabe um. Puxe E1 para Testes."),
                 new TutorialStep
                 {
-                    goal = TutorialGoal.AskOvertime, task = "Clique em Duda e peça hora extra.",
+                    goal = TutorialGoal.GiveRest, task = "Clique em Ana ou Caio e dê folga.",
                     lines = new[]
                     {
-                        "Repare: Ana e Caio ficaram parados, e E2 espera. Testes é o gargalo, porque só Duda testa.",
-                        "Clique em Duda para ver o estado dela e peça hora extra: ela rende mais, mas cansa mais rápido e custa mais."
+                        "Repare: Ana e Caio ficaram sem trabalho, e E2 espera. Testes é o gargalo, porque só Duda testa.",
+                        "Clique em Ana ou Caio para ver o perfil: stamina, moral e o rendimento que sai dos dois. Quem está parado pode folgar: recupera energia e fica mais feliz, sem atrasar nada."
                     }
                 },
-                Days(1, "Encerre o dia.", "A hora extra vale até você desligar. Encerre o dia."),
-                Deliver(2, "Leve E1 e E2 até Pronto.", "Agora leve os dois até Pronto. Se Duda cansar, clique nela e desligue a hora extra ou dê folga."),
-                TutorialStep.Say("É isso: você gerencia o fluxo e o ritmo da equipe, não quem faz cada tarefa. Hora extra resolve um aperto, mas não resolve um gargalo: para isso, contrate quem falta.",
-                    "No jogo completo ainda tem cartões que dependem de outros, cansaço, salário e banco. Você está pronto para a Partida rápida e para a Campanha!")
+                Days(1, "Encerre o dia.", "A folga vale um dia. Encerre o dia."),
+                Deliver(2, "Leve E1 e E2 até Pronto.", "Agora leve os dois até Pronto."),
+                TutorialStep.Say("É isso: você gerencia o fluxo e cuida das pessoas, não de quem faz cada tarefa. Se um cartão atrasa, quem está nele faz hora extra para terminar, e isso cansa e baixa a moral.",
+                    "No jogo completo ainda tem cartões que dependem de outros, férias, faltas, salário e banco. Você está pronto para a Partida rápida e para a Campanha!")
             }
         };
 
@@ -127,8 +127,13 @@ namespace KanbanFactory.Gameplay
             return def;
         }
 
+        /// <summary>Equipe da lição: sem faltas nem férias, para o roteiro do mentor não mudar.</summary>
         static TeamDef TeamOf3() => new TeamDef
         {
+            absenceChance = 0,
+            vacationChance = 0,
+            // Começa feliz (rendimento 100%), para cada cartão fechar o desenvolvimento em um dia.
+            moraleStart = 100,
             members = new[]
             {
                 new DeveloperDef("ana", "ANA", Seniority.Pleno, Skill.Development, 0),

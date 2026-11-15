@@ -24,6 +24,7 @@ Decisões do usuário: previsão do mural só no Fácil; colunas novas liberadas
 | O | Visão geral como quadro na parede, topo limpo, menus separados para Finanças, Melhorias e Porte | Feita (beta.29, [ADR-0060](../decisions/ADR-0060-visao-geral-na-parede-e-menus-separados.md)) |
 | P | Blocos de Finanças, Melhorias e Porte na parede, porta no centro, equipe entrando e saindo pela porta | Feita (beta.30, [ADR-0061](../decisions/ADR-0061-porta-no-centro-e-equipe-entrando.md)) |
 | Q | Quadro sem daily: resumo do fim do dia, equipe que se escala sozinha, WIP pelo tamanho da equipe, menu de ações da pessoa (hora extra, folga, IA), dependências escondidas | Feita (beta.31, [ADR-0062](../decisions/ADR-0062-equipe-se-escala-acoes-e-dependencias.md)) |
+| R | Avisos no canto com páginas, evento em janela no estilo do mural, nome da empresa e ritmo na barra, escala ao encerrar o dia, moral por pessoa, rendimento como média de stamina e moral, opções do evento explicadas e sem custo, quem fez o quê no fim do dia, hora extra automática, faltas e férias, IA da empresa, perfil igual ao do escritório | Feita (beta.32, [ADR-0063](../decisions/ADR-0063-avisos-no-canto-hora-extra-automatica-e-moral-por-pessoa.md)) |
 
 ## A. Mural
 - `forecastVisible` só no Fácil.

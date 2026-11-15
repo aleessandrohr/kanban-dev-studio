@@ -82,6 +82,7 @@ namespace KanbanFactory.Gameplay
             Medals = new List<MedalResult>();
             Seed = Def.seed != 0 ? Def.seed : Math.Max(1, Environment.TickCount & int.MaxValue);
             rng = new Random(Seed);
+            ResetLeave();
             nextBug = newBugs = clientReviews = 0;
             AiBugs = 0;
             firedEvents.Clear();
@@ -96,7 +97,6 @@ namespace KanbanFactory.Gameplay
 
             Phase = GamePhase.Playing;
             Log.Add(new LogEntry { Day = Day, Kind = LogKind.Start, Message = Def.id });
-            Restaff();
             CheckEvents();
 
             Changed?.Invoke();
@@ -184,7 +184,7 @@ namespace KanbanFactory.Gameplay
             {
                 ScoreDeliveryMorale(card, outcome);
                 outcome.NewBug = RollNewBug(card);
-                if (outcome.NewBug != null) ChangeMorale(MoraleDeltas.NewBug);
+                if (outcome.NewBug != null) ChargeBugMorale(card);
                 CountAiBug(card, outcome.NewBug);
             }
 

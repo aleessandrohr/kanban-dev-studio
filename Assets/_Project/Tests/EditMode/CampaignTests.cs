@@ -157,8 +157,10 @@ namespace KanbanFactory.Tests
         {
             var c = Accepted();
 
-            // 8 de 9 entregues pagam R$ 14.000; menos sinal e multa, o caixa fecha em −R$ 1.450.
-            c.Settle(ResultOf(8, 9, EndReason.OutOfDays, -6000));
+            // O que 8 de 9 entregues pagam, menos sinal e multa, deixa o caixa em −R$ 1.450.
+            var offer = c.Data.active;
+            int payment = (int)System.Math.Round((double)offer.value * 8 / 9) - offer.Deposit - offer.Fine;
+            c.Settle(ResultOf(8, 9, EndReason.OutOfDays, -payment - 1450));
 
             Assert.IsFalse(c.IsBankrupt);
             Assert.GreaterOrEqual(c.Cash, 0);

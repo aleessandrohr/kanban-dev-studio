@@ -177,6 +177,7 @@ namespace KanbanFactory.Tests
         {
             var def = ProjectTemplates.Create(ProjectTemplates.Academic, 0);
             def.team.testToolPercent = Tools.TestKitPercent;
+            def.team.moraleStart = 100; // rendimento 100%: o arredondamento não esconde o ganho
             var team = new TeamState(def.team);
             var board = new Board(def.columns);
             var card = board.Add(new CardDef("T", "T", "", CardKind.Funcionalidade, 1, 1, 2), 0);

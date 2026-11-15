@@ -33,6 +33,8 @@ namespace KanbanFactory.Gameplay
         public string BlockedBy;
         /// <summary>A dependência já foi descoberta (o cartão mostra o aviso daí em diante).</summary>
         public bool DependencyKnown;
+        /// <summary>Modo com equipe (ADR-0063): quem já trabalhou no cartão; o bug da entrega pesa na moral dessas pessoas.</summary>
+        public readonly List<string> WorkedBy = new List<string>();
 
         public Card(CardDef def, int workStages)
         {

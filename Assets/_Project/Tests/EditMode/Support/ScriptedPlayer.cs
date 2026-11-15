@@ -52,11 +52,11 @@ namespace KanbanFactory.Tests
             return AutoPlayer.Step(s);
         }
 
-        /// <summary>Muda o ritmo de alguém ao acaso (ADR-0062): liga ou desliga a hora extra ou a folga.</summary>
+        /// <summary>Dá ou tira a folga de alguém ao acaso (ADR-0063: a folga é a única ação sobre a pessoa).</summary>
         static bool TryRandomPace(GameState s, Random rng)
         {
             var dev = s.Team.Members[rng.Next(s.Team.Members.Count)];
-            return rng.Next(2) == 0 ? s.SetOvertime(dev.Id, !dev.Overtime) : s.SetRest(dev.Id, !dev.Resting);
+            return s.SetRest(dev.Id, !dev.Resting);
         }
 
         static bool TryRandomMove(GameState s, Random rng)

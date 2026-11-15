@@ -6,20 +6,19 @@ using UnityEngine.UI;
 namespace KanbanFactory.UI
 {
     /// <summary>
-    /// Menu da pessoa no quadro (ADR-0062), no lugar da daily: estado (stamina, moral, onde está, quanto rende) e as
-    /// ações de ritmo — trabalho normal, hora extra (até desligar), folga hoje e IA. Quem pega cada cartão é o jogo.
+    /// Perfil da pessoa no quadro (ADR-0063), no mesmo desenho do perfil do escritório: retrato, área e nível, o traço,
+    /// stamina e moral em barras e o rendimento que sai dos dois, o que fez no último dia e a única ação, a folga.
+    /// Quem pega cada cartão é o jogo; hora extra, falta e férias acontecem sozinhas.
     /// </summary>
     public class DevMenu : Overlay
     {
-        const float Left = 56, Right = 56;
+        const float Width = 1300, Height = 780, Side = 56, CardW = 380, InfoX = Side + CardW + 40, InfoW = Width - InfoX - Side;
 
         GameState state;
         Developer dev;
-        Image head;
-        Text caption, nameLabel, role, where, numbers, advice;
-        RectTransform staminaFill;
-        Text staminaText;
-        Ui.UiButton normal, overtime, rest, ai;
+        RectTransform content;
+        Text caption;
+        Ui.UiButton rest;
         Action onClose;
 
         public static DevMenu Create(Transform parent, Action onClose)
@@ -33,48 +32,15 @@ namespace KanbanFactory.UI
 
         void Build(Transform parent)
         {
-            BuildFrame(parent, new Vector2(1000, 660));
-            caption = Caption("", 34);
+            BuildFrame(parent, new Vector2(Width, Height));
+            caption = Caption("", 30);
+            content = Ui.Rect("Content", Panel);
+            content.Anchor(0, 0, 1, 1, 0, 120, 0, 60);
 
-            head = Ui.Rect("Head", Panel).gameObject.AddComponent<Image>();
-            head.rectTransform.Place(new Vector2(0, 1), new Vector2(Left, -72), new Vector2(120, 110));
-            head.preserveAspect = true;
-            nameLabel = Ui.Label("Name", Panel, "", Theme.Display, 44, Theme.Text);
-            nameLabel.rectTransform.HBand(true, 70, 52, Left + 140, Right);
-            role = Ui.Label("Role", Panel, "", Theme.MonoBold, 16, Theme.Safety);
-            role.rectTransform.HBand(true, 124, 22, Left + 140, Right);
-
-            var bar = Ui.Box("Stamina", Panel, Theme.Rule).rectTransform;
-            bar.HBand(true, 160, 14, Left + 140, 400);
-            staminaFill = Ui.Box("Fill", bar, Theme.Ok).rectTransform;
-            staminaFill.Fill();
-            staminaText = Ui.Label("StaminaText", Panel, "", Theme.MonoBold, 15, Theme.Text, TextAnchor.MiddleLeft);
-            staminaText.rectTransform.HBand(true, 152, 30, 1000 - 380, Right);
-
-            where = Ui.Label("Where", Panel, "", Theme.BodyBold, 21, Theme.Text, TextAnchor.UpperLeft, wrap: true);
-            // O texto de onde a pessoa está pode ter duas linhas: as caixas de baixo começam depois dele.
-            where.rectTransform.HBand(true, 200, 56, Left, Right);
-            numbers = Ui.Label("Numbers", Panel, "", Theme.Body, 17, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true);
-            numbers.rectTransform.HBand(true, 262, 84, Left, Right);
-            advice = Ui.Label("Advice", Panel, "", Theme.Body, 17, Theme.Safety, TextAnchor.UpperLeft, wrap: true);
-            advice.rectTransform.HBand(true, 350, 44, Left, Right);
-
-            Ui.Label("ActionsCaption", Panel, "RITMO DE HOJE", Theme.MonoBold, 13, Theme.Safety).rectTransform.HBand(true, 402, 18, Left, Right);
-            normal = ActionButton("DevNormal", "TRABALHO NORMAL", 0, () => Apply(() => state.SetOvertime(dev.Id, false) && state.SetRest(dev.Id, false)));
-            overtime = ActionButton("DevOvertime", "HORA EXTRA", 1, () => Apply(() => state.SetOvertime(dev.Id, !dev.Overtime)));
-            rest = ActionButton("DevRest", "FOLGA HOJE", 2, () => Apply(() => state.SetRest(dev.Id, !dev.Resting)));
-            ai = ActionButton("DevAi", "USAR IA", 3, () => Apply(() => state.SetAi(dev.Id, !dev.UsingAi)));
-
+            rest = Ui.Button("DevRest", Panel, "DAR FOLGA HOJE", Ui.ButtonStyle.Secondary, ToggleRest, 24);
+            rest.Rect.Place(new Vector2(0, 0), new Vector2(InfoX, 36), new Vector2(340, 64));
             var close = Ui.Button("CloseDevMenu", Panel, "VOLTAR AO QUADRO", Ui.ButtonStyle.Primary, () => onClose?.Invoke(), 26);
-            close.Rect.Place(new Vector2(0, 0), new Vector2(Left, 36), new Vector2(340, 64));
-        }
-
-        Ui.UiButton ActionButton(string id, string label, int index, Action click)
-        {
-            const float w = 212, gap = 12;
-            var b = Ui.Button(id, Panel, label, Ui.ButtonStyle.Secondary, () => click(), 19);
-            b.Rect.Place(new Vector2(0, 1), new Vector2(Left + index * (w + gap), -428), new Vector2(w, 60));
-            return b;
+            close.Rect.Place(new Vector2(1, 0), new Vector2(-Side, 36), new Vector2(340, 64));
         }
 
         public void ShowFor(GameState s, Developer d)
@@ -85,88 +51,145 @@ namespace KanbanFactory.UI
             Show();
         }
 
-        void Apply(Func<bool> change)
+        void ToggleRest()
         {
-            if (change()) Refresh();
+            if (state.SetRest(dev.Id, !dev.Resting)) Refresh();
         }
 
         void Refresh()
         {
-            var team = state.Team;
-            var level = team.LevelOf(dev);
-            var trait = Traits.Get(dev.Def.trait);
+            caption.text = "DIA " + state.Day.ToString("00") + " · EQUIPE: MORAL " + state.Team.Morale + " · RENDIMENTO " + state.Team.PerformancePercent + "%";
+            for (int i = content.childCount - 1; i >= 0; i--) Destroy(content.GetChild(i).gameObject);
 
-            caption.text = "DIA " + state.Day.ToString("00") + " · MORAL DA EQUIPE " + team.Morale + " · CUSTO DO DIA " + Theme.Money(state.DailyCost);
-            head.sprite = Crew.Head(dev.Def.appearance);
-            nameLabel.text = dev.Name;
-            role.text = SeniorityName(dev.Def.seniority) + " · " + (dev.Def.skill == Skill.Testing ? "TESTES" : "DESENVOLVIMENTO") +
-                        (dev.Def.trait != Trait.None ? " · " + trait.Name.ToUpperInvariant() : "");
-            staminaFill.anchorMax = new Vector2(Mathf.Clamp01(dev.Stamina / 100f), 1);
-            staminaFill.GetComponent<Image>().color = WorkerView.StaminaColor(dev.Stamina);
-            staminaText.text = "STAMINA " + dev.Stamina + " · RENDE " + team.StaminaPercent(dev) + "%";
-            where.text = WhereText();
-            numbers.text = "Rende " + level.output + " pontos por dia (um dia de trabalho são " + team.Def.pointsPerDay + "). Dá conta de cartões até complexidade " +
-                           level.maxComplexity + "; acima disso rende metade e erra o dobro. Risco de bug ×" + level.bugModifier.ToString("0.0") +
-                           ". Salário " + Theme.Money(team.SalaryOf(dev)) + " hoje." + (trait.Detail != null && dev.Def.trait != Trait.None ? " " + trait.Detail : "");
-            advice.text = Advice();
-            RefreshButtons();
+            BuildCard();
+            BuildToday();
+            BuildBars();
+            BuildTrait();
+            BuildProfile();
+            RefreshRest();
         }
 
-        string WhereText()
-        {
-            if (dev.Absent) return "Faltou hoje: a moral da equipe está muito baixa.";
-            if (dev.Resting) return "De folga hoje: não trabalha e recupera energia. Volta amanhã.";
-            if (dev.IsFree) return "Livre: ninguém da área precisa de ajuda agora. Quando entrar cartão, a equipe chama.";
+        // ---- Cartão da pessoa (igual ao do escritório) ---------------------------------------------
 
-            var card = state.Board.Find(dev.CardId);
-            var col = state.Board.Columns[card.ColumnIndex];
-            int points = state.Team.GetOutput(dev, card, state.Board, dev.Helping);
-            return (dev.Helping ? "Ajudando em par em " : "Trabalhando em ") + card.Id + " · " + card.Title + " (" + col.Title + "): hoje rende " + points + " pontos.";
+        void BuildCard()
+        {
+            var d = dev.Def;
+            var card = Ui.Box("Card", content, Theme.Paper).rectTransform;
+            card.Place(new Vector2(0, 1), new Vector2(Side, -20), new Vector2(CardW, 560));
+            Ui.Box("Stripe", card, Theme.Safety).rectTransform.HBand(true, 0, 8);
+            PeopleUi.Portrait(card, d.appearance, 12, new Vector2(0, -28));
+            Ui.Label("Name", card, d.name, Theme.Display, 44, Theme.Ink, TextAnchor.MiddleCenter).rectTransform.HBand(true, 300, 52, 12, 12);
+            Ui.Label("Role", card, PeopleUi.Area(d.skill).ToUpperInvariant() + " · " + PeopleUi.Level(d.seniority).ToUpperInvariant(), Theme.MonoBold, 15, Theme.InkMuted,
+                TextAnchor.MiddleCenter).rectTransform.HBand(true, 354, 22, 12, 12);
+            Ui.Label("Salary", card, Theme.Money(state.Team.SalaryOf(dev)) + " hoje" + (dev.Overtime ? " (hora extra)" : ""), Theme.Body, 18, Theme.Ink, TextAnchor.MiddleCenter)
+                .rectTransform.HBand(true, 388, 26, 12, 12);
+            Ui.Label("Quote", card, Profiles.Of(d).Quote, Theme.Body, 16, Theme.InkMuted, TextAnchor.UpperCenter, wrap: true).rectTransform.HBand(true, 430, 110, 24, 24);
+        }
+
+        // ---- Hoje -----------------------------------------------------------------------------------
+
+        void BuildToday()
+        {
+            Label("TodayCaption", "HOJE", Theme.MonoBold, 13, Theme.Safety, 20, 18);
+            var (text, color) = TodayText();
+            Label("Today", text, Theme.Display, 30, color, 42, 40);
+            Label("Last", LastDayText(), Theme.Body, 18, Theme.TextMuted, 86, 50, true);
+        }
+
+        (string, Color) TodayText()
+        {
+            if (dev.OnVacation) return ("DE FÉRIAS ATÉ O DIA " + state.VacationEndDay(dev).ToString("00"), Theme.Steel);
+            if (dev.Absent) return ("FALTOU HOJE", Theme.Error);
+            if (dev.Resting) return ("DE FOLGA HOJE", Theme.Ok);
+            if (dev.Overtime) return ("HORA EXTRA HOJE PARA TERMINAR O ATRASO", Theme.Safety);
+            if (dev.VacationStartsIn > 0) return ("TRABALHA · FÉRIAS A PARTIR DO DIA " + state.VacationStartDay(dev).ToString("00"), Theme.Partial);
+            return ("TRABALHA HOJE", Theme.Text);
+        }
+
+        string LastDayText()
+        {
+            if (dev.LastCardId == null) return "No último dia não trabalhou em cartão. Ao encerrar o dia, a equipe decide quem pega cada um.";
+
+            var card = state.Board.Find(dev.LastCardId);
+            string title = card != null ? " · " + card.Title : "";
+            return "No último dia trabalhou em " + dev.LastCardId + title + " e rendeu " + dev.LastPoints + " pontos (um dia de trabalho são " + state.Team.Def.pointsPerDay + ").";
+        }
+
+        // ---- Stamina, moral e rendimento ------------------------------------------------------------
+
+        void BuildBars()
+        {
+            var team = state.Team;
+            Label("WellCaption", "ENERGIA E FELICIDADE", Theme.MonoBold, 13, Theme.Safety, 150, 18);
+            Bar("Stamina", "STAMINA", dev.Stamina, WorkerView.StaminaColor(dev.Stamina), 176);
+            Bar("Morale", "MORAL", dev.Morale, WorkerView.MoraleColor(dev.Morale), 214);
+            Label("PerformanceWhy", "Rendimento = média de stamina e moral: (" + dev.Stamina + " + " + dev.Morale + ") ÷ 2.", Theme.Mono, 14, Theme.TextMuted, 240, 20)
+                .rectTransform.sizeDelta = new Vector2(InfoW - 220, 20);
+
+            int performance = team.PerformancePercentOf(dev);
+            var box = Ui.Box("Performance", content, Theme.PanelRaised).rectTransform;
+            box.Place(new Vector2(1, 1), new Vector2(-Side, -170), new Vector2(200, 82));
+            Ui.Label("Caption", box, "RENDIMENTO", Theme.MonoBold, 12, Theme.TextMuted, TextAnchor.MiddleCenter).rectTransform.HBand(true, 8, 16);
+            Ui.Label("Value", box, performance + "%", Theme.Display, 44, performance >= 80 ? Theme.Ok : performance >= 60 ? Theme.Text : Theme.Partial, TextAnchor.MiddleCenter)
+                .rectTransform.HBand(true, 26, 50);
+        }
+
+        void Bar(string name, string label, int value, Color color, float y)
+        {
+            float barW = InfoW - 200 - 190;
+            Label(name + "Label", label + " " + value, Theme.MonoBold, 16, Theme.Text, y, 24).rectTransform.sizeDelta = new Vector2(150, 24);
+            var bg = Ui.Box(name, content, Theme.Rule).rectTransform;
+            bg.Place(new Vector2(0, 1), new Vector2(InfoX + 150, -y - 6), new Vector2(barW, 12));
+            Ui.Box("Fill", bg, color).rectTransform.Anchor(0, 0, Mathf.Clamp01(value / 100f), 1);
+        }
+
+        // ---- Traço e números do perfil ---------------------------------------------------------------
+
+        void BuildTrait()
+        {
+            var t = Traits.Get(dev.Def.trait);
+            Label("TraitCaption", "TRAÇO", Theme.MonoBold, 13, Theme.Safety, 262, 18);
+            var box = Ui.Box("Trait", content, Theme.PanelRaised).rectTransform;
+            box.Place(new Vector2(0, 1), new Vector2(InfoX, -286), new Vector2(InfoW, 80));
+            Ui.Box("Mark", box, Theme.Safety).rectTransform.VBand(true, 0, 6);
+            PeopleUi.Label(box, t.Name.ToUpperInvariant(), Theme.Display, 26, Theme.Text, 22, 8, InfoW - 40, 32);
+            PeopleUi.Label(box, t.Detail, Theme.Body, 16, Theme.TextMuted, 22, 44, InfoW - 40, 30);
+        }
+
+        void BuildProfile()
+        {
+            var team = state.Team;
+            var level = team.LevelOf(dev);
+            Label("ProfileCaption", "NO QUADRO", Theme.MonoBold, 13, Theme.Safety, 386, 18);
+            string ai = dev.UsingAi ? " Trabalha com a IA do plano da empresa." : "";
+            Label("Numbers",
+                "Rende " + level.output + " pontos por dia no nível " + PeopleUi.Level(dev.Def.seniority).ToLowerInvariant() + ", vezes o rendimento de hoje. " +
+                "Dá conta de cartões até complexidade " + level.maxComplexity + "; acima disso rende metade e erra o dobro. Risco de bug ×" + level.bugModifier.ToString("0.0") + "." + ai,
+                Theme.Body, 18, Theme.Text, 410, 80, true);
+            Label("Advice", Advice(), Theme.Body, 18, Theme.Safety, 496, 60, true);
         }
 
         string Advice()
         {
-            if (dev.Absent) return "";
+            if (dev.OnVacation || dev.Absent) return "";
             if (dev.IsExhausted) return "Exausto: rende pouco e erra mais. Uma folga hoje recupera bastante.";
-            if (dev.Overtime && dev.IsTired) return "A hora extra está cansando. Desligue antes que vire exaustão.";
-            if (dev.Overtime) return "Hora extra ligada: rende mais, cansa o dobro, custa mais e baixa a moral. Vale até você desligar.";
-            if (dev.IsTired) return "Cansado: evite hora extra.";
+            if (dev.IsUnhappy) return "Moral baixa: rende menos, erra mais e pode faltar. Folga e etapas terminadas sem atraso animam.";
+            if (dev.Overtime) return "Hora extra cansa o quádruplo, custa 50% a mais e baixa a moral. Ela acontece quando o cartão atrasa.";
+            if (dev.IsTired) return "Cansado: se não houver cartão urgente, uma folga devolve a energia.";
             return "";
         }
 
-        void RefreshButtons()
+        void RefreshRest()
         {
-            bool canAct = state.CanAct && !dev.Absent;
-            SetChoice(normal, !dev.Overtime && !dev.Resting, canAct);
-            SetChoice(overtime, dev.Overtime, canAct);
-            SetChoice(rest, dev.Resting, canAct);
-            ai.Rect.gameObject.SetActive(state.AiAvailable);
-            SetChoice(ai, dev.UsingAi, canAct);
+            rest.Label.text = dev.Resting ? "CANCELAR FOLGA" : "DAR FOLGA HOJE";
+            rest.Button.interactable = state.CanAct && !dev.OnVacation && !dev.Absent;
         }
 
-        /// <summary>A escolha ligada fica amarela (estilo primário), como nas outras telas.</summary>
-        static void SetChoice(Ui.UiButton b, bool on, bool enabled)
+        Text Label(string name, string text, Font font, int size, Color color, float y, float h, bool wrap = false)
         {
-            var normal = on ? Theme.Safety : Theme.PanelRaised;
-            var colors = b.Button.colors;
-            colors.normalColor = colors.selectedColor = normal;
-            colors.highlightedColor = Color.Lerp(normal, Color.white, on ? 0.18f : 0.12f);
-            colors.pressedColor = Color.Lerp(normal, Color.black, 0.15f);
-            colors.disabledColor = new Color(normal.r, normal.g, normal.b, 0.35f);
-            b.Button.colors = colors;
-            b.Label.color = on ? Theme.Ink : Theme.Text;
-            b.Button.interactable = enabled;
-        }
-
-        static string SeniorityName(Seniority s)
-        {
-            switch (s)
-            {
-                case Seniority.Junior: return "JÚNIOR";
-                case Seniority.Senior: return "SÊNIOR";
-                case Seniority.TechLead: return "TECH LEAD";
-                default: return "PLENO";
-            }
+            var t = PeopleUi.Label(content, text, font, size, color, InfoX, y, InfoW, h, wrap);
+            t.name = name;
+            return t;
         }
     }
 }

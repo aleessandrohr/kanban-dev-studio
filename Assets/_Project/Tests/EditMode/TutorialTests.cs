@@ -104,7 +104,7 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void Lesson3_AskingOvertimeAtTheBottleneckAdvances()
+        public void Lesson3_RestingSomeoneIdleAtTheBottleneckAdvances()
         {
             var (s, run) = Start(2);
             ReadAll(run);
@@ -113,9 +113,9 @@ namespace KanbanFactory.Tests
             s.EndDay();
             s.TryMove("E1", Test);
             Assert.IsFalse(s.TryMove("E2", Test).Check.Ok, "Testes cabe só 1: só Duda testa.");
-            Assert.AreEqual(TutorialGoal.AskOvertime, run.Current.goal);
+            Assert.AreEqual(TutorialGoal.GiveRest, run.Current.goal);
 
-            s.SetOvertime("duda", true);
+            s.SetRest("ana", true);
 
             Assert.AreEqual(TutorialGoal.EndDays, run.Current.goal);
         }

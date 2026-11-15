@@ -81,7 +81,7 @@ namespace KanbanFactory.Gameplay
         static void RestTheExhausted(GameState s)
         {
             foreach (var d in s.Team.Members)
-                if (d.Stamina < RestBelow && !d.Resting && !d.Absent) s.SetRest(d.Id, true);
+                if (d.Stamina < RestBelow && d.WorksToday) s.SetRest(d.Id, true);
         }
     }
 }

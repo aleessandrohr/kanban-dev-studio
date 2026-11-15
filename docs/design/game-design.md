@@ -33,7 +33,7 @@ Você dirige uma pequena empresa de software. Escolhe projetos, monta a equipe e
 | Projeto | Conceito novo | Mecânica que o cobra |
 |---|---|---|
 | P1 | Fluxo puxado | Colunas em ordem, 2 devs |
-| P2 | Limite de WIP e gargalo | WIP pelo tamanho da equipe da área, hora extra e folga |
+| P2 | Limite de WIP e gargalo | WIP pelo tamanho da equipe da área, folga para quem está parado, hora extra como custo do atraso |
 | P3 | Definição de pronto | Bugs depois da entrega, coluna de testes |
 | P4 | Classes de serviço | Urgente e crítico com prazo |
 | P5 | Políticas explícitas | Coluna nova (Code Review ou Deploy), equipe maior |

@@ -17,7 +17,7 @@ namespace KanbanFactory.UI
 
         Action onErased;
         Text volumeValue, musicValue;
-        Ui.UiButton motionButton, dailyButton, fullScreenButton, eraseButton;
+        Ui.UiButton motionButton, fullScreenButton, eraseButton;
         readonly Ui.UiButton[] speedButtons = new Ui.UiButton[3];
         RectTransform privacy;
         bool confirmErase;
@@ -39,9 +39,9 @@ namespace KanbanFactory.UI
             musicValue = Stepper(1, "options.music", "options.music.hint", "Music", ChangeMusic);
             BuildSpeed(2);
             motionButton = Toggle(3, "options.motion", "options.motion.hint", ToggleMotion);
-            dailyButton = Toggle(4, "options.daily", "options.daily.hint", ToggleDaily);
+            // O resumo do dia em janela saiu (ADR-0063): os avisos ficam na barra de baixo, sem opção de pular.
             if (Application.platform != RuntimePlatform.WebGLPlayer)
-                fullScreenButton = Toggle(5, "options.fullscreen", "options.fullscreen.hint", ToggleFullScreen);
+                fullScreenButton = Toggle(4, "options.fullscreen", "options.fullscreen.hint", ToggleFullScreen);
             BuildPrivacy(root);
             Refresh();
         }
@@ -125,7 +125,6 @@ namespace KanbanFactory.UI
             for (int i = 0; i < speedButtons.Length; i++)
                 speedButtons[i].Label.color = (int)o.textSpeed == i ? Theme.Safety : Theme.TextMuted;
             SetToggle(motionButton, o.reduceMotion);
-            SetToggle(dailyButton, o.skipDaily);
             if (fullScreenButton != null) SetToggle(fullScreenButton, Screen.fullScreen);
             eraseButton.Label.text = Texts.Get(confirmErase ? "privacy.erase.confirm" : "privacy.erase");
             eraseButton.Label.color = confirmErase ? Theme.Error : Theme.Text;
@@ -161,12 +160,6 @@ namespace KanbanFactory.UI
         void ToggleMotion()
         {
             OptionsStore.Current.reduceMotion = !OptionsStore.Current.reduceMotion;
-            Changed();
-        }
-
-        void ToggleDaily()
-        {
-            OptionsStore.Current.skipDaily = !OptionsStore.Current.skipDaily;
             Changed();
         }
 

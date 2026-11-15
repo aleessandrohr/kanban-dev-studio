@@ -11,7 +11,7 @@ namespace KanbanFactory.Gameplay
         TechLead
     }
 
-    /// <summary>Especialidade da pessoa: rende 100% nela e menos fora dela (ADR-0031).</summary>
+    /// <summary>Área da pessoa (ADR-0031): ela só trabalha nas colunas da própria área (ADR-0063).</summary>
     public enum Skill
     {
         Development,
@@ -102,8 +102,6 @@ namespace KanbanFactory.Gameplay
         public bool codeReview;
         /// <summary>Bug que escapa chega diagnosticado: o conserto não passa por Testes.</summary>
         public bool smallBugs;
-        /// <summary>Pontos percentuais somados ao rendimento fora da especialidade (ADR-0057).</summary>
-        public int offSkillBonus;
         /// <summary>Pontos percentuais somados ao rendimento da segunda pessoa no cartão.</summary>
         public int pairBonus;
         /// <summary>Moral a mais no início do projeto.</summary>
@@ -119,7 +117,6 @@ namespace KanbanFactory.Gameplay
         {
             if (o == null) return;
 
-            offSkillBonus += o.offSkillBonus;
             pairBonus += o.pairBonus;
             moraleStartBonus += o.moraleStartBonus;
             restGainBonus += o.restGainBonus;
@@ -146,8 +143,6 @@ namespace KanbanFactory.Gameplay
     public class TeamDef
     {
         public int pointsPerDay = 10;
-        /// <summary>Rendimento fora da especialidade, em %.</summary>
-        public int offSkillPercent = 60;
         /// <summary>Rendimento da segunda pessoa no mesmo cartão (swarming), em %.</summary>
         public int pairPercent = 50;
         /// <summary>Rendimento acima da complexidade máxima, em %.</summary>
@@ -167,28 +162,27 @@ namespace KanbanFactory.Gameplay
         public int staminaOvertimeCost = 20;
         public int staminaFreeGain = 15;
         public int staminaRestGain = 25;
-        /// <summary>Rendimento abaixo de 50 de stamina (cansado), em %.</summary>
-        public int tiredPercent = 80;
-        /// <summary>Rendimento abaixo de 25 de stamina (exausto), em %.</summary>
-        public int exhaustedPercent = 60;
         public double exhaustedBugModifier = 1.5;
+        /// <summary>Hora extra automática depois de um atraso (ADR-0063): rende este tanto, em %.</summary>
         public int overtimePercent = 150;
         /// <summary>Hora extra paga o dia da pessoa com este acréscimo, em %.</summary>
         public int overtimeSalaryPercent = 150;
 
-        // Moral da equipe (ADR-0034).
-        public int moraleStart = 60;
-        public int highMoralePercent = 110;
-        public int lowMoralePercent = 90;
+        // Moral de cada pessoa, a felicidade dela (ADR-0034, ADR-0063). O rendimento é a média de stamina e moral.
+        public int moraleStart = 80;
         public double lowMoraleBugModifier = 1.2;
-        /// <summary>Chance, com moral abaixo de 20, de alguém faltar no dia seguinte.</summary>
-        public double absenceChance = 0.25;
+        /// <summary>Chance de cada pessoa faltar amanhã, por dia; triplica com a moral baixa e é 10× na crise.</summary>
+        public double absenceChance = 0.01;
+        /// <summary>Chance, por dia sem férias marcadas, de alguém marcar férias (com aviso de <see cref="vacationNotice"/> dias).</summary>
+        public double vacationChance = 0.04;
+        public int vacationDays = 3;
+        public int vacationNotice = 2;
 
         // Custo do dia (ADR-0035): salários + custo fixo do escritório + licenças de IA.
         public int officeCostPerDay;
 
-        // IA no desenvolvimento (ADR-0037).
-        /// <summary>A licença de IA está disponível neste projeto.</summary>
+        // IA no desenvolvimento (ADR-0037, ADR-0063).
+        /// <summary>A empresa assinou um plano de IA: todo mundo trabalha com ela neste projeto.</summary>
         public bool aiAvailable;
         public int aiLicensePerDay = 40;
         public int aiDevPercent = 140;

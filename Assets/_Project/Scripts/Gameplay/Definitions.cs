@@ -134,6 +134,8 @@ namespace KanbanFactory.Gameplay
     public class EventOptionDef
     {
         public string label;
+        /// <summary>O que a opção faz, mostrado antes de escolher (ADR-0063); vazio usa <see cref="EventDetails"/>.</summary>
+        public string detail;
         public OutcomeKind outcome;
         public int scoreDelta;
         public int budgetDelta;
