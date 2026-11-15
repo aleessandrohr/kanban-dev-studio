@@ -1,5 +1,10 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-14 — Versão 2.0.0-beta.29: visão geral na parede e menus separados
+
+- Quadro de visão geral na parede, ao lado da janela: caixa, fôlego, reputação, valor, dívida, folha e entregas. Os números saem do topo ([ADR-0060](decisions/ADR-0060-visao-geral-na-parede-e-menus-separados.md)).
+- Finanças, Melhorias e Porte abrem cada um o seu menu, sem abas para os outros. A coluna central fica com três blocos.
+
 ## 2026-11-14 — Versão 2.0.0-beta.28: coluna central, Melhorias e fluxo de caixa
 
 - A sala do projeto vai para o meio do escritório, entre Dev e QA, com quatro blocos embaixo: Visão geral, Finanças, Melhorias e Porte. Cada bloco tem um resumo e fica amarelo quando algo pede atenção ([ADR-0059](decisions/ADR-0059-coluna-central-e-fluxo-de-caixa.md)).

@@ -54,38 +54,15 @@ namespace KanbanFactory.UI
             Hide();
         }
 
-        // ---- Menu da empresa (ADR-0058): uma janela com abas -------------------------------------
+        // ---- Menus da empresa (ADR-0058, ADR-0060): cada um abre sozinho, pelo seu objeto no escritório ----
 
         public const int HubOverview = 0, HubFinance = 1, HubStack = 2, HubTier = 3;
 
         static readonly string[] HubNames = { "VISÃO GERAL", "FINANÇAS", "MELHORIAS", "PORTE" };
 
-        /// <summary>Troca de aba do menu da empresa; quem monta o escritório decide qual janela abre.</summary>
-        public static Action<int> HubNavigate;
-
-        /// <summary>Moldura das abas do menu da empresa: as quatro abas no lugar do título, a atual em destaque.</summary>
-        protected void BuildHubFrame(RectTransform root, string name, int tab)
-        {
-            BuildFrame(root, name, "", new Vector2(1500, 840), true);
-            for (int i = 0; i < HubNames.Length; i++)
-            {
-                int index = i;
-                bool on = i == tab;
-                var b = Ui.Button("HubTab" + i, Panel, HubNames[i], Ui.ButtonStyle.Ghost, () => HubNavigate?.Invoke(index), 20);
-                b.Rect.Place(new Vector2(0, 1), new Vector2(40 + i * 262, -24), new Vector2(250, 52));
-                b.Label.color = on ? Theme.Safety : Theme.TextMuted;
-                b.Background.color = on ? Theme.PanelRaised : Theme.Panel;
-                if (on) Ui.Box("Under", b.Rect, Theme.Safety).rectTransform.HBand(false, 0, 4);
-            }
-        }
-
-        /// <summary>Abre sem a animação de entrada (troca de aba).</summary>
-        public void ShowQuiet()
-        {
-            Refresh();
-            Rect.gameObject.SetActive(true);
-            Rect.SetAsLastSibling();
-        }
+        /// <summary>Moldura de um menu da empresa: só o título dele, sem abas para os outros (ADR-0060).</summary>
+        protected void BuildHubFrame(RectTransform root, string name, int tab) =>
+            BuildFrame(root, name, HubNames[tab], new Vector2(1500, 840), true);
 
         /// <summary>Executa a ação do jogador e, se mudou algo, salva e redesenha.</summary>
         protected void Act(Func<bool> action, Sfx sound = Sfx.Purchase)

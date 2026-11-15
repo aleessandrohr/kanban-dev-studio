@@ -82,11 +82,6 @@ namespace KanbanFactory.UI
             Ui.Box("Mark", s, Theme.Safety).rectTransform.VBand(true, 0, 6);
             Ui.Label("Title", s, title, Theme.MonoBold, 13, Theme.Safety).rectTransform.HBand(true, 12, 18, 22, 160);
             Ui.Label("Text", s, text, Theme.Body, 16, Theme.Text, TextAnchor.UpperLeft, wrap: true).rectTransform.Anchor(0, 0, 1, 1, 22, 10, 22, 38);
-            if (tab >= 0)
-            {
-                var open = Ui.Button("Open" + i, s, "ABRIR", Ui.ButtonStyle.Secondary, () => HubNavigate?.Invoke(tab), 16);
-                open.Rect.Place(new Vector2(1, 1), new Vector2(-12, -8), new Vector2(130, 34));
-            }
             sectionY += height + 12;
         }
 

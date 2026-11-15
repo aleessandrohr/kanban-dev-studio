@@ -19,6 +19,8 @@ namespace KanbanFactory.UI
         const float DevZoneWidth = 560, TestZoneWidth = 500, MaxSlot = 240;
         /// <summary>Coluna central entre Dev e QA (ADR-0059): a porta da sala do projeto e os blocos do menu.</summary>
         const float HubWidth = 400, DoorHeight = 196, TileHeight = 128, TileGap = 12;
+        /// <summary>Quadro de visão geral na parede (ADR-0060), depois do ranking, e a janela no canto.</summary>
+        const float OverviewX = 1290, OverviewWidth = 260, WindowWidth = 240;
         const int WorkerScale = 6, WalkerScale = 4, PropScale = 5;
         const float WalkSpeed = 220, ErrandEvery = 4f, ErrandPause = 2.2f, CorridorAbove = 72, PropGap = 24;
 
@@ -42,9 +44,9 @@ namespace KanbanFactory.UI
         ProfilePanel profile;
         VacancyPanel vacancy;
         OfficeModal[] hub;
-        RectTransform window;
+        RectTransform window, windowFrame;
         Text doorClient;
-        readonly Text[] tileStatus = new Text[4];
+        readonly Text[] tileStatus = new Text[3];
         readonly List<RectTransform> emptyDesks = new List<RectTransform>();
         CampaignPanel campaign;
         TierPanel tierPanel;
@@ -96,6 +98,7 @@ namespace KanbanFactory.UI
             BuildMural();
             BuildLastContract();
             BuildRanking();
+            BuildOverviewBoard();
             BuildWindow();
             BuildFloor();
             BuildBottom();
@@ -105,7 +108,6 @@ namespace KanbanFactory.UI
             tools = ToolsPanel.Create(root, company, OnChanged);
             tierPanel = TierPanel.Create(root, company, OnChanged);
             hub = new OfficeModal[] { overview, finance, tools, tierPanel };
-            OfficeModal.HubNavigate = OpenHub;
             profile = ProfilePanel.Create(root, company, OnChanged);
             vacancy = VacancyPanel.Create(root, company, OnChanged, profile);
             campaign = CampaignPanel.Create(root, company, NewCompany, GoToMenu);
@@ -113,20 +115,8 @@ namespace KanbanFactory.UI
             dev = DevPanel.Create(root, company, OnDevChanged);
         }
 
-        /// <summary>Menu da empresa (ADR-0058): abre a aba pedida; trocar de aba não repete a animação de entrada.</summary>
-        void OpenHub(int tab)
-        {
-            bool switching = false;
-            foreach (var m in hub)
-            {
-                if (!m.IsOpen) continue;
-                switching = true;
-                m.Hide();
-            }
-            var target = hub[Mathf.Clamp(tab, 0, hub.Length - 1)];
-            if (switching) target.ShowQuiet();
-            else target.Show();
-        }
+        /// <summary>Cada menu da empresa abre sozinho, pelo seu objeto no escritório (ADR-0060).</summary>
+        void OpenHub(int tab) => hub[Mathf.Clamp(tab, 0, hub.Length - 1)].Show();
 
         void Update()
         {
@@ -162,7 +152,8 @@ namespace KanbanFactory.UI
         void BuildWindow()
         {
             var frame = Ui.Box("Window", root, Theme.Rule).rectTransform;
-            frame.Place(new Vector2(1, 1), new Vector2(-Margin, -(TopHeight + 40)), new Vector2(240, 250));
+            frame.Place(new Vector2(1, 1), new Vector2(-Margin, -(TopHeight + 40)), new Vector2(WindowWidth, 250));
+            windowFrame = frame;
             window = Ui.Box("Sky", frame, Theme.Steel).rectTransform;
             window.Fill(10);
             Ui.Box("MullionV", frame, Theme.Rule).rectTransform.VBand(true, 115, 10);
@@ -177,7 +168,34 @@ namespace KanbanFactory.UI
             if (Mathf.Approximately(width, lastWidth)) return;
 
             lastWidth = width;
+            // Em tela estreita (4:3) a janela não cabe ao lado do quadro de visão geral.
+            windowFrame.gameObject.SetActive(width >= Margin + OverviewX + OverviewWidth + 10 + WindowWidth + Margin);
             BuildDecor();
+        }
+
+        /// <summary>
+        /// Quadro de visão geral na parede (ADR-0060), à direita do ranking: caixa, fôlego, reputação, valor, dívida, folha
+        /// e entregas. Clicar abre a visão geral completa.
+        /// </summary>
+        void BuildOverviewBoard()
+        {
+            var board = Ui.Button("OverviewBoard", root, "", Ui.ButtonStyle.Secondary, () => OpenHub(OfficeModal.HubOverview), 13);
+            board.Rect.Place(new Vector2(0, 1), new Vector2(Margin + OverviewX, -(TopHeight + 36)), new Vector2(OverviewWidth, 300));
+            Ui.Box("Stripe", board.Rect, Theme.Safety).rectTransform.HBand(true, 0, 6);
+            var heading = Ui.Label("Heading", board.Rect, Texts.Get("office.overview"), Theme.MonoBold, 13, Theme.Safety);
+            heading.rectTransform.HBand(true, 18, 18, 16, 16);
+            heading.raycastTarget = false;
+            var cashCaption = Ui.Label("CashCaption", board.Rect, Texts.Get("office.cash"), Theme.MonoBold, 11, Theme.TextMuted);
+            cashCaption.rectTransform.HBand(true, 46, 14, 16, 16);
+            cashCaption.raycastTarget = false;
+            cashLabel = Ui.Label("Cash", board.Rect, "", Theme.Display, 38, Theme.Text);
+            cashLabel.rectTransform.HBand(true, 60, 46, 16, 12);
+            cashLabel.raycastTarget = false;
+            statsLabel = Ui.Label("Stats", board.Rect, "", Theme.Body, 15, Theme.Text, TextAnchor.UpperLeft, wrap: true);
+            statsLabel.lineSpacing = 1.25f;
+            statsLabel.rectTransform.HBand(true, 112, 176, 16, 12);
+            statsLabel.raycastTarget = false;
+            SceneObject.Attach(board.Rect, Texts.Get("office.hint.hub"));
         }
 
         /// <summary>
@@ -260,21 +278,6 @@ namespace KanbanFactory.UI
             caption = Ui.Label("Caption", bar, "", Theme.MonoBold, 13, Theme.Safety);
             caption.rectTransform.HBand(true, 14, 18, 40, 0);
             Ui.Label("Title", bar, company.Data.name, Theme.Display, 44, Theme.Text).rectTransform.HBand(true, 32, 52, 40, 0);
-
-            // Menu da empresa (ADR-0058): o bloco central do topo, com caixa e números, abre a visão geral e as abas.
-            var hubButton = Ui.Button("CompanyHub", bar, "", Ui.ButtonStyle.Secondary, () => OpenHub(OfficeModal.HubOverview), 13);
-            hubButton.Rect.Place(new Vector2(1, 1), new Vector2(-200, -8), new Vector2(780, 80));
-            Ui.Box("Mark", hubButton.Rect, Theme.Safety).rectTransform.VBand(true, 0, 6);
-            var hubCaption = Ui.Label("CashCaption", hubButton.Rect, Texts.Get("office.cash"), Theme.MonoBold, 12, Theme.Safety);
-            hubCaption.rectTransform.Place(new Vector2(0, 1), new Vector2(22, -8), new Vector2(360, 16));
-            hubCaption.raycastTarget = false;
-            cashLabel = Ui.Label("Cash", hubButton.Rect, "", Theme.Display, 40, Theme.Text);
-            cashLabel.rectTransform.Place(new Vector2(0, 1), new Vector2(22, -24), new Vector2(360, 50));
-            cashLabel.raycastTarget = false;
-            statsLabel = Ui.Label("Stats", hubButton.Rect, "", Theme.MonoBold, 14, Theme.TextMuted, TextAnchor.MiddleLeft);
-            statsLabel.rectTransform.Place(new Vector2(0, 1), new Vector2(390, -4), new Vector2(380, 72));
-            statsLabel.raycastTarget = false;
-            SceneObject.Attach(hubButton.Rect, Texts.Get("office.hint.hub"));
 
             // Porte sempre à vista no topo (ADR-0055); a placa da parede só aparece onde cabe antes da porta.
             tierBadge = Ui.Button("TierBadge", bar, "", Ui.ButtonStyle.Ghost, () => OpenHub(OfficeModal.HubTier), 13);
@@ -363,16 +366,18 @@ namespace KanbanFactory.UI
             noProject = Ui.Label("NoProject", frame, Texts.Get("office.door.none"), Theme.MonoBold, 14, Theme.TextMuted, TextAnchor.MiddleCenter, wrap: true).rectTransform;
             noProject.HBand(false, 24, 60, 24, 24);
 
-            string[] names = { "TileOverview", "TileFinance", "TileUpgrades", "TileTier" };
-            string[] titles = { "VISÃO GERAL", "FINANÇAS", "MELHORIAS", "PORTE" };
-            string[] icons = { "EMP", "R$", "+", "P" };
-            int[] tabs = { OfficeModal.HubOverview, OfficeModal.HubFinance, OfficeModal.HubStack, OfficeModal.HubTier };
-            float w = (HubWidth - TileGap) / 2;
-            for (int i = 0; i < 4; i++)
+            // Finanças e Melhorias lado a lado; Porte embaixo, na largura toda (ADR-0060).
+            string[] names = { "TileFinance", "TileUpgrades", "TileTier" };
+            string[] titles = { "FINANÇAS", "MELHORIAS", "PORTE" };
+            string[] icons = { "R$", "+", "P" };
+            int[] tabs = { OfficeModal.HubFinance, OfficeModal.HubStack, OfficeModal.HubTier };
+            float half = (HubWidth - TileGap) / 2;
+            for (int i = 0; i < 3; i++)
             {
                 int tab = tabs[i];
+                float w = i < 2 ? half : HubWidth;
                 var tile = Ui.Button(names[i], column, "", Ui.ButtonStyle.Secondary, () => OpenHub(tab), 13);
-                tile.Rect.Place(new Vector2(0, 1), new Vector2(i % 2 * (w + TileGap), -(DoorHeight + TileGap + i / 2 * (TileHeight + TileGap))), new Vector2(w, TileHeight));
+                tile.Rect.Place(new Vector2(0, 1), new Vector2(i == 1 ? half + TileGap : 0, -(DoorHeight + TileGap + i / 2 * (TileHeight + TileGap))), new Vector2(w, TileHeight));
                 Ui.Box("Mark", tile.Rect, Theme.Safety).rectTransform.HBand(true, 0, 5);
                 var icon = Ui.Box("Icon", tile.Rect, Theme.Safety).rectTransform;
                 icon.Place(new Vector2(0, 1), new Vector2(14, -18), new Vector2(40, 40));
@@ -392,11 +397,9 @@ namespace KanbanFactory.UI
         /// <summary>O resumo de cada bloco: o que pede atenção aparece em amarelo.</summary>
         void RefreshTiles()
         {
-            var d = company.Data;
             int runway = company.RunwayDays;
-            SetTile(0, d.reputation + " de reputação · " + company.Position + "º no ranking\n" + d.team.Count + " de " + company.Seats + " mesas", false);
             int offers = company.InvestorOffers.Count;
-            SetTile(1, (runway >= 999 ? "Sem folha" : "Fôlego de " + runway + " dias") + "\n" +
+            SetTile(0, (runway >= 999 ? "Sem folha" : "Fôlego de " + runway + " dias") + "\n" +
                        (company.TotalDebt > 0 ? "Deve " + Theme.MoneyShort(company.TotalDebt) : offers > 0 ? offers + " investidor(es) à espera" : "Sem dívidas"),
                 runway < 25 || company.TotalDebt > 0 || offers > 0);
             int open = 0, used = 0;
@@ -407,14 +410,14 @@ namespace KanbanFactory.UI
                 if (owned) used++;
                 else if (t.Tier <= company.Tier) open++;
             }
-            SetTile(2, used + " em uso\n" + (open > 0 ? open + " para comprar" : "nada novo"), open > 0);
+            SetTile(1, used + " em uso\n" + (open > 0 ? open + " para comprar" : "nada novo"), open > 0);
             var next = company.NextTier;
-            if (next == null) SetTile(3, company.CurrentTier.Short + "\nno topo", false);
+            if (next == null) SetTile(2, company.CurrentTier.Name + " · no topo", false);
             else
             {
                 var goals = company.NextTierProgress;
                 int done = goals.FindAll(g => g.Done).Count;
-                SetTile(3, company.CurrentTier.Short + "\nmetas " + done + "/" + goals.Count + " para " + next.Short, done == goals.Count - 1);
+                SetTile(2, company.CurrentTier.Name + "\nMetas " + done + " de " + goals.Count + " para virar " + next.Name, done == goals.Count - 1);
             }
         }
 
@@ -542,8 +545,13 @@ namespace KanbanFactory.UI
             caption.text = Texts.Format("office.caption", Difficulties.Name(d.difficulty).ToUpperInvariant());
             cashLabel.text = Theme.Money(company.Cash);
             cashLabel.color = company.Cash < 0 ? Theme.Error : Theme.Text;
-            statsLabel.text = Texts.Format("office.stats", d.reputation, company.Position, Theme.Money(company.TotalDebt), Theme.Money(company.Payroll), d.completed, d.failed,
-                Theme.MoneyShort(company.MarketValue), company.ValuePosition);
+            int runway = company.RunwayDays;
+            statsLabel.text =
+                "Fôlego <b>" + (runway >= 999 ? "-" : runway + " dias") + "</b> de folha\n" +
+                "Reputação " + d.reputation + " · " + company.Position + "º no ranking\n" +
+                "Valor " + Theme.MoneyShort(company.MarketValue) + " · " + company.ValuePosition + "º em valor\n" +
+                (company.TotalDebt > 0 ? "<color=#E0533D>Deve " + Theme.Money(company.TotalDebt) + "</color>" : "Sem dívidas") + " · folha " + Theme.Money(company.Payroll) + "/dia\n" +
+                d.completed + " entregas · " + d.failed + " com multa";
             doorAction.gameObject.SetActive(company.HasActive);
             doorButton.interactable = company.HasActive;
             noProject.gameObject.SetActive(!company.HasActive);
