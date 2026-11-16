@@ -27,5 +27,5 @@ Leia **só** o documento da tarefa; o índice completo está em [docs/README.md]
 - No caminho do navegador: nada de `System.Threading`, arquivos locais ou `Application.Quit`.
 - Cor só pela paleta de `Theme.cs`; asset novo entra em `docs/LICENSES.md`.
 - Resultado de validação só com dados reais.
-- Editor aberto: testes, Play mode e builds pela Unity CLI, no próprio Editor; batchmode só com ele fechado. Builds sempre em `Builds\` do projeto, sem cópia. Git fora do PATH (caminho em development-setup).
+- Editor aberto: testes, Play mode e builds pela Unity CLI, no próprio Editor; batchmode só com ele fechado. Builds sempre em `Builds\` do projeto, sem cópia. Git: Git for Windows (`C:\Program Files\Git\cmd\git.exe`), commits com a identidade global do autor; não definir user.name/email no repositório.
 - Ao terminar uma tarefa: atualizar o documento afetado e a tabela de situação do plano.

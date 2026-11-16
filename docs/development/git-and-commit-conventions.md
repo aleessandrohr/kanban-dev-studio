@@ -1,6 +1,6 @@
 # Git e commits
 
-O git do projeto fica fora do PATH (caminho em [development-setup](../operations/development-setup.md)). Versionar só `Assets/`, `Packages/`, `ProjectSettings/`, `docs/` e os `.md`/configurações da raiz.
+O git é o Git for Windows, e os commits saem com a identidade global do autor ([development-setup](../operations/development-setup.md)). Versionar só `Assets/`, `Packages/`, `ProjectSettings/`, `docs/` e os `.md`/configurações da raiz.
 
 ## Branches
 - **`main`:** sempre jogável, com os testes verdes.
