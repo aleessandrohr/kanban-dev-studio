@@ -46,23 +46,28 @@ Peça a cada participante que envie esse arquivo junto com o formulário (por ex
 - No celular o jogo abre, mas a interface foi pensada para tela grande; a página avisa isso.
 
 ## Comandos de build e teste
-O batchmode só roda com o Editor fechado para este projeto. Com o Editor aberto, ou com o Acesso Controlado a Pastas do Windows bloqueando o build ([troubleshooting](troubleshooting.md)), use a cópia fora de `Documentos` ([ADR-0013](../decisions/ADR-0013-builds-numa-copia-do-projeto-quando-o-editor-esta.md)):
+Os builds saem sempre no próprio projeto: `Builds\WebGL` e `Builds\Windows\KanbanDevStudio.exe`. Não há mais cópia do projeto (a `KanbanBuild` do [ADR-0013](../decisions/ADR-0013-builds-numa-copia-do-projeto-quando-o-editor-esta.md) saiu).
+
+**Com o Editor aberto (o normal):** pela Unity CLI, no próprio Editor. Os comandos abaixo valem com `--caller plugin --skill unity-cli --project-path .`:
 
 ```
-robocopy Assets C:\Users\<usuário>\KanbanBuild\Assets /MIR /XF *.meta   (idem Packages, ProjectSettings e docs)
-"...\Unity.exe" -batchmode -projectPath C:\Users\<usuário>\KanbanBuild -runTests -testPlatform EditMode -testResults <arquivo>
-"...\Unity.exe" -batchmode -quit -projectPath C:\Users\<usuário>\KanbanBuild -buildTarget WebGL -executeMethod KanbanFactory.EditorTools.ProjectSetup.SetupAndBuildWebGL
-robocopy C:\Users\<usuário>\KanbanBuild\Builds\WebGL Builds\WebGL /MIR
+unity status --until-ready                                   # Editor conectado e pronto
+unity command test run -- --mode editor                      # 324 testes EditMode, ~3 s
+unity command test run -- --mode playmode --async_tests true # PlayMode: assíncrono; acompanhe com "unity command test status"
+unity command script eval -- --code "KanbanFactory.EditorTools.ProjectSetup.SetupAndBuildWebGL(); return 0;" --timeout 2300000
+unity command script eval -- --code "KanbanFactory.EditorTools.ProjectSetup.SetupAndBuild(); return 0;" --timeout 2300000
+unity command editor.playmode start                          # jogar no Editor; "editor set_auto_tick" antes, "editor.playmode stop" depois
+unity command capture game_view -- --source screen --save_path Shots~/tela.png   # cai em Assets/Shots~, que a Unity não importa e o git ignora
+unity command console get -- --tail 50 --level error
 ```
 
-A cópia fica em `C:\Users\<usuário>\KanbanBuild`, não em `AppData\Local`: rodando pelo app do Claude, `AppData\Local` é virtualizado e a Unity lê outra pasta. Com o Editor fechado, os testes rodam direto em `Documentos`. O build WebGL direto em `Documentos` ainda esbarra no `llvm-ar.exe` bloqueado pelo Defender ([troubleshooting](troubleshooting.md)).
+O `SetupAndBuild*` só fecha a Unity em batchmode; no Editor aberto ele termina e o Editor continua. A falha aparece no console (`[KanbanFactory] Build ... Failed`).
 
-Arquivo novo criado fora do Editor precisa do `.meta`: copie da cópia (onde a Unity o gerou) ou deixe o Editor importar antes do commit.
+**Com o Editor fechado:** batchmode direto no projeto.
 
-```
-"C:\Program Files\Unity\Hub\Editor\6000.6.5f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults TestResults-EditMode.xml
-"C:\Program Files\Unity\Hub\Editor\6000.6.5f1\Editor\Unity.exe" -batchmode -quit -projectPath . -buildTarget WebGL -executeMethod KanbanFactory.EditorTools.ProjectSetup.SetupAndBuildWebGL
-"C:\Program Files\Unity\Hub\Editor\6000.6.5f1\Editor\Unity.exe" -batchmode -quit -projectPath . -buildTarget Win64 -executeMethod KanbanFactory.EditorTools.ProjectSetup.SetupAndBuild
+```"C:\Program Files\Unity\Hub\Editor\6000.6.9f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults TestResults-EditMode.xml
+"C:\Program Files\Unity\Hub\Editor\6000.6.9f1\Editor\Unity.exe" -batchmode -quit -projectPath . -buildTarget WebGL -executeMethod KanbanFactory.EditorTools.ProjectSetup.SetupAndBuildWebGL
+"C:\Program Files\Unity\Hub\Editor\6000.6.9f1\Editor\Unity.exe" -batchmode -quit -projectPath . -buildTarget Win64 -executeMethod KanbanFactory.EditorTools.ProjectSetup.SetupAndBuild
 powershell -ExecutionPolicy Bypass -File Tools\serve-webgl.ps1
 Builds\Windows\KanbanDevStudio.exe -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -autoplay -autoshot <pasta>
 ```

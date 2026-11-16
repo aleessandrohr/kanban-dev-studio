@@ -28,6 +28,9 @@ namespace KanbanFactory.EditorTools
         public const string BuildPath = "Builds/Windows/KanbanDevStudio.exe";
         public const string WebGLPath = "Builds/WebGL";
 
+        // Build automático (batchmode ou Unity CLI no Editor aberto): recria a Fase 1 sem perguntar.
+        static bool automated;
+
         [MenuItem("Kanban Dev Studio/Configurar projeto")]
         public static void Setup()
         {
@@ -59,8 +62,15 @@ namespace KanbanFactory.EditorTools
 
         public static void SetupAndBuild()
         {
-            Setup();
+            SetupWithoutAsking();
             Build();
+        }
+
+        static void SetupWithoutAsking()
+        {
+            automated = true;
+            try { Setup(); }
+            finally { automated = false; }
         }
 
         [MenuItem("Kanban Dev Studio/Gerar build WebGL (navegador)")]
@@ -81,7 +91,7 @@ namespace KanbanFactory.EditorTools
 
         public static void SetupAndBuildWebGL()
         {
-            Setup();
+            SetupWithoutAsking();
             BuildWebGL();
         }
 
@@ -95,7 +105,7 @@ namespace KanbanFactory.EditorTools
                 phase.definition = Phase1Content.Create();
                 AssetDatabase.CreateAsset(phase, PhasePath);
             }
-            else if (Application.isBatchMode || EditorUtility.DisplayDialog("Kanban Dev Studio", "Recriar o asset da Fase 1 a partir de Phase1Content?", "Recriar", "Manter"))
+            else if (Application.isBatchMode || automated || EditorUtility.DisplayDialog("Kanban Dev Studio", "Recriar o asset da Fase 1 a partir de Phase1Content?", "Recriar", "Manter"))
             {
                 phase.definition = Phase1Content.Create();
                 EditorUtility.SetDirty(phase);

@@ -1,6 +1,6 @@
 # Kanban Dev Studio — instruções para o agente
 
-Jogo didático sobre Kanban (Unity 6000.6.5f1, C#, alvo WebGL). Em reformulação: siga a fase atual do [plano](docs/plans/reformulacao.md).
+Jogo didático sobre Kanban (Unity 6000.6.9f1, C#, alvo WebGL). Em reformulação: siga a fase atual do [plano](docs/plans/reformulacao.md).
 Leia **só** o documento da tarefa; o índice completo está em [docs/README.md](docs/README.md).
 
 ## Para cada tarefa, leia
@@ -27,5 +27,5 @@ Leia **só** o documento da tarefa; o índice completo está em [docs/README.md]
 - No caminho do navegador: nada de `System.Threading`, arquivos locais ou `Application.Quit`.
 - Cor só pela paleta de `Theme.cs`; asset novo entra em `docs/LICENSES.md`.
 - Resultado de validação só com dados reais.
-- Batchmode só com o Editor fechado. Git fora do PATH (caminho em development-setup).
+- Editor aberto: testes, Play mode e builds pela Unity CLI, no próprio Editor; batchmode só com ele fechado. Builds sempre em `Builds\` do projeto, sem cópia. Git fora do PATH (caminho em development-setup).
 - Ao terminar uma tarefa: atualizar o documento afetado e a tabela de situação do plano.

@@ -1,5 +1,13 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-15 — Unity 6000.6.9f1 e builds pelo Editor aberto
+
+- O projeto passa para a Unity 6000.6.9f1 (versão nos créditos atualizada).
+- Testes, Play mode e builds rodam no Editor aberto pela Unity CLI (`com.unity.pipeline`); os builds saem em `Builds\` do projeto, sem a cópia `KanbanBuild` ([build-and-deployment](operations/build-and-deployment.md)).
+- O build automático não pergunta mais se recria a Fase 1; o menu "Configurar projeto" continua perguntando.
+- No Editor, a partir da segunda vez em Play mode, planta, rack e bonecos não aparecem mais brancos.
+- Testes PlayMode sem as APIs de busca que a 6.9 marcou como obsoletas.
+
 ## 2026-11-15 — Versão 2.0.0-beta.32: avisos no canto, hora extra automática e moral por pessoa
 
 - Todos os avisos ficam no canto de baixo, à esquerda, com páginas: acertos, erros, dicas, o fim do dia, atrasos, dependências, bugs, faltas, férias e quem fez o quê ([ADR-0063](decisions/ADR-0063-avisos-no-canto-hora-extra-automatica-e-moral-por-pessoa.md)).

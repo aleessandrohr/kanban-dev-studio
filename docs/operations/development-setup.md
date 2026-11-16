@@ -3,7 +3,7 @@
 ## Ferramentas
 | Ferramenta | Versão / local |
 |---|---|
-| Unity | **6000.6.5f1** (`C:\Program Files\Unity\Hub\Editor\6000.6.5f1`), URP 2D |
+| Unity | **6000.6.9f1** (`C:\Program Files\Unity\Hub\Editor\6000.6.9f1`), URP 2D. Unity CLI (`unity`, em `%LOCALAPPDATA%\Unity\bin`) com o pacote `com.unity.pipeline` para controlar o Editor aberto |
 | Pacotes | Input System 1.20 (modo "Input System only"), UGUI 2.6, Test Framework 1.8 (ver `Packages/manifest.json`) |
 | .NET SDK | 10 (`dotnet`), usado para formatação e simulações fora da Unity |
 | Git | Fora do PATH: `C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\TeamFoundation\Team Explorer\Git\cmd\git.exe` |

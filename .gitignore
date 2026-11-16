@@ -42,3 +42,6 @@ Tools/Simulator/bin/
 Tools/Simulator/obj/
 Tools/Validation/bin/
 Tools/Validation/obj/
+
+# Capturas da Unity CLI (pasta com ~ que a Unity não importa)
+/Assets/Shots~/

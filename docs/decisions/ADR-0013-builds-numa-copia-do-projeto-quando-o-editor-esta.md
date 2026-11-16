@@ -1,6 +1,6 @@
 # ADR-0013: Builds numa cópia do projeto quando o Editor está aberto
 
-- **Status:** Aceito
+- **Status:** Substituído em 2026-11-15: com o Editor aberto, testes e builds rodam nele mesmo pela Unity CLI (`com.unity.pipeline`), e os builds saem em `Builds\` do projeto, sem cópia ([build-and-deployment](../operations/build-and-deployment.md))
 - **Data:** 2026-10-28
 - **Origem:** IA.
 - **Relacionado a:** Fase 1 do jogo (P2/T3). Registro original: KF-012

@@ -48,7 +48,7 @@ namespace KanbanFactory.Tests
 
         static void Click(string name, bool optional = false)
         {
-            foreach (var b in Object.FindObjectsByType<Button>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            foreach (var b in Object.FindObjectsByType<Button>(FindObjectsInactive.Exclude))
             {
                 if (b.name != name) continue;
 

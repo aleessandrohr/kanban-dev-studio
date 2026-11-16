@@ -50,7 +50,8 @@ namespace KanbanFactory.UI
 
         public static Sprite Get(Prop p)
         {
-            if (cache.TryGetValue(p, out var s)) return s;
+            // Sprite destruído pela sessão anterior do Play mode (sem recarregar o domínio): desenha de novo.
+            if (cache.TryGetValue(p, out var s) && s != null) return s;
 
             var size = Size(p);
             w = size.x;

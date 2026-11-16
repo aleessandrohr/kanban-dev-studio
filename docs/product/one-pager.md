@@ -15,7 +15,7 @@
 **Meta-camada:** pontuação, ritmo (acertos seguidos), bônus de dia organizado, 6 medalhas de organização, 1 a 3 estrelas e "Jogar de novo" para conquistar as medalhas que faltaram. Fases futuras entram como novos `PhaseConfig`.
 **Monetização:** nenhuma (trabalho acadêmico).
 **Plataforma:** navegador (WebGL), paisagem, referência 1920x1080; Windows 64 bits como alternativa offline.
-**Versão Unity:** 6000.6.5f1.
+**Versão Unity:** 6000.6.9f1.
 **Métrica de sucesso:** médias Likert das perguntas Q1–Q8 na validação e na revalidação (ver formulário da atividade). Não há metas de mercado.
 **Riscos:** prazo de 4 dias; poucos respondentes; o questionário mede percepção, não aprendizagem.
 **Prazo:** build jogável em 29/10/2026; entrega em 30/10/2026.

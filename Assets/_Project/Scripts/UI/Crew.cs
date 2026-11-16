@@ -83,7 +83,9 @@ namespace KanbanFactory.UI
         public static Sprite Get(int member, Pose pose, int frame)
         {
             int key = (member * 8 + (int)pose) * 2 + frame;
-            if (cache.TryGetValue(key, out var s)) return s;
+            // "!= null" do Unity: no Editor o Play mode entra sem recarregar o domínio, e o cache estático
+            // guarda sprites que a sessão anterior destruiu. Destruído, desenha de novo.
+            if (cache.TryGetValue(key, out var s) && s != null) return s;
             var tex = Render(Of(member), pose, frame);
             s = Sprite.Create(tex, new Rect(0, 0, W, H), new Vector2(0.5f, 0), 100f);
             cache[key] = s;
@@ -93,7 +95,7 @@ namespace KanbanFactory.UI
         /// <summary>Só o rosto, para o selo no cartão: mostra quem está com ele.</summary>
         public static Sprite Head(int member)
         {
-            if (heads.TryGetValue(member, out var s)) return s;
+            if (heads.TryGetValue(member, out var s) && s != null) return s;
             var tex = Render(Of(member), Pose.Idle, 0);
             s = Sprite.Create(tex, new Rect(2, H - 11, 12, 11), new Vector2(0.5f, 0.5f), 100f);
             heads[member] = s;

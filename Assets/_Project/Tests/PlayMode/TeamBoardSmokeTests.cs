@@ -35,7 +35,7 @@ namespace KanbanFactory.Tests
             yield return null;
             Assert.IsFalse(IsActive("Daily"), "A daily saiu do jogo.");
 
-            var workers = Object.FindObjectsByType<WorkerView>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            var workers = Object.FindObjectsByType<WorkerView>(FindObjectsInactive.Exclude);
             Assert.IsNotEmpty(workers, "A equipe aparece no quadro.");
             foreach (var w in workers)
             {
@@ -55,7 +55,7 @@ namespace KanbanFactory.Tests
 
         static void Click(string buttonName)
         {
-            foreach (var b in Object.FindObjectsByType<Button>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            foreach (var b in Object.FindObjectsByType<Button>(FindObjectsInactive.Exclude))
             {
                 if (b.name != buttonName) continue;
 

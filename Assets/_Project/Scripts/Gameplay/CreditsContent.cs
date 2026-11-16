@@ -30,7 +30,7 @@ namespace KanbanFactory.Gameplay
                 "Começou como trabalho de Engenharia de Software (P2/T3, 2026)",
                 "Feito por um dev solo"),
             new CreditsSection("FERRAMENTAS",
-                "Unity 6000.6.5f1 (URP 2D, UGUI, Input System, Test Framework)",
+                "Unity 6000.6.9f1 (URP 2D, UGUI, Input System, Test Framework)",
                 "C# e .NET · versão para navegador em WebGL"),
             new CreditsSection("FONTES (SIL OPEN FONT LICENSE 1.1)",
                 "Big Shoulders · The Big Shoulders Project Authors",
