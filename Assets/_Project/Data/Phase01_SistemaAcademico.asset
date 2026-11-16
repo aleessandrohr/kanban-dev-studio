@@ -19,6 +19,10 @@ MonoBehaviour:
     briefing: "A equipe vai entregar o Sistema Acad\xEAmico da faculdade dentro do prazo.\nArraste cada cart\xE3o uma coluna por vez, da esquerda para a direita.\nDesenvolvimento e Testes t\xEAm limite de WIP. Ao encerrar o dia, a equipe trabalha nos cart\xF5es dessas colunas.\nErrar faz parte: cada erro mostra a regra que foi quebrada. Se travar, use a dica."
     totalDays: 20
     startBudget: 13000
+    clientReviewChance: 0
+    maxClientReviews: 2
+    stalledAlert: 0
+    flowDiagram: 0
     dailyCost: 500
     targetCycleTime: 5
     star2Score: 1900
@@ -68,9 +72,12 @@ MonoBehaviour:
           work: 
           dueDays: 0
           rework: 0
+          complexity: 0
+          dependsOn: 
         forced: 0
         options:
         - label: Renegociar o escopo
+          detail: 
           outcome: 0
           scoreDelta: 60
           budgetDelta: 0
@@ -79,6 +86,7 @@ MonoBehaviour:
           columnId: 
           explanation: "Acerto. Mudan\xE7a entra no quadro com custo vis\xEDvel: +1 dia combinado com o cliente."
         - label: Aceitar tudo
+          detail: 
           outcome: 2
           scoreDelta: -50
           budgetDelta: -300
@@ -87,6 +95,7 @@ MonoBehaviour:
           columnId: 
           explanation: 'Erro. Aceitar sem renegociar esconde o custo: +2 dias e R$ 300 de retrabalho.'
         - label: "Ignorar a mudan\xE7a"
+          detail: 
           outcome: 2
           scoreDelta: -80
           budgetDelta: -1200
@@ -94,6 +103,7 @@ MonoBehaviour:
           effectAmount: 0
           columnId: 
           explanation: "Erro. Entregar o que o cliente j\xE1 n\xE3o quer custa R$ 1.200 de refa\xE7\xE3o."
+        speaker: 
       - id: pes-homologacao
         day: 3
         title: "Homologa\xE7\xE3o caiu"
@@ -108,9 +118,12 @@ MonoBehaviour:
           work: 
           dueDays: 0
           rework: 0
+          complexity: 0
+          dependsOn: 
         forced: 1
         options:
         - label: Pagar o conserto
+          detail: 
           outcome: 0
           scoreDelta: 0
           budgetDelta: -700
@@ -119,6 +132,7 @@ MonoBehaviour:
           columnId: 
           explanation: "Menor dano. Custou R$ 700, mas o fluxo n\xE3o parou."
         - label: Esperar o suporte
+          detail: 
           outcome: 1
           scoreDelta: -40
           budgetDelta: 0
@@ -126,6 +140,7 @@ MonoBehaviour:
           effectAmount: 1
           columnId: test
           explanation: "Parcial. Economizou, mas cada cart\xE3o em Testes ganhou +1 dia."
+        speaker: 
       - id: pes-hotfix-seguranca
         day: 5
         title: "Falha de seguran\xE7a em produ\xE7\xE3o"
@@ -140,9 +155,12 @@ MonoBehaviour:
           work: 0100000001000000i
           dueDays: 4
           rework: 0
+          complexity: 0
+          dependsOn: 
         forced: 1
         options:
         - label: Colocar no topo do A Fazer
+          detail: 
           outcome: 0
           scoreDelta: 0
           budgetDelta: 0
@@ -150,6 +168,7 @@ MonoBehaviour:
           effectAmount: 0
           columnId: todo
           explanation: "Ordem cumprida. Nada entra em Desenvolvimento antes de HF-01. Se perder o prazo, a multa \xE9 pesada."
+        speaker: 
       - id: pes-ferias
         day: 6
         title: "Desenvolvedor saiu de f\xE9rias"
@@ -164,9 +183,12 @@ MonoBehaviour:
           work: 
           dueDays: 0
           rework: 0
+          complexity: 0
+          dependsOn: 
         forced: 0
         options:
         - label: Reduzir o WIP para 2
+          detail: 
           outcome: 0
           scoreDelta: 60
           budgetDelta: 0
@@ -175,6 +197,7 @@ MonoBehaviour:
           columnId: dev
           explanation: Acerto. O limite acompanha a capacidade real da equipe.
         - label: "Contratar tempor\xE1rio"
+          detail: 
           outcome: 1
           scoreDelta: 0
           budgetDelta: -1500
@@ -183,6 +206,7 @@ MonoBehaviour:
           columnId: 
           explanation: "Parcial. Mant\xE9m o ritmo, mas custa R$ 1.500."
         - label: Fingir que nada mudou
+          detail: 
           outcome: 2
           scoreDelta: -60
           budgetDelta: 0
@@ -190,6 +214,7 @@ MonoBehaviour:
           effectAmount: 1
           columnId: dev
           explanation: "Erro. O quadro mente sobre a capacidade: cada cart\xE3o em Desenvolvimento ganhou +1 dia."
+        speaker: 
       - id: pes-demo
         day: 8
         title: "Diretoria quer uma demo amanh\xE3"
@@ -204,9 +229,12 @@ MonoBehaviour:
           work: 
           dueDays: 0
           rework: 0
+          complexity: 0
+          dependsOn: 
         forced: 0
         options:
         - label: "Mostrar o que est\xE1 pronto"
+          detail: 
           outcome: 0
           scoreDelta: 60
           budgetDelta: 0
@@ -215,6 +243,7 @@ MonoBehaviour:
           columnId: 
           explanation: "Acerto. Quem est\xE1 no fluxo n\xE3o para: a demo mostra o que j\xE1 chegou em Pronto."
         - label: Parar para preparar
+          detail: 
           outcome: 1
           scoreDelta: -20
           budgetDelta: 0
@@ -223,6 +252,7 @@ MonoBehaviour:
           columnId: dev
           explanation: "Parcial. A demo ficou bonita, mas cada cart\xE3o em Desenvolvimento ganhou +1 dia."
         - label: Fazer tela falsa
+          detail: 
           outcome: 2
           scoreDelta: -80
           budgetDelta: -600
@@ -230,6 +260,7 @@ MonoBehaviour:
           effectAmount: 0
           columnId: 
           explanation: "Erro. Vendeu o que n\xE3o existe e agora h\xE1 R$ 600 de trabalho para sustentar a mentira."
+        speaker: 
       - id: pes-auditoria
         day: 10
         title: Auditoria da reitoria
@@ -244,9 +275,12 @@ MonoBehaviour:
           work: 
           dueDays: 0
           rework: 0
+          complexity: 0
+          dependsOn: 
         forced: 1
         options:
         - label: Contratar consultoria
+          detail: 
           outcome: 0
           scoreDelta: 0
           budgetDelta: -800
@@ -255,6 +289,7 @@ MonoBehaviour:
           columnId: 
           explanation: Menor dano. R$ 800 para a equipe seguir trabalhando.
         - label: Equipe atende
+          detail: 
           outcome: 1
           scoreDelta: -30
           budgetDelta: 0
@@ -262,6 +297,7 @@ MonoBehaviour:
           effectAmount: 1
           columnId: 
           explanation: "Parcial. Sem custo direto, mas todo cart\xE3o em andamento ganhou +1 dia."
+        speaker: 
       - id: pes-hotfix-notas
         day: 11
         title: "Notas erradas em produ\xE7\xE3o"
@@ -276,9 +312,12 @@ MonoBehaviour:
           work: 0100000001000000i
           dueDays: 3
           rework: 0
+          complexity: 0
+          dependsOn: 
         forced: 1
         options:
         - label: Colocar no topo do A Fazer
+          detail: 
           outcome: 0
           scoreDelta: 0
           budgetDelta: 0
@@ -286,6 +325,7 @@ MonoBehaviour:
           effectAmount: 0
           columnId: todo
           explanation: "Ordem cumprida. HF-02 passa na frente de tudo que est\xE1 na fila."
+        speaker: 
       - id: pes-fornecedor
         day: 12
         title: Fornecedor atrasou a API
@@ -300,9 +340,12 @@ MonoBehaviour:
           work: 
           dueDays: 0
           rework: 0
+          complexity: 0
+          dependsOn: 
         forced: 0
         options:
         - label: Escalar o impedimento
+          detail: 
           outcome: 0
           scoreDelta: 60
           budgetDelta: -300
@@ -311,6 +354,7 @@ MonoBehaviour:
           columnId: 
           explanation: "Acerto. Impedimento vis\xEDvel e cobrado: +1 dia e R$ 300."
         - label: Esperar calado
+          detail: 
           outcome: 2
           scoreDelta: -60
           budgetDelta: 0
@@ -318,6 +362,7 @@ MonoBehaviour:
           effectAmount: 3
           columnId: 
           explanation: "Erro. Ningu\xE9m sabia do bloqueio: +3 dias no cart\xE3o."
+        speaker: 
       - id: pes-escopo
         day: 13
         title: Reitoria pediu mais uma tela
@@ -332,9 +377,12 @@ MonoBehaviour:
           work: 0200000001000000i
           dueDays: 0
           rework: 0
+          complexity: 0
+          dependsOn: 
         forced: 0
         options:
         - label: Negociar para depois
+          detail: 
           outcome: 0
           scoreDelta: 60
           budgetDelta: 0
@@ -343,6 +391,7 @@ MonoBehaviour:
           columnId: 
           explanation: "Acerto. O quadro mostra que n\xE3o cabe; o pedido vai para a pr\xF3xima entrega."
         - label: Aceitar no Backlog
+          detail: 
           outcome: 2
           scoreDelta: -40
           budgetDelta: 0
@@ -350,6 +399,7 @@ MonoBehaviour:
           effectAmount: 0
           columnId: backlog
           explanation: "Erro. Mais um cart\xE3o para entregar no mesmo prazo."
+        speaker: 
       setbacks:
       - title: BUG NOVO
         text: 'Apareceu um bug em "{card}": +1 dia na etapa atual.'
@@ -395,6 +445,8 @@ MonoBehaviour:
         work: 0100000001000000i
         dueDays: 0
         rework: 0
+        complexity: 0
+        dependsOn: 
       - id: BUG-02
         title: Tela de turma trava no celular
         detail: Relatado pela secretaria
@@ -402,6 +454,8 @@ MonoBehaviour:
         work: 0200000001000000i
         dueDays: 0
         rework: 0
+        complexity: 0
+        dependsOn: 
       - id: BUG-03
         title: E-mail de senha cai no spam
         detail: Relatado pelo suporte
@@ -409,6 +463,8 @@ MonoBehaviour:
         work: 0100000001000000i
         dueDays: 0
         rework: 0
+        complexity: 0
+        dependsOn: 
     seed: 0
     risk:
       delayChance: 0
@@ -424,26 +480,46 @@ MonoBehaviour:
       shortTitle: BACKLOG
       kind: 0
       wipLimit: 0
+      area: 0
+      review: 0
+      stageTag: 
+      clientReview: 0
     - id: todo
       title: A Fazer
       shortTitle: A FAZER
       kind: 0
       wipLimit: 0
+      area: 0
+      review: 0
+      stageTag: 
+      clientReview: 0
     - id: dev
       title: Desenvolvimento
       shortTitle: DESENV.
       kind: 1
       wipLimit: 3
+      area: 0
+      review: 0
+      stageTag: 
+      clientReview: 0
     - id: test
       title: Testes
       shortTitle: TESTES
       kind: 1
       wipLimit: 2
+      area: 0
+      review: 0
+      stageTag: 
+      clientReview: 0
     - id: done
       title: Pronto
       shortTitle: PRONTO
       kind: 2
       wipLimit: 0
+      area: 0
+      review: 0
+      stageTag: 
+      clientReview: 0
     cards:
     - id: KF-01
       title: Login de alunos e professores
@@ -452,6 +528,8 @@ MonoBehaviour:
       work: 0200000001000000i
       dueDays: 0
       rework: 0
+      complexity: 0
+      dependsOn: 
     - id: KF-02
       title: "Matr\xEDcula em disciplinas"
       detail: Escolha de turmas com checagem de vagas
@@ -459,6 +537,8 @@ MonoBehaviour:
       work: 0300000002000000i
       dueDays: 0
       rework: 0
+      complexity: 0
+      dependsOn: 
     - id: KF-03
       title: Cadastro de cursos
       detail: CRUD de cursos e grade curricular
@@ -466,6 +546,8 @@ MonoBehaviour:
       work: 0100000001000000i
       dueDays: 0
       rework: 0
+      complexity: 0
+      dependsOn: 
     - id: KF-04
       title: "Relat\xF3rio de notas por turma"
       detail: "Exportar notas e m\xE9dias da turma"
@@ -473,6 +555,8 @@ MonoBehaviour:
       work: 0200000002000000i
       dueDays: 0
       rework: 0
+      complexity: 0
+      dependsOn: 
     - id: KF-05
       title: Estoque da biblioteca
       detail: "Entrada, sa\xEDda e empr\xE9stimo de livros"
@@ -480,6 +564,8 @@ MonoBehaviour:
       work: 0300000001000000i
       dueDays: 0
       rework: 0
+      complexity: 0
+      dependsOn: 
     - id: KF-06
       title: "Recupera\xE7\xE3o de senha"
       detail: "Link de redefini\xE7\xE3o por e-mail"
@@ -487,6 +573,8 @@ MonoBehaviour:
       work: 0100000001000000i
       dueDays: 0
       rework: 0
+      complexity: 0
+      dependsOn: 
     - id: KF-07
       title: Corrigir arredondamento de nota
       detail: "M\xE9dia 6,95 aparece como reprovado"
@@ -494,6 +582,8 @@ MonoBehaviour:
       work: 0100000001000000i
       dueDays: 0
       rework: 0
+      complexity: 0
+      dependsOn: 
     - id: KF-08
       title: "Hist\xF3rico escolar em PDF"
       detail: Gerar documento assinado
@@ -501,6 +591,8 @@ MonoBehaviour:
       work: 0200000001000000i
       dueDays: 0
       rework: 0
+      complexity: 0
+      dependsOn: 
     - id: KF-09
       title: "Lan\xE7amento de frequ\xEAncia"
       detail: Chamada por aula, com faltas no boletim
@@ -508,6 +600,8 @@ MonoBehaviour:
       work: 0200000002000000i
       dueDays: 0
       rework: 0
+      complexity: 0
+      dependsOn: 
     events:
     - id: ev-defeito-critico
       day: 4
@@ -523,9 +617,12 @@ MonoBehaviour:
         work: 
         dueDays: 0
         rework: 0
+        complexity: 0
+        dependsOn: 
       forced: 0
       options:
       - label: Investigar
+        detail: 
         outcome: 0
         scoreDelta: 80
         budgetDelta: -300
@@ -534,6 +631,7 @@ MonoBehaviour:
         columnId: 
         explanation: "Acerto. O impedimento fica vis\xEDvel no quadro e a equipe corrige a causa: +1 dia de trabalho agora evita retrabalho em produ\xE7\xE3o."
       - label: Realocar profissional
+        detail: 
         outcome: 1
         scoreDelta: 20
         budgetDelta: -1500
@@ -542,6 +640,7 @@ MonoBehaviour:
         columnId: 
         explanation: "Parcial. Trazer algu\xE9m de outro projeto resolve, mas custa caro (R$ 1.500) e n\xE3o ataca a causa do defeito."
       - label: Ignorar
+        detail: 
         outcome: 2
         scoreDelta: -60
         budgetDelta: -2500
@@ -549,6 +648,7 @@ MonoBehaviour:
         effectAmount: 0
         columnId: 
         explanation: "Erro. Esconder um impedimento n\xE3o o elimina: o defeito chega ao cliente e o retrabalho custa R$ 2.500."
+      speaker: 
     - id: ev-gerente-wip
       day: 7
       title: "Press\xE3o para come\xE7ar mais tarefas"
@@ -563,9 +663,12 @@ MonoBehaviour:
         work: 
         dueDays: 0
         rework: 0
+        complexity: 0
+        dependsOn: 
       forced: 0
       options:
       - label: Mostrar o quadro e negociar
+        detail: 
         outcome: 0
         scoreDelta: 80
         budgetDelta: 0
@@ -574,6 +677,7 @@ MonoBehaviour:
         columnId: 
         explanation: "Acerto. O quadro mostra que Desenvolvimento est\xE1 no limite. Terminar o que j\xE1 come\xE7ou entrega antes do que abrir tarefas novas."
       - label: Aceitar e fazer tudo junto
+        detail: 
         outcome: 2
         scoreDelta: -50
         budgetDelta: -500
@@ -582,6 +686,7 @@ MonoBehaviour:
         columnId: dev
         explanation: "Erro. Trabalhar em tudo ao mesmo tempo gera troca de contexto: cada cart\xE3o em Desenvolvimento ganhou +1 dia."
       - label: "Come\xE7ar fora do quadro"
+        detail: 
         outcome: 2
         scoreDelta: -60
         budgetDelta: -800
@@ -589,6 +694,7 @@ MonoBehaviour:
         effectAmount: 0
         columnId: 
         explanation: "Erro. Trabalho invis\xEDvel n\xE3o aparece no WIP, mas consome a equipe. O quadro deixa de mostrar a realidade (R$ 800 perdidos)."
+      speaker: 
     - id: ev-pedido-urgente
       day: 9
       title: Pedido urgente da reitoria
@@ -603,9 +709,12 @@ MonoBehaviour:
         work: 0100000001000000i
         dueDays: 0
         rework: 0
+        complexity: 0
+        dependsOn: 
       forced: 0
       options:
       - label: Topo do A Fazer
+        detail: 
         outcome: 0
         scoreDelta: 80
         budgetDelta: 0
@@ -614,6 +723,7 @@ MonoBehaviour:
         columnId: todo
         explanation: "Acerto. O urgente fica no topo da fila e \xE9 puxado assim que abrir vaga, sem furar o limite de WIP."
       - label: Fim do Backlog
+        detail: 
         outcome: 1
         scoreDelta: 10
         budgetDelta: 0
@@ -622,6 +732,7 @@ MonoBehaviour:
         columnId: backlog
         explanation: "Parcial. O pedido ficou vis\xEDvel, mas sem prioridade: ele espera atr\xE1s de tudo e pode n\xE3o sair a tempo."
       - label: Parar uma tarefa em andamento
+        detail: 
         outcome: 2
         scoreDelta: -50
         budgetDelta: -500
@@ -629,6 +740,7 @@ MonoBehaviour:
         effectAmount: 0
         columnId: todo
         explanation: "Erro. Interromper trabalho em andamento desperdi\xE7a o que j\xE1 foi feito. Priorizar \xE9 ordenar a fila, n\xE3o furar o fluxo."
+      speaker: 
     scoring:
       validMove: 10
       cardDelivered: 100
@@ -651,3 +763,69 @@ MonoBehaviour:
       criticalOnTime: 100
       criticalMissed: -200
       criticalMissedBudget: -1500
+    team:
+      pointsPerDay: 10
+      pairPercent: 50
+      overComplexityPercent: 50
+      contextSwitchPercent: 50
+      techLeadReviewPercent: 150
+      testToolPercent: 100
+      overComplexityBugModifier: 2
+      members: []
+      levels:
+      - seniority: 0
+        output: 7
+        maxComplexity: 2
+        bugModifier: 1.5
+        salaryPerDay: 80
+      - seniority: 1
+        output: 10
+        maxComplexity: 3
+        bugModifier: 1
+        salaryPerDay: 100
+      - seniority: 2
+        output: 13
+        maxComplexity: 3
+        bugModifier: 0.6
+        salaryPerDay: 140
+      - seniority: 3
+        output: 13
+        maxComplexity: 3
+        bugModifier: 0.5
+        salaryPerDay: 180
+      staminaWorkCost: 5
+      staminaOvertimeCost: 20
+      staminaFreeGain: 15
+      staminaRestGain: 25
+      exhaustedBugModifier: 1.5
+      overtimePercent: 150
+      overtimeSalaryPercent: 150
+      moraleStart: 80
+      lowMoraleBugModifier: 1.2
+      absenceChance: 0.01
+      vacationChance: 0.04
+      vacationDays: 3
+      vacationNotice: 2
+      officeCostPerDay: 0
+      aiAvailable: 0
+      aiLicensePerDay: 40
+      aiDevPercent: 140
+      aiTestPercent: 120
+      aiUnreviewedBugModifier: 1.8
+      aiReviewedBugModifier: 1.1
+      aiJuniorBugModifier: 1.5
+      tools:
+        devPercent: 100
+        testPercent: 100
+        bugPercent: 100
+        clientReviewPercent: 100
+        delayPercent: 100
+        staminaCostPercent: 100
+        contextSwitchBonus: 0
+        codeReview: 0
+        smallBugs: 0
+        pairBonus: 0
+        moraleStartBonus: 0
+        restGainBonus: 0
+        aiRiskPercent: 100
+        xpPercent: 100
