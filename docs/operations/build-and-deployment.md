@@ -49,11 +49,13 @@ Peça a cada participante que envie esse arquivo junto com o formulário (por ex
 O batchmode só roda com o Editor fechado para este projeto. Com o Editor aberto, ou com o Acesso Controlado a Pastas do Windows bloqueando o build ([troubleshooting](troubleshooting.md)), use a cópia fora de `Documentos` ([ADR-0013](../decisions/ADR-0013-builds-numa-copia-do-projeto-quando-o-editor-esta.md)):
 
 ```
-robocopy Assets C:\Users\<usuário>\AppData\Local\KanbanBuild\Assets /MIR   (idem Packages, ProjectSettings e docs)
-"...\Unity.exe" -batchmode -projectPath C:\Users\<usuário>\AppData\Local\KanbanBuild -runTests -testPlatform EditMode -testResults <arquivo>
-"...\Unity.exe" -batchmode -quit -projectPath C:\Users\<usuário>\AppData\Local\KanbanBuild -buildTarget WebGL -executeMethod KanbanFactory.EditorTools.ProjectSetup.SetupAndBuildWebGL
-robocopy C:\Users\<usuário>\AppData\Local\KanbanBuild\Builds\WebGL Builds\WebGL /MIR
+robocopy Assets C:\Users\<usuário>\KanbanBuild\Assets /MIR /XF *.meta   (idem Packages, ProjectSettings e docs)
+"...\Unity.exe" -batchmode -projectPath C:\Users\<usuário>\KanbanBuild -runTests -testPlatform EditMode -testResults <arquivo>
+"...\Unity.exe" -batchmode -quit -projectPath C:\Users\<usuário>\KanbanBuild -buildTarget WebGL -executeMethod KanbanFactory.EditorTools.ProjectSetup.SetupAndBuildWebGL
+robocopy C:\Users\<usuário>\KanbanBuild\Builds\WebGL Builds\WebGL /MIR
 ```
+
+A cópia fica em `C:\Users\<usuário>\KanbanBuild`, não em `AppData\Local`: rodando pelo app do Claude, `AppData\Local` é virtualizado e a Unity lê outra pasta. Com o Editor fechado, os testes rodam direto em `Documentos`. O build WebGL direto em `Documentos` ainda esbarra no `llvm-ar.exe` bloqueado pelo Defender ([troubleshooting](troubleshooting.md)).
 
 Arquivo novo criado fora do Editor precisa do `.meta`: copie da cópia (onde a Unity o gerou) ou deixe o Editor importar antes do commit.
 
@@ -65,6 +67,7 @@ powershell -ExecutionPolicy Bypass -File Tools\serve-webgl.ps1
 Builds\Windows\KanbanDevStudio.exe -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -autoplay -autoshot <pasta>
 ```
 
+- Unity CLI (`unity`, em `%LOCALAPPDATA%\Unity\bin`), com o pacote `com.unity.pipeline` que já vem no projeto: controla um Editor aberto. `unity open . --args "-batchmode -nographics"` abre um Editor sem janela; `unity status --until-ready --project-path .` espera ele ficar pronto; `unity command script eval --code "<C#>" --project-path .` roda C# no Editor; `unity close .` fecha. No PowerShell 5.1, passe o código por variável e sem aspas internas: o PowerShell quebra os argumentos.
 - Golden master e simulações sem a Unity: `dotnet run --project Tools/Simulator -- check` (compara) ou `-- write` (regrava os arquivos de `Assets/_Project/Tests/EditMode/Golden`, só para mudança de regra intencional).
 - O servidor local abre em http://localhost:8137/ (`?autoplay` para a demonstração). Confira no navegador antes de desligar o servidor.
 - Parâmetros: `-facil`/`-dificil`/`-pesadelo` (ou `?facil`/`?dificil`/`?pesadelo`) abrem nessa dificuldade; `-equipe` (ou `?equipe`) abre no modo com equipe; `-escritorio` (ou `?escritorio`) abre direto o escritório; `-autoplay` faz o jogador automático jogar; `-autoshot <pasta>` salva capturas e fecha; `-dragtest` exercita o arrasto.
