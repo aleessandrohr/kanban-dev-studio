@@ -13,7 +13,7 @@ Atualizado em 2026-10-30. Entrega: 30/10/2026.
 - **Build WebGL (alvo principal)**: `Kanban\Builds\WebGL\` e `../outputs/KanbanFactory-WebGL.zip` (pronto para o itch.io). Testado no navegador: menu → quadro → resultado, arrasto válido e inválido, `?autoplay` (10/10, 5/6 medalhas, 3 estrelas) e download do JSON (`session-v5`).
 - **Build Windows x64 (alternativa offline)**: `../outputs/KanbanFactory-Windows-x64.zip`.
 - **Testes**: 66 EditMode (regras, estado, registro, recompensas, dificuldades, Pesadelo).
-- **Git local** do projeto Unity: `4a4a265` (template), `4341afb` (núcleo, UI, testes, docs), `e3f7ffa` (cenas, asset, configurações), `5d2d0f0` (WebGL).
+- **Git local** do projeto Unity: `effdd8a` (template), `b7dc4ad` (núcleo, UI, testes, docs), `1ce0135` (cenas, asset, configurações), `613034c` (WebGL). Identificadores depois de 2026-11-15, quando o autor dos commits foi reescrito para o nome do desenvolvedor.
 - **Documentos**: `REQUISITOS.md` (Q1–Q8 → RF), `DECISIONS.md` (KF-001 a KF-012), `PROMPTS.md`, `formulario-validacao.md` (Likert, Q7 adaptada), `PUBLICAR.md`.
 - **Scrum**: `../scrum/sprint.html` (diagrama da sprint) e `../scrum/kanbans.html` (3 Kanbans com raias front-end, back-end e documentação; o 3º está marcado PREVISTO).
 - **Paper**: esqueleto SBC em `../paper/main.tex` com `referencias.bib`; marcadores `[PREENCHER]` onde entram os dados reais.
