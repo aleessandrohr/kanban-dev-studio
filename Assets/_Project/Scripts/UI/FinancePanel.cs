@@ -14,6 +14,8 @@ namespace KanbanFactory.UI
     /// </summary>
     public class FinancePanel : OfficeModal
     {
+        protected override string LockedDuringProject => "empréstimos e investidores só entre projetos. Caixa, dívidas e o fluxo de caixa você acompanha aqui.";
+
         const float Half = 668, RightX = 736, TabH = 44, RoundH = 60, LoanH = 50, OpenH = 44, Gap = 6, ChartH = 190;
 
         enum View
@@ -340,7 +342,7 @@ namespace KanbanFactory.UI
                     open ? Theme.Text : Theme.TextMuted).rectTransform.Place(new Vector2(0, 1), new Vector2(16, -6), new Vector2(470, 20));
                 Ui.Label("Detail", row, r.Investor + ". " + r.Detail, Theme.Body, 13, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true)
                     .rectTransform.Place(new Vector2(0, 1), new Vector2(16, -25), new Vector2(480, 34));
-                string label = taken ? "ACEITO" : open ? "ACEITAR" : Texts.Format("tier.locked", Tiers.Get(r.Tier).Short.ToUpperInvariant());
+                string label = taken ? "ACEITO" : Company.HasActive ? BetweenProjects : open ? "ACEITAR" : Texts.Format("tier.locked", Tiers.Get(r.Tier).Short.ToUpperInvariant());
                 string id = r.Id;
                 var b = SmallButton("Invest" + i, row, label, !taken && open && Company.CanChangeTeam, () => Act(() => Company.TakeInvestment(id), Sfx.Coin), Ui.ButtonStyle.Primary);
                 b.Rect.Place(new Vector2(1, 0.5f), new Vector2(-8, 0), new Vector2(160, 40));
@@ -363,7 +365,7 @@ namespace KanbanFactory.UI
                     Theme.Body, 13, Theme.TextMuted).rectTransform.Place(new Vector2(0, 1), new Vector2(16, -26), new Vector2(460, 20));
                 bool can = !Company.HasActive && !Company.IsBankrupt && o.Total <= Company.CreditAvailable;
                 string id = o.Id;
-                var take = SmallButton("Take" + i, row, "CONTRATAR", can, () => Act(() => Company.TakeLoan(id), Sfx.Coin), Ui.ButtonStyle.Secondary);
+                var take = SmallButton("Take" + i, row, LockedOr("CONTRATAR"), can, () => Act(() => Company.TakeLoan(id), Sfx.Coin), Ui.ButtonStyle.Secondary);
                 take.Rect.Place(new Vector2(1, 0.5f), new Vector2(-8, 0), new Vector2(160, 38));
             }
         }

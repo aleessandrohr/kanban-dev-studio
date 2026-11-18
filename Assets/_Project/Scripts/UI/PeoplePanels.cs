@@ -46,6 +46,8 @@ namespace KanbanFactory.UI
     /// </summary>
     public class ProfilePanel : OfficeModal
     {
+        protected override string LockedDuringProject => "promover, demitir e mudar a equipe só entre projetos.";
+
         const float CardW = 400, InfoX = 440, InfoW = 760;
 
         RectTransform content;
@@ -168,11 +170,11 @@ namespace KanbanFactory.UI
         {
             var s = Company.Settings;
             bool top = d.seniority == Seniority.TechLead;
-            var promote = SmallButton("Promote", content, top ? "TECH LEAD" : "PROMOVER " + Theme.Money(Hiring.PromoteCost(d, s)), Company.CanPromote(d),
+            var promote = SmallButton("Promote", content, top ? "TECH LEAD" : LockedOr("PROMOVER " + Theme.Money(Hiring.PromoteCost(d, s))), Company.CanPromote(d),
                 () => Act(() => Company.Promote(d.id), Sfx.LevelUp), Ui.ButtonStyle.Primary);
             promote.Rect.Place(new Vector2(0, 1), new Vector2(InfoX, -480), new Vector2(300, 56));
             int fireCost = Hiring.FireCost(d, s);
-            var fire = SmallButton("Fire", content, "DEMITIR " + Theme.Money(fireCost), Company.CanChangeTeam && Company.Cash >= fireCost, FireNow, Ui.ButtonStyle.Ghost);
+            var fire = SmallButton("Fire", content, LockedOr("DEMITIR " + Theme.Money(fireCost)), Company.CanChangeTeam && Company.Cash >= fireCost, FireNow, Ui.ButtonStyle.Ghost);
             fire.Rect.Place(new Vector2(0, 1), new Vector2(InfoX + 316, -480), new Vector2(240, 56));
             PeopleUi.Label(content, MemberNote(d), Theme.Body, 16, Theme.TextMuted, InfoX, 552, InfoW, 110, true);
         }
@@ -203,7 +205,7 @@ namespace KanbanFactory.UI
                 !interviewed && Company.Cash >= Company.InterviewCost && Company.IsRecruiting, () => Act(() => Company.Interview(d.id)), Ui.ButtonStyle.Secondary);
             interview.Rect.Place(new Vector2(0, 1), new Vector2(InfoX, -342), new Vector2(300, 56));
             int cost = Hiring.HireCost(d, Company.Settings);
-            var hire = SmallButton("Hire", content, "CONTRATAR " + Theme.Money(cost), Company.CanChangeTeam && Company.HasFreeSeat && Company.IsRecruiting && Company.Cash >= cost,
+            var hire = SmallButton("Hire", content, LockedOr("CONTRATAR " + Theme.Money(cost)), Company.CanChangeTeam && Company.HasFreeSeat && Company.IsRecruiting && Company.Cash >= cost,
                 HireNow, Ui.ButtonStyle.Primary);
             hire.Rect.Place(new Vector2(0, 1), new Vector2(InfoX + 316, -342), new Vector2(300, 56));
             PeopleUi.Label(content, "Contratar custa uma semana do salário pedido. A pessoa entra no próximo projeto com o traço dela, revelado ou não.",
@@ -229,6 +231,8 @@ namespace KanbanFactory.UI
     /// </summary>
     public class VacancyPanel : OfficeModal
     {
+        protected override string LockedDuringProject => "abrir vaga e contratar só entre projetos. Entrevistar continua liberado.";
+
         const float CardW = 440, CardH = 600, CardGap = 22;
 
         RectTransform content;
@@ -276,7 +280,7 @@ namespace KanbanFactory.UI
                 Theme.Body, 18, Theme.TextMuted, 0, 140, 1300, 80, true);
 
             string why = !Company.CanChangeTeam ? "Durante um contrato a equipe fica como está." : Company.Cash < Company.RecruitCost ? "Falta caixa para abrir a vaga." : "";
-            var open = SmallButton("OpenVacancy", content, "ABRIR VAGA " + Theme.Money(Company.RecruitCost), Company.CanOpenVacancy, () => Act(Company.OpenVacancy), Ui.ButtonStyle.Primary);
+            var open = SmallButton("OpenVacancy", content, LockedOr("ABRIR VAGA " + Theme.Money(Company.RecruitCost)), Company.CanOpenVacancy, () => Act(Company.OpenVacancy), Ui.ButtonStyle.Primary);
             open.Rect.Place(new Vector2(0, 1), new Vector2(0, -250), new Vector2(340, 64));
             PeopleUi.Label(content, why, Theme.Body, 17, Theme.Error, 360, 268, 900, 30);
         }
@@ -307,7 +311,7 @@ namespace KanbanFactory.UI
             var view = SmallButton("Profile" + i, card, "VER PERFIL", true, () => profile.ShowFor(d, true), Ui.ButtonStyle.Secondary);
             view.Rect.Place(new Vector2(1, 0), new Vector2(-20, 82), new Vector2(CardW / 2 - 26, 50));
             int cost = Hiring.HireCost(d, Company.Settings);
-            var hire = SmallButton("Hire" + i, card, "CONTRATAR " + Theme.Money(cost), Company.CanChangeTeam && Company.HasFreeSeat && Company.Cash >= cost, () => HireNow(d.id),
+            var hire = SmallButton("Hire" + i, card, LockedOr("CONTRATAR " + Theme.Money(cost)), Company.CanChangeTeam && Company.HasFreeSeat && Company.Cash >= cost, () => HireNow(d.id),
                 Ui.ButtonStyle.Primary);
             hire.Rect.Place(new Vector2(0.5f, 0), new Vector2(0, 18), new Vector2(CardW - 40, 54));
         }

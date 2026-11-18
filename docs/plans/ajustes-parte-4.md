@@ -6,7 +6,7 @@ Pedido do usuário em 18/11/2026, depois de jogar a beta.37. Cada parte vira um 
 | Parte | Assunto | Situação |
 |---|---|---|
 | X | Escala automática na hora: a pessoa entra no cartão assim que ele chega à coluna, sem esperar o fim do dia | Feita (beta.38, [ADR-0069](../decisions/ADR-0069-escala-automatica-na-hora.md)) |
-| Y | Bloqueio claro durante o projeto: o que não dá para mexer na empresa com contrato ativo, e por quê | Pendente |
+| Y | Bloqueio claro durante o projeto: o que não dá para mexer na empresa com contrato ativo, e por quê | Feita (beta.39, [ADR-0070](../decisions/ADR-0070-bloqueio-claro-durante-o-projeto.md)) |
 | Z | Melhorias mais simples: um jeito de pagar por linha, IA num cartão só, texto do risco da IA sem a coluna de review, seletor de níveis | Pendente |
 | M | Mentor (Téo) na campanha: escritório, primeiro quadro e cada mecânica nova que uma melhoria ou o porte libera | Pendente |
 
@@ -16,9 +16,9 @@ Pedido do usuário em 18/11/2026, depois de jogar a beta.37. Cada parte vira um 
 - [x] Golden master regravado se as partidas mudarem, com a explicação no commit.
 
 ## Y. Bloqueio claro durante o projeto
-- [ ] Faixa de aviso no alto de cada painel do escritório (Melhorias, RH, perfil, vaga, banco, porte) com contrato ativo: "CONTRATO EM ANDAMENTO", o que fica travado e por quê (a equipe e a stack ficam como estão até o fim do projeto).
-- [ ] Botões travados dizem "SÓ ENTRE PROJETOS" em vez de só ficarem apagados.
-- [ ] O que continua liberado fica dito: banco e finanças.
+- [x] Faixa de aviso no alto de cada painel do escritório que trava algo (Melhorias, perfil, vaga, finanças) com contrato ativo: "CONTRATO EM ANDAMENTO", o que fica travado e por quê (a equipe e a stack ficam como estão até o fim do projeto).
+- [x] Botões travados dizem "SÓ ENTRE PROJETOS" em vez de só ficarem apagados.
+- [x] O que continua liberado fica dito: banco e finanças.
 
 ## Z. Melhorias mais simples
 Avaliação: misturar assinatura e compra na mesma linha confunde (o nível I é por dia, o II é compra, o III volta a ser por dia). Decisão:

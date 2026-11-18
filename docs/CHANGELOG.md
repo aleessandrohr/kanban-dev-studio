@@ -1,5 +1,10 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-18 — Versão 2.0.0-beta.39: bloqueio claro durante o projeto
+
+- Com contrato ativo, Melhorias, Perfil, Vaga e Finanças mostram a faixa "CONTRATO EM ANDAMENTO", dizendo o que fica travado até o fim do projeto e o que continua liberado ([ADR-0070](decisions/ADR-0070-bloqueio-claro-durante-o-projeto.md)).
+- Botões travados dizem "SÓ ENTRE PROJETOS", e o bloco de Melhorias na parede diz "travado no projeto".
+
 ## 2026-11-18 — Versão 2.0.0-beta.38: escala automática na hora
 
 - No automático, a pessoa entra no cartão assim que ele chega à coluna, sem esperar o fim do dia; o rosto aparece no cartão na hora ([ADR-0069](decisions/ADR-0069-escala-automatica-na-hora.md)).

@@ -14,6 +14,8 @@ namespace KanbanFactory.UI
     /// </summary>
     public class ToolsPanel : OfficeModal
     {
+        protected override string LockedDuringProject => "as melhorias e o plano de IA ficam como estão até o fim do contrato. Volte aqui entre projetos.";
+
         const float TabHeight = 48, CardHeight = 262, Gap = 12, NoteHeight = 36, IconBox = 76, TextX = 108;
 
         static readonly ToolTab[] Tabs = { ToolTab.Team, ToolTab.Quality, ToolTab.Flow, ToolTab.Infrastructure, ToolTab.Ai };

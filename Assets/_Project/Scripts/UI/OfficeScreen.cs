@@ -429,7 +429,8 @@ namespace KanbanFactory.UI
                        (company.TotalDebt > 0 ? "Deve " + Theme.MoneyShort(company.TotalDebt) : offers > 0 ? offers + " investidor(es) à espera" : "Sem dívidas"),
                 runway < 25 || company.TotalDebt > 0 || offers > 0);
             int used = company.LevelsOwned, open = company.LevelsAvailable;
-            SetTile(1, used + " em uso\n" + (open > 0 ? open + " para comprar" : "nada novo"), open > 0);
+            // Contrato ativo (ADR-0070): o bloco já diz que as melhorias esperam o fim do projeto.
+            SetTile(1, used + " em uso\n" + (company.HasActive ? "travado no projeto" : open > 0 ? open + " para comprar" : "nada novo"), open > 0 && !company.HasActive);
             var next = company.NextTier;
             if (next == null) SetTile(2, company.CurrentTier.Name + " · no topo", false);
             else
