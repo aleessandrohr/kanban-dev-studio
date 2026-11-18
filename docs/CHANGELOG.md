@@ -1,5 +1,12 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-18 — Versão 2.0.0-beta.34: XP por etapa no quadro
+
+- Dev, revisor e QA ganham XP na hora em que concluem uma etapa: 10, ou 15 em cartão grande ou crítico ([ADR-0065](decisions/ADR-0065-xp-por-etapa-no-quadro.md)).
+- No fim do dia, "+10 XP" sobe da cabeça de quem ganhou, e o aviso "XP DO DIA" lista quanto cada um ganhou.
+- Na campanha, quem junta XP para o próximo nível ganha "PRONTO P/ PROMOVER", som e aviso; a promoção continua no RH.
+- O perfil no quadro mostra a barra de XP, com a carreira e o que a pessoa já ganhou no projeto.
+
 ## 2026-11-18 — Versão 2.0.0-beta.33: reprovação no QA e retrabalho
 
 - No fim dos testes, o QA pode reprovar o cartão com defeito. Ele volta para Desenvolvimento com retrabalho (30% de cada etapa) e passa de novo pelos testes; sem vaga no WIP, vai para o topo de A Fazer ([ADR-0064](decisions/ADR-0064-reprovacao-no-qa-e-retrabalho.md)).

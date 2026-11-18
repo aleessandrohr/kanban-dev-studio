@@ -129,6 +129,29 @@ namespace KanbanFactory.UI
 
         public void Pulse() => Tween.Pop(figure.transform, 1.1f, 0.22f);
 
+        /// <summary>
+        /// Texto que sobe da cabeça e some (ADR-0065), como o "+10 XP" do fim do dia. Com "reduzir movimento",
+        /// aparece parado e some do mesmo jeito.
+        /// </summary>
+        public void FloatText(string text, Color color, float delay = 0f, int size = 16)
+        {
+            var label = Ui.Label("Float", Rect, text, Theme.Display, size, color, TextAnchor.MiddleCenter);
+            label.raycastTarget = false;
+            var rt = label.rectTransform;
+            rt.Place(new Vector2(0.5f, 1), new Vector2(0, 14), new Vector2(220, 26));
+            var outline = label.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0, 0, 0, 0.7f);
+            label.color = new Color(color.r, color.g, color.b, 0);
+            float rise = Core.OptionsStore.Current.reduceMotion ? 0f : 34f;
+            var start = rt.anchoredPosition;
+            Tween.Run(label, 1, 1.4f, Ease.Linear, k =>
+            {
+                rt.anchoredPosition = start + new Vector2(0, rise * Tween.Apply(Ease.OutCubic, k));
+                float alpha = k < 0.15f ? k / 0.15f : k > 0.7f ? (1 - k) / 0.3f : 1f;
+                label.color = new Color(color.r, color.g, color.b, alpha);
+            }, () => Destroy(label.gameObject), delay);
+        }
+
         /// <summary>Para a animação no quadro 1 (de pé, pernas juntas, para quem anda) ou solta de novo.</summary>
         public void Hold(bool on)
         {

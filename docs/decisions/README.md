@@ -78,3 +78,4 @@ Cada decisão estrutural vira um arquivo `ADR-NNNN-<titulo>.md` com o [template]
 | [0061](ADR-0061-porta-no-centro-e-equipe-entrando.md) | Porta no centro, menus na parede e a equipe entrando e saindo | usuário | Ajustes 3 |
 | [0062](ADR-0062-equipe-se-escala-acoes-e-dependencias.md) | A equipe se escala sozinha, ações por pessoa e dependências escondidas | usuário | Ajustes 3 |
 | [0063](ADR-0063-avisos-no-canto-hora-extra-automatica-e-moral-por-pessoa.md) | Avisos no canto, hora extra automática e moral por pessoa | usuário | Ajustes 3 || [0064](ADR-0064-reprovacao-no-qa-e-retrabalho.md) | Reprovação no QA e retrabalho | usuário | Ajustes 3 |
+| [0065](ADR-0065-xp-por-etapa-no-quadro.md) | XP por etapa no quadro, com animação | usuário | Ajustes 3 |

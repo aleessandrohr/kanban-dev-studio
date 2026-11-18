@@ -102,11 +102,29 @@ namespace KanbanFactory.Gameplay
             foreach (var d in devs)
             {
                 d.StagesDone++;
+                GrantStageXp(d, card, report);
                 TeamState.ChangeMorale(d, MoraleDeltas.StageDone);
             }
             if (TryRejectInQa(card, col, devs, report)) return;
             report.Finished.Add(card);
         }
+
+        /// <summary>
+        /// XP na hora em que a etapa termina (ADR-0065), para Dev, QA e revisor. Quem passa do XP do próximo nível,
+        /// contando a carreira, entra no aviso "pronto para promover"; a promoção continua sendo decisão no RH.
+        /// </summary>
+        void GrantStageXp(Developer d, Card card, DayReport report)
+        {
+            int xp = Team.XpForStage(d, card);
+            bool wasReady = IsReadyToPromote(d);
+            d.XpEarned += xp;
+            report.Xp.Add(new XpGain { Developer = d, Card = card, Amount = xp });
+            if (!wasReady && IsReadyToPromote(d)) report.ReadyToPromote.Add(d);
+        }
+
+        /// <summary>A carreira (XP de projetos anteriores) mais o XP desta partida já alcança o próximo nível.</summary>
+        public static bool IsReadyToPromote(Developer d) =>
+            d.Def.seniority != Seniority.TechLead && d.Def.xp + d.XpEarned >= Hiring.XpToPromote(d.Def.seniority);
 
         /// <summary>Guarda quem trabalhou e quanto rendeu: aparece no perfil da pessoa e nos avisos do dia.</summary>
         void RecordWork(Card card, List<Developer> devs)

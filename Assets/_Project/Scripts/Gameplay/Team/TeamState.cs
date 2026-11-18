@@ -50,6 +50,9 @@ namespace KanbanFactory.Gameplay
         /// <summary>Etapas de cartão que a pessoa ajudou a terminar nesta partida (XP da campanha, ADR-0051).</summary>
         public int StagesDone { get; internal set; }
 
+        /// <summary>XP ganho nesta partida, etapa a etapa (ADR-0065); entra na carreira no fim do projeto.</summary>
+        public int XpEarned { get; internal set; }
+
         /// <summary>O que fez no último dia de trabalho: cartão e pontos (null = não trabalhou).</summary>
         public string LastCardId { get; internal set; }
         public int LastPoints { get; internal set; }
@@ -133,6 +136,29 @@ namespace KanbanFactory.Gameplay
             int total = Def.officeCostPerDay;
             foreach (var d in Members) total += SalaryOf(d) + (d.UsingAi ? Def.aiLicensePerDay : 0);
             return total;
+        }
+
+        /// <summary>Há Tech Lead na equipe: júnior ganha XP a mais (mentoria, ADR-0051).</summary>
+        public bool HasTechLead => Members.Exists(d => d.Def.seniority == Seniority.TechLead);
+
+        /// <summary>
+        /// XP de uma etapa concluída (ADR-0065): 10, mais 5 se o cartão é grande (complexidade 3 ou mais) ou crítico.
+        /// Júnior com Tech Lead ganha 50% a mais; as ferramentas de treino e quem "ensina bem" somam por cima.
+        /// </summary>
+        public int XpForStage(Developer d, Card card)
+        {
+            int xp = Hiring.XpPerStage + (card.IsCritical || card.Def.Complexity >= Hiring.BigCardComplexity ? Hiring.XpBigCardBonus : 0);
+            if (d.Def.seniority == Seniority.Junior && HasTechLead) xp = xp * Hiring.MentoredJuniorXpPercent / 100;
+            return xp * Tools.xpPercent / 100 * TeamXpPercent(d) / 100;
+        }
+
+        /// <summary>O melhor mentor da equipe (traço "ensina bem", ADR-0058) dá XP a mais aos outros, em %.</summary>
+        public int TeamXpPercent(Developer d)
+        {
+            int percent = 100;
+            foreach (var o in Members)
+                if (o != d) percent = Math.Max(percent, Traits.Get(o.Def.trait).TeamXpPercent);
+            return percent;
         }
 
         /// <summary>Quem está no cartão e trabalha hoje.</summary>

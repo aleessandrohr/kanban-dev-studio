@@ -8,7 +8,7 @@ Ordem sugerida: S → T → V → U → W. A parte W depende de U, porque a auto
 | Parte | Assunto | Situação |
 |---|---|---|
 | S | Falha nos testes volta o cartão para Desenvolvimento; ainda pode surgir bug depois de entregue | Feita (beta.33, [ADR-0064](../decisions/ADR-0064-reprovacao-no-qa-e-retrabalho.md)) |
-| T | XP a cada tarefa concluída por Dev ou QA, com animação | Pendente |
+| T | XP a cada tarefa concluída por Dev ou QA, com animação | Feita (beta.34, [ADR-0065](../decisions/ADR-0065-xp-por-etapa-no-quadro.md)) |
 | U | Melhorias reformuladas: começa sem nada, abas por tipo, um cartão por melhoria com níveis | Pendente |
 | V | Nome novo para o último porte no lugar de "Big Tech" | Pendente |
 | W | Atribuição manual de tarefas por padrão; automação de Dev e depois de QA como melhoria; botão Manual/Automático no quadro | Pendente |
@@ -29,12 +29,12 @@ Hoje o bug só aparece depois da entrega (`GameState.Risk.cs`, `RollNewBug`), co
 ## T. XP por tarefa concluída, com animação
 Hoje o XP da campanha é contado por etapa e só entra no fim do projeto (`TeamState`, ADR-0051).
 
-- [ ] XP entra quando a pessoa conclui a etapa (Dev ao terminar o desenvolvimento, QA ao aprovar ou reprovar um teste, revisor no Code Review), não só no fim do projeto.
-- [ ] Padrão: 10 XP por etapa, mais 5 se o cartão era grande ou crítico. O traço da pessoa e o Tech Lead continuam somando.
-- [ ] Animação no quadro: "+10 XP" subindo da cabeça da pessoa e uma barra de XP enchendo no perfil. Brilho e som curto quando chega ao nível de promoção.
-- [ ] No fim do dia, o resumo mostra o XP ganho por pessoa.
-- [ ] A promoção continua sendo uma decisão no RH (ADR-0051). O jogo avisa que a pessoa está pronta, mas não promove sozinho.
-- [ ] Testes EditMode: XP por etapa, bônus de cartão grande ou crítico, nada de XP em dobro quando duas pessoas fazem a mesma etapa.
+- [x] XP entra quando a pessoa conclui a etapa (Dev ao terminar o desenvolvimento, QA ao aprovar ou reprovar um teste, revisor no Code Review), não só no fim do projeto.
+- [x] Padrão: 10 XP por etapa, mais 5 se o cartão era grande ou crítico. O traço da pessoa e o Tech Lead continuam somando.
+- [x] Animação no quadro: "+10 XP" subindo da cabeça da pessoa e a barra de XP no perfil do quadro. "PRONTO P/ PROMOVER" e o som de subir de nível quando chega ao nível de promoção (só na campanha).
+- [x] No fim do dia, o resumo mostra o XP ganho por pessoa.
+- [x] A promoção continua sendo uma decisão no RH (ADR-0051). O jogo avisa que a pessoa está pronta, mas não promove sozinho.
+- [x] Testes EditMode: XP por etapa, bônus de cartão grande ou crítico, nada de XP em dobro quando duas pessoas fazem a mesma etapa.
 
 ## U. Melhorias reformuladas
 Hoje há itens essenciais que já vêm com a empresa (`Tools.cs`, `Starter`, ADR-0057), e a tela lista tudo junto por porte.

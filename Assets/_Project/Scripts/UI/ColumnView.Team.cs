@@ -65,6 +65,31 @@ namespace KanbanFactory.UI
             }
         }
 
+        /// <summary>
+        /// Fim do dia (ADR-0065): "+XP" sobe da cabeça de quem concluiu etapa, e quem ficou pronto para promover
+        /// ganha o aviso dourado. Devolve se alguém daqui ficou pronto (para o som).
+        /// </summary>
+        public bool ShowXp(DayReport report)
+        {
+            if (team == null) return false;
+
+            bool ready = false;
+            for (int i = 0; i < workers.Count && i < shownIds.Count; i++)
+            {
+                int xp = 0;
+                foreach (var g in report.Xp)
+                    if (g.Developer.Id == shownIds[i]) xp += g.Amount;
+                if (xp > 0) workers[i].FloatText("+" + xp + " XP", Theme.Safety, i * 0.12f);
+                // Promover só existe na campanha (RH do escritório).
+                if (GameSession.OfficeRun && report.ReadyToPromote.Exists(d => d.Id == shownIds[i]))
+                {
+                    workers[i].FloatText("PRONTO P/ PROMOVER", Theme.Ok, 1.2f + i * 0.12f, 13);
+                    ready = true;
+                }
+            }
+            return ready;
+        }
+
         void ClearWorkers()
         {
             foreach (var w in workers) Destroy(w.transform.parent.gameObject);

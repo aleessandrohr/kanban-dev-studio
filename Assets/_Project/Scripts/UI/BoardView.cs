@@ -252,6 +252,10 @@ namespace KanbanFactory.UI
         void OnDayEnded(DayReport report)
         {
             foreach (var col in columns) col.PulseCrew();
+            // XP de quem concluiu etapa (ADR-0065); som de subir de nível para quem ficou pronto para promover.
+            bool ready = false;
+            foreach (var col in columns) ready |= col.ShowXp(report);
+            if (ready) audioService.Play(Sfx.LevelUp);
             foreach (var c in report.Finished)
                 if (cards.TryGetValue(c.Id, out var v)) Tween.Pop(v.Rect, 1.06f, 0.28f);
             foreach (var c in report.Delayed)

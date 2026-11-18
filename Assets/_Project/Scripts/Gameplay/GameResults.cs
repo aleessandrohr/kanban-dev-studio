@@ -77,6 +77,10 @@ namespace KanbanFactory.Gameplay
         public readonly List<Card> Blocked = new List<Card>();
         /// <summary>Cartões travados que destravaram hoje (a dependência ficou pronta).</summary>
         public readonly List<Card> Unblocked = new List<Card>();
+        /// <summary>XP ganho hoje, uma linha por pessoa e etapa concluída (ADR-0065).</summary>
+        public readonly List<XpGain> Xp = new List<XpGain>();
+        /// <summary>Quem ficou pronto para promover hoje (passou do XP do próximo nível, contando a carreira).</summary>
+        public readonly List<Developer> ReadyToPromote = new List<Developer>();
         /// <summary>Cartões que o QA reprovou hoje (ADR-0064).</summary>
         public readonly List<Card> Rejected = new List<Card>();
         /// <summary>Cartões reprovados que voltaram para Desenvolvimento hoje.</summary>
@@ -92,6 +96,14 @@ namespace KanbanFactory.Gameplay
         public readonly List<Developer> VacationBooked = new List<Developer>();
         public readonly List<Developer> VacationStarts = new List<Developer>();
         public readonly List<Developer> VacationEnded = new List<Developer>();
+    }
+
+    /// <summary>XP de uma etapa concluída por uma pessoa (ADR-0065): o quadro anima "+XP" sobre ela.</summary>
+    public class XpGain
+    {
+        public Developer Developer;
+        public Card Card;
+        public int Amount;
     }
 
     public class SetbackResult
@@ -136,6 +148,8 @@ namespace KanbanFactory.Gameplay
         public readonly List<MedalResult> Medals = new List<MedalResult>();
         /// <summary>Etapas que cada pessoa ajudou a terminar, por id (XP da campanha, ADR-0051).</summary>
         public readonly Dictionary<string, int> StagesByDeveloper = new Dictionary<string, int>();
+        /// <summary>XP que cada pessoa ganhou nas etapas, por id, já com mentoria e ferramentas (ADR-0065).</summary>
+        public readonly Dictionary<string, int> XpByDeveloper = new Dictionary<string, int>();
         /// <summary>O que as ferramentas da empresa renderam (ADR-0056).</summary>
         public ToolReport Tools = new ToolReport();
         /// <summary>Cartões por coluna no fim de cada dia (diagrama de fluxo cumulativo) e o nome curto das colunas.</summary>

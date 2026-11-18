@@ -13,8 +13,10 @@ namespace KanbanFactory.Gameplay
         /// <summary>Primeiro desenho de <c>UI/Crew.cs</c> usado pelos contratados (0 a 4 são a equipe inicial).</summary>
         public const int FirstHireAppearance = 5;
 
-        /// <summary>XP por etapa de cartão que a pessoa ajudou a terminar.</summary>
-        public const int XpPerStage = 5;
+        /// <summary>XP por etapa de cartão que a pessoa ajudou a terminar (ADR-0065: entra na hora, no quadro).</summary>
+        public const int XpPerStage = 10;
+        /// <summary>XP a mais na etapa de cartão grande (complexidade a partir de <see cref="BigCardComplexity"/>) ou crítico.</summary>
+        public const int XpBigCardBonus = 5, BigCardComplexity = 3;
         /// <summary>XP de fechar o projeto: entregue ou não, a equipe aprende.</summary>
         public const int XpProjectDone = 20, XpProjectFailed = 10;
         /// <summary>Com Tech Lead na equipe, júnior ganha XP a mais, em % (mentoria).</summary>
@@ -109,6 +111,9 @@ namespace KanbanFactory.Gameplay
             int xp = stages * XpPerStage + (completed ? XpProjectDone : XpProjectFailed);
             return d.seniority == Seniority.Junior && hasTechLead ? xp * MentoredJuniorXpPercent / 100 : xp;
         }
+
+        /// <summary>XP só do fechamento do projeto, com a mentoria do Tech Lead para júnior.</summary>
+        public static int ProjectXpFor(DeveloperDef d, bool completed, bool hasTechLead) => XpFor(d, 0, completed, hasTechLead);
 
         /// <summary>Nível salarial e de saída da campanha: salários escalados pela dificuldade (ADR-0022).</summary>
         public static SeniorityDef[] LevelsFor(CampaignSettings c)

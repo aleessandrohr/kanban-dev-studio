@@ -22,6 +22,11 @@ namespace KanbanFactory.UI
             }
             if (!state.HasTeam) return list;
 
+            if (r.Xp.Count > 0) list.Add(XpNotice(state, r));
+            if (Core.GameSession.OfficeRun)
+                foreach (var d in r.ReadyToPromote)
+                    list.Add(new Notice("CARREIRA", Theme.Ok, d.Name + " PODE SER PROMOVIDO",
+                        d.Name + " juntou XP para o próximo nível. A promoção é no RH do escritório, entre projetos: sobe o salário e o rendimento."));
             foreach (var card in r.Delayed) list.Add(DelayNotice(state, card, r));
             foreach (var c in r.Unblocked)
                 list.Add(new Notice("DESTRAVOU", Theme.Ok, "DEPENDÊNCIA PRONTA · " + c.Id, "\"" + c.Title + "\" já pode terminar: " + c.Def.dependsOn + " ficou desenvolvido."));
@@ -63,6 +68,22 @@ namespace KanbanFactory.UI
                     : d.Name + ": sem cartão");
             string text = string.Join(" · ", parts) + ". Um dia de trabalho são " + state.Team.Def.pointsPerDay + " pontos; o rendimento de amanhã está sob cada pessoa.";
             return new Notice("EQUIPE", Theme.Steel, "QUEM FEZ O QUÊ · MORAL " + r.MoraleBefore + " → " + r.MoraleAfter + " · RENDIMENTO " + state.Team.PerformancePercent + "%", text);
+        }
+
+        /// <summary>XP do dia por pessoa (ADR-0065): cada etapa concluída vale XP na hora.</summary>
+        static Notice XpNotice(GameState state, DayReport r)
+        {
+            var parts = new List<string>();
+            foreach (var d in state.Team.Members)
+            {
+                int xp = 0;
+                foreach (var g in r.Xp)
+                    if (g.Developer == d) xp += g.Amount;
+                if (xp > 0) parts.Add(d.Name + " +" + xp);
+            }
+            string text = string.Join(" · ", parts) + ". Cada etapa concluída dá " + Hiring.XpPerStage + " XP, e " + (Hiring.XpPerStage + Hiring.XpBigCardBonus) +
+                          " em cartão grande ou crítico. O XP sobe a carreira no fim do projeto.";
+            return new Notice("XP", Theme.Safety, "XP DO DIA", text);
         }
 
         static string GameStateNames(List<Developer> devs)

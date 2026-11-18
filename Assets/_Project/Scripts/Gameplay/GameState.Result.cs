@@ -71,7 +71,11 @@ namespace KanbanFactory.Gameplay
             }
 
             if (HasTeam)
-                foreach (var d in Team.Members) r.StagesByDeveloper[d.Id] = d.StagesDone;
+                foreach (var d in Team.Members)
+                {
+                    r.StagesByDeveloper[d.Id] = d.StagesDone;
+                    r.XpByDeveloper[d.Id] = d.XpEarned;
+                }
 
             foreach (var c in Concepts.All)
             {

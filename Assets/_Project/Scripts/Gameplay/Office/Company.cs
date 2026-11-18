@@ -370,7 +370,11 @@ namespace KanbanFactory.Gameplay
                 foreach (var o in Data.team)
                     if (o != d) teamPercent = Math.Max(teamPercent, Traits.Get(o.trait).TeamXpPercent);
                 d.stagesDone += stages;
-                d.xp += Hiring.XpFor(d, stages, completed, mentor) * percent / 100 * teamPercent / 100;
+                // O XP das etapas já veio contado no quadro (ADR-0065); aqui entra só o do fechamento do projeto.
+                if (result.XpByDeveloper.TryGetValue(d.id, out int earned))
+                    d.xp += earned + Hiring.ProjectXpFor(d, completed, mentor) * percent / 100 * teamPercent / 100;
+                else
+                    d.xp += Hiring.XpFor(d, stages, completed, mentor) * percent / 100 * teamPercent / 100;
                 d.projects++;
             }
         }

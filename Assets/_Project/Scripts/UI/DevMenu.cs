@@ -83,7 +83,26 @@ namespace KanbanFactory.UI
                 TextAnchor.MiddleCenter).rectTransform.HBand(true, 354, 22, 12, 12);
             Ui.Label("Salary", card, Theme.Money(state.Team.SalaryOf(dev)) + " hoje" + (dev.Overtime ? " (hora extra)" : ""), Theme.Body, 18, Theme.Ink, TextAnchor.MiddleCenter)
                 .rectTransform.HBand(true, 388, 26, 12, 12);
-            Ui.Label("Quote", card, Profiles.Of(d).Quote, Theme.Body, 16, Theme.InkMuted, TextAnchor.UpperCenter, wrap: true).rectTransform.HBand(true, 430, 110, 24, 24);
+            BuildXp(card);
+            Ui.Label("Quote", card, Profiles.Of(d).Quote, Theme.Body, 16, Theme.InkMuted, TextAnchor.UpperCenter, wrap: true).rectTransform.HBand(true, 462, 90, 24, 24);
+        }
+
+        /// <summary>Barra de XP (ADR-0065): a carreira mais o que a pessoa já ganhou neste projeto.</summary>
+        void BuildXp(RectTransform card)
+        {
+            var d = dev.Def;
+            bool top = d.seniority == Seniority.TechLead;
+            int need = Hiring.XpToPromote(d.seniority);
+            int xp = d.xp + dev.XpEarned;
+            var track = Ui.Box("XpTrack", card, new Color(Theme.Ink.r, Theme.Ink.g, Theme.Ink.b, 0.18f)).rectTransform;
+            track.HBand(true, 422, 10, 40, 40);
+            float fill = top ? 1f : Mathf.Clamp01(xp / (float)need);
+            Ui.Box("Fill", track, fill >= 1f ? Theme.Ok : Theme.Safety).rectTransform.Anchor(0, 0, Mathf.Max(0.02f, fill), 1);
+            string text = top ? "NÍVEL MÁXIMO DA CARREIRA"
+                : fill >= 1f ? "PRONTO P/ PROMOVER NO RH"
+                : "XP " + xp + " DE " + need + " P/ " + PeopleUi.Level(Hiring.Next(d.seniority)).ToUpperInvariant();
+            if (dev.XpEarned > 0) text += " · +" + dev.XpEarned + " NESTE PROJETO";
+            Ui.Label("Xp", card, text, Theme.MonoBold, 12, fill >= 1f ? Theme.Ok : Theme.InkMuted, TextAnchor.MiddleCenter).rectTransform.HBand(true, 436, 18, 12, 12);
         }
 
         // ---- Hoje -----------------------------------------------------------------------------------
