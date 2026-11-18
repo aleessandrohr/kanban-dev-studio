@@ -764,6 +764,7 @@ MonoBehaviour:
       criticalMissed: -200
       criticalMissedBudget: -1500
     team:
+      automaticStaffing: 1
       pointsPerDay: 10
       pairPercent: 50
       overComplexityPercent: 50
@@ -829,3 +830,6 @@ MonoBehaviour:
         restGainBonus: 0
         aiRiskPercent: 100
         xpPercent: 100
+        autoDev: 0
+        autoQa: 0
+        autoReview: 0
