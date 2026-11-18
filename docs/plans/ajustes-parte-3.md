@@ -42,10 +42,13 @@ Hoje há itens essenciais que já vêm com a empresa (`Tools.cs`, `Starter`, ADR
 - [ ] A empresa começa sem nenhuma melhoria comprada ou assinada. Sai o `Starter`. Revisar o balanceamento do primeiro projeto para continuar possível sem nada.
 - [ ] Tela com abas só por tipo (por exemplo: Equipe e estações, Qualidade, Fluxo e métricas, IA, Infraestrutura).
 - [ ] Um cartão por melhoria, com ícone próprio, nome, o que faz, vantagens, desvantagens, custo (compra ou mensalidade) e o efeito em números.
-- [ ] Níveis por melhoria (por exemplo I, II, III): comprar libera o nível I; o upgrade para o próximo nível só aparece quando o porte da empresa permite. O cartão mostra "Libera no porte X".
+- [ ] Duas travas pelo porte da empresa:
+  - Cada melhoria tem um porte mínimo para aparecer. As básicas (estação, quadro simples) já aparecem na garagem; outras (IA avançada, Monte Carlo, automação de QA, plataforma interna) só a partir de um porte maior. Antes disso, o cartão aparece bloqueado, com cadeado e "Libera no porte X", para a pessoa ver o que vem pela frente.
+  - Cada nível da melhoria (por exemplo I, II, III) também tem porte mínimo. Comprar libera o nível I; o upgrade para o próximo nível só aparece quando o porte da empresa permite. O cartão mostra o próximo nível e o porte que o libera.
+- [ ] Tabela no ADR com cada melhoria: porte em que aparece, porte de cada nível, custo e efeito de cada nível.
 - [ ] Juntar em linhas de evolução os itens que hoje são parecidos mas aparecem separados por porte. Exemplo: a simulação de prazo evolui para a previsão Monte Carlo.
 - [ ] Saves antigos: quem tinha um item recebe o nível equivalente; os itens essenciais que vieram de graça somem. Registrar no ADR.
-- [ ] Testes EditMode: começa vazio, upgrade bloqueado pelo porte, custo de cada nível, migração do save antigo.
+- [ ] Testes EditMode: começa vazio, melhoria bloqueada antes do porte em que aparece, upgrade bloqueado pelo porte, custo de cada nível, migração do save antigo.
 
 ## V. Nome do último porte
 "Big Tech" não descreve bem uma empresa de software.
