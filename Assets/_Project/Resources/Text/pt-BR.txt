@@ -149,26 +149,25 @@ tools.seats.title	{0} pessoas em {1} estações
 tools.seats.detail	Mesa e notebook para cada pessoa. O escritório ganha uma estação a cada porte; sem estação livre, não dá para contratar.
 tools.seats.next	Próximo porte ({0}): {1} estações
 tools.seats.full	Escritório completo
-tools.tab.infra	INFRAESTRUTURA
-tools.tab.licenses	LICENÇAS
+tools.tab.team	EQUIPE
+tools.tab.quality	QUALIDADE
+tools.tab.flow	FLUXO E MÉTRICAS
+tools.tab.infrastructure	INFRAESTRUTURA
 tools.tab.ai	IA
-tools.tab.practices	PRÁTICAS DO QUADRO
 tools.asked.all	Todo projeto pede
 tools.asked.web	Portal e app pedem
 tools.asked.app	O app pede
 tools.buy	COMPRAR
-tools.owned	COMPRADA
-tools.starter	JÁ VEM COM A EMPRESA
-tools.starter.sub	Já vem assinada
 tools.subscribe	ASSINAR
 tools.cancel	CANCELAR
+tools.upgrade	UPGRADE P/ NÍVEL {0}
 tools.price.person	{0} por pessoa/dia
 tools.price.day	{0}/dia
 tools.price.user	{0} por pessoa que usa/dia
 tools.ai.effect	Dev +{0}%. Risco de bug ×{1} sem revisão por PR, ×{2} com.
 tools.ai.current	EM USO
 tools.ai.choose	ESCOLHER
-tools.note	Licenças somam {0} por dia de projeto, já na folha de {1}/dia. Compras valem em todo projeto. Cada porte libera itens novos em todas as abas, e o resultado do projeto mostra o que renderam.
+tools.note	Licenças somam {0} por dia de projeto, já na folha de {1}/dia. Compras valem em todo projeto. Cada linha tem níveis: o porte libera o próximo, e o resultado do projeto mostra o que renderam.
 tier.locked	LIBERA: {0}
 tier.plaque	PORTE
 tier.next	PARA VIRAR {0}

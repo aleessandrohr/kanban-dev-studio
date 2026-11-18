@@ -141,7 +141,8 @@ namespace KanbanFactory.Gameplay
             difficulty = difficulty,
             cash = CampaignRules.For(difficulty).startCash,
             team = Hiring.StartingTeam(),
-            licenses = new List<string>(Tools.StarterLicenses),
+            // Sem melhoria nenhuma (ADR-0067): o repositório é assinado ao aceitar o primeiro contrato.
+            licenses = new List<string>(),
             toolsReady = true,
             tiersReady = true,
             traitsReady = true,
@@ -398,10 +399,15 @@ namespace KanbanFactory.Gameplay
 
         public bool HasLicense(string id) => Data.licenses.Contains(id);
 
-        /// <summary>Assina ou cancela uma licença entre projetos. A despesa sai por dia de projeto, como a folha.</summary>
+        /// <summary>
+        /// Assina ou cancela uma licença entre projetos. A despesa sai por dia de projeto, como a folha. Na linha de
+        /// melhoria (ADR-0067), assinar pede o nível anterior, e cancelar não vale com um nível acima ainda em uso.
+        /// </summary>
         public bool SetLicense(string id, bool on)
         {
-            if (Tools.License(id) == null || !CanChangeTeam || HasLicense(id) == on || (on && !IsLicenseUnlocked(id))) return false;
+            var l = Tools.License(id);
+            if (l == null || !CanChangeTeam || HasLicense(id) == on || (on && !CanTakeLevel(l))) return false;
+            if (!on && IsAboveOwned(l)) return false;
 
             if (on) Data.licenses.Add(id);
             else Data.licenses.Remove(id);
@@ -411,8 +417,11 @@ namespace KanbanFactory.Gameplay
         /// <summary>Despesa do dia com licenças (já incluída no custo do dia do quadro).</summary>
         public int LicenseCostPerDay => Tools.LicenseCost(Data.licenses, Data.team.Count, Settings);
 
-        /// <summary>Licenças que faltam para aceitar a proposta.</summary>
+        /// <summary>Licenças que o projeto pede e a empresa não assinou: aceitar o contrato assina as que o porte libera.</summary>
         public List<string> MissingFor(ProjectOffer offer) => Tools.RequiredFor(offer).FindAll(id => !HasLicense(id));
+
+        /// <summary>Licenças que o projeto pede e o porte ainda não libera: sem elas, não dá para aceitar.</summary>
+        public List<string> BlockedFor(ProjectOffer offer) => MissingFor(offer).FindAll(id => !CanTakeLevel(Tools.License(id)));
 
         public bool SetAiPlan(AiPlan plan)
         {
@@ -422,16 +431,15 @@ namespace KanbanFactory.Gameplay
             return true;
         }
 
-        /// <summary>Compra feita, ou prática essencial que já vem com a empresa (quadro Kanban, daily).</summary>
         /// <summary>Planejamento financeiro em Finanças (ADR-0059): projeção de caixa e orçamento das propostas.</summary>
         public bool HasCashPlanning => HasLicense(Tools.Erp);
 
-        public bool HasUpgrade(string id) => Data.upgrades.Contains(id) || (Tools.Upgrade(id)?.Starter ?? false);
+        public bool HasUpgrade(string id) => Data.upgrades.Contains(id);
 
         public bool BuyUpgrade(string id)
         {
             var u = Tools.Upgrade(id);
-            if (u == null || HasUpgrade(id) || IsBankrupt || HasActive || !IsUpgradeUnlocked(id)) return false;
+            if (u == null || HasUpgrade(id) || IsBankrupt || HasActive || !CanTakeLevel(u)) return false;
 
             int price = Tools.UpgradePrice(u, Settings);
             if (Data.cash < price) return false;
@@ -439,6 +447,77 @@ namespace KanbanFactory.Gameplay
             Data.cash -= price;
             Data.upgrades.Add(id);
             return true;
+        }
+
+        // ---- Linhas de melhoria (ADR-0067) --------------------------------------------------
+
+        /// <summary>A empresa tem o item: licença assinada ou compra feita.</summary>
+        public bool Owns(ToolDef t) => t != null && (t.IsSubscription ? HasLicense(t.Id) : HasUpgrade(t.Id));
+
+        /// <summary>Nível da linha: o mais alto que a empresa tem (0 = nenhum). Save antigo com um nível sem os de baixo fica no mais alto.</summary>
+        public int LevelOf(ToolLine line)
+        {
+            int level = 0;
+            foreach (var t in line.Levels)
+                if (Owns(t)) level = t.Level;
+            return level;
+        }
+
+        /// <summary>Próximo nível da linha, ou null quando a linha está completa.</summary>
+        public ToolDef NextLevel(ToolLine line)
+        {
+            int level = LevelOf(line);
+            return level < line.Levels.Length ? line.Levels[level] : null;
+        }
+
+        /// <summary>A linha aparece para compra: o porte libera o nível I.</summary>
+        public bool IsLineUnlocked(ToolLine line) => line.Tier <= Data.tier;
+
+        /// <summary>O nível pode entrar agora: o porte libera, e o nível anterior da linha já está na empresa.</summary>
+        public bool CanTakeLevel(ToolDef t)
+        {
+            if (t == null || t.Tier > Data.tier) return false;
+            var line = Tools.LineOf(t);
+            return line == null || LevelOf(line) >= t.Level - 1;
+        }
+
+        /// <summary>Compra ou assina o próximo nível da linha.</summary>
+        public bool TakeNextLevel(string lineId)
+        {
+            var line = Tools.FindLine(lineId);
+            var next = line == null ? null : NextLevel(line);
+            if (next == null) return false;
+            return next.IsSubscription ? SetLicense(next.Id, true) : BuyUpgrade(next.Id);
+        }
+
+        /// <summary>Níveis de melhoria que a empresa tem, somando todas as linhas.</summary>
+        public int LevelsOwned
+        {
+            get
+            {
+                int n = 0;
+                foreach (var line in Tools.Lines) n += LevelOf(line);
+                return n;
+            }
+        }
+
+        /// <summary>Linhas com o próximo nível já liberado para comprar ou assinar.</summary>
+        public int LevelsAvailable
+        {
+            get
+            {
+                int n = 0;
+                foreach (var line in Tools.Lines)
+                    if (CanTakeLevel(NextLevel(line))) n++;
+                return n;
+            }
+        }
+
+        /// <summary>Há um nível acima deste na linha ainda em uso (cancelar quebraria a sequência).</summary>
+        bool IsAboveOwned(ToolDef t)
+        {
+            var line = Tools.LineOf(t);
+            return line != null && LevelOf(line) > t.Level;
         }
 
         /// <summary>Previsão por simulação no mural: no Fácil sempre; nas outras, com a melhoria comprada.</summary>
@@ -545,7 +624,10 @@ namespace KanbanFactory.Gameplay
             if (HasActive || IsBankrupt) return false;
 
             var offer = Offers.Find(o => o.id == offerId);
-            if (offer == null || MissingFor(offer).Count > 0) return false;
+            if (offer == null || BlockedFor(offer).Count > 0) return false;
+
+            // O projeto pede a licença e o porte libera: aceitar assina (ADR-0067). A despesa entra no custo do dia.
+            foreach (var id in MissingFor(offer)) SetLicense(id, true);
 
             Data.active = offer;
             Data.hasActive = true;

@@ -105,12 +105,24 @@ namespace KanbanFactory.UI
             Ui.Label("Risk", card, Theme.RiskShort(def.risk), Theme.Mono, 13, Theme.InkMuted, TextAnchor.MiddleLeft, wrap: true)
                 .rectTransform.HBand(true, 342, 18, 28, 28);
 
-            // Licença que o projeto pede e a empresa não assinou (ADR-0053): o botão diz qual falta.
+            // Licença que o projeto pede (ADR-0053, ADR-0067): aceitar assina a que o porte libera; a bloqueada diz o porte.
             var missing = company.MissingFor(offer);
-            string label = missing.Count == 0 ? "ACEITAR CONTRATO" : "PRECISA: " + Tools.License(missing[0]).Name.ToUpperInvariant();
-            var accept = Ui.Button("Accept" + index, card, label, Ui.ButtonStyle.Primary, () => onAccept?.Invoke(offer), missing.Count == 0 ? 26 : 18);
+            var blocked = company.BlockedFor(offer);
+            string label = blocked.Count > 0
+                ? "PRECISA: " + Tools.License(blocked[0]).Name.ToUpperInvariant() + " (" + Tiers.Get(Tools.License(blocked[0]).Tier).Short.ToUpperInvariant() + ")"
+                : missing.Count == 0 ? "ACEITAR CONTRATO" : "ACEITAR E ASSINAR " + LicenseNames(missing);
+            var accept = Ui.Button("Accept" + index, card, label, Ui.ButtonStyle.Primary, () => onAccept?.Invoke(offer), missing.Count == 0 ? 26 : 16);
             accept.Rect.HBand(false, 24, 60, 28, 28);
-            accept.Button.interactable = missing.Count == 0;
+            accept.Button.interactable = blocked.Count == 0;
+        }
+
+        /// <summary>Nomes curtos das licenças que o aceite assina.</summary>
+        static string LicenseNames(List<string> ids)
+        {
+            var names = new List<string>();
+            foreach (var id in ids)
+                names.Add(id == Tools.Repo ? "GIT" : id == Tools.Cloud ? "NUVEM" : id == Tools.TestKit ? "TESTES" : Tools.License(id).Name.ToUpperInvariant());
+            return string.Join(" + ", names);
         }
 
         /// <summary>RISCO BAIXO, MÉDIO ou ALTO com 1 a 3 blocos, no canto do cartão.</summary>

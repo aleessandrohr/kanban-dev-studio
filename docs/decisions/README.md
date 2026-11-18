@@ -80,3 +80,4 @@ Cada decisão estrutural vira um arquivo `ADR-NNNN-<titulo>.md` com o [template]
 | [0063](ADR-0063-avisos-no-canto-hora-extra-automatica-e-moral-por-pessoa.md) | Avisos no canto, hora extra automática e moral por pessoa | usuário | Ajustes 3 || [0064](ADR-0064-reprovacao-no-qa-e-retrabalho.md) | Reprovação no QA e retrabalho | usuário | Ajustes 3 |
 | [0065](ADR-0065-xp-por-etapa-no-quadro.md) | XP por etapa no quadro, com animação | usuário | Ajustes 3 |
 | [0066](ADR-0066-gigante-do-software.md) | "Gigante do software" no lugar de "Big Tech" | usuário | Ajustes 3 |
+| [0067](ADR-0067-melhorias-em-linhas-com-niveis.md) | Melhorias em linhas com níveis, sem nada de graça | usuário | Ajustes 3 |

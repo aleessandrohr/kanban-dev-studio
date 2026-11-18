@@ -112,6 +112,7 @@ namespace KanbanFactory.Tests
 
             c.Data.tier = Tiers.Medium;
             Assert.IsTrue(c.SetLicense(Tools.TestKit, true));
+            Assert.IsTrue(c.BuyUpgrade(Tools.StalledUpgrade) && c.BuyUpgrade(Tools.FlowDiagram), "Os níveis de baixo da previsão (ADR-0067).");
             Assert.IsTrue(c.BuyUpgrade(Tools.ForecastUpgrade));
             Assert.IsTrue(c.SetAiPlan(AiPlan.Agent));
         }

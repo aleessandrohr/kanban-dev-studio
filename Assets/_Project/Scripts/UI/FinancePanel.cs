@@ -220,7 +220,7 @@ namespace KanbanFactory.UI
                 Ui.Box("Mark", box, Theme.Safety).rectTransform.VBand(true, 0, 6);
                 Ui.Label("Text", box,
                         "Com a licença " + erp.Name + ", esta área mostra para onde o caixa vai nos próximos projetos e o orçamento de cada proposta do mural: " +
-                        "quanto a folha custa no prazo e quanto sobra. Ela fica em Melhorias, na aba Licenças. " + (Company.IsLicenseUnlocked(Tools.Erp) ? "Já liberada no seu porte." : "Libera na " + Tiers.Get(erp.Tier).Name + "."),
+                        "quanto a folha custa no prazo e quanto sobra. Ela fica em Melhorias, na aba Infraestrutura. " + (Company.IsLicenseUnlocked(Tools.Erp) ? "Já liberada no seu porte." : "Libera na " + Tiers.Get(erp.Tier).Name + "."),
                         Theme.Body, 16, Theme.Text, TextAnchor.UpperLeft, wrap: true)
                     .rectTransform.Anchor(0, 0, 1, 1, 22, 14, 22, 14);
                 return;

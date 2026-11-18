@@ -9,7 +9,7 @@ Ordem sugerida: S → T → V → U → W. A parte W depende de U, porque a auto
 |---|---|---|
 | S | Falha nos testes volta o cartão para Desenvolvimento; ainda pode surgir bug depois de entregue | Feita (beta.33, [ADR-0064](../decisions/ADR-0064-reprovacao-no-qa-e-retrabalho.md)) |
 | T | XP a cada tarefa concluída por Dev ou QA, com animação | Feita (beta.34, [ADR-0065](../decisions/ADR-0065-xp-por-etapa-no-quadro.md)) |
-| U | Melhorias reformuladas: começa sem nada, abas por tipo, um cartão por melhoria com níveis | Pendente |
+| U | Melhorias reformuladas: começa sem nada, abas por tipo, um cartão por melhoria com níveis | Feita (beta.36, [ADR-0067](../decisions/ADR-0067-melhorias-em-linhas-com-niveis.md)) |
 | V | Nome novo para o último porte no lugar de "Big Tech" | Feita (beta.35, [ADR-0066](../decisions/ADR-0066-gigante-do-software.md)) |
 | W | Atribuição manual de tarefas por padrão; automação de Dev e depois de QA como melhoria; botão Manual/Automático no quadro | Pendente |
 
@@ -39,16 +39,16 @@ Hoje o XP da campanha é contado por etapa e só entra no fim do projeto (`TeamS
 ## U. Melhorias reformuladas
 Hoje há itens essenciais que já vêm com a empresa (`Tools.cs`, `Starter`, ADR-0057), e a tela lista tudo junto por porte.
 
-- [ ] A empresa começa sem nenhuma melhoria comprada ou assinada. Sai o `Starter`. Revisar o balanceamento do primeiro projeto para continuar possível sem nada.
-- [ ] Tela com abas só por tipo (por exemplo: Equipe e estações, Qualidade, Fluxo e métricas, IA, Infraestrutura).
-- [ ] Um cartão por melhoria, com ícone próprio, nome, o que faz, vantagens, desvantagens, custo (compra ou mensalidade) e o efeito em números.
-- [ ] Duas travas pelo porte da empresa:
+- [x] A empresa começa sem nenhuma melhoria comprada ou assinada. Sai o `Starter`; o projeto que pede uma licença a assina ao ser aceito.
+- [x] Tela com abas só por tipo: Equipe, Qualidade, Fluxo e métricas, Infraestrutura e IA.
+- [x] Um cartão por melhoria, com ícone próprio, nome, o que faz, vantagens, desvantagens, custo (compra ou mensalidade) e o efeito em números.
+- [x] Duas travas pelo porte da empresa:
   - Cada melhoria tem um porte mínimo para aparecer. As básicas (estação, quadro simples) já aparecem na garagem; outras (IA avançada, Monte Carlo, automação de QA, plataforma interna) só a partir de um porte maior. Antes disso, o cartão aparece bloqueado, com cadeado e "Libera no porte X", para a pessoa ver o que vem pela frente.
   - Cada nível da melhoria (por exemplo I, II, III) também tem porte mínimo. Comprar libera o nível I; o upgrade para o próximo nível só aparece quando o porte da empresa permite. O cartão mostra o próximo nível e o porte que o libera.
-- [ ] Tabela no ADR com cada melhoria: porte em que aparece, porte de cada nível, custo e efeito de cada nível.
-- [ ] Juntar em linhas de evolução os itens que hoje são parecidos mas aparecem separados por porte. Exemplo: a simulação de prazo evolui para a previsão Monte Carlo.
-- [ ] Saves antigos: quem tinha um item recebe o nível equivalente; os itens essenciais que vieram de graça somem. Registrar no ADR.
-- [ ] Testes EditMode: começa vazio, melhoria bloqueada antes do porte em que aparece, upgrade bloqueado pelo porte, custo de cada nível, migração do save antigo.
+- [x] Tabela no ADR com cada linha e o porte de cada nível. O custo e o efeito de cada nível ficam no cartão da tela e em `Tools.cs` (iguais aos de antes).
+- [x] Juntar em linhas de evolução os itens que hoje são parecidos mas aparecem separados por porte. Exemplo: a simulação de prazo evolui para a previsão Monte Carlo.
+- [x] Saves antigos: a linha fica no nível mais alto que a empresa tinha. O quadro Kanban e os avisos do dia saem do catálogo; repositório e chat assinados continuam (ADR-0067).
+- [x] Testes EditMode: começa vazio, melhoria bloqueada antes do porte em que aparece, upgrade bloqueado pelo porte, custo de cada nível, migração do save antigo.
 
 ## V. Nome do último porte
 "Big Tech" não descreve bem uma empresa de software.

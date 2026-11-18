@@ -107,15 +107,8 @@ namespace KanbanFactory.UI
 
         string StackText()
         {
-            int used = 0, open = 0;
-            foreach (var t in Tools.All)
-            {
-                if (t.Starter) continue;
-                bool owned = t.IsSubscription ? Company.HasLicense(t.Id) : Company.HasUpgrade(t.Id);
-                if (owned) used++;
-                else if (t.Tier <= Company.Tier) open++;
-            }
-            return used + " itens em uso · " + (open > 0 ? "<color=#F2B705>" + open + " liberados para comprar</color>" : "nada novo liberado") + "\n" +
+            int used = Company.LevelsOwned, open = Company.LevelsAvailable;
+            return used + " níveis de melhoria · " + (open > 0 ? "<color=#F2B705>" + open + " liberados para comprar</color>" : "nada novo liberado") + "\n" +
                    "IA: " + Tools.Ai(Company.Data.aiPlan).Name + " · licenças " + Theme.Money(Company.LicenseCostPerDay) + "/dia";
         }
 

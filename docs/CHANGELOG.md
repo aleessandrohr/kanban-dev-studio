@@ -1,5 +1,12 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-18 — Versão 2.0.0-beta.36: melhorias em linhas com níveis
+
+- A empresa começa sem nenhuma melhoria. O contrato que pede o repositório, a nuvem ou os testes automatizados assina a licença ao ser aceito ([ADR-0067](decisions/ADR-0067-melhorias-em-linhas-com-niveis.md)).
+- Melhorias em cinco abas por tipo (Equipe, Qualidade, Fluxo e métricas, Infraestrutura e IA) e 12 linhas com níveis I a IV.
+- Cada linha é um cartão com ícone em pixel art, o nível atual, o próximo com vantagem, desvantagem e custo, e o botão de comprar, assinar ou fazer o upgrade.
+- A linha aparece no porte do nível I, e cada nível seguinte tem o próprio porte. Saves antigos ficam no nível mais alto que já tinham.
+
 ## 2026-11-18 — Versão 2.0.0-beta.35: Gigante do software
 
 - O último porte da empresa passa de "Big Tech" para "Gigante do software", na escada, no aviso de subir de porte e na placa de neon do escritório ([ADR-0066](decisions/ADR-0066-gigante-do-software.md)). Os saves continuam valendo.

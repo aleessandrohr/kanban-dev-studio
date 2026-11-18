@@ -428,14 +428,7 @@ namespace KanbanFactory.UI
             SetTile(0, (runway >= 999 ? "Sem folha" : "Fôlego de " + runway + " dias") + "\n" +
                        (company.TotalDebt > 0 ? "Deve " + Theme.MoneyShort(company.TotalDebt) : offers > 0 ? offers + " investidor(es) à espera" : "Sem dívidas"),
                 runway < 25 || company.TotalDebt > 0 || offers > 0);
-            int open = 0, used = 0;
-            foreach (var t in Tools.All)
-            {
-                if (t.Starter) continue;
-                bool owned = t.IsSubscription ? company.HasLicense(t.Id) : company.HasUpgrade(t.Id);
-                if (owned) used++;
-                else if (t.Tier <= company.Tier) open++;
-            }
+            int used = company.LevelsOwned, open = company.LevelsAvailable;
             SetTile(1, used + " em uso\n" + (open > 0 ? open + " para comprar" : "nada novo"), open > 0);
             var next = company.NextTier;
             if (next == null) SetTile(2, company.CurrentTier.Name + " · no topo", false);

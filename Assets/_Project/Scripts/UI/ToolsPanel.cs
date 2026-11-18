@@ -8,22 +8,21 @@ using UnityEngine.UI;
 namespace KanbanFactory.UI
 {
     /// <summary>
-    /// Melhorias (ADR-0053, ADR-0056, ADR-0057), aberto pelo servidor do escritório. Quatro abas
-    /// (infraestrutura, licenças, IA e práticas do quadro); em cada uma, os itens agrupados pelo porte que libera,
-    /// da garagem ao Gigante do software, com rolagem. Item essencial já vem com a empresa. Tudo se decide entre projetos.
+    /// Melhorias (ADR-0053, ADR-0056, ADR-0067), aberto pelo bloco da parede. Uma aba por tipo (equipe, qualidade, fluxo,
+    /// infraestrutura e IA); em cada uma, um cartão por linha de melhoria, com ícone, o nível atual, o que o próximo nível
+    /// traz de vantagem e de desvantagem, o custo e o porte que libera. A empresa começa sem nenhuma. Tudo se decide entre projetos.
     /// </summary>
     public class ToolsPanel : OfficeModal
     {
-        const float TabHeight = 48, CardHeight = 180, Gap = 12, HeaderHeight = 34, NoteHeight = 36;
+        const float TabHeight = 48, CardHeight = 262, Gap = 12, NoteHeight = 36, IconBox = 76, TextX = 108;
 
-        static readonly ToolTab[] Tabs = { ToolTab.Infrastructure, ToolTab.Licenses, ToolTab.Ai, ToolTab.Practices };
+        static readonly ToolTab[] Tabs = { ToolTab.Team, ToolTab.Quality, ToolTab.Flow, ToolTab.Infrastructure, ToolTab.Ai };
 
         RectTransform content;
         ScrollRect scroll;
         Ui.UiButton[] tabButtons;
         Text note;
-        ToolTab tab = ToolTab.Infrastructure;
-        float cursor;
+        ToolTab tab = ToolTab.Team;
 
         ToolsPanel(Company c, Action onChanged) : base(c, onChanged) { }
 
@@ -41,8 +40,8 @@ namespace KanbanFactory.UI
             for (int i = 0; i < Tabs.Length; i++)
             {
                 var t = Tabs[i];
-                var b = Ui.Button("Tab" + t, Body, "", Ui.ButtonStyle.Ghost, () => ShowTab(t), 16);
-                b.Rect.Place(new Vector2(0, 1), new Vector2(i * 300, 0), new Vector2(288, TabHeight));
+                var b = Ui.Button("Tab" + t, Body, "", Ui.ButtonStyle.Ghost, () => ShowTab(t), 15);
+                b.Rect.Place(new Vector2(0, 1), new Vector2(i * 240, 0), new Vector2(230, TabHeight));
                 tabButtons[i] = b;
             }
             BuildScroll();
@@ -96,193 +95,204 @@ namespace KanbanFactory.UI
         {
             Clear(content);
             RefreshTabs();
-            cursor = 0;
-            for (int tier = 0; tier <= Tiers.Max; tier++)
-            {
-                var entries = EntriesFor(tab, tier);
-                if (entries.Count == 0) continue;
-
-                Header(tier);
-                for (int i = 0; i < entries.Count; i++) entries[i](Slot(i));
-                cursor += (entries.Count + 1) / 2 * (CardHeight + Gap) + 6;
-            }
-            content.sizeDelta = new Vector2(0, cursor);
+            var entries = EntriesFor(tab);
+            for (int i = 0; i < entries.Count; i++) entries[i](new Vector2(i % 2, i / 2 * (CardHeight + Gap)));
+            content.sizeDelta = new Vector2(0, (entries.Count + 1) / 2 * (CardHeight + Gap));
 
             note.text = Company.HasActive
                 ? Texts.Get("tools.note.active")
                 : Texts.Format("tools.note", Theme.Money(Company.LicenseCostPerDay), Theme.Money(Company.Payroll));
         }
 
-        /// <summary>O que a aba mostra no porte: cada entrada desenha um cartão na posição dada.</summary>
-        List<Action<Vector2>> EntriesFor(ToolTab t, int tier)
+        /// <summary>O que a aba mostra: as linhas do tipo, do porte menor para o maior; estações e planos de IA nas abas deles.</summary>
+        List<Action<Vector2>> EntriesFor(ToolTab t)
         {
             var list = new List<Action<Vector2>>();
-            if (t == ToolTab.Infrastructure && tier == Tiers.Garage) list.Add(SeatCard);
+            if (t == ToolTab.Infrastructure) list.Add(SeatCard);
+            var lines = new List<ToolLine>(Array.FindAll(Tools.Lines, l => l.Tab == t));
+            // Ordem estável: pelo porte do nível I, e na ordem do catálogo dentro do mesmo porte.
+            lines.Sort((a, b) => a.Tier != b.Tier ? a.Tier.CompareTo(b.Tier) : Array.IndexOf(Tools.Lines, a).CompareTo(Array.IndexOf(Tools.Lines, b)));
+            foreach (var line in lines) list.Add(at => LineCard(line, at));
             if (t == ToolTab.Ai)
                 foreach (var p in Tools.AiPlans)
-                    if (p.Tier == tier) list.Add(at => AiCard(p, at));
-            foreach (var tool in Tools.All)
-                if (tool.Tab == t && tool.Tier == tier) list.Add(at => ToolCard(tool, at));
+                    list.Add(at => AiCard(p, at));
             return list;
         }
-
-        /// <summary>Faixa com o nome do porte; porte ainda não alcançado aparece apagado.</summary>
-        void Header(int tier)
-        {
-            bool open = tier <= Company.Tier;
-            var def = Tiers.Get(tier);
-            string text = def.Name.ToUpperInvariant() + (open ? "" : " · " + Texts.Format("tier.locked", def.Short.ToUpperInvariant()));
-            var label = Ui.Label("Tier" + tier, content, text, Theme.MonoBold, 14, open ? Theme.Safety : Theme.TextMuted);
-            label.rectTransform.HBand(true, cursor + 4, HeaderHeight - 8);
-            cursor += HeaderHeight;
-        }
-
-        /// <summary>Posição do cartão <paramref name="i"/> do grupo: coluna (0 ou 1) e topo.</summary>
-        Vector2 Slot(int i) => new Vector2(i % 2, cursor + i / 2 * (CardHeight + Gap));
 
         void RefreshTabs()
         {
             for (int i = 0; i < Tabs.Length; i++)
             {
                 var b = tabButtons[i];
-                int owned = OwnedIn(Tabs[i]);
-                b.Label.text = TabName(Tabs[i]) + (owned > 0 ? " · " + owned : "");
-                b.Label.color = Tabs[i] == tab ? Theme.Safety : Theme.TextMuted;
+                int ready = ReadyIn(Tabs[i]);
+                b.Label.text = TabName(Tabs[i]) + (ready > 0 ? " · " + ready + " NOVO" + (ready > 1 ? "S" : "") : "");
+                b.Label.color = Tabs[i] == tab ? Theme.Safety : ready > 0 ? Theme.Text : Theme.TextMuted;
                 b.Background.color = Tabs[i] == tab ? Theme.PanelRaised : Theme.Panel;
             }
         }
 
-        static string TabName(ToolTab t) =>
-            Texts.Get(t == ToolTab.Infrastructure ? "tools.tab.infra" : t == ToolTab.Licenses ? "tools.tab.licenses" : t == ToolTab.Ai ? "tools.tab.ai" : "tools.tab.practices");
+        static string TabName(ToolTab t) => Texts.Get(
+            t == ToolTab.Team ? "tools.tab.team" : t == ToolTab.Quality ? "tools.tab.quality" : t == ToolTab.Flow ? "tools.tab.flow" :
+            t == ToolTab.Infrastructure ? "tools.tab.infrastructure" : "tools.tab.ai");
 
-        /// <summary>Itens que a empresa escolheu na aba (sem contar os essenciais).</summary>
-        int OwnedIn(ToolTab t)
+        /// <summary>Linhas da aba com o próximo nível liberado para comprar agora.</summary>
+        int ReadyIn(ToolTab t)
         {
-            int n = t == ToolTab.Ai && Company.Data.aiPlan != AiPlan.None ? 1 : 0;
-            foreach (var tool in Tools.All)
-                if (tool.Tab == t && !tool.Starter && Owns(tool)) n++;
+            int n = 0;
+            foreach (var line in Tools.Lines)
+                if (line.Tab == t && Company.CanTakeLevel(Company.NextLevel(line))) n++;
             return n;
         }
-
-        bool Owns(ToolDef t) => t.IsSubscription ? Company.HasLicense(t.Id) : Company.HasUpgrade(t.Id);
 
         // ---- Cartões ----------------------------------------------------------------------
 
         /// <summary>Cartão vazio em <paramref name="at"/> (coluna, topo) da grade de 2 colunas.</summary>
-        RectTransform Card(Vector2 at, string icon, Color accent, string title, string concept, string detail, bool owned)
+        RectTransform Card(Vector2 at, string name, bool active, Color accent)
         {
             bool left = at.x == 0;
-            var card = Ui.Box("Card " + title, content, owned ? Theme.PanelRaised : Theme.Floor).rectTransform;
+            var card = Ui.Box("Card " + name, content, active ? Theme.PanelRaised : Theme.Floor).rectTransform;
             card.anchorMin = new Vector2(left ? 0 : 0.5f, 1);
             card.anchorMax = new Vector2(left ? 0.5f : 1, 1);
             card.pivot = new Vector2(0.5f, 1);
             card.offsetMin = new Vector2(left ? 0 : Gap / 2, -at.y - CardHeight);
             card.offsetMax = new Vector2(left ? -Gap / 2 : 0, -at.y);
-            Ui.Box("Accent", card, owned ? Theme.Ok : accent).rectTransform.VBand(true, 0, 6);
-
-            var badge = Ui.Box("Icon", card, accent).rectTransform;
-            badge.Place(new Vector2(0, 1), new Vector2(22, -18), new Vector2(64, 64));
-            Ui.Label("Glyph", badge, icon, Theme.Display, icon.Length > 2 ? 20 : 26, Theme.Ink, TextAnchor.MiddleCenter).rectTransform.Fill();
-
-            Ui.Label("Title", card, title, Theme.Display, 22, Theme.Text).rectTransform.Place(new Vector2(0, 1), new Vector2(102, -12), new Vector2(560, 28));
-            Ui.Label("Concept", card, concept.ToUpperInvariant(), Theme.MonoBold, 12, Theme.Safety)
-                .rectTransform.Place(new Vector2(0, 1), new Vector2(102, -42), new Vector2(560, 16));
-            Ui.Label("Detail", card, detail, Theme.Body, 15, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true)
-                .rectTransform.Place(new Vector2(0, 1), new Vector2(102, -62), new Vector2(560, 58));
+            Ui.Box("Accent", card, accent).rectTransform.VBand(true, 0, 6);
             return card;
         }
 
-        static Text Price(RectTransform card, string text, Color color)
+        /// <summary>Ícone em pixel art sobre a caixa da cor da linha; apagado enquanto a linha está bloqueada.</summary>
+        static void Icon(RectTransform card, string id, Color background, bool locked)
         {
-            var t = Ui.Label("Price", card, text, Theme.MonoBold, 14, color);
-            t.rectTransform.Place(new Vector2(0, 0), new Vector2(102, 12), new Vector2(330, 44));
+            var box = Ui.Box("IconBox", card, background).rectTransform;
+            box.Place(new Vector2(0, 1), new Vector2(20, -18), new Vector2(IconBox, IconBox));
+            var img = Ui.Box("Icon", box, Color.white).GetComponent<Image>();
+            img.sprite = ToolIcons.Get(id);
+            img.color = locked ? new Color(1, 1, 1, 0.35f) : Color.white;
+            img.rectTransform.Anchor(0, 0, 1, 1, 8, 8, 8, 8);
+        }
+
+        static Text Write(RectTransform card, string name, string text, Font font, int size, Color color, float y, float h, float x = TextX, float right = 20)
+        {
+            var t = Ui.Label(name, card, text, font, size, color, TextAnchor.UpperLeft, wrap: true);
+            t.rectTransform.anchorMin = new Vector2(0, 1);
+            t.rectTransform.anchorMax = new Vector2(1, 1);
+            t.rectTransform.pivot = new Vector2(0, 1);
+            t.rectTransform.offsetMin = new Vector2(x, -y - h);
+            t.rectTransform.offsetMax = new Vector2(-right, -y);
             return t;
         }
 
-        static Ui.UiButton ActionButton(RectTransform card, string name, string label, bool enabled, Action onClick, Ui.ButtonStyle style)
+        /// <summary>Um bloco por nível (I, II, III...): cheio quando a empresa tem, apagado quando falta.</summary>
+        static void LevelPips(RectTransform card, ToolLine line, int level)
         {
-            var b = SmallButton(name, card, label, enabled, onClick, style);
-            b.Rect.Place(new Vector2(1, 0), new Vector2(-16, 12), new Vector2(230, 46));
-            return b;
+            for (int i = 0; i < line.Levels.Length; i++)
+            {
+                int n = line.Levels.Length - i;
+                bool owned = n <= level;
+                var pip = Ui.Box("Pip" + n, card, owned ? Theme.Ok : Theme.Panel).rectTransform;
+                pip.Place(new Vector2(1, 1), new Vector2(-20 - i * 42, -18), new Vector2(36, 24));
+                Ui.Label("Roman", pip, Tools.Roman(n), Theme.MonoBold, 12, owned ? Theme.Ink : Theme.TextMuted, TextAnchor.MiddleCenter).rectTransform.Fill();
+            }
+        }
+
+        /// <summary>
+        /// Linha de melhoria: ícone, nome, níveis, o que a empresa já tem e o próximo nível com vantagem, desvantagem,
+        /// custo e o botão de comprar, assinar ou fazer o upgrade. Bloqueada, diz o porte que libera.
+        /// </summary>
+        void LineCard(ToolLine line, Vector2 at)
+        {
+            var s = Company.Settings;
+            int level = Company.LevelOf(line);
+            var next = Company.NextLevel(line);
+            bool unlocked = Company.IsLineUnlocked(line) || level > 0;
+            var card = Card(at, line.Id, level > 0, level == line.Levels.Length ? Theme.Ok : level > 0 ? Theme.Safety : unlocked ? Theme.Steel : Theme.Rule);
+            Icon(card, line.Id, unlocked ? Theme.PanelRaised : Theme.Panel, !unlocked);
+            LevelPips(card, line, level);
+
+            Write(card, "Title", line.Name, Theme.Display, 22, unlocked ? Theme.Text : Theme.TextMuted, 14, 28, TextX, 20 + line.Levels.Length * 42);
+            Write(card, "Summary", line.Summary.ToUpperInvariant(), Theme.MonoBold, 12, Theme.Safety, 44, 16);
+            var current = level > 0 ? line.Levels[level - 1] : null;
+            Write(card, "Now", current == null ? "Nenhum nível ainda." : "AGORA · NÍVEL " + Tools.Roman(level) + " · " + current.Name.ToUpperInvariant(),
+                Theme.MonoBold, 12, current == null ? Theme.TextMuted : Theme.Ok, 64, 18);
+
+            if (next == null)
+            {
+                Write(card, "Done", "Linha completa: todos os níveis já valem em todo projeto.", Theme.Body, 15, Theme.TextMuted, 104, 40);
+                CancelButton(card, current);
+                return;
+            }
+
+            Write(card, "Next", "PRÓXIMO · NÍVEL " + Tools.Roman(next.Level) + " · " + next.Name.ToUpperInvariant() + "  (" + next.Concept + ")",
+                Theme.MonoBold, 13, Theme.Text, 98, 18, 20);
+            Write(card, "Pro", "+ " + next.Detail, Theme.Body, 15, Theme.Ok, 120, 40, 20);
+            Write(card, "Con", "− " + next.Downside, Theme.Body, 15, Theme.Partial, 162, 38, 20);
+
+            string cost = next.IsSubscription
+                ? (next.PerPersonPerDay > 0 ? Texts.Format("tools.price.person", Theme.Money(Tools.LicensePrice(next, s))) : Texts.Format("tools.price.day", Theme.Money(Tools.LicensePrice(next, s)))) + " · assinatura"
+                : Theme.Money(Tools.UpgradePrice(next, s)) + " · compra única";
+            string asked = AskedBy(next.Id);
+            Write(card, "Cost", cost + (asked != null ? " · " + asked : ""), Theme.MonoBold, 13, Theme.Text, 214, 34, 20, 270);
+
+            bool open = Company.CanTakeLevel(next), free = Company.CanChangeTeam;
+            bool afford = next.IsSubscription || Company.Cash >= Tools.UpgradePrice(next, s);
+            string label = next.Tier > Company.Tier ? Locked(next.Tier)
+                : level == 0 ? Texts.Get(next.IsSubscription ? "tools.subscribe" : "tools.buy") + " NÍVEL I"
+                : Texts.Format("tools.upgrade", Tools.Roman(next.Level));
+            var b = SmallButton("Take" + line.Id, card, label, open && free && afford, () => Act(() => Company.TakeNextLevel(line.Id)), Ui.ButtonStyle.Primary);
+            b.Rect.Place(new Vector2(1, 0), new Vector2(-16, 12), new Vector2(240, 44));
+            if (current != null && current.IsSubscription) CancelButton(card, current, 264);
+        }
+
+        /// <summary>Cancelar a assinatura do nível mais alto da linha (os de baixo continuam).</summary>
+        void CancelButton(RectTransform card, ToolDef current, float right = 16)
+        {
+            if (current == null || !current.IsSubscription) return;
+
+            var b = SmallButton("Cancel" + current.Id, card, Texts.Get("tools.cancel") + " " + Tools.Roman(current.Level), Company.CanChangeTeam,
+                () => Act(() => Company.SetLicense(current.Id, false)), Ui.ButtonStyle.Ghost);
+            b.Rect.Place(new Vector2(1, 0), new Vector2(-right, 12), new Vector2(150, 44));
         }
 
         /// <summary>Estações: crescem sozinhas com o porte (ADR-0057), então o cartão só informa.</summary>
         void SeatCard(Vector2 at)
         {
-            var card = Card(at, "PC", Theme.Steel, Texts.Get("tools.seats"), "Capacidade da equipe",
-                Texts.Format("tools.seats.title", Company.Data.team.Count, Company.Seats) + ". " + Texts.Get("tools.seats.detail"), true);
+            var card = Card(at, "Seats", true, Theme.Ok);
+            Icon(card, "estacoes", Theme.PanelRaised, false);
+            Write(card, "Title", Texts.Get("tools.seats"), Theme.Display, 22, Theme.Text, 14, 28);
+            Write(card, "Summary", "CAPACIDADE DA EQUIPE", Theme.MonoBold, 12, Theme.Safety, 44, 16);
+            Write(card, "Now", Texts.Format("tools.seats.title", Company.Data.team.Count, Company.Seats).ToUpperInvariant(), Theme.MonoBold, 12, Theme.Ok, 64, 18);
+            Write(card, "Detail", Texts.Get("tools.seats.detail"), Theme.Body, 15, Theme.TextMuted, 104, 60, 20);
             var next = Company.NextTier;
-            Price(card, next != null && Tiers.SeatsFor(next.Level) > Company.Seats
+            Write(card, "Next", next != null && Tiers.SeatsFor(next.Level) > Company.Seats
                 ? Texts.Format("tools.seats.next", next.Short, Tiers.SeatsFor(next.Level))
-                : Texts.Get("tools.seats.full"), Theme.Ok);
-        }
-
-        void ToolCard(ToolDef t, Vector2 at)
-        {
-            var s = Company.Settings;
-            bool owned = Owns(t), open = t.Tier <= Company.Tier || owned, free = Company.CanChangeTeam;
-            var card = Card(at, IconOf(t.Id), t.IsSubscription ? Theme.Steel : Theme.Safety, t.Name, t.Concept, t.Detail, owned);
-
-            if (t.IsSubscription)
-            {
-                string price = t.PerPersonPerDay > 0
-                    ? Texts.Format("tools.price.person", Theme.Money(t.PerPersonPerDay * s.salaryPercent / 100))
-                    : Texts.Format("tools.price.day", Theme.Money(t.PerDay * s.salaryPercent / 100));
-                string asked = AskedBy(t.Id) ?? (t.Starter ? Texts.Get("tools.starter.sub") : null);
-                Price(card, price + (asked != null ? "\n" + asked : ""), owned ? Theme.Ok : Theme.Text);
-                string label = !open ? Locked(t.Tier) : Texts.Get(owned ? "tools.cancel" : "tools.subscribe");
-                ActionButton(card, "License" + t.Id, label, free && open, () => Act(() => Company.SetLicense(t.Id, !owned)), owned ? Ui.ButtonStyle.Ghost : Ui.ButtonStyle.Primary);
-                return;
-            }
-
-            if (t.Starter)
-            {
-                Price(card, Texts.Get("tools.starter"), Theme.Ok);
-                return;
-            }
-
-            int cost = Tools.UpgradePrice(t, s);
-            Price(card, owned ? Texts.Get("tools.owned") : Theme.Money(cost) + " · compra única", owned ? Theme.Ok : Theme.Text);
-            if (owned) return;
-
-            string buy = !open ? Locked(t.Tier) : Texts.Get("tools.buy");
-            ActionButton(card, "Upgrade" + t.Id, buy, open && free && Company.Cash >= cost, () => Act(() => Company.BuyUpgrade(t.Id)), Ui.ButtonStyle.Primary);
+                : Texts.Get("tools.seats.full"), Theme.MonoBold, 13, Theme.Ok, 214, 34, 20);
         }
 
         void AiCard(AiPlanDef p, Vector2 at)
         {
             var s = Company.Settings;
             bool current = Company.Data.aiPlan == p.Plan, open = Company.IsAiUnlocked(p.Plan);
-            string detail = p.Plan == AiPlan.None
-                ? p.Detail
-                : p.Detail + " " + Texts.Format("tools.ai.effect", p.DevPercent - 100, Number(p.UnreviewedBug), Number(p.ReviewedBug));
-            var card = Card(at, "IA", Theme.Partial, p.Name, p.Plan == AiPlan.None ? "Sem aceleração" : "Plano de IA · velocidade × qualidade", detail, current);
-            Price(card, p.LicensePerDay > 0 ? Texts.Format("tools.price.user", Theme.Money(Tools.AiLicense(p.Plan, s))) : "", current ? Theme.Ok : Theme.Text);
+            var card = Card(at, "Ai" + (int)p.Plan, current, current ? Theme.Ok : open ? Theme.Partial : Theme.Rule);
+            Icon(card, "ia", open ? Theme.PanelRaised : Theme.Panel, !open);
+            Write(card, "Title", p.Name, Theme.Display, 22, open ? Theme.Text : Theme.TextMuted, 14, 28);
+            Write(card, "Summary", p.Plan == AiPlan.None ? "SEM ACELERAÇÃO" : "PLANO DE IA · VELOCIDADE × QUALIDADE", Theme.MonoBold, 12, Theme.Safety, 44, 16);
+            Write(card, "Now", current ? "EM USO NA EMPRESA" : "", Theme.MonoBold, 12, Theme.Ok, 64, 18);
+            Write(card, "Pro", "+ " + p.Detail, Theme.Body, 15, Theme.Ok, 104, 40, 20);
+            if (p.Plan != AiPlan.None)
+                Write(card, "Con", "− " + Texts.Format("tools.ai.effect", p.DevPercent - 100, Number(p.UnreviewedBug), Number(p.ReviewedBug)), Theme.Body, 15, Theme.Partial, 150, 38, 20);
+            Write(card, "Cost", p.LicensePerDay > 0 ? Texts.Format("tools.price.user", Theme.Money(Tools.AiLicense(p.Plan, s))) : "Sem custo", Theme.MonoBold, 13, Theme.Text, 214, 34, 20, 270);
             string label = !open ? Locked(p.Tier) : Texts.Get(current ? "tools.ai.current" : "tools.ai.choose");
-            ActionButton(card, "Ai" + (int)p.Plan, label, Company.CanChangeTeam && !current && open, () => Act(() => Company.SetAiPlan(p.Plan)), Ui.ButtonStyle.Secondary);
+            var b = SmallButton("Ai" + (int)p.Plan, card, label, Company.CanChangeTeam && !current && open, () => Act(() => Company.SetAiPlan(p.Plan)), Ui.ButtonStyle.Secondary);
+            b.Rect.Place(new Vector2(1, 0), new Vector2(-16, 12), new Vector2(240, 44));
         }
 
         static string Number(double v) => v.ToString("0.0#", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',');
 
-        /// <summary>Que projetos pedem a licença (o mural recusa a proposta sem ela).</summary>
+        /// <summary>Que projetos pedem a licença (aceitar o contrato assina).</summary>
         static string AskedBy(string id) =>
             id == Tools.Repo ? Texts.Get("tools.asked.all") : id == Tools.Cloud ? Texts.Get("tools.asked.web") : id == Tools.TestKit ? Texts.Get("tools.asked.app") : null;
 
-        static readonly Dictionary<string, string> Icons = new Dictionary<string, string>
-        {
-            { Tools.Repo, "GIT" }, { Tools.Erp, "ERP" }, { Tools.Chat, "CHT" }, { Tools.Cloud, "NUV" }, { Tools.Prototype, "UX" }, { Tools.TestKit, "QA" },
-            { Tools.Lint, "LNT" }, { Tools.DevEnv, "ENV" }, { Tools.Monitoring, "MON" }, { Tools.Platform, "IDP" },
-            { Tools.AiChat, "IA?" }, { Tools.AiReview, "IAR" }, { Tools.AiCodebase, "IAB" },
-            { Tools.Backup, "UPS" }, { Tools.Pantry, "CAF" }, { Tools.Ergonomics, "ERG" }, { Tools.Pipeline, "CI" }, { Tools.Staging, "HML" },
-            { Tools.RestRoom, "ZZZ" }, { Tools.Canary, "CAN" }, { Tools.Hybrid, "HIB" },
-            { Tools.KanbanBoard, "KB" }, { Tools.Daily, "RES" }, { Tools.Wiki, "WIK" }, { Tools.PullRequest, "PR" },
-            { Tools.DefinitionOfDone, "DOD" }, { Tools.StalledUpgrade, "!" }, { Tools.Retro, "RET" }, { Tools.Mentoring, "MEN" },
-            { Tools.ForecastUpgrade, "MC" }, { Tools.FlowDiagram, "CFD" }, { Tools.Pairing, "PAR" }, { Tools.Portfolio, "PTF" }
-        };
-
-        static string IconOf(string id) => Icons.TryGetValue(id, out var icon) ? icon : "?";
-
-        /// <summary>Botão de item bloqueado: o porte que libera (ADR-0055).</summary>
+        /// <summary>Botão de nível bloqueado: o porte que libera (ADR-0055).</summary>
         static string Locked(int tier) => Texts.Format("tier.locked", Tiers.Get(tier).Short.ToUpperInvariant());
     }
 }

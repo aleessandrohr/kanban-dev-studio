@@ -4,24 +4,108 @@ using UnityEngine;
 
 namespace KanbanFactory.Tests
 {
-    /// <summary>ADR-0053 e ADR-0056: estações, licenças por projeto, plano de IA e ferramentas que mudam o quadro.</summary>
+    /// <summary>ADR-0053, ADR-0056 e ADR-0067: estações, linhas de melhoria com níveis, licenças, plano de IA e efeitos no quadro.</summary>
     public class ToolsTests
     {
         [Test]
-        public void NewCompany_StartsWithTheEssentials()
+        public void NewCompany_StartsWithoutAnyImprovement()
         {
             var c = Company.New(Difficulty.Normal);
 
             Assert.AreEqual(Tiers.SeatsFor(Tiers.Garage), c.Seats);
             Assert.IsTrue(c.HasFreeSeat, "A garagem tem uma mesa a mais para a primeira contratação.");
-            Assert.IsTrue(c.HasLicense(Tools.Repo));
-            Assert.IsTrue(c.HasLicense(Tools.Chat));
-            Assert.IsTrue(c.HasUpgrade(Tools.KanbanBoard), "O quadro Kanban já vem com a empresa.");
-            Assert.IsTrue(c.HasUpgrade(Tools.Daily));
-            Assert.AreEqual(0, c.Data.upgrades.Count);
+            Assert.IsEmpty(c.Data.licenses, "ADR-0067: nada vem assinado.");
+            Assert.IsEmpty(c.Data.upgrades, "Nada vem comprado.");
+            Assert.AreEqual(0, c.LevelsOwned);
             Assert.AreEqual(AiPlan.None, c.Data.aiPlan);
         }
 
+        [Test]
+        public void AcceptingTheFirstContract_SubscribesTheRepository()
+        {
+            var c = Company.New(Difficulty.Normal);
+
+            Assert.Contains(Tools.Repo, c.MissingFor(c.Offers[0]));
+            Assert.IsEmpty(c.BlockedFor(c.Offers[0]), "O porte libera o repositório: dá para aceitar.");
+            Assert.IsTrue(c.Accept(c.Offers[0].id));
+
+            Assert.IsTrue(c.HasLicense(Tools.Repo));
+        }
+
+        [Test]
+        public void EveryLine_HasLevelsInOrder_AndEveryTierUnlocksSomething()
+        {
+            foreach (var line in Tools.Lines)
+                for (int i = 0; i < line.Levels.Length; i++)
+                {
+                    Assert.AreEqual(i + 1, line.Levels[i].Level, line.Id);
+                    Assert.AreEqual(line.Tab, line.Levels[i].Tab, line.Id);
+                    Assert.IsFalse(string.IsNullOrEmpty(line.Levels[i].Downside), line.Levels[i].Id + " sem desvantagem.");
+                    if (i > 0) Assert.GreaterOrEqual(line.Levels[i].Tier, line.Levels[i - 1].Tier, line.Id + ": o nível de cima não libera antes do de baixo.");
+                }
+            foreach (var t in Tools.All) Assert.IsNotNull(Tools.LineOf(t), t.Id + " fora de uma linha.");
+            for (int tier = Tiers.Micro; tier <= Tiers.Max; tier++)
+                Assert.IsTrue(System.Array.Exists(Tools.All, t => t.Tier == tier), "Nada novo no porte " + Tiers.Get(tier).Name);
+        }
+
+        [Test]
+        public void Level_NeedsThePreviousOne_AndTheTier()
+        {
+            var c = Company.New(Difficulty.Normal);
+            c.Data.cash = 1000000;
+            c.Data.tier = Tiers.Small;
+
+            Assert.IsFalse(c.BuyUpgrade(Tools.Pipeline), "CI/CD é o nível II: pede o nível I (nobreak).");
+            Assert.IsTrue(c.TakeNextLevel("entrega"));
+            Assert.IsTrue(c.HasUpgrade(Tools.Backup));
+            Assert.IsTrue(c.TakeNextLevel("entrega"));
+            Assert.IsTrue(c.HasUpgrade(Tools.Pipeline));
+            Assert.AreEqual(2, c.LevelOf(Tools.FindLine("entrega")));
+            Assert.IsFalse(c.TakeNextLevel("entrega"), "O nível III libera só no Gigante do software.");
+
+            c.Data.tier = Tiers.Giant;
+            Assert.IsTrue(c.TakeNextLevel("entrega"));
+            Assert.IsTrue(c.HasLicense(Tools.Platform));
+            Assert.IsNull(c.NextLevel(Tools.FindLine("entrega")), "Linha completa.");
+        }
+
+        [Test]
+        public void LockedLine_AppearsOnlyAtItsTier()
+        {
+            var c = Company.New(Difficulty.Normal);
+            var team = Tools.FindLine("bemestar");
+
+            Assert.IsFalse(c.IsLineUnlocked(team), "Bem-estar começa na microempresa.");
+            Assert.IsFalse(c.CanTakeLevel(c.NextLevel(team)));
+            c.Data.tier = Tiers.Micro;
+            Assert.IsTrue(c.IsLineUnlocked(team));
+            Assert.IsTrue(c.CanTakeLevel(c.NextLevel(team)));
+        }
+
+        [Test]
+        public void License_CannotBeCancelled_UnderAHigherLevel()
+        {
+            var c = Company.New(Difficulty.Normal);
+            c.Data.cash = 1000000;
+            c.Data.tier = Tiers.Medium;
+            Assert.IsTrue(c.TakeNextLevel("comunicacao"));
+            Assert.IsTrue(c.TakeNextLevel("comunicacao"));
+
+            Assert.IsFalse(c.SetLicense(Tools.Chat, false), "A wiki (nível II) está em cima do chat (nível I).");
+            Assert.IsTrue(c.TakeNextLevel("comunicacao"));
+            Assert.IsTrue(c.SetLicense(Tools.DevEnv, false), "O nível mais alto pode ser cancelado.");
+            Assert.AreEqual(2, c.LevelOf(Tools.FindLine("comunicacao")));
+        }
+
+        [Test]
+        public void OldSave_WithAHighLevelOnly_KeepsThatLevel()
+        {
+            var c = Company.New(Difficulty.Normal);
+            c.Data.upgrades.Add(Tools.Pipeline);
+
+            Assert.AreEqual(2, c.LevelOf(Tools.FindLine("entrega")), "Quem tinha o CI/CD fica no nível II.");
+            Assert.AreEqual(Tools.Platform, c.NextLevel(Tools.FindLine("entrega")).Id);
+        }
         [Test]
         public void Seats_GrowWithTheTier_UpToTheMaximumTeam()
         {
@@ -36,28 +120,6 @@ namespace KanbanFactory.Tests
             Assert.IsTrue(c.HasFreeSeat, "O porte novo traz uma estação a mais.");
             for (int t = 1; t <= Tiers.Max; t++) Assert.GreaterOrEqual(Tiers.SeatsFor(t), Tiers.SeatsFor(t - 1));
             Assert.AreEqual(CampaignRules.MaxTeam, Tiers.SeatsFor(Tiers.Max));
-        }
-
-        [Test]
-        public void EveryTab_HasSomethingNewInEveryTier()
-        {
-            foreach (ToolTab tab in System.Enum.GetValues(typeof(ToolTab)))
-                for (int tier = Tiers.Garage; tier <= Tiers.Max; tier++)
-                {
-                    bool any = System.Array.Exists(Tools.All, t => t.Tab == tab && t.Tier == tier && !t.Starter) ||
-                               (tab == ToolTab.Ai && System.Array.Exists(Tools.AiPlans, p => p.Tier == tier && p.Plan != AiPlan.None));
-                    Assert.IsTrue(any, tab + " sem item novo no porte " + Tiers.Get(tier).Name);
-                }
-        }
-
-        [Test]
-        public void StarterPractices_AreNotSold()
-        {
-            var c = Company.New(Difficulty.Normal);
-            int cash = c.Cash;
-
-            Assert.IsFalse(c.BuyUpgrade(Tools.KanbanBoard));
-            Assert.AreEqual(cash, c.Cash);
         }
 
         [Test]
@@ -120,6 +182,10 @@ namespace KanbanFactory.Tests
             var mentored = Company.New(Difficulty.Normal);
             mentored.Data.tier = Tiers.Small;
             mentored.Data.cash = 100000;
+            // A mentoria é o nível II de Crescimento (ADR-0067): as duas empresas têm a retrospectiva (nível I).
+            plain.Data.cash = 100000;
+            Assert.IsTrue(plain.BuyUpgrade(Tools.Retro));
+            Assert.IsTrue(mentored.BuyUpgrade(Tools.Retro));
             Assert.IsTrue(mentored.BuyUpgrade(Tools.Mentoring));
 
             DevTools.PlayContract(plain, 0, 3);
@@ -141,7 +207,7 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void Accept_NeedsTheLicensesTheProjectAsks()
+        public void Accept_SubscribesTheLicensesTheProjectAsks()
         {
             var c = Company.New(Difficulty.Normal);
             c.Data.completed = 2;
@@ -150,11 +216,12 @@ namespace KanbanFactory.Tests
 
             Assert.AreEqual(ProjectTemplates.Portal, offer.template);
             CollectionAssert.Contains(c.MissingFor(offer), Tools.Cloud);
-            Assert.IsFalse(c.Accept(offer.id), "O portal é publicado: pede a nuvem.");
-            Assert.AreEqual(0, c.MissingFor(c.Offers[0]).Count, "O sistema acadêmico só pede o repositório.");
+            Assert.IsEmpty(c.BlockedFor(offer), "A nuvem é liberada desde a garagem.");
+            Assert.AreEqual(1, c.MissingFor(c.Offers[0]).Count, "O sistema acadêmico só pede o repositório.");
 
-            c.SetLicense(Tools.Cloud, true);
-            Assert.IsTrue(c.Accept(offer.id));
+            Assert.IsTrue(c.Accept(offer.id), "ADR-0067: aceitar assina o que o projeto pede.");
+            Assert.IsTrue(c.HasLicense(Tools.Cloud));
+            Assert.IsTrue(c.HasLicense(Tools.Repo));
         }
 
         [Test]
@@ -216,6 +283,10 @@ namespace KanbanFactory.Tests
             var c = Company.New(Difficulty.Normal);
             Assert.IsFalse(c.ForecastVisible, "Normal não mostra a simulação.");
             c.Data.tier = Tiers.Medium;
+            c.Data.cash = 100000;
+            // A previsão é o nível III de Visão do fluxo (ADR-0067): alerta e CFD antes.
+            Assert.IsTrue(c.BuyUpgrade(Tools.StalledUpgrade));
+            Assert.IsTrue(c.BuyUpgrade(Tools.FlowDiagram));
             int cash = c.Cash;
 
             Assert.IsTrue(c.BuyUpgrade(Tools.ForecastUpgrade));
@@ -223,7 +294,7 @@ namespace KanbanFactory.Tests
             Assert.IsTrue(c.ForecastVisible);
             Assert.AreEqual(cash - Tools.UpgradePrice(Tools.Upgrade(Tools.ForecastUpgrade), c.Settings), c.Cash);
 
-            Assert.IsTrue(c.BuyUpgrade(Tools.StalledUpgrade));
+            Assert.IsFalse(c.BuyUpgrade(Tools.StalledUpgrade), "Já comprado.");
             c.Accept(c.Offers[0].id);
             Assert.IsTrue(c.CreateProject().stalledAlert);
         }
@@ -263,14 +334,15 @@ namespace KanbanFactory.Tests
             var c = Company.New(Difficulty.Normal);
             c.Data.tier = Tiers.Medium;
             c.Data.cash = 100000;
-            c.SetLicense(Tools.Lint, true);
             c.BuyUpgrade(Tools.PullRequest);
+            c.SetLicense(Tools.Lint, true);
+            c.BuyUpgrade(Tools.Backup);
             c.BuyUpgrade(Tools.Pipeline);
 
             var t = c.BuildTeamDef().tools;
 
             Assert.AreEqual(70 * 70 / 100, t.bugPercent, "Análise estática e PR somam.");
-            Assert.AreEqual(60, t.delayPercent);
+            Assert.AreEqual(85 * 60 / 100, t.delayPercent, "Nobreak (nível I) e CI/CD (nível II) somam.");
             Assert.IsTrue(t.codeReview);
         }
 
