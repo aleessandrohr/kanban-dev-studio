@@ -1,0 +1,69 @@
+# Ajustes, parte 3: testes que falham, XP visível, melhorias, porte final e atribuição de tarefas
+
+Pedido do usuário em 17/11/2026, para executar em breve. Cada parte vira um commit com ADR, testes EditMode, golden master (regravado com `write` quando a regra muda, com a explicação no commit) e builds WebGL e Windows testados. As decisões marcadas como "padrão" são propostas e podem ser ajustadas na revisão.
+
+Ordem sugerida: S → T → V → U → W. A parte W depende de U, porque a automação vira melhoria.
+
+## Situação
+| Parte | Assunto | Situação |
+|---|---|---|
+| S | Falha nos testes volta o cartão para Desenvolvimento; ainda pode surgir bug depois de entregue | Pendente |
+| T | XP a cada tarefa concluída por Dev ou QA, com animação | Pendente |
+| U | Melhorias reformuladas: começa sem nada, abas por tipo, um cartão por melhoria com níveis | Pendente |
+| V | Nome novo para o último porte no lugar de "Big Tech" | Pendente |
+| W | Atribuição manual de tarefas por padrão; automação de Dev e depois de QA como melhoria; botão Manual/Automático no quadro | Pendente |
+
+## S. Falha nos testes e bug depois da entrega
+Hoje o bug só aparece depois da entrega (`GameState.Risk.cs`, `RollNewBug`), como cartão novo no topo do Backlog. Falta o caminho em que o próprio QA reprova.
+
+- [ ] Sorteio de reprovação ao terminar a etapa de Testes (QA). A chance usa o `BugModifier` de quem desenvolveu, a senioridade do QA, o plano de IA sem revisão e as melhorias de qualidade.
+- [ ] Reprovado: o cartão volta para Desenvolvimento com uma marca visível ("Reprovado no QA") e um retrabalho menor que o original. Padrão: 50% do trabalho de desenvolvimento e de teste.
+- [ ] Depois de corrigido, passa de novo por Code Review (se a coluna existir) e Testes. Limite de 2 reprovações por cartão, para o quadro sempre fechar.
+- [ ] Mantém o bug depois da entrega (`RollNewBug`). Passar pelo QA reduz a chance, mas não zera. Padrão: cartão que passou pelo QA tem metade da chance.
+- [ ] O cartão de volta respeita o WIP da coluna de Desenvolvimento. Sem vaga, fica esperando em Testes, bloqueado, e conta como fila.
+- [ ] Aviso no canto e linha no resumo do fim do dia: quem reprovou, por quê e quantos dias de retrabalho.
+- [ ] Conceito de Kanban: qualidade na fonte e custo do retrabalho. Entra na tabela "Práticas do Kanban" e no relatório do fim.
+- [ ] Testes EditMode: reprovação volta para Desenvolvimento, limite de reprovações, WIP respeitado, bug ainda possível depois da entrega, QA reduz a chance.
+- [ ] Golden master regravado (a regra muda o resultado), com a explicação no commit.
+
+## T. XP por tarefa concluída, com animação
+Hoje o XP da campanha é contado por etapa e só entra no fim do projeto (`TeamState`, ADR-0051).
+
+- [ ] XP entra quando a pessoa conclui a etapa (Dev ao terminar o desenvolvimento, QA ao aprovar ou reprovar um teste, revisor no Code Review), não só no fim do projeto.
+- [ ] Padrão: 10 XP por etapa, mais 5 se o cartão era grande ou crítico. O traço da pessoa e o Tech Lead continuam somando.
+- [ ] Animação no quadro: "+10 XP" subindo da cabeça da pessoa e uma barra de XP enchendo no perfil. Brilho e som curto quando chega ao nível de promoção.
+- [ ] No fim do dia, o resumo mostra o XP ganho por pessoa.
+- [ ] A promoção continua sendo uma decisão no RH (ADR-0051). O jogo avisa que a pessoa está pronta, mas não promove sozinho.
+- [ ] Testes EditMode: XP por etapa, bônus de cartão grande ou crítico, nada de XP em dobro quando duas pessoas fazem a mesma etapa.
+
+## U. Melhorias reformuladas
+Hoje há itens essenciais que já vêm com a empresa (`Tools.cs`, `Starter`, ADR-0057), e a tela lista tudo junto por porte.
+
+- [ ] A empresa começa sem nenhuma melhoria comprada ou assinada. Sai o `Starter`. Revisar o balanceamento do primeiro projeto para continuar possível sem nada.
+- [ ] Tela com abas só por tipo (por exemplo: Equipe e estações, Qualidade, Fluxo e métricas, IA, Infraestrutura).
+- [ ] Um cartão por melhoria, com ícone próprio, nome, o que faz, vantagens, desvantagens, custo (compra ou mensalidade) e o efeito em números.
+- [ ] Níveis por melhoria (por exemplo I, II, III): comprar libera o nível I; o upgrade para o próximo nível só aparece quando o porte da empresa permite. O cartão mostra "Libera no porte X".
+- [ ] Juntar em linhas de evolução os itens que hoje são parecidos mas aparecem separados por porte. Exemplo: a simulação de prazo evolui para a previsão Monte Carlo.
+- [ ] Saves antigos: quem tinha um item recebe o nível equivalente; os itens essenciais que vieram de graça somem. Registrar no ADR.
+- [ ] Testes EditMode: começa vazio, upgrade bloqueado pelo porte, custo de cada nível, migração do save antigo.
+
+## V. Nome do último porte
+"Big Tech" não descreve bem uma empresa de software.
+
+- [ ] Escolher o nome com o usuário antes de implementar. Opções: "Gigante do software", "Software house global", "Líder de mercado", "Unicórnio".
+- [ ] Trocar em `Tiers.cs` (`Name`, `Short` e a constante `BigTech`), em `Investors.cs` (IPO), na placa de neon do `OfficeScreen`, no `TierPanel`, no `ToolsPanel`, nos comentários, nos testes (`TierTests`, `PeopleAndInvestorTests`) e nos docs (ADR-0055, CHANGELOG, GDD).
+- [ ] Teste EditMode: o nome do último porte aparece na escada e no aviso de subir de porte.
+
+## W. Atribuição de tarefas manual, com automação como melhoria
+Hoje a equipe se escala sozinha (`GameState.Team.cs`, `UpdateStaffing` e `Team.Staff`, ADR-0062).
+
+- [ ] Por padrão, a pessoa escolhe quem trabalha em cada cartão. Proposta de interação: arrastar o rosto do dev da barra da equipe para o cartão, ou clicar no cartão e escolher numa lista curta com rendimento, especialidade e o que a pessoa está fazendo.
+- [ ] Cartão sem ninguém fica com um selo "Sem responsável" e não anda. Quem está livre aparece destacado na barra da equipe.
+- [ ] Regras claras: até 2 pessoas por cartão (`MaxPerCard`), Dev só em Desenvolvimento e QA só em Testes, a não ser com a melhoria de realocação.
+- [ ] Melhoria "Automação da escala" com níveis (parte U): nível I automatiza Dev, nível II automatiza também QA, nível III automatiza Code Review e realocação entre colunas.
+- [ ] Botão no quadro, por papel liberado: "Dev: Manual | Automático" e "QA: Manual | Automático". Fica junto da barra da equipe, com uma frase curta do que muda. Sem a melhoria, mostra o cadeado e o porte que libera.
+- [ ] No modo automático vale a escala de hoje. Trocar para manual mantém as atribuições atuais.
+- [ ] Tutorial: o mentor ensina a atribuir no primeiro projeto. A automação só aparece depois.
+- [ ] O `AutoPlayer` e o golden master atribuem como o automático. Regravar se o resultado mudar.
+- [ ] Testes EditMode: cartão sem responsável não anda, limite por cartão, papel errado bloqueado, troca de modo mantém as atribuições, automação só com a melhoria. Teste PlayMode: arrastar o rosto para o cartão atribui.
+- [ ] Revisar a UI e a UX do quadro com o guia de textos e o character bible, e testar no WebGL local.
