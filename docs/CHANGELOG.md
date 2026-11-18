@@ -1,5 +1,11 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-18 — Versão 2.0.0-beta.45: tour do mentor sem desfoque
+
+- O tour do Téo não desfoca mais a tela: o resto escurece, o jogo continua legível e a parte citada fica acesa, com moldura pulsando ([ADR-0075](decisions/ADR-0075-tour-guiado-do-mentor.md), revisão).
+- Nos passos de clique, uma etiqueta "CLIQUE AQUI" quica em cima do destaque.
+- O PULAR TOUR fica dentro da caixa de diálogo e não cobre mais o MENU.
+
 ## 2026-11-18 — Versão 2.0.0-beta.44: tour guiado do mentor
 
 - Quando o Téo fala, o fundo fica desfocado e a parte que ele cita fica nítida, com moldura pulsando ([ADR-0075](decisions/ADR-0075-tour-guiado-do-mentor.md)).

@@ -8,31 +8,33 @@ using UnityEngine.UI;
 namespace KanbanFactory.UI
 {
     /// <summary>
-    /// Tour guiado do mentor (ADR-0075). O fundo fica desfocado e escurecido, a parte que o Téo cita fica nítida, com uma
-    /// moldura pulsando. Num passo de clique, só o destaque recebe o clique; quando o painel abre, ele vira o destaque e o
+    /// Tour guiado do mentor (ADR-0075), como nos tutoriais de jogos 2D: o resto da tela escurece (sem desfoque, o jogo
+    /// continua legível), a parte que o Téo cita fica acesa, com uma
+    /// moldura pulsando, e no passo de clique uma etiqueta "CLIQUE AQUI" quica em cima dela. Só o destaque recebe o
+    /// clique; quando o painel abre, ele vira o destaque e o
     /// Téo detalha a mecânica. No fim do passo, o painel fecha. "PULAR" encerra o tour e conta como visto.
     /// </summary>
     public class MentorTour : MonoBehaviour
     {
         const float Pad = 12, FrameW = 4, DialogueH = 170;
-        const int Downscale = 4;
+        const float PointerW = 150, PointerH = 34;
 
         static MentorTour running;
 
         Transform screen;
         RectTransform root, hole, frame, dialogueRect;
-        RawImage[] blur = new RawImage[4];
+        Image[] dim = new Image[4];
         Image[] edges = new Image[4];
         DialogueBox dialogue;
         Canvas canvas;
-        RenderTexture blurred;
         RectTransform target;
         readonly List<RectTransform> targets = new List<RectTransform>();
         MentorTopic topic;
         Action finished;
         int stepIndex;
-        bool waitingPanel, inDetails, dialogueOnTop, dirty = true;
+        bool waitingPanel, inDetails, dialogueOnTop;
         Image holeBlock;
+        RectTransform pointer;
         Button clickTarget;
         float clickedAt = -1;
 
@@ -70,12 +72,10 @@ namespace KanbanFactory.UI
             finished = done;
             root = (RectTransform)c.transform;
 
-            // Quatro pedaços do fundo desfocado em volta do destaque: o buraco do meio não pega clique nem cobre a tela.
+            // Quatro pedaços escuros em volta do destaque: o buraco do meio fica aceso e não cobre a tela.
             for (int i = 0; i < 4; i++)
             {
-                blur[i] = Ui.Rect("Blur" + i, root).gameObject.AddComponent<RawImage>();
-                blur[i].color = new Color(0.12f, 0.13f, 0.15f, 0.88f);
-                blur[i].raycastTarget = true;
+                dim[i] = Ui.Box("Dim" + i, root, new Color(0.03f, 0.035f, 0.045f, 0.78f), raycast: true);
             }
             // Na fala, o destaque só se mostra; no passo de clique e nos detalhes, o clique passa para a tela.
             holeBlock = Ui.Box("Spotlight", root, new Color(0, 0, 0, 0), raycast: true);
@@ -91,10 +91,20 @@ namespace KanbanFactory.UI
             edges[2].rectTransform.VBand(true, -FrameW, FrameW);
             edges[3].rectTransform.VBand(false, -FrameW, FrameW);
 
+            // Etiqueta que aponta onde clicar, com uma ponta para baixo.
+            pointer = Ui.Box("Pointer", root, Theme.Safety).rectTransform;
+            pointer.sizeDelta = new Vector2(PointerW, PointerH);
+            Ui.Label("Text", pointer, "CLIQUE AQUI", Theme.MonoBold, 16, Theme.Ink, TextAnchor.MiddleCenter).rectTransform.Fill();
+            var tip = Ui.Box("Tip", pointer, Theme.Safety).rectTransform;
+            tip.Place(new Vector2(0.5f, 0), new Vector2(0, -2), new Vector2(16, 16));
+            tip.localRotation = Quaternion.Euler(0, 0, 45);
+            pointer.gameObject.SetActive(false);
+
             dialogue = DialogueBox.Create(root, 0, DialogueH);
             dialogueRect = dialogue.Rect;
-            var skip = Ui.Button("TourSkip", root, "PULAR", Ui.ButtonStyle.Ghost, Finish, 18);
-            skip.Rect.Place(new Vector2(1, 1), new Vector2(-24, -20), new Vector2(120, 44));
+            // PULAR fica na própria caixa de diálogo, acima do botão de avançar: não cobre nada da tela.
+            var skip = Ui.Button("TourSkip", dialogueRect, "PULAR TOUR", Ui.ButtonStyle.Ghost, Finish, 15);
+            skip.Rect.Place(new Vector2(1, 1), new Vector2(-Theme.Gutter, -12), new Vector2(150, 34));
 
             StartCoroutine(Begin());
         }
@@ -109,7 +119,6 @@ namespace KanbanFactory.UI
         void OnDestroy()
         {
             Unlisten();
-            if (blurred != null) blurred.Release();
             if (running == this) running = null;
         }
 
@@ -125,8 +134,6 @@ namespace KanbanFactory.UI
             waitingPanel = step.WaitsForClick;
             if (waitingPanel && target != null && (clickTarget = target.GetComponent<Button>()) != null) clickTarget.onClick.AddListener(OnTargetClicked);
             inDetails = false;
-            if (dirty) StartCoroutine(Recapture());
-            dirty = false;
             dialogue.Say(Speakers.Mentor, Crew.MentorHead(), true, new[] { step.Text }, step.WaitsForClick ? step.Task : null, NextStep);
         }
 
@@ -148,9 +155,7 @@ namespace KanbanFactory.UI
             Unlisten();
             waitingPanel = false;
             inDetails = true;
-            dirty = true;
             target = Aim(step.Panel);
-            StartCoroutine(Recapture());
             if (step.Details.Length == 0)
             {
                 ClosePanel();
@@ -236,6 +241,20 @@ namespace KanbanFactory.UI
             Place(frame, spot);
             frame.gameObject.SetActive(has);
             holeBlock.raycastTarget = !(waitingPanel || inDetails);
+
+            // "CLIQUE AQUI" quica em cima do destaque (embaixo dele, se não couber em cima).
+            pointer.gameObject.SetActive(has && waitingPanel);
+            if (pointer.gameObject.activeSelf)
+            {
+                float bob = Mathf.Abs(Mathf.Sin(Time.unscaledTime * 5f)) * 10f;
+                bool above = spot.yMax + PointerH + 30 < r.yMax;
+                pointer.anchorMin = pointer.anchorMax = new Vector2(0.5f, 0.5f);
+                pointer.pivot = new Vector2(0.5f, 0.5f);
+                pointer.localRotation = Quaternion.Euler(0, 0, above ? 0 : 180);
+                float x = Mathf.Clamp(spot.center.x, r.xMin + PointerW / 2 + 8, r.xMax - PointerW / 2 - 8);
+                pointer.anchoredPosition = new Vector2(x, above ? spot.yMax + PointerH / 2 + 14 + bob : spot.yMin - PointerH / 2 - 14 - bob);
+                pointer.Find("Text").localRotation = Quaternion.Euler(0, 0, above ? 0 : 180);
+            }
             float pulse = 0.55f + 0.45f * Mathf.Sin(Time.unscaledTime * 4f);
             foreach (var e in edges) e.color = new Color(Theme.Safety.r, Theme.Safety.g, Theme.Safety.b, pulse);
 
@@ -250,11 +269,9 @@ namespace KanbanFactory.UI
 
         void Piece(int i, Rect area)
         {
-            var img = blur[i];
+            var img = dim[i];
             img.gameObject.SetActive(area.width > 0.5f && area.height > 0.5f);
             Place(img.rectTransform, area);
-            var r = root.rect;
-            img.uvRect = new Rect((area.xMin - r.xMin) / r.width, (area.yMin - r.yMin) / r.height, area.width / r.width, area.height / r.height);
         }
 
         void Place(RectTransform rt, Rect area)
@@ -265,55 +282,6 @@ namespace KanbanFactory.UI
             rt.sizeDelta = area.size;
         }
 
-        /// <summary>
-        /// Tira uma foto da tela sem o tour, reduz e amplia de novo (filtro bilinear) para virar desfoque. Sem a foto
-        /// (plataforma que não captura), o fundo fica só escurecido.
-        /// </summary>
-        IEnumerator Recapture()
-        {
-            canvas.enabled = false;
-            yield return new WaitForEndOfFrame();
-            Texture2D shot = null;
-            try
-            {
-                shot = ScreenCapture.CaptureScreenshotAsTexture();
-            }
-            catch (Exception)
-            {
-                shot = null;
-            }
-            canvas.enabled = true;
-            if (shot == null) yield break;
-
-            int w = Mathf.Max(8, shot.width / Downscale), h = Mathf.Max(8, shot.height / Downscale);
-            if (blurred == null || blurred.width != w || blurred.height != h)
-            {
-                if (blurred != null) blurred.Release();
-                blurred = new RenderTexture(w, h, 0) { filterMode = FilterMode.Bilinear };
-            }
-            // Reduz em degraus e volta: cada passo bilinear espalha a imagem um pouco mais.
-            var a = RenderTexture.GetTemporary(w / 2, h / 2, 0);
-            var b = RenderTexture.GetTemporary(w / 4, h / 4, 0);
-            var c = RenderTexture.GetTemporary(w / 8, h / 8, 0);
-            a.filterMode = b.filterMode = c.filterMode = FilterMode.Bilinear;
-            Graphics.Blit(shot, blurred);
-            Graphics.Blit(blurred, a);
-            Graphics.Blit(a, b);
-            Graphics.Blit(b, c);
-            Graphics.Blit(c, b);
-            Graphics.Blit(b, a);
-            Graphics.Blit(a, blurred);
-            RenderTexture.ReleaseTemporary(a);
-            RenderTexture.ReleaseTemporary(b);
-            RenderTexture.ReleaseTemporary(c);
-            Destroy(shot);
-
-            foreach (var img in blur)
-            {
-                img.texture = blurred;
-                img.color = new Color(0.62f, 0.64f, 0.68f, 1f);
-            }
-        }
 
         // ---- Alvos --------------------------------------------------------------------------------
 

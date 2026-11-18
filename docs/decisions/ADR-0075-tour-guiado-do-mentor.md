@@ -1,6 +1,6 @@
 # ADR-0075: Tour guiado do mentor
 
-- **Status:** Aceito; implementado em 18/11/2026 (beta.44)
+- **Status:** Aceito; implementado em 18/11/2026 (beta.44). Na beta.45 o desfoque saiu, a pedido do usuário (veja "Revisão").
 - **Data:** 2026-11-18
 - **Origem:** usuário ([ajustes, parte 5](../plans/ajustes-parte-5.md), parte C). Pediu que o mentor:
   - "desfocar o fundo/app quando tiver aparecendo";
@@ -32,3 +32,13 @@ Téo falava numa caixa de diálogo sobre a tela inteira, que continuava nítida.
 - O roteiro fica em `MentorGuide`, com passos (`MentorStep`: fala, alvo, tarefa, painel, botão de fechar e detalhes). A UI fica em `UI/MentorTour.cs`, um canvas próprio acima das telas.
 - Os alvos são nomes de objetos da UI. Renomear um objeto citado pede atualizar o roteiro. Alvo que não existe vira uma fala sem destaque, sem erro.
 - Testes em `MentorTests` (estrutura dos passos). O caminho da tela foi conferido no Play mode e na build WebGL. Golden master igual.
+
+## Revisão (beta.45): escurecer em vez de desfocar
+- **Origem:** o usuário não gostou do desfoque: "desfocando fica como se o jogo tivesse incompleto". Sugeriu ver como outros jogos 2D fazem, "talvez apenas um foco maior".
+- **Como os jogos 2D costumam fazer:** nos tutoriais de jogos de gestão e de celular, o resto da tela escurece com uma camada escura semitransparente, sem desfocar, e o jogo continua legível. O alvo fica aceso, com uma moldura ou um brilho, e uma mão ou seta quicando aponta onde clicar.
+- **Decisão:**
+  - sai a foto desfocada, e os quatro pedaços em volta do destaque viram uma camada escura (78%);
+  - o destaque continua aceso, ao vivo, com a moldura amarela pulsando;
+  - nos passos de clique, uma etiqueta "CLIQUE AQUI" com ponta quica em cima do destaque (embaixo dele, se não couber em cima);
+  - o PULAR TOUR fica dentro da caixa de diálogo, para não cobrir o MENU.
+- **Consequência:** sem captura de tela, o tour fica mais leve e se comporta igual em todas as plataformas.

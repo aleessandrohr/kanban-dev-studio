@@ -11,7 +11,7 @@ namespace KanbanFactory.Gameplay
     }
 
     /// <summary>
-    /// Um passo do tour do mentor (ADR-0075). O fundo fica desfocado e o <see cref="Target"/> nítido. Num passo de clique,
+    /// Um passo do tour do mentor (ADR-0075). O resto da tela escurece e o <see cref="Target"/> fica aceso. Num passo de clique,
     /// o mentor espera o jogador clicar no destaque; quando o <see cref="Panel"/> abre, ele fica nítido e o mentor dá os
     /// <see cref="Details"/>. No fim, o painel fecha pelo botão <see cref="Close"/>.
     /// </summary>
@@ -20,7 +20,7 @@ namespace KanbanFactory.Gameplay
         /// <summary>A fala do passo.</summary>
         public string Text;
 
-        /// <summary>Caminho do objeto da tela que fica nítido (null: só o fundo desfocado). "*" no fim casa o começo do nome.</summary>
+        /// <summary>Caminho do objeto da tela que fica aceso (null: só a tela escurecida). "*" no fim casa o começo do nome.</summary>
         public string Target;
 
         /// <summary>O que o jogador precisa fazer, na caixa de diálogo; com ele, o passo espera o clique no destaque.</summary>
