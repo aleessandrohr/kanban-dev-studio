@@ -1,5 +1,12 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-18 — Versão 2.0.0-beta.44: tour guiado do mentor
+
+- Quando o Téo fala, o fundo fica desfocado e a parte que ele cita fica nítida, com moldura pulsando ([ADR-0075](decisions/ADR-0075-tour-guiado-do-mentor.md)).
+- No primeiro escritório ele pede para clicar no mural, em Finanças e em Melhorias. Quando o painel abre, ele detalha a mecânica com o painel em destaque e depois o fecha.
+- No primeiro quadro, destaca as colunas, o avatar fantasma e o ENCERRAR DIA. A caixa de diálogo sobe quando o destaque está embaixo.
+- PULAR encerra o tour a qualquer momento.
+
 ## 2026-11-18 — Versão 2.0.0-beta.43: atribuir pelo próprio cartão
 
 - Na escala manual, o cartão sem ninguém mostra um avatar fantasma com "+". Clicar abre, ao lado do cartão, o menu com as pessoas da área, no estilo de Trello, Linear e Notion ([ADR-0074](decisions/ADR-0074-atribuir-pelo-cartao.md)).

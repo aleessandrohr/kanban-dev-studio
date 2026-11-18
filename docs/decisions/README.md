@@ -88,3 +88,4 @@ Cada decisão estrutural vira um arquivo `ADR-NNNN-<titulo>.md` com o [template]
 | [0072](ADR-0072-mentor-na-campanha.md) | Mentor na campanha | usuário | Ajustes 4 |
 | [0073](ADR-0073-sem-assinaturas.md) | Sem assinaturas, só compra única | usuário | Ajustes 5 |
 | [0074](ADR-0074-atribuir-pelo-cartao.md) | Atribuir pelo próprio cartão | usuário | Ajustes 5 |
+| [0075](ADR-0075-tour-guiado-do-mentor.md) | Tour guiado do mentor | usuário | Ajustes 5 |

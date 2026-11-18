@@ -220,11 +220,11 @@ namespace KanbanFactory.UI
             var topic = MentorGuide.Next(company, MentorPlace.Board);
             if (topic == null) return;
 
-            dialogue.Say(Speakers.Mentor, Crew.MentorHead(), true, topic.Lines, null, () =>
+            // Tour guiado (ADR-0075) sobre o quadro: cada fala destaca a parte que explica.
+            MentorTour.Run(board.transform.root, topic, () =>
             {
                 company.MarkMentorSeen(topic.Id);
                 CompanyStore.Save();
-                dialogue.Hide();
             });
         }
 

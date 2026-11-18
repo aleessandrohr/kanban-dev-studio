@@ -59,7 +59,6 @@ namespace KanbanFactory.UI
         TierUpPanel tierUp;
         DevPanel dev;
         /// <summary>Téo na campanha (ADR-0072): fala no escritório quando há coisa nova para explicar.</summary>
-        DialogueBox mentor;
         RectTransform decor, plant;
         RawImage grid;
         Ui.UiButton tierBadge;
@@ -126,8 +125,8 @@ namespace KanbanFactory.UI
             campaign = CampaignPanel.Create(root, company, NewCompany, GoToMenu);
             tierUp = TierUpPanel.Create(root, company);
             dev = DevPanel.Create(root, company, OnDevChanged);
-            mentor = DialogueBox.Create(root, 0, 170);
-            mentor.Hide();
+
+
         }
 
         /// <summary>Cada menu da empresa abre sozinho, pelo seu objeto no escritório (ADR-0060).</summary>
@@ -562,16 +561,16 @@ namespace KanbanFactory.UI
         /// </summary>
         void ShowMentor()
         {
-            if (mentor == null || mentor.gameObject.activeSelf || company == null || company.IsBankrupt || !CompanyStore.HasCampaign) return;
+            if (MentorTour.IsRunning || company == null || company.IsBankrupt || !CompanyStore.HasCampaign) return;
 
             var topic = MentorGuide.Next(company, MentorPlace.Office);
             if (topic == null) return;
 
-            mentor.Say(Speakers.Mentor, Crew.MentorHead(), true, topic.Lines, null, () =>
+            // Tour guiado (ADR-0075): fundo desfocado, o que o Téo cita fica nítido.
+            MentorTour.Run(root, topic, () =>
             {
                 company.MarkMentorSeen(topic.Id);
                 CompanyStore.Save();
-                mentor.Hide();
                 ShowMentor();
             });
         }

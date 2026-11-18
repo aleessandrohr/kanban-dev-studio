@@ -76,5 +76,22 @@ namespace KanbanFactory.Tests
                 foreach (var line in t.Lines) Assert.LessOrEqual(line.Length, 220, t.Id + ": a fala precisa caber na caixa de diálogo.");
             }
         }
+
+        [Test]
+        public void ClickSteps_SayWhatToClick_WhichPanelOpens_AndHowItCloses()
+        {
+            int clicks = 0;
+            foreach (var t in MentorGuide.Topics)
+                foreach (var s in t.Steps)
+                {
+                    if (!s.WaitsForClick) continue;
+                    clicks++;
+                    Assert.IsNotEmpty(s.Target, t.Id + ": ADR-0075, o passo de clique destaca onde clicar.");
+                    Assert.IsNotEmpty(s.Panel, t.Id);
+                    Assert.IsTrue(s.Close.StartsWith(s.Panel), t.Id + ": o botão de fechar fica no painel.");
+                    Assert.IsNotEmpty(s.Details, t.Id + ": com o painel aberto, o Téo detalha.");
+                }
+            Assert.GreaterOrEqual(clicks, 3, "O tour do escritório passa pelo mural, finanças e melhorias.");
+        }
     }
 }

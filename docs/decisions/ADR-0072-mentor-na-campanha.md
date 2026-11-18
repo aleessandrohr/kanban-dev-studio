@@ -5,7 +5,7 @@
 - **Origem:** usuário ([ajustes, parte 4](../plans/ajustes-parte-4.md), parte M). Pediu:
   - um personagem no tutorial inicial que explique as mecânicas da empresa e depois as do Kanban;
   - que ele volte e explique cada vez que uma melhoria nova libera uma mecânica diferente.
-- **Relacionado a:** ADR-0028 e ADR-0038 (tutorial e caixa de diálogo do mentor), ADR-0068 (escala manual)
+- **Relacionado a:** ADR-0028 e ADR-0038 (tutorial e caixa de diálogo do mentor), ADR-0068 (escala manual). Falas viraram tour guiado no ADR-0075.
 
 ## Contexto
 Téo, o coach de agilidade, só aparecia nas três lições do Tutorial. A campanha começava sem explicação, e as mecânicas novas (escala automática, previsão, IA) chegavam caladas.

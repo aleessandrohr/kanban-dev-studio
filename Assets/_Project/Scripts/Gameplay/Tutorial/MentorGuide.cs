@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace KanbanFactory.Gameplay
 {
@@ -9,18 +10,62 @@ namespace KanbanFactory.Gameplay
         Board
     }
 
+    /// <summary>
+    /// Um passo do tour do mentor (ADR-0075). O fundo fica desfocado e o <see cref="Target"/> nítido. Num passo de clique,
+    /// o mentor espera o jogador clicar no destaque; quando o <see cref="Panel"/> abre, ele fica nítido e o mentor dá os
+    /// <see cref="Details"/>. No fim, o painel fecha pelo botão <see cref="Close"/>.
+    /// </summary>
+    public class MentorStep
+    {
+        /// <summary>A fala do passo.</summary>
+        public string Text;
+
+        /// <summary>Caminho do objeto da tela que fica nítido (null: só o fundo desfocado). "*" no fim casa o começo do nome.</summary>
+        public string Target;
+
+        /// <summary>O que o jogador precisa fazer, na caixa de diálogo; com ele, o passo espera o clique no destaque.</summary>
+        public string Task;
+
+        /// <summary>Painel que abre com o clique e fica nítido nos detalhes.</summary>
+        public string Panel;
+
+        /// <summary>Botão do painel que o mentor usa para fechá-lo no fim do passo.</summary>
+        public string Close;
+
+        /// <summary>Falas com o painel aberto, à medida que o mentor mostra a mecânica.</summary>
+        public string[] Details = new string[0];
+
+        public bool WaitsForClick => !string.IsNullOrEmpty(Task);
+    }
+
     /// <summary>Uma fala do mentor na campanha (ADR-0072): aparece uma vez por empresa, quando a condição vale.</summary>
     public class MentorTopic
     {
         public string Id;
         public MentorPlace Place;
-        public string[] Lines;
+        public MentorStep[] Steps;
         public Func<Company, bool> When;
+
+        /// <summary>Todas as falas do tópico, na ordem (passos e detalhes).</summary>
+        public string[] Lines
+        {
+            get
+            {
+                var list = new List<string>();
+                foreach (var s in Steps)
+                {
+                    list.Add(s.Text);
+                    list.AddRange(s.Details);
+                }
+                return list.ToArray();
+            }
+        }
     }
 
     /// <summary>
-    /// Téo na campanha (ADR-0072; personagens.md: frases curtas, segunda pessoa, explica o porquê). Apresenta a empresa no
-    /// primeiro escritório, o Kanban no primeiro quadro, e volta cada vez que uma melhoria ou o porte libera uma mecânica nova.
+    /// Téo na campanha (ADR-0072, ADR-0075; personagens.md: frases curtas, segunda pessoa, explica o porquê). Apresenta a
+    /// empresa no primeiro escritório num tour guiado, o Kanban no primeiro quadro, e volta cada vez que uma melhoria ou o
+    /// porte libera uma mecânica nova.
     /// </summary>
     public static class MentorGuide
     {
@@ -29,51 +74,66 @@ namespace KanbanFactory.Gameplay
         public static readonly MentorTopic[] Topics =
         {
             Office(OfficeIntro, c => true,
-                "Oi! Eu sou o Téo, coach de agilidade. Vou te ajudar a tocar esta empresa de software, do primeiro contrato ao topo do mercado.",
-                "O mural na parede tem as propostas. Aceitar paga um sinal de 30%; não entregar tudo no prazo custa multa. A segura paga menos e arrisca menos; a ambiciosa paga mais e arrisca mais.",
-                "O caixa paga a folha todo dia de projeto. Em Finanças você vê quantos dias de fôlego tem, o banco e os investidores. Sem caixa e sem crédito, a empresa quebra.",
-                "A equipe começa com três júniores: dois devs e uma pessoa de QA. Clique numa pessoa para ver o perfil, e numa mesa vazia para contratar. Stamina e moral fazem o rendimento de cada um.",
-                "Melhorias deixam o trabalho mais rápido e mais seguro. Cada uma tem níveis, e o porte da empresa libera os próximos. O porte sobe cumprindo as metas da placa Porte.",
-                "Com o contrato escolhido, entre na sala do projeto, no centro: lá fica o quadro Kanban. Durante o contrato, melhorias e equipe ficam como estão. Comece pelo mural!"),
+                Say("Oi! Eu sou o Téo, coach de agilidade. Vou te mostrar a empresa, do primeiro contrato ao topo do mercado. Olhe para onde eu apontar."),
+                Click("O mural na parede tem as propostas dos clientes. Clique nele.", "Mural", "clique no mural", "Offers/MURAL", "Offers/MURAL/Close",
+                    "São três por vez: a segura paga menos e arrisca menos; a ambiciosa paga mais e arrisca mais.",
+                    "Aceitar paga um sinal de 30%, e o sinal ajuda a comprar o que o projeto pede. Não entregar tudo no prazo custa multa.",
+                    "Vamos ver o resto da empresa primeiro. Eu fecho o mural; você volta nele quando quiser."),
+                Click("O caixa paga a folha todo dia de projeto. Clique na placa de Finanças.", "TileFinance", "clique em finanças", "Bank/Panel", "Bank/Panel/Close",
+                    "Aqui você vê quantos dias de fôlego o caixa tem, o banco e os investidores.",
+                    "Sem caixa e sem crédito, a empresa quebra. De olho no fôlego antes de aceitar um projeto longo."),
+                Say("Esta é a equipe: dois devs e uma pessoa de QA, todos júniores. Stamina e moral fazem o rendimento. Clique numa pessoa quando quiser ver o perfil.", "Worker *"),
+                Click("Melhorias deixam o trabalho mais rápido e mais seguro. Clique na placa de Melhorias.", "TileUpgrades", "clique em melhorias", "ToolsPanel/Panel", "ToolsPanel/Panel/Close",
+                    "Cada cartão é uma linha com níveis I, II e III. Clique nos blocos para ver o que cada nível traz.",
+                    "Tudo é compra única: paga uma vez e vale em todo projeto. O porte da empresa libera os níveis de cima."),
+                Say("O porte sobe cumprindo as metas desta placa. Porte novo traz mesas, candidatos melhores e melhorias novas.", "TileTier"),
+                Say("Durante o contrato, melhorias e equipe ficam como estão. Escolha uma proposta no mural e entre na sala do projeto, no centro. Bom trabalho!", "Door")),
 
             Board(BoardIntro, c => true,
-                "Este é o quadro do contrato. Cada coluna é uma etapa: o cartão vai do Backlog até Pronto.",
-                "Arraste o cartão uma coluna por vez, da esquerda para a direita. Cada coluna de trabalho aceita até o número de pessoas da área: esse é o limite de WIP.",
-                "A escala é sua: clique no avatar fantasma do cartão e escolha quem trabalha nele, ou clique na pessoa e escolha o cartão. Cartão sem ninguém não anda.",
-                "ENCERRAR DIA faz a equipe trabalhar e paga a folha. A borda verde mostra a etapa pronta para puxar adiante.",
-                "O QA pode reprovar o cartão com defeito: ele volta para Desenvolvimento com retrabalho. Cada etapa concluída dá XP para quem trabalhou nela.",
-                "Entregue tudo antes do prazo. Quando acabar, o resultado mostra como foi. Bom trabalho!"),
+                Say("Este é o quadro do contrato. Cada coluna é uma etapa: o cartão vai do Backlog até Pronto.", "Board"),
+                Say("Arraste o cartão uma coluna por vez. A coluna de trabalho aceita até o número de pessoas da área: esse é o limite de WIP.", "Column dev"),
+                Say("A escala é sua: no cartão em Desenvolvimento, clique no avatar fantasma e escolha quem trabalha nele. Cartão sem ninguém não anda.", "Column dev"),
+                Say("O QA pode reprovar o cartão com defeito: ele volta para Desenvolvimento com retrabalho. Cada etapa concluída dá XP para quem trabalhou.", "Column test"),
+                Say("ENCERRAR DIA faz a equipe trabalhar e paga a folha. A borda verde mostra a etapa pronta para puxar adiante. Entregue tudo antes do prazo!", "EndDay")),
 
             Office("escala-dev", c => c.HasUpgrade(Tools.AutoDev),
-                "Agora a escala de Dev pode ser automática. No quadro, o botão MANUAL no canto da coluna vira AUTO: quem está livre entra no cartão assim que ele chega.",
-                "Automático poupa cliques, mas você deixa de escolher. Volte para o manual quando quiser pôr o sênior no cartão difícil."),
+                Say("Agora a escala de Dev pode ser automática. No quadro, o botão MANUAL no canto da coluna vira AUTO: quem está livre entra no cartão assim que ele chega."),
+                Say("Automático poupa cliques, mas você deixa de escolher. Volte para o manual quando quiser pôr o sênior no cartão difícil.")),
             Office("escala-qa", c => c.HasUpgrade(Tools.AutoQa),
-                "A escala dos testes também pode ficar automática agora. O botão fica no canto da coluna de Testes."),
+                Say("A escala dos testes também pode ficar automática agora. O botão fica no canto da coluna de Testes.")),
             Office("parados", c => c.HasUpgrade(Tools.StalledUpgrade),
-                "Com o alerta de cartão parado, o cartão pronto há 2 dias sem ninguém puxar ganha o aviso PARADO. Gargalo à vista é gargalo que se resolve."),
+                Say("Com o alerta de cartão parado, o cartão pronto há 2 dias sem ninguém puxar ganha o aviso PARADO. Gargalo à vista é gargalo que se resolve.")),
             Office("cfd", c => c.HasUpgrade(Tools.FlowDiagram),
-                "No fim de cada projeto, o resultado agora mostra o diagrama de fluxo cumulativo. A faixa que engorda é onde o trabalho acumulou."),
+                Say("No fim de cada projeto, o resultado agora mostra o diagrama de fluxo cumulativo. A faixa que engorda é onde o trabalho acumulou.")),
             Office("previsao", c => c.HasUpgrade(Tools.ForecastUpgrade),
-                "O mural agora mostra a previsão Monte Carlo: o jogo simula o projeto muitas vezes e diz em quantas a equipe fecha no prazo. Previsão boa vem do histórico, não do chute."),
+                Say("O mural agora mostra a previsão Monte Carlo: o jogo simula o projeto muitas vezes e diz em quantas a equipe fecha no prazo.", "Mural"),
+                Say("Previsão boa vem do histórico, não do chute.", "Mural")),
             Office("pr", c => c.HasUpgrade(Tools.PullRequest),
-                "Com a Revisão por Pull Request, outra pessoa revisa cada mudança antes do teste. Menos bug, menos reprovação no QA, e o código feito com IA passa a correr o risco baixo."),
+                Say("Com a Revisão por Pull Request, outra pessoa revisa cada mudança antes do teste. Menos bug, menos reprovação no QA, e o código feito com IA passa a correr o risco baixo.")),
             Office("ia", c => c.Data.aiPlan != AiPlan.None,
-                "Plano de IA ligado: toda a equipe usa. O dev rende mais, mas sem revisão o código erra mais.",
-                "Junte a IA com a Revisão por Pull Request, na aba Qualidade, e com a Segurança da IA. Velocidade sem qualidade vira retrabalho."),
+                Say("Plano de IA ligado: toda a equipe usa. O dev rende mais, mas sem revisão o código erra mais.", "Worker *"),
+                Say("Junte a IA com a Revisão por Pull Request, na aba Qualidade, e com a Segurança da IA. Velocidade sem qualidade vira retrabalho.", "TileUpgrades")),
             Office("erp", c => c.HasUpgrade(Tools.Erp),
-                "Com a gestão financeira, Finanças mostra a projeção do caixa e o orçamento de cada proposta. Veja antes de aceitar um contrato grande."),
+                Say("Com a gestão financeira, Finanças mostra a projeção do caixa e o orçamento de cada proposta. Veja antes de aceitar um contrato grande.", "TileFinance")),
             TierTopic(Tiers.Micro), TierTopic(Tiers.Small), TierTopic(Tiers.Medium), TierTopic(Tiers.Large), TierTopic(Tiers.Giant)
         };
 
-        static MentorTopic Office(string id, Func<Company, bool> when, params string[] lines) =>
-            new MentorTopic { Id = id, Place = MentorPlace.Office, When = when, Lines = lines };
+        /// <summary>Passo de fala, com destaque opcional.</summary>
+        public static MentorStep Say(string text, string target = null) => new MentorStep { Text = text, Target = target };
 
-        static MentorTopic Board(string id, Func<Company, bool> when, params string[] lines) =>
-            new MentorTopic { Id = id, Place = MentorPlace.Board, When = when, Lines = lines };
+        /// <summary>Passo que espera o clique no destaque e depois detalha o painel que abriu.</summary>
+        public static MentorStep Click(string text, string target, string task, string panel, string close, params string[] details) =>
+            new MentorStep { Text = text, Target = target, Task = task, Panel = panel, Close = close, Details = details };
+
+        static MentorTopic Office(string id, Func<Company, bool> when, params MentorStep[] steps) =>
+            new MentorTopic { Id = id, Place = MentorPlace.Office, When = when, Steps = steps };
+
+        static MentorTopic Board(string id, Func<Company, bool> when, params MentorStep[] steps) =>
+            new MentorTopic { Id = id, Place = MentorPlace.Board, When = when, Steps = steps };
 
         static MentorTopic TierTopic(int tier) => Office("porte-" + tier, c => c.Tier >= tier,
-            "A empresa virou " + Tiers.Get(tier).Name.ToLowerInvariant() + "! O porte novo liberou níveis de melhoria, mais estações e candidatos mais experientes.",
-            "Em Melhorias, as abas com NOVO têm o que dá para comprar agora. Na placa Porte estão as metas do próximo.");
+            Say("A empresa virou " + Tiers.Get(tier).Name.ToLowerInvariant() + "! O porte novo liberou níveis de melhoria, mais estações e candidatos mais experientes.", "TileTier"),
+            Say("Em Melhorias, as abas com NOVO têm o que dá para comprar agora. Na placa Porte estão as metas do próximo.", "TileUpgrades"));
 
         /// <summary>A próxima fala ainda não vista neste lugar, ou null.</summary>
         public static MentorTopic Next(Company c, MentorPlace place)
