@@ -46,6 +46,10 @@ namespace KanbanFactory.Gameplay
         public bool toolsReady;
         /// <summary>Falso em saves de antes da beta.40 (ADR-0071): as licenças que viraram compra passam para as compras.</summary>
         public bool purchasesReady;
+        /// <summary>Falas do mentor já vistas nesta empresa (ADR-0072).</summary>
+        public List<string> mentorSeen = new List<string>();
+        /// <summary>Falso em saves de antes da beta.41: empresa que já tinha contrato pula as apresentações.</summary>
+        public bool mentorReady;
         /// <summary>Porte da empresa (ADR-0055) e o último porte que o escritório já anunciou.</summary>
         public int tier;
         public int tierSeen;
@@ -90,6 +94,7 @@ namespace KanbanFactory.Gameplay
             UpgradeXp(Data.team);
             UpgradeTools(Data);
             UpgradeToPurchases(Data);
+            UpgradeMentor(Data);
             UpgradeTiers(Data);
             UpgradeTraits(Data);
             if (Data.cashHistory.Count == 0) Data.cashHistory.Add(Data.cash);
@@ -148,6 +153,7 @@ namespace KanbanFactory.Gameplay
             licenses = new List<string>(),
             toolsReady = true,
             purchasesReady = true,
+            mentorReady = true,
             tiersReady = true,
             traitsReady = true,
             cashHistory = new List<int> { CampaignRules.For(difficulty).startCash },
@@ -557,6 +563,33 @@ namespace KanbanFactory.Gameplay
                 if (Tools.Upgrade(id) != null && !d.upgrades.Contains(id)) d.upgrades.Add(id);
             }
             d.purchasesReady = true;
+        }
+
+        /// <summary>
+        /// Saves de antes da beta.41 (ADR-0072): quem já fechou contrato pula as apresentações do escritório e do quadro,
+        /// e as falas das mecânicas que a empresa já tinha. Só o que for novo daqui em diante aparece.
+        /// </summary>
+        static void UpgradeMentor(CompanyData d)
+        {
+            if (d.mentorSeen == null) d.mentorSeen = new List<string>();
+            if (d.mentorReady) return;
+
+            d.mentorReady = true;
+            if (d.Contracts == 0 && !d.hasActive) return;
+
+            var c = new Company(d);
+            foreach (var t in MentorGuide.Topics)
+                if (t.When(c) && !d.mentorSeen.Contains(t.Id)) d.mentorSeen.Add(t.Id);
+        }
+
+        /// <summary>A fala do mentor já apareceu nesta empresa.</summary>
+        public bool HasSeenMentor(string id) => Data.mentorSeen != null && Data.mentorSeen.Contains(id);
+
+        /// <summary>Marca a fala como vista (o escritório salva depois).</summary>
+        public void MarkMentorSeen(string id)
+        {
+            if (Data.mentorSeen == null) Data.mentorSeen = new List<string>();
+            if (!Data.mentorSeen.Contains(id)) Data.mentorSeen.Add(id);
         }
 
         // ---- Banco -------------------------------------------------------------------------

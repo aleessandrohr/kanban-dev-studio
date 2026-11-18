@@ -8,7 +8,7 @@ Pedido do usuário em 18/11/2026, depois de jogar a beta.37. Cada parte vira um 
 | X | Escala automática na hora: a pessoa entra no cartão assim que ele chega à coluna, sem esperar o fim do dia | Feita (beta.38, [ADR-0069](../decisions/ADR-0069-escala-automatica-na-hora.md)) |
 | Y | Bloqueio claro durante o projeto: o que não dá para mexer na empresa com contrato ativo, e por quê | Feita (beta.39, [ADR-0070](../decisions/ADR-0070-bloqueio-claro-durante-o-projeto.md)) |
 | Z | Melhorias mais simples: um jeito de pagar por linha, IA num cartão só, texto do risco da IA sem a coluna de review, seletor de níveis | Feita (beta.40, [ADR-0071](../decisions/ADR-0071-melhorias-so-compra-ia-num-cartao-e-seletor.md)) |
-| M | Mentor (Téo) na campanha: escritório, primeiro quadro e cada mecânica nova que uma melhoria ou o porte libera | Pendente |
+| M | Mentor (Téo) na campanha: escritório, primeiro quadro e cada mecânica nova que uma melhoria ou o porte libera | Feita (beta.41, [ADR-0072](../decisions/ADR-0072-mentor-na-campanha.md)) |
 
 ## X. Escala automática na hora
 - [x] Com o papel em automático, a escala roda assim que um cartão entra ou sai de uma coluna de trabalho, quando o papel liga o automático e no começo do dia. O rosto aparece no cartão na hora.
@@ -31,8 +31,8 @@ Avaliação: misturar assinatura e compra na mesma linha confunde (o nível I é
 - [x] Saves antigos: licença de melhoria assinada vira compra feita, sem cobrar; o chat de IA assinado sai.
 
 ## M. Mentor na campanha
-- [ ] Téo aparece no escritório da empresa nova e explica a empresa: mural e contrato (sinal, multa), caixa e folha, equipe (Dev, QA, stamina, moral), RH, melhorias e porte, banco e a sala do projeto.
-- [ ] No primeiro quadro da campanha, explica o Kanban do projeto: puxar, WIP, encerrar o dia, a escala manual (clicar na pessoa), a reprovação no QA, o XP e voltar ao escritório.
-- [ ] Volta quando a empresa ganha uma mecânica nova: escala automática, alerta de cartão parado, CFD, previsão Monte Carlo, Revisão por PR, plano de IA, gestão financeira, porte novo.
-- [ ] Cada fala aparece uma vez por empresa (guardado no save). Empresa que já tinha contrato antes da beta.38 pula as apresentações do escritório e do quadro.
-- [ ] A lição do tutorial que ensinava a atribuir (parte 3, W) fica coberta pela fala do primeiro quadro.
+- [x] Téo aparece no escritório da empresa nova e explica a empresa: mural e contrato (sinal, multa), caixa e folha, equipe (Dev, QA, stamina, moral), RH, melhorias e porte, banco e a sala do projeto.
+- [x] No primeiro quadro da campanha, explica o Kanban do projeto: puxar, WIP, encerrar o dia, a escala manual (clicar na pessoa), a reprovação no QA, o XP e voltar ao escritório.
+- [x] Volta quando a empresa ganha uma mecânica nova: escala automática, alerta de cartão parado, CFD, previsão Monte Carlo, Revisão por PR, plano de IA, gestão financeira, porte novo.
+- [x] Cada fala aparece uma vez por empresa (guardado no save). Empresa que já tinha contrato antes da beta.38 pula as apresentações do escritório e do quadro.
+- [x] A lição do tutorial que ensinava a atribuir (parte 3, W) fica coberta pela fala do primeiro quadro.

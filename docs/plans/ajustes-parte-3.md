@@ -66,7 +66,7 @@ Hoje a equipe se escala sozinha (`GameState.Team.cs`, `UpdateStaffing` e `Team.S
 - [x] Melhoria "Automação da escala" com níveis (parte U): nível I automatiza Dev, nível II automatiza também QA, nível III automatiza Code Review. A realocação entre colunas ficou para depois.
 - [x] Botão no quadro, em cada coluna de trabalho: "MANUAL" ou "AUTO". Sem a melhoria, fica apagado e o clique diz onde está a melhoria.
 - [x] No modo automático vale a escala de hoje. Trocar para manual mantém as atribuições atuais.
-- [ ] Tutorial: o mentor ensina a atribuir no primeiro projeto. Por ora o tutorial segue com a escala automática (ADR-0068).
+- [x] Tutorial: o mentor ensina a atribuir no primeiro projeto da campanha (parte 4, M, ADR-0072). As lições do menu seguem com a escala automática.
 - [x] O `AutoPlayer` e o golden master atribuem como o automático. Regravar se o resultado mudar.
 - [x] Testes EditMode: cartão sem responsável não anda, limite por cartão, papel errado bloqueado, troca de modo mantém as atribuições, automação só com a melhoria. Sem teste PlayMode de arrasto (o arrasto não foi feito).
 - [x] Conferir a UI no Editor (quadro, perfil e Melhorias) e testar no WebGL local.

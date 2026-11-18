@@ -1,0 +1,80 @@
+using KanbanFactory.Gameplay;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace KanbanFactory.Tests
+{
+    /// <summary>ADR-0072: Téo na campanha, uma fala por vez, uma vez por empresa, e de volta a cada mecânica nova.</summary>
+    public class MentorTests
+    {
+        [Test]
+        public void NewCompany_GetsTheOfficeIntro_ThenTheBoardIntro_OnlyOnce()
+        {
+            var c = Company.New(Difficulty.Normal);
+
+            Assert.AreEqual(MentorGuide.OfficeIntro, MentorGuide.Next(c, MentorPlace.Office).Id);
+            Assert.AreEqual(MentorGuide.BoardIntro, MentorGuide.Next(c, MentorPlace.Board).Id);
+
+            c.MarkMentorSeen(MentorGuide.OfficeIntro);
+            c.MarkMentorSeen(MentorGuide.BoardIntro);
+
+            Assert.IsNull(MentorGuide.Next(c, MentorPlace.Office), "Sem mecânica nova, o mentor fica quieto.");
+            Assert.IsNull(MentorGuide.Next(c, MentorPlace.Board));
+        }
+
+        [Test]
+        public void NewMechanic_BringsTheMentorBack()
+        {
+            var c = Company.New(Difficulty.Normal);
+            c.MarkMentorSeen(MentorGuide.OfficeIntro);
+            c.Data.tier = Tiers.Micro;
+            c.Data.cash = 100000;
+
+            Assert.AreEqual("porte-" + Tiers.Micro, MentorGuide.Next(c, MentorPlace.Office).Id, "Porte novo.");
+            c.MarkMentorSeen("porte-" + Tiers.Micro);
+            Assert.IsTrue(c.BuyUpgrade(Tools.AutoDev));
+
+            Assert.AreEqual("escala-dev", MentorGuide.Next(c, MentorPlace.Office).Id, "A escala automática pede explicação.");
+        }
+
+        [Test]
+        public void OldSaveWithContracts_SkipsTheIntros_AndWhatItAlreadyHad()
+        {
+            var data = Company.New(Difficulty.Normal).Data;
+            data.mentorReady = false;
+            data.completed = 2;
+            data.upgrades.Add(Tools.StalledUpgrade);
+
+            var c = new Company(data);
+
+            Assert.IsTrue(c.HasSeenMentor(MentorGuide.OfficeIntro));
+            Assert.IsTrue(c.HasSeenMentor(MentorGuide.BoardIntro));
+            Assert.IsTrue(c.HasSeenMentor("parados"), "O que a empresa já tinha não vira fala nova.");
+            Assert.IsNull(MentorGuide.Next(c, MentorPlace.Office));
+        }
+
+        [Test]
+        public void SeenTopics_SurviveTheSave()
+        {
+            var c = Company.New(Difficulty.Normal);
+            c.MarkMentorSeen(MentorGuide.OfficeIntro);
+
+            var copy = new Company(JsonUtility.FromJson<CompanyData>(JsonUtility.ToJson(c.Data)));
+
+            Assert.IsTrue(copy.HasSeenMentor(MentorGuide.OfficeIntro));
+            Assert.IsFalse(copy.HasSeenMentor(MentorGuide.BoardIntro));
+        }
+
+        [Test]
+        public void EveryTopic_HasAnIdAndShortLines()
+        {
+            var ids = new System.Collections.Generic.HashSet<string>();
+            foreach (var t in MentorGuide.Topics)
+            {
+                Assert.IsTrue(ids.Add(t.Id), "Fala repetida: " + t.Id);
+                Assert.IsNotEmpty(t.Lines, t.Id);
+                foreach (var line in t.Lines) Assert.LessOrEqual(line.Length, 220, t.Id + ": a fala precisa caber na caixa de diálogo.");
+            }
+        }
+    }
+}

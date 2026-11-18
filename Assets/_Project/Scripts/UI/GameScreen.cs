@@ -208,6 +208,24 @@ namespace KanbanFactory.UI
         {
             briefing.Hide();
             state.Begin();
+            ShowBoardMentor();
+        }
+
+        /// <summary>Téo no primeiro quadro da campanha (ADR-0072): explica o Kanban do projeto, uma vez por empresa.</summary>
+        void ShowBoardMentor()
+        {
+            if (!IsOfficeRun || Lesson != null) return;
+
+            var company = CompanyStore.Current;
+            var topic = MentorGuide.Next(company, MentorPlace.Board);
+            if (topic == null) return;
+
+            dialogue.Say(Speakers.Mentor, Crew.MentorHead(), true, topic.Lines, null, () =>
+            {
+                company.MarkMentorSeen(topic.Id);
+                CompanyStore.Save();
+                dialogue.Hide();
+            });
         }
 
         void OnEndDay() => state.EndDay();

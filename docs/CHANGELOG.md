@@ -1,5 +1,12 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-18 — Versão 2.0.0-beta.41: mentor na campanha
+
+- Téo, o coach de agilidade, apresenta a empresa no primeiro escritório: mural e contrato, caixa e folha, equipe, RH, melhorias, porte e a sala do projeto ([ADR-0072](decisions/ADR-0072-mentor-na-campanha.md)).
+- No primeiro quadro, explica o Kanban do projeto: colunas e WIP, a escala manual, encerrar o dia, a reprovação no QA e o XP.
+- Ele volta cada vez que a empresa ganha uma mecânica nova: escala automática, alerta de parado, CFD, previsão Monte Carlo, Revisão por PR, plano de IA, gestão financeira e cada porte novo.
+- Cada fala aparece uma vez por empresa. Empresas que já tinham contrato pulam as apresentações.
+
 ## 2026-11-18 — Versão 2.0.0-beta.40: melhorias só de compra, IA num cartão e seletor de níveis
 
 - Toda linha de melhoria é compra única por nível. Assinatura por dia fica só para as licenças que o contrato exige (repositório e nuvem, num cartão próprio) e para o plano de IA ([ADR-0071](decisions/ADR-0071-melhorias-so-compra-ia-num-cartao-e-seletor.md)).
