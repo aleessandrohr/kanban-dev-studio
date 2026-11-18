@@ -141,7 +141,7 @@ namespace KanbanFactory.Tests
             var report = s.EndDay();
 
             Assert.IsEmpty(report.Unstaffed);
-            Assert.AreNotEqual("A", Ana(s).CardId, "Quem folga sai do cartão; outra pessoa da área assume.");
+            Assert.AreNotEqual("A", Ana(s).LastCardId, "Quem folga sai do cartão; outra pessoa da área assume.");
             Assert.IsNotEmpty(s.Team.On(s.Board.Find("A")));
             Assert.AreEqual(100, Ana(s).Stamina, "90 + 25, limitado a 100.");
             Assert.AreEqual(morale + MoraleDeltas.Rest + MoraleDeltas.OrganizedDay, Ana(s).Morale, "A folga também anima.");

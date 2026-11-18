@@ -63,7 +63,7 @@ namespace KanbanFactory.Tests
             Assert.AreEqual(Dev, a.ColumnIndex, "Com vaga no WIP, volta direto para Desenvolvimento.");
             Assert.AreEqual(1, a.Remaining[0], "Retrabalho de 30% de 3 dias, arredondado para cima.");
             Assert.AreEqual(1, a.Remaining[1], "Testa de novo: 30% de 2 dias, no mínimo 1.");
-            Assert.IsTrue(s.Team.Members.All(d => d.CardId != "A"), "Quem testava fica livre.");
+            Assert.IsTrue(s.Team.Members.Where(d => d.Def.skill == Skill.Testing).All(d => d.CardId != "A"), "Quem testava fica livre.");
             Assert.IsTrue(report.Setbacks.Any(x => x.Title == "REPROVADO NO QA"), "Aparece nos avisos do dia.");
         }
 

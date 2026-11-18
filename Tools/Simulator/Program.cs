@@ -134,7 +134,7 @@ namespace KanbanFactory.Simulator
                 (Gameplay.Difficulty.Normal, Gameplay.Tiers.Large, true, Gameplay.AiPlan.None),
                 (Gameplay.Difficulty.Normal, Gameplay.Tiers.Large, true, Gameplay.AiPlan.Agent),
                 (Gameplay.Difficulty.Dificil, Gameplay.Tiers.Large, true, Gameplay.AiPlan.Assistant),
-                (Gameplay.Difficulty.Normal, Gameplay.Tiers.BigTech, true, Gameplay.AiPlan.Squad)
+                (Gameplay.Difficulty.Normal, Gameplay.Tiers.Giant, true, Gameplay.AiPlan.Squad)
             };
             foreach (var (d, tier, bigTeam, ai) in scenarios)
             {

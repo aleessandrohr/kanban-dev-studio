@@ -52,6 +52,8 @@ namespace KanbanFactory.Gameplay
             if (dev == null) return false;
 
             dev.Resting = on;
+            // Escala automática na hora (ADR-0069): quem folga sai do cartão, e outra pessoa livre da área assume.
+            StaffNow();
             Changed?.Invoke();
             return true;
         }

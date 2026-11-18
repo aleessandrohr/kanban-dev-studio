@@ -165,15 +165,12 @@ namespace KanbanFactory.UI
 
 
         /// <summary>
-        /// Rosto no cartão: quem trabalhou nele no último dia (ADR-0063). Puxar não escala ninguém; o rosto aparece
-        /// depois de encerrar o dia e some quando o cartão muda de etapa.
+        /// Rosto no cartão: quem está nele agora (ADR-0068, ADR-0069). Na escala manual, quem o jogador pôs; na automática,
+        /// quem a escala pôs ao o cartão chegar. Some quando o cartão muda de etapa.
         /// </summary>
         int TeamMemberOf(Card card)
         {
-            // Escala manual (ADR-0068): o rosto é de quem o jogador pôs no cartão, já antes de encerrar o dia.
-            bool manual = !team.IsAuto(board.Columns[card.ColumnIndex]);
-            var dev = team.Members.Find(d => (manual || d.LastCardId == card.Id) && d.CardId == card.Id && !d.Helping);
-            dev ??= team.Members.Find(d => (manual || d.LastCardId == card.Id) && d.CardId == card.Id);
+            var dev = team.Members.Find(d => d.CardId == card.Id && !d.Helping) ?? team.Members.Find(d => d.CardId == card.Id);
             return dev != null ? dev.Def.appearance : -1;
         }
 

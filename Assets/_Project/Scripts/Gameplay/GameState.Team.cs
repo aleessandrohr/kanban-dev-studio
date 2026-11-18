@@ -52,8 +52,18 @@ namespace KanbanFactory.Gameplay
             if (!CanAct || !HasTeam || columnIndex < 0 || columnIndex >= Board.Columns.Count || Board.Columns[columnIndex].Kind != ColumnKind.Work) return false;
 
             bool ok = Team.SetAuto(TeamState.RoleOf(Board.Columns[columnIndex]), on);
+            if (ok && on) StaffNow();
             if (ok) Changed?.Invoke();
             return ok;
+        }
+
+        /// <summary>
+        /// Escala automática na hora (ADR-0069): nos papéis em automático, quem está livre entra no cartão assim que ele
+        /// chega à coluna, no começo do dia e quando o automático liga. O arranjo do fim do dia continua o mesmo.
+        /// </summary>
+        void StaffNow()
+        {
+            if (HasTeam) Team.Staff(Board);
         }
 
         /// <summary>Jogador automático, simulação e golden master: a escala inteira automática, como até a beta.35.</summary>

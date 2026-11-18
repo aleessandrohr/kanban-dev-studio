@@ -1,5 +1,10 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-18 — Versão 2.0.0-beta.38: escala automática na hora
+
+- No automático, a pessoa entra no cartão assim que ele chega à coluna, sem esperar o fim do dia; o rosto aparece no cartão na hora ([ADR-0069](decisions/ADR-0069-escala-automatica-na-hora.md)).
+- Dar folga tira a pessoa do cartão na hora, e outra pessoa livre da área assume.
+
 ## 2026-11-18 — Versão 2.0.0-beta.37: escala manual e automação por melhoria
 
 - Na campanha e na partida rápida com equipe, quem escolhe o cartão de cada pessoa é você: clique na pessoa e escolha o cartão no perfil ([ADR-0068](decisions/ADR-0068-escala-manual-e-automacao-por-melhoria.md)).

@@ -38,19 +38,21 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void EndingTheDay_StaffsTheCard_AndAnIdlePersonOfTheAreaPairs()
+        public void Pulling_StaffsTheCardRightAway_AndAnIdlePersonOfTheAreaPairs()
         {
             var s = Team(Card("A", 3, 1));
             Pull(s, "A", Dev);
-            Assert.IsEmpty(s.Team.On(s.Board.Find("A")), "Puxar não escala ninguém: a equipe decide ao encerrar o dia (ADR-0063).");
 
-            s.EndDay();
-
+            // ADR-0069: a escala automática põe gente no cartão assim que ele chega à coluna.
             var devs = s.Team.On(s.Board.Find("A"));
             Assert.AreEqual(TeamState.MaxPerCard, devs.Count, "Quem sobra ajuda em par, até duas pessoas por cartão.");
             Assert.IsTrue(devs.All(d => d.Def.skill == Skill.Development));
             Assert.AreEqual(1, devs.Count(d => d.Helping));
-            Assert.IsTrue(devs.All(d => d.LastCardId == "A" && d.LastPoints > 0), "O perfil guarda o que cada um fez no dia.");
+
+            s.EndDay();
+
+            Assert.IsTrue(s.Team.Members.Where(d => d.LastCardId == "A").All(d => d.LastPoints > 0), "O perfil guarda o que cada um fez no dia.");
+            Assert.AreEqual(2, s.Team.Members.Count(d => d.LastCardId == "A"));
         }
 
         [Test]
@@ -292,14 +294,14 @@ namespace KanbanFactory.Tests
         {
             var s = Team(Card("A", 1, 2));
             Pull(s, "A", Dev);
-            s.EndDay();
             var developer = s.Team.On(s.Board.Find("A"))[0];
+            s.EndDay();
+            Assert.IsTrue(developer.IsFree, "Etapa terminada: quem estava nela fica livre.");
 
             Pull(s, "A", Test);
 
             Assert.IsTrue(developer.IsFree);
-            s.EndDay();
-            Assert.AreEqual(Skill.Testing, s.Team.On(s.Board.Find("A"))[0].Def.skill);
+            Assert.AreEqual(Skill.Testing, s.Team.On(s.Board.Find("A"))[0].Def.skill, "QA entra na hora (ADR-0069).");
         }
 
         [Test]

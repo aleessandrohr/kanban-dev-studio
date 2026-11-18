@@ -50,6 +50,7 @@ namespace KanbanFactory.Gameplay
             if (IsBroke()) Finish(EndReason.OutOfBudget);
             else if (Day > Def.totalDays) Finish(EndReason.OutOfDays);
             else CheckEvents();
+            if (Phase == GamePhase.Playing) StaffNow();
             Changed?.Invoke();
             return report;
         }
