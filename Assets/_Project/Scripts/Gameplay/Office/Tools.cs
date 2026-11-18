@@ -105,6 +105,7 @@ namespace KanbanFactory.Gameplay
         public const string DefinitionOfDone = "dod", Prototype = "prototipo", Portfolio = "portfolio";
         // Fluxo e métricas
         public const string StalledUpgrade = "parados", FlowDiagram = "cfd", ForecastUpgrade = "previsao";
+        public const string AutoDev = "escaladev", AutoQa = "escalaqa", AutoReview = "escalarevisao";
         // IA (licenças; o plano de IA se escolhe à parte)
         public const string AiChat = "iachat", AiReview = "iarevisao", AiCodebase = "iabase";
 
@@ -189,6 +190,12 @@ namespace KanbanFactory.Gameplay
                 "Só aparece no resultado, depois do projeto.", "Métricas de fluxo", Tiers.Medium, 1500, null),
             Purchase(ForecastUpgrade, "Previsão de entrega (Monte Carlo)", "O mural mostra em quantas tentativas a equipe fecha no prazo e o lucro provável.",
                 "Só informa o mural; não muda o quadro.", "Previsão probabilística", Tiers.Medium, 3000, null),
+            Purchase(AutoDev, "Escala automática de Dev", "No quadro, o botão da coluna deixa a escala de Dev automática: o jogo põe cada dev no cartão certo ao encerrar o dia.",
+                "Você deixa de escolher quem pega cada cartão de Dev.", "Automação do processo", Tiers.Micro, 1500, new ToolEffects { autoDev = true }),
+            Purchase(AutoQa, "Escala automática de QA", "A escala dos testes também pode ficar automática.",
+                "Você deixa de escolher quem testa cada cartão.", "Automação do processo", Tiers.Small, 2500, new ToolEffects { autoQa = true }),
+            Purchase(AutoReview, "Escala automática de Code Review", "A escala da revisão de código também pode ficar automática.",
+                "Você deixa de escolher quem revisa cada cartão.", "Automação do processo", Tiers.Medium, 2000, new ToolEffects { autoReview = true }),
 
             // ---- IA ----
             License(AiChat, "Chat de IA para dúvidas", "Explica código desconhecido: trocar de cartão rende 10 pontos a mais.",
@@ -215,6 +222,7 @@ namespace KanbanFactory.Gameplay
             Line("testes", ToolTab.Quality, "Testes e produção", "Menos bug chega ao cliente.", TestKit, Staging, Canary, Monitoring),
             Line("cliente", ToolTab.Quality, "Validação com o cliente", "Menos ajuste pedido no Pronto.", DefinitionOfDone, Prototype, Portfolio),
             Line("visao", ToolTab.Flow, "Visão do fluxo", "Ver o gargalo e prever a entrega.", StalledUpgrade, FlowDiagram, ForecastUpgrade),
+            Line("escala", ToolTab.Flow, "Automação da escala", "Quem pega cada cartão, sem você escolher.", AutoDev, AutoQa, AutoReview),
             Line("ia", ToolTab.Ai, "Ferramentas de IA", "Usar a IA com menos risco.", AiChat, AiReview, AiCodebase)
         };
 

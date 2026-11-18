@@ -236,7 +236,7 @@ namespace KanbanFactory.UI
                 }
             },
             {
-                "automacao", new[]
+                "escala", new[]
                 {
                     "............",
                     "....kkkk....",

@@ -16,12 +16,41 @@ namespace KanbanFactory.UI
         readonly List<string> shownIds = new List<string>();
 
         /// <summary>Liga a faixa da equipe ao modelo: quem está em cartão desta coluna, ou livre e desta área.</summary>
-        public void UseTeam(TeamState teamState, Board boardState, Action<Developer> onClick)
+        /// <param name="onStaffToggle">Clique no botão Manual/Automático da coluna (ADR-0068).</param>
+        public void UseTeam(TeamState teamState, Board boardState, Action<Developer> onClick, Action<Column> onStaffToggle = null)
         {
             team = teamState;
             board = boardState;
             developerClicked = onClick;
+            staffToggled = onStaffToggle;
             ClearWorkers();
+            BuildStaffToggle();
+        }
+
+        // ---- Escala manual ou automática (ADR-0068) ----------------------------------------------
+
+        Action<Column> staffToggled;
+        Ui.UiButton staffToggle;
+
+        /// <summary>Botão no canto da faixa da equipe: "ESCALA: MANUAL" ou "ESCALA: AUTO", com o cadeado sem a melhoria.</summary>
+        void BuildStaffToggle()
+        {
+            if (crewStrip == null || staffToggle != null) return;
+
+            staffToggle = Ui.Button("StaffMode" + Column.Id, crewStrip, "", Ui.ButtonStyle.Ghost, () => staffToggled?.Invoke(Column), 12);
+            staffToggle.Rect.Place(new Vector2(1, 1), new Vector2(-4, -6), new Vector2(150, 24));
+            staffToggle.Rect.SetAsLastSibling();
+        }
+
+        void RefreshStaffToggle()
+        {
+            if (staffToggle == null) return;
+
+            var role = TeamState.RoleOf(Column);
+            bool auto = team.IsAuto(role), can = team.CanAutomate(role);
+            staffToggle.Label.text = auto ? "ESCALA: AUTO" : can ? "ESCALA: MANUAL" : "ESCALA: MANUAL · AUTO BLOQ.";
+            staffToggle.Label.color = auto ? Theme.Ok : can ? Theme.Safety : Theme.TextMuted;
+            staffToggle.Rect.SetAsLastSibling();
         }
 
         void SyncTeamCrew()
@@ -31,6 +60,7 @@ namespace KanbanFactory.UI
             var shown = team.Members.FindAll(IsShownHere);
             if (!IsSameList(shown)) RebuildTeamSlots(shown);
 
+            RefreshStaffToggle();
             for (int i = 0; i < shown.Count; i++)
                 ShowDeveloper(workers[i], shown[i]);
         }
@@ -42,6 +72,7 @@ namespace KanbanFactory.UI
         {
             if (shown.Count != shownIds.Count) return false;
 
+            RefreshStaffToggle();
             for (int i = 0; i < shown.Count; i++)
                 if (shown[i].Id != shownIds[i]) return false;
             return true;
@@ -51,6 +82,7 @@ namespace KanbanFactory.UI
         {
             ClearWorkers();
             int n = Mathf.Max(1, shown.Count);
+            RefreshStaffToggle();
             for (int i = 0; i < shown.Count; i++)
             {
                 var dev = shown[i];
@@ -116,6 +148,9 @@ namespace KanbanFactory.UI
             else if (d.IsTired) w.Set(d.IsExhausted ? Pose.Tired : WorkPose(d), LastWork(d, Texts.Get(d.IsExhausted ? "crew.exhausted" : "crew.tired")), Theme.Partial);
             else if (d.IsUnhappy) w.Set(Pose.Stuck, LastWork(d, "DESANIMADO"), Theme.Partial);
             else if (d.VacationStartsIn > 0) w.Set(WorkPose(d), "FÉRIAS EM " + d.VacationStartsIn + " D", Theme.Partial);
+            // Escala manual (ADR-0068): quem está livre fica em destaque, esperando o jogador escolher o cartão.
+            else if (d.IsFree && !team.IsAuto(Column)) w.Set(Pose.Idle, "LIVRE · CLIQUE P/ ATRIBUIR", Theme.Safety);
+            else if (!d.IsFree && !team.IsAuto(Column)) w.Set(WorkPose(d), "EM " + d.CardId + " · " + team.PerformancePercentOf(d) + "%", Theme.Text);
             else if (d.LastCardId != null) w.Set(WorkPose(d), LastWork(d, team.PerformancePercentOf(d) + "%"), Theme.Text);
             else w.Set(Pose.Idle, "SEM CARTÃO · " + team.PerformancePercentOf(d) + "%", Theme.TextMuted);
         }
@@ -134,8 +169,10 @@ namespace KanbanFactory.UI
         /// </summary>
         int TeamMemberOf(Card card)
         {
-            var dev = team.Members.Find(d => d.LastCardId == card.Id && d.CardId == card.Id && !d.Helping);
-            dev ??= team.Members.Find(d => d.LastCardId == card.Id && d.CardId == card.Id);
+            // Escala manual (ADR-0068): o rosto é de quem o jogador pôs no cartão, já antes de encerrar o dia.
+            bool manual = !team.IsAuto(board.Columns[card.ColumnIndex]);
+            var dev = team.Members.Find(d => (manual || d.LastCardId == card.Id) && d.CardId == card.Id && !d.Helping);
+            dev ??= team.Members.Find(d => (manual || d.LastCardId == card.Id) && d.CardId == card.Id);
             return dev != null ? dev.Def.appearance : -1;
         }
 

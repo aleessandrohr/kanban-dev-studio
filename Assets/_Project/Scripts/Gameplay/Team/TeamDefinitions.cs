@@ -112,6 +112,8 @@ namespace KanbanFactory.Gameplay
         public int aiRiskPercent = 100;
         /// <summary>XP ganho no fim do projeto, em %.</summary>
         public int xpPercent = 100;
+        /// <summary>Automação da escala (ADR-0068): a escala de Dev, de QA e de Code Review pode ficar automática.</summary>
+        public bool autoDev, autoQa, autoReview;
 
         public void Add(ToolEffects o)
         {
@@ -132,6 +134,9 @@ namespace KanbanFactory.Gameplay
             contextSwitchBonus += o.contextSwitchBonus;
             codeReview |= o.codeReview;
             smallBugs |= o.smallBugs;
+            autoDev |= o.autoDev;
+            autoQa |= o.autoQa;
+            autoReview |= o.autoReview;
         }
     }
 
@@ -142,6 +147,12 @@ namespace KanbanFactory.Gameplay
     [Serializable]
     public class TeamDef
     {
+        /// <summary>
+        /// A escala começa automática (ADR-0068). Na campanha é manual, e cada papel fica automático só com a melhoria
+        /// "Automação da escala"; o tutorial, a simulação e os testes escalam sozinhos.
+        /// </summary>
+        public bool automaticStaffing = true;
+
         public int pointsPerDay = 10;
         /// <summary>Rendimento da segunda pessoa no mesmo cartão (swarming), em %.</summary>
         public int pairPercent = 50;

@@ -1,6 +1,6 @@
 # ADR-0062: A equipe se escala sozinha, ações por pessoa e dependências escondidas
 
-- **Status:** Aceito; implementado em 15/11/2026 (beta.31). Em parte substituído pelo [ADR-0063](ADR-0063-avisos-no-canto-hora-extra-automatica-e-moral-por-pessoa.md): resumo em janela, hora extra pedida, IA por pessoa e ajuda de outra área saem; escala, WIP e dependências continuam
+- **Status:** Aceito; implementado em 15/11/2026 (beta.31). Em parte substituído pelo [ADR-0063](ADR-0063-avisos-no-canto-hora-extra-automatica-e-moral-por-pessoa.md): resumo em janela, hora extra pedida, IA por pessoa e ajuda de outra área saem; escala, WIP e dependências continuam. Na campanha e na partida rápida, a escala automática virou melhoria em [ADR-0068](ADR-0068-escala-manual-e-automacao-por-melhoria.md)
 - **Data:** 2026-11-15
 - **Origem:** usuário: "remover o daily, mas ao encerrar cada dia uma visão geral do que aconteceu; não ser mais possível atribuir um cartão para um dev e deixar o jogo decidir de forma dinâmica, mas atribuir ações a cada dev (folga, hora extra); WIP de acordo com a quantidade de devs; senioridade muda eficiência e bug; algumas tasks dependem de outra sem deixar explícito"
 - **Muda:** [ADR-0031](ADR-0031-realocacao-e-especialidade.md) (realocação manual) e [ADR-0036](ADR-0036-daily.md) (daily), que deixam de valer

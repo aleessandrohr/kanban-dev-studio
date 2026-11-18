@@ -218,7 +218,9 @@ namespace KanbanFactory.Gameplay
                 aiTestPercent = ai.TestPercent,
                 aiUnreviewedBugModifier = ai.UnreviewedBug,
                 aiReviewedBugModifier = ai.ReviewedBug,
-                tools = Tools.EffectsOf(Data.licenses, Data.upgrades)
+                tools = Tools.EffectsOf(Data.licenses, Data.upgrades),
+                // Na campanha a escala é manual; a melhoria "Automação da escala" libera o automático por papel (ADR-0068).
+                automaticStaffing = false
             };
         }
 

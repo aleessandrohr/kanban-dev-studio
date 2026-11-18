@@ -55,9 +55,9 @@ namespace KanbanFactory.UI
             }
             if (IsOfficeRun)
                 bottom.ShowFeedback("CONTRATO", Theme.Rule, "CONTRATO · " + CompanyStore.Current.Active.client,
-                    "Entregue tudo no prazo para receber o valor cheio. Ao encerrar o dia, a equipe decide quem pega cada cartão; clique numa pessoa para ver o perfil e dar folga.");
+                    "Entregue tudo no prazo para receber o valor cheio. A escala é sua: clique numa pessoa e escolha o cartão dela. Cartão sem ninguém não anda; a escala automática é uma melhoria.");
             else if (state.HasTeam)
-                bottom.ShowFeedback("EQUIPE", Theme.Rule, "COMO JOGAR COM EQUIPE", "Cada coluna cabe tantos cartões quanto as pessoas da área, e ao encerrar o dia a equipe decide quem pega cada um. Clique numa pessoa para ver stamina, moral e rendimento e dar folga.");
+                bottom.ShowFeedback("EQUIPE", Theme.Rule, "COMO JOGAR COM EQUIPE", "Cada coluna cabe tantos cartões quanto as pessoas da área. Clique numa pessoa para escolher o cartão dela, ver stamina, moral e rendimento e dar folga. Cartão sem ninguém não anda.");
             else
                 bottom.ShowFeedback("PRONTO", Theme.Rule, "COMO JOGAR", "Arraste um cartão do Backlog para A Fazer. Depois puxe-o para Desenvolvimento.");
 
@@ -80,6 +80,8 @@ namespace KanbanFactory.UI
             var def = Difficulties.Apply(baseDef, GameSession.SelectedDifficulty);
             // Validação em sala: mesma semente, mesma partida (ADR-0028), registrada no JSON da sessão.
             if (GameSession.FixedSeed > 0) def.seed = GameSession.FixedSeed;
+            // Partida rápida com equipe: a escala é do jogador (ADR-0068); a automação é melhoria da campanha.
+            if (def.team != null) def.team.automaticStaffing = false;
             return def;
         }
 

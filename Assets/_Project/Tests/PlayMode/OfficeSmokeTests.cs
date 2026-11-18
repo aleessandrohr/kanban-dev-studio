@@ -67,9 +67,12 @@ namespace KanbanFactory.Tests
             yield return null;
             Click("TileUpgrades");
             yield return null;
-            Click("Upgrade" + Tools.Backup);
+            // ADR-0067: o nobreak é o nível I de Entrega contínua, na aba Infraestrutura.
+            Click("Tab" + ToolTab.Infrastructure);
             yield return null;
-            Assert.IsTrue(CompanyStore.Current.HasUpgrade(Tools.Backup), "Comprou o nobreak em Stack e processos.");
+            Click("Takeentrega");
+            yield return null;
+            Assert.IsTrue(CompanyStore.Current.HasUpgrade(Tools.Backup), "Comprou o nobreak em Melhorias.");
             Click("Close");
             yield return null;
 

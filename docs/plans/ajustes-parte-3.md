@@ -11,7 +11,7 @@ Ordem sugerida: S → T → V → U → W. A parte W depende de U, porque a auto
 | T | XP a cada tarefa concluída por Dev ou QA, com animação | Feita (beta.34, [ADR-0065](../decisions/ADR-0065-xp-por-etapa-no-quadro.md)) |
 | U | Melhorias reformuladas: começa sem nada, abas por tipo, um cartão por melhoria com níveis | Feita (beta.36, [ADR-0067](../decisions/ADR-0067-melhorias-em-linhas-com-niveis.md)) |
 | V | Nome novo para o último porte no lugar de "Big Tech" | Feita (beta.35, [ADR-0066](../decisions/ADR-0066-gigante-do-software.md)) |
-| W | Atribuição manual de tarefas por padrão; automação de Dev e depois de QA como melhoria; botão Manual/Automático no quadro | Pendente |
+| W | Atribuição manual de tarefas por padrão; automação de Dev e depois de QA como melhoria; botão Manual/Automático no quadro | Feita (beta.37, [ADR-0068](../decisions/ADR-0068-escala-manual-e-automacao-por-melhoria.md)) |
 
 ## S. Falha nos testes e bug depois da entrega
 Hoje o bug só aparece depois da entrega (`GameState.Risk.cs`, `RollNewBug`), como cartão novo no topo do Backlog. Falta o caminho em que o próprio QA reprova.
@@ -60,13 +60,13 @@ Hoje há itens essenciais que já vêm com a empresa (`Tools.cs`, `Starter`, ADR
 ## W. Atribuição de tarefas manual, com automação como melhoria
 Hoje a equipe se escala sozinha (`GameState.Team.cs`, `UpdateStaffing` e `Team.Staff`, ADR-0062).
 
-- [ ] Por padrão, a pessoa escolhe quem trabalha em cada cartão. Proposta de interação: arrastar o rosto do dev da barra da equipe para o cartão, ou clicar no cartão e escolher numa lista curta com rendimento, especialidade e o que a pessoa está fazendo.
-- [ ] Cartão sem ninguém fica com um selo "Sem responsável" e não anda. Quem está livre aparece destacado na barra da equipe.
-- [ ] Regras claras: até 2 pessoas por cartão (`MaxPerCard`), Dev só em Desenvolvimento e QA só em Testes, a não ser com a melhoria de realocação.
-- [ ] Melhoria "Automação da escala" com níveis (parte U): nível I automatiza Dev, nível II automatiza também QA, nível III automatiza Code Review e realocação entre colunas.
-- [ ] Botão no quadro, por papel liberado: "Dev: Manual | Automático" e "QA: Manual | Automático". Fica junto da barra da equipe, com uma frase curta do que muda. Sem a melhoria, mostra o cadeado e o porte que libera.
-- [ ] No modo automático vale a escala de hoje. Trocar para manual mantém as atribuições atuais.
-- [ ] Tutorial: o mentor ensina a atribuir no primeiro projeto. A automação só aparece depois.
-- [ ] O `AutoPlayer` e o golden master atribuem como o automático. Regravar se o resultado mudar.
-- [ ] Testes EditMode: cartão sem responsável não anda, limite por cartão, papel errado bloqueado, troca de modo mantém as atribuições, automação só com a melhoria. Teste PlayMode: arrastar o rosto para o cartão atribui.
-- [ ] Revisar a UI e a UX do quadro com o guia de textos e o character bible, e testar no WebGL local.
+- [x] Por padrão, a pessoa escolhe quem trabalha em cada cartão: clicar na pessoa abre o perfil com a seção "CARTÃO", que lista os cartões possíveis. Arrastar o rosto para o cartão ficou para depois (o clique duplo no cartão já puxa).
+- [x] Cartão sem ninguém fica com um selo "Sem responsável" e não anda. Quem está livre aparece destacado na barra da equipe.
+- [x] Regras claras: até 2 pessoas por cartão (`MaxPerCard`), Dev só em Desenvolvimento e QA só em Testes, a não ser com a melhoria de realocação.
+- [x] Melhoria "Automação da escala" com níveis (parte U): nível I automatiza Dev, nível II automatiza também QA, nível III automatiza Code Review. A realocação entre colunas ficou para depois.
+- [x] Botão no quadro, em cada coluna de trabalho: "ESCALA: MANUAL" ou "ESCALA: AUTO". Sem a melhoria, mostra "AUTO BLOQ." e o clique diz onde está a melhoria.
+- [x] No modo automático vale a escala de hoje. Trocar para manual mantém as atribuições atuais.
+- [ ] Tutorial: o mentor ensina a atribuir no primeiro projeto. Por ora o tutorial segue com a escala automática (ADR-0068).
+- [x] O `AutoPlayer` e o golden master atribuem como o automático. Regravar se o resultado mudar.
+- [x] Testes EditMode: cartão sem responsável não anda, limite por cartão, papel errado bloqueado, troca de modo mantém as atribuições, automação só com a melhoria. Sem teste PlayMode de arrasto (o arrasto não foi feito).
+- [x] Conferir a UI no Editor (quadro, perfil e Melhorias) e testar no WebGL local.

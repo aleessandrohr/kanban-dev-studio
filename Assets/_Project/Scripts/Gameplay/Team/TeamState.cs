@@ -72,6 +72,14 @@ namespace KanbanFactory.Gameplay
         public bool IsUnhappy => Morale < TeamState.LowMoraleBelow;
     }
 
+    /// <summary>Papel na escala (ADR-0068): cada um pode ser manual ou automático.</summary>
+    public enum StaffRole
+    {
+        Dev,
+        Review,
+        Qa
+    }
+
     /// <summary>
     /// A equipe e quem está em qual cartão (ADR-0030, ADR-0062, ADR-0063). Não valida o fluxo do quadro: isso é do
     /// <see cref="RuleEngine"/>. Quem pega cada cartão é decidido aqui, em <see cref="Staff"/>, ao começar o dia de
@@ -91,6 +99,7 @@ namespace KanbanFactory.Gameplay
             Def = def;
             foreach (var m in def.members)
                 Members.Add(new Developer(m) { Morale = Clamp(def.moraleStart + Tools.moraleStartBonus), UsingAi = def.aiAvailable });
+            StartStaffing();
         }
 
         /// <summary>Moral da equipe: a média das pessoas (ADR-0063).</summary>
@@ -187,7 +196,8 @@ namespace KanbanFactory.Gameplay
         internal void Staff(Board board)
         {
             ReleaseIdle(board);
-            var cards = CardsNeedingWork(board);
+            // Escala manual (ADR-0068): nas colunas do papel manual, quem pega o cartão é o jogador.
+            var cards = CardsNeedingWork(board).FindAll(c => IsAuto(board.Columns[c.ColumnIndex]));
             foreach (var card in cards)
                 if (On(card).Count == 0) Put(BestFor(card, board), card);
             PairTheRest(board, cards);
@@ -200,8 +210,80 @@ namespace KanbanFactory.Gameplay
                 if (d.CardId == null) continue;
 
                 var card = board.Find(d.CardId);
-                if (card == null || !d.WorksToday || d.Helping || card.IsBlocked || IsStageDone(card, board)) Release(d);
+                // O par escolhido pelo jogador fica; o da escala automática se refaz todo dia.
+                bool autoPair = d.Helping && card != null && IsAuto(board.Columns[card.ColumnIndex]);
+                if (card == null || !d.WorksToday || autoPair || card.IsBlocked || IsStageDone(card, board)) Release(d);
             }
+        }
+
+        // ---- Escala manual ou automática (ADR-0068) -------------------------------------------
+
+        readonly bool[] automatic = new bool[3];
+
+        /// <summary>Papel da coluna para a escala: Dev, Code Review ou QA.</summary>
+        public static StaffRole RoleOf(Column col) =>
+            col.Area == Skill.Testing ? StaffRole.Qa : col.IsReview ? StaffRole.Review : StaffRole.Dev;
+
+        /// <summary>A empresa tem a melhoria que deixa a escala do papel automática.</summary>
+        public bool CanAutomate(StaffRole role) =>
+            Def.automaticStaffing || (role == StaffRole.Dev ? Tools.autoDev : role == StaffRole.Qa ? Tools.autoQa : Tools.autoReview);
+
+        public bool IsAuto(StaffRole role) => automatic[(int)role];
+
+        public bool IsAuto(Column col) => col.Kind == ColumnKind.Work && IsAuto(RoleOf(col));
+
+        /// <summary>Liga ou desliga a escala automática do papel. Ligar pede a melhoria.</summary>
+        internal bool SetAuto(StaffRole role, bool on)
+        {
+            if (on && !CanAutomate(role)) return false;
+            automatic[(int)role] = on;
+            return true;
+        }
+
+        /// <summary>Tudo automático: jogador automático e simulação jogam como a escala da beta.32.</summary>
+        internal void UseAutomaticForAll()
+        {
+            for (int i = 0; i < automatic.Length; i++) automatic[i] = true;
+        }
+
+        /// <summary>Quem já começa automático: tudo, se a fase escala sozinha; senão, os papéis com a melhoria.</summary>
+        void StartStaffing()
+        {
+            foreach (StaffRole r in Enum.GetValues(typeof(StaffRole))) automatic[(int)r] = CanAutomate(r);
+        }
+
+        /// <summary>
+        /// O jogador põe a pessoa no cartão (ADR-0068): só na coluna manual da área dela, no cartão com trabalho na etapa e
+        /// sem trava, até <see cref="MaxPerCard"/> por cartão. Sair de um cartão começado custa a troca de contexto.
+        /// </summary>
+        internal bool Assign(Developer d, Card card, Board board)
+        {
+            if (d == null || card == null || !CanWorkOn(d, card, board)) return false;
+            if (d.CardId == card.Id) return true;
+            if (On(card).Count >= MaxPerCard) return false;
+
+            var old = board.Find(d.CardId);
+            if (old != null && !IsStageDone(old, board) && IsStarted(old, board.Columns[old.ColumnIndex].WorkStage)) d.SwitchedContext = true;
+            bool pair = On(card).Count > 0;
+            Put(d, card);
+            d.Helping = pair;
+            return true;
+        }
+
+        /// <summary>A pessoa pode trabalhar no cartão na escala manual, deixando de lado o limite por cartão.</summary>
+        public bool CanWorkOn(Developer d, Card card, Board board)
+        {
+            var col = board.Columns[card.ColumnIndex];
+            return d.WorksToday && IsHome(d, col) && !IsAuto(col) && !card.IsBlocked && !card.IsDelivered && card.Remaining[col.WorkStage] > 0;
+        }
+
+        /// <summary>Cartões em que a pessoa pode entrar agora, da direita para a esquerda (o mais perto de Pronto primeiro).</summary>
+        public List<Card> AssignableFor(Developer d, Board board)
+        {
+            var list = new List<Card>();
+            foreach (var card in CardsNeedingWork(board))
+                if (CanWorkOn(d, card, board) && (d.CardId == card.Id || On(card).Count < MaxPerCard)) list.Add(card);
+            return list;
         }
 
         /// <summary>Cartões das colunas de trabalho com etapa por fazer e sem trava, da direita para a esquerda.</summary>
@@ -366,6 +448,9 @@ namespace KanbanFactory.Gameplay
         /// <summary>Quanto as ferramentas mudam o rendimento na coluna, em %.</summary>
         public int ToolPercent(Column col) =>
             col.Kind != ColumnKind.Work ? 100 : col.Area == Skill.Testing ? Tools.testPercent : Tools.devPercent;
+
+        /// <summary>A etapa já tem trabalho feito: dias concluídos ou pontos do dia.</summary>
+        static bool IsStarted(Card card, int stage) => card.WorkDone(stage) > 0 || card.Points[stage] > 0;
 
         static bool IsStageDone(Card card, Board board)
         {

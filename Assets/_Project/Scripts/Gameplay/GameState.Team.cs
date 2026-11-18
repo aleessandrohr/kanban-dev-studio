@@ -23,6 +23,45 @@ namespace KanbanFactory.Gameplay
                 if (col.Kind == ColumnKind.Work) col.WipLimit = System.Math.Max(1, Team.AreaCount(col.Area));
         }
 
+        // ---- Escala manual (ADR-0068) ----------------------------------------------------------
+
+        /// <summary>Põe a pessoa no cartão (coluna manual da área dela). Trabalha nele ao encerrar o dia.</summary>
+        public bool Assign(string developerId, string cardId)
+        {
+            if (!CanAct || !HasTeam) return false;
+
+            bool ok = Team.Assign(Team.Find(developerId), Board.Find(cardId), Board);
+            if (ok) Changed?.Invoke();
+            return ok;
+        }
+
+        /// <summary>Tira a pessoa do cartão (fica livre).</summary>
+        public bool Unassign(string developerId)
+        {
+            var d = HasTeam ? Team.Find(developerId) : null;
+            if (!CanAct || d == null || d.IsFree || Team.IsAuto(Board.Columns[Board.Find(d.CardId).ColumnIndex])) return false;
+
+            Team.Release(d);
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Liga ou desliga a escala automática do papel da coluna; ligar pede a melhoria "Automação da escala".</summary>
+        public bool SetAutoStaffing(int columnIndex, bool on)
+        {
+            if (!CanAct || !HasTeam || columnIndex < 0 || columnIndex >= Board.Columns.Count || Board.Columns[columnIndex].Kind != ColumnKind.Work) return false;
+
+            bool ok = Team.SetAuto(TeamState.RoleOf(Board.Columns[columnIndex]), on);
+            if (ok) Changed?.Invoke();
+            return ok;
+        }
+
+        /// <summary>Jogador automático, simulação e golden master: a escala inteira automática, como até a beta.35.</summary>
+        public void UseAutomaticStaffing()
+        {
+            if (HasTeam) Team.UseAutomaticForAll();
+        }
+
         /// <summary>Quando o cartão sai de uma coluna de trabalho, quem estava nele fica livre. A escala nova sai no fim do dia.</summary>
         void UpdateStaffing(Card card, Column from)
         {

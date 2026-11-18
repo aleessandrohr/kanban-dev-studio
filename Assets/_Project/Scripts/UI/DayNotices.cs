@@ -30,7 +30,10 @@ namespace KanbanFactory.UI
             foreach (var card in r.Delayed) list.Add(DelayNotice(state, card, r));
             foreach (var c in r.Unblocked)
                 list.Add(new Notice("DESTRAVOU", Theme.Ok, "DEPENDÊNCIA PRONTA · " + c.Id, "\"" + c.Title + "\" já pode terminar: " + c.Def.dependsOn + " ficou desenvolvido."));
-            if (r.Unstaffed.Count > 0)
+            if (r.Unstaffed.Count > 0 && r.Unstaffed.Exists(c => !state.Team.IsAuto(state.Board.Columns[c.ColumnIndex])))
+                list.Add(new Notice("SEM GENTE", Theme.Partial, "SEM RESPONSÁVEL · " + Ids(r.Unstaffed),
+                    Ids(r.Unstaffed) + " ficou sem ninguém hoje e não andou. Na escala manual, clique numa pessoa livre e escolha o cartão dela. Trabalho começado sem gente só vira fila."));
+            else if (r.Unstaffed.Count > 0)
                 list.Add(new Notice("SEM GENTE", Theme.Partial, "CARTÃO PARADO · " + Ids(r.Unstaffed),
                     Ids(r.Unstaffed) + " ficou sem ninguém da área hoje. Trabalho começado sem gente só vira fila."));
             foreach (var d in r.Exhausted)

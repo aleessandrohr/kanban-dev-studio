@@ -7,12 +7,13 @@ namespace KanbanFactory.UI
 {
     /// <summary>
     /// Perfil da pessoa no quadro (ADR-0063), no mesmo desenho do perfil do escritório: retrato, área e nível, o traço,
-    /// stamina e moral em barras e o rendimento que sai dos dois, o que fez no último dia e a única ação, a folga.
-    /// Quem pega cada cartão é o jogo; hora extra, falta e férias acontecem sozinhas.
+    /// stamina e moral em barras e o rendimento que sai dos dois, o que fez no último dia, a folga e, na escala manual
+    /// (ADR-0068), o cartão em que a pessoa trabalha.
+    /// Hora extra, falta e férias acontecem sozinhas.
     /// </summary>
     public class DevMenu : Overlay
     {
-        const float Width = 1300, Height = 780, Side = 56, CardW = 380, InfoX = Side + CardW + 40, InfoW = Width - InfoX - Side;
+        const float Width = 1300, Height = 900, Side = 56, CardW = 380, InfoX = Side + CardW + 40, InfoW = Width - InfoX - Side;
 
         GameState state;
         Developer dev;
@@ -66,6 +67,7 @@ namespace KanbanFactory.UI
             BuildBars();
             BuildTrait();
             BuildProfile();
+            BuildAssign();
             RefreshRest();
         }
 
@@ -127,7 +129,7 @@ namespace KanbanFactory.UI
 
         string LastDayText()
         {
-            if (dev.LastCardId == null) return "No último dia não trabalhou em cartão. Ao encerrar o dia, a equipe decide quem pega cada um.";
+            if (dev.LastCardId == null) return "No último dia não trabalhou em cartão." + (state.Team.IsAuto(state.Team.HomeColumn(dev, state.Board)) ? " Ao encerrar o dia, a equipe decide quem pega cada um." : " Escolha o cartão abaixo.");
 
             var card = state.Board.Find(dev.LastCardId);
             string title = card != null ? " · " + card.Title : "";
@@ -186,6 +188,61 @@ namespace KanbanFactory.UI
                 "Dá conta de cartões até complexidade " + level.maxComplexity + "; acima disso rende metade e erra o dobro. Risco de bug ×" + level.bugModifier.ToString("0.0") + "." + ai,
                 Theme.Body, 18, Theme.Text, 410, 80, true);
             Label("Advice", Advice(), Theme.Body, 18, Theme.Safety, 496, 60, true);
+        }
+
+        // ---- Cartão da pessoa na escala manual (ADR-0068) ---------------------------------------------
+
+        /// <summary>
+        /// Escolher o cartão: na escala manual, um botão por cartão em que a pessoa pode entrar (o atual primeiro, para
+        /// tirar); na automática, só diz que o jogo decide. Trocar de cartão começado custa a troca de contexto.
+        /// </summary>
+        void BuildAssign()
+        {
+            var team = state.Team;
+            var home = team.HomeColumn(dev, state.Board);
+            bool manual = home != null && !team.IsAuto(home);
+            Label("AssignCaption", manual ? "CARTÃO · ESCALA MANUAL" : "CARTÃO · ESCALA AUTOMÁTICA", Theme.MonoBold, 13, Theme.Safety, 566, 18);
+            if (!manual)
+            {
+                Label("AssignAuto", "Nesta área a escala é automática: ao encerrar o dia, o jogo põe cada pessoa livre no cartão que mais precisa.",
+                    Theme.Body, 18, Theme.TextMuted, 590, 50, true);
+                return;
+            }
+            if (!dev.WorksToday)
+            {
+                Label("AssignAway", "Não trabalha hoje: escolha o cartão de quem está no escritório.", Theme.Body, 18, Theme.TextMuted, 590, 50, true);
+                return;
+            }
+
+            var cards = team.AssignableFor(dev, state.Board);
+            if (cards.Count == 0)
+            {
+                Label("AssignNone", "Nenhum cartão para " + dev.Name + " agora. Puxe um cartão para uma coluna desta área.", Theme.Body, 18, Theme.TextMuted, 590, 50, true);
+                return;
+            }
+
+            const int PerRow = 3;
+            float w = (InfoW - (PerRow - 1) * 10) / PerRow;
+            for (int i = 0; i < cards.Count && i < 6; i++)
+            {
+                var card = cards[i];
+                var col = state.Board.Columns[card.ColumnIndex];
+                bool current = dev.CardId == card.Id;
+                int people = team.On(card).Count;
+                string text = (current ? "EM " : "") + card.Id + " · " + col.Def.shortTitle.ToUpperInvariant() + " · " + card.Remaining[col.WorkStage] + "D" +
+                              (current ? " · TIRAR" : people > 0 ? " · PAR" : "");
+                var b = Ui.Button("Assign" + card.Id, content, text, current ? Ui.ButtonStyle.Primary : Ui.ButtonStyle.Secondary, () => Choose(card), 14);
+                b.Rect.Place(new Vector2(0, 1), new Vector2(InfoX + i % PerRow * (w + 10), -592 - i / PerRow * 52), new Vector2(w, 44));
+            }
+            Label("AssignWhy", dev.SwitchedContext ? "Trocou de cartão no meio da etapa: amanhã rende menos (troca de contexto)."
+                : "Até 2 pessoas por cartão. Sair de um cartão começado custa rendimento no dia seguinte.", Theme.Mono, 13, Theme.TextMuted, 700, 20);
+        }
+
+        void Choose(Card card)
+        {
+            bool ok = dev.CardId == card.Id ? state.Unassign(dev.Id) : state.Assign(dev.Id, card.Id);
+            Core.SynthAudioService.Instance.Play(ok ? Core.Sfx.Click : Core.Sfx.Error);
+            Refresh();
         }
 
         string Advice()

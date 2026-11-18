@@ -16,6 +16,8 @@ namespace KanbanFactory.Gameplay
         /// </param>
         public static bool Step(GameState s, bool careful = false)
         {
+            // Escala manual na campanha (ADR-0068): o jogador automático joga com a escala automática.
+            s.UseAutomaticStaffing();
             if (s.Phase == GamePhase.Briefing) { s.Begin(); return true; }
             if (s.Phase == GamePhase.Result) return false;
             if (s.Phase == GamePhase.Event)

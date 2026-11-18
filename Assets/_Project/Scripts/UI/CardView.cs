@@ -140,6 +140,14 @@ namespace KanbanFactory.UI
             return tags;
         }
 
+        /// <summary>Cartão com trabalho numa coluna de escala manual e ninguém nele (ADR-0068).</summary>
+        bool IsUnassigned(Column col)
+        {
+            var s = board.State;
+            return s.HasTeam && col.Kind == ColumnKind.Work && !s.Team.IsAuto(col) && !Card.IsBlocked &&
+                   Card.Remaining[col.WorkStage] > 0 && s.Team.On(Card).Count == 0;
+        }
+
         /// <summary>Atualiza a aparência a partir do modelo.</summary>
         public void Refresh()
         {
@@ -171,6 +179,12 @@ namespace KanbanFactory.UI
             {
                 status.text = "ENTREGUE · " + Card.CycleTime + "D";
                 status.color = Card.CycleTime <= board.State.Def.targetCycleTime ? Theme.Ok : Theme.Partial;
+            }
+            else if (IsUnassigned(col))
+            {
+                // Escala manual (ADR-0068): sem ninguém, o cartão não anda ao encerrar o dia.
+                status.text = "SEM RESPONSÁVEL";
+                status.color = Theme.Partial;
             }
             else if (Card.Rejections > 0 && col.Kind == ColumnKind.Queue)
             {
