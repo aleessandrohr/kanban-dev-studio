@@ -248,13 +248,21 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void Accept_WithoutCashForThePurchases_IsBlocked()
+        public void Accept_TheDepositPaysThePurchases_WhenTheCashIsShort()
         {
             var c = Company.New(Difficulty.Normal);
-            c.Data.cash = Tools.UpgradePrice(Tools.Upgrade(Tools.Repo), c.Settings) - 1;
+            var offer = c.Offers[0];
+            int price = Tools.UpgradePrice(Tools.Upgrade(Tools.Repo), c.Settings);
+            c.Data.cash = 0;
 
-            CollectionAssert.AreEqual(new[] { Tools.Repo }, c.BlockedFor(c.Offers[0]));
-            Assert.IsFalse(c.Accept(c.Offers[0].id));
+            Assert.IsEmpty(c.BlockedFor(offer), "Sem caixa, o sinal paga o repositório: o primeiro contrato nunca trava.");
+            Assert.IsTrue(c.Accept(offer.id));
+            Assert.AreEqual(offer.Deposit - price, c.Cash);
+
+            var poor = Company.New(Difficulty.Normal);
+            poor.Data.cash = price - poor.Offers[0].Deposit - 1;
+            CollectionAssert.AreEqual(new[] { Tools.Repo }, poor.BlockedFor(poor.Offers[0]), "Nem com o sinal dá: falta caixa.");
+            Assert.IsFalse(poor.Accept(poor.Offers[0].id));
         }
 
         [Test]

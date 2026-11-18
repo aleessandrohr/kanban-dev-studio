@@ -87,3 +87,4 @@ Cada decisão estrutural vira um arquivo `ADR-NNNN-<titulo>.md` com o [template]
 | [0071](ADR-0071-melhorias-so-compra-ia-num-cartao-e-seletor.md) | Melhorias só de compra, IA num cartão e seletor de níveis | usuário | Ajustes 4 |
 | [0072](ADR-0072-mentor-na-campanha.md) | Mentor na campanha | usuário | Ajustes 4 |
 | [0073](ADR-0073-sem-assinaturas.md) | Sem assinaturas, só compra única | usuário | Ajustes 5 |
+| [0074](ADR-0074-atribuir-pelo-cartao.md) | Atribuir pelo próprio cartão | usuário | Ajustes 5 |

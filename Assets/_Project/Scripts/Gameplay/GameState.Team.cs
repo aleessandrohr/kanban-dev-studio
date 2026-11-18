@@ -46,6 +46,28 @@ namespace KanbanFactory.Gameplay
             return true;
         }
 
+        /// <summary>
+        /// O cartão aceita responsável pelo menu dele (ADR-0074): coluna de trabalho em escala manual, com etapa por fazer,
+        /// sem trava. O menu lista a área da coluna; clicar põe, troca ou tira a pessoa.
+        /// </summary>
+        public bool CanStaffCard(Card card)
+        {
+            if (!CanAct || !HasTeam || card == null || card.IsDelivered || card.IsBlocked) return false;
+
+            var col = Board.Columns[card.ColumnIndex];
+            return col.Kind == ColumnKind.Work && !Team.IsAuto(col) && card.Remaining[col.WorkStage] > 0;
+        }
+
+        /// <summary>Clique na pessoa no menu do cartão: tira quem está, põe quem não está.</summary>
+        public bool ToggleAssignee(string developerId, string cardId)
+        {
+            var d = HasTeam ? Team.Find(developerId) : null;
+            var card = Board.Find(cardId);
+            if (d == null || !CanStaffCard(card)) return false;
+
+            return d.CardId == card.Id ? Unassign(developerId) : Assign(developerId, cardId);
+        }
+
         /// <summary>Liga ou desliga a escala automática do papel da coluna; ligar pede a melhoria "Automação da escala".</summary>
         public bool SetAutoStaffing(int columnIndex, bool on)
         {

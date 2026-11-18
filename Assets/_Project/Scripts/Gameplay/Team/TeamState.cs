@@ -80,6 +80,21 @@ namespace KanbanFactory.Gameplay
         Qa
     }
 
+    /// <summary>Como a pessoa aparece no menu de responsável do cartão (ADR-0074).</summary>
+    public enum AssignOption
+    {
+        /// <summary>Já está no cartão: clicar tira.</summary>
+        OnCard,
+        /// <summary>Livre: clicar põe no cartão.</summary>
+        Free,
+        /// <summary>Está em outro cartão: clicar troca (pode custar a troca de contexto).</summary>
+        Switch,
+        /// <summary>O cartão já tem o máximo de pessoas.</summary>
+        Full,
+        /// <summary>De folga, de férias ou faltou: não trabalha hoje.</summary>
+        Away,
+    }
+
     /// <summary>
     /// A equipe e quem está em qual cartão (ADR-0030, ADR-0062, ADR-0063). Não valida o fluxo do quadro: isso é do
     /// <see cref="RuleEngine"/>. Quem pega cada cartão é decidido aqui, em <see cref="Staff"/>, ao começar o dia de
@@ -372,6 +387,35 @@ namespace KanbanFactory.Gameplay
 
         /// <summary>A coluna é da área da pessoa.</summary>
         public bool IsHome(Developer dev, Column col) => col.Kind == ColumnKind.Work && col.Area == dev.Def.skill;
+
+        // ---- Menu de responsável do cartão (ADR-0074) --------------------------------------------
+
+        /// <summary>
+        /// Quem o menu do cartão mostra: as pessoas da área da coluna, com quem já está no cartão primeiro, depois as
+        /// livres, as que trocariam de cartão, e no fim quem não pode entrar agora.
+        /// </summary>
+        public List<Developer> AssigneesFor(Card card, Board board)
+        {
+            var col = board.Columns[card.ColumnIndex];
+            var list = Members.FindAll(d => IsHome(d, col));
+            var order = new Dictionary<Developer, int>();
+            for (int i = 0; i < list.Count; i++) order[list[i]] = i;
+            list.Sort((a, b) =>
+            {
+                int byOption = OptionFor(a, card, board).CompareTo(OptionFor(b, card, board));
+                return byOption != 0 ? byOption : order[a].CompareTo(order[b]);
+            });
+            return list;
+        }
+
+        /// <summary>O que clicar na pessoa faz no menu do cartão.</summary>
+        public AssignOption OptionFor(Developer d, Card card, Board board)
+        {
+            if (d.CardId == card.Id) return AssignOption.OnCard;
+            if (!d.WorksToday) return AssignOption.Away;
+            if (On(card).Count >= MaxPerCard) return AssignOption.Full;
+            return d.IsFree ? AssignOption.Free : AssignOption.Switch;
+        }
 
         /// <summary>
         /// Pontos que a pessoa produz hoje no cartão: base da senioridade × traço × complexidade × troca de contexto

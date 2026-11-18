@@ -39,7 +39,7 @@ namespace KanbanFactory.Gameplay
             Board(BoardIntro, c => true,
                 "Este é o quadro do contrato. Cada coluna é uma etapa: o cartão vai do Backlog até Pronto.",
                 "Arraste o cartão uma coluna por vez, da esquerda para a direita. Cada coluna de trabalho aceita até o número de pessoas da área: esse é o limite de WIP.",
-                "A escala é sua: clique numa pessoa e escolha o cartão dela. Cartão sem ninguém não anda.",
+                "A escala é sua: clique no avatar fantasma do cartão e escolha quem trabalha nele, ou clique na pessoa e escolha o cartão. Cartão sem ninguém não anda.",
                 "ENCERRAR DIA faz a equipe trabalhar e paga a folha. A borda verde mostra a etapa pronta para puxar adiante.",
                 "O QA pode reprovar o cartão com defeito: ele volta para Desenvolvimento com retrabalho. Cada etapa concluída dá XP para quem trabalhou nela.",
                 "Entregue tudo antes do prazo. Quando acabar, o resultado mostra como foi. Bom trabalho!"),

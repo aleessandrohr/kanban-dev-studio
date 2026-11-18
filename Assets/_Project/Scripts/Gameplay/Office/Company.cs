@@ -419,12 +419,12 @@ namespace KanbanFactory.Gameplay
             return total;
         }
 
-        /// <summary>O que falta e não dá para comprar agora (porte ou caixa): sem isso, não dá para aceitar.</summary>
+        /// <summary>O que falta e não dá para comprar agora (porte, ou caixa mais o sinal): sem isso, não dá para aceitar.</summary>
         public List<string> BlockedFor(ProjectOffer offer)
         {
             var missing = MissingFor(offer);
             if (missing.Count == 0) return missing;
-            if (Data.cash < MissingCost(offer)) return missing;
+            if (Data.cash + offer.Deposit < MissingCost(offer)) return missing;
             return missing.FindAll(id => Tools.Upgrade(id).Tier > Data.tier);
         }
 
@@ -690,12 +690,12 @@ namespace KanbanFactory.Gameplay
             var offer = Offers.Find(o => o.id == offerId);
             if (offer == null || BlockedFor(offer).Count > 0) return false;
 
-            // O projeto pede a compra e dá para pagar: aceitar compra, na ordem da linha (ADR-0073).
+            // O sinal entra primeiro e paga o que o projeto pede: aceitar compra, na ordem da linha (ADR-0073).
+            Data.cash += offer.Deposit;
             foreach (var id in MissingFor(offer)) BuyUpgrade(id);
 
             Data.active = offer;
             Data.hasActive = true;
-            Data.cash += offer.Deposit;
             Data.projectBudget = Data.cash;
             return true;
         }

@@ -1,5 +1,12 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-18 — Versão 2.0.0-beta.43: atribuir pelo próprio cartão
+
+- Na escala manual, o cartão sem ninguém mostra um avatar fantasma com "+". Clicar abre, ao lado do cartão, o menu com as pessoas da área, no estilo de Trello, Linear e Notion ([ADR-0074](decisions/ADR-0074-atribuir-pelo-cartao.md)).
+- Quem está no cartão vem primeiro, marcado. Cada pessoa mostra o estado (livre, em outro cartão, cansada, de folga) e o que o clique faz: atribuir, entrar em par, trocar ou tirar.
+- O cartão mostra o rosto de quem está nele e o do par. O menu fecha com clique fora ou Esc.
+- O sinal do contrato ajuda a pagar o repositório: a empresa sem caixa não trava no primeiro contrato.
+
 ## 2026-11-18 — Versão 2.0.0-beta.42: sem assinaturas
 
 - Não há mais assinatura: tudo é compra única, e a despesa do dia é só a folha ([ADR-0073](decisions/ADR-0073-sem-assinaturas.md)).

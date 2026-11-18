@@ -13,7 +13,7 @@ A beta.40 deixou a assinatura por dia só para o repositório, a nuvem e o plano
 - **Repositório e nuvem** viram a linha "Código e hospedagem", na aba Infraestrutura:
   - nível I: Repositório Git e CI, R$ 600;
   - nível II: Hospedagem na nuvem, R$ 1.500.
-  Aceitar um contrato que pede algo que falta compra o que falta. O botão diz o quê e quanto custa ("ACEITAR E COMPRAR GIT · R$ 600"). Se faltar porte, ele diz "PRECISA: …". Se faltar caixa, diz "FALTA CAIXA".
+  Aceitar um contrato que pede algo que falta compra o que falta. O sinal do contrato entra antes e ajuda a pagar, então a empresa sem caixa nunca trava no primeiro contrato. O botão diz o quê e quanto custa ("ACEITAR E COMPRAR GIT · R$ 600"). Se faltar porte, ele diz "PRECISA: …". Se nem com o sinal der, diz "FALTA CAIXA".
 - **Plano de IA** é comprado por estágio, na ordem:
   - Assistente: R$ 1.500;
   - Agente: R$ 3.500;

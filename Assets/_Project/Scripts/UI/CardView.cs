@@ -21,7 +21,7 @@ namespace KanbanFactory.UI
         public bool Dragging { get; private set; }
 
         BoardView board;
-        Image shadow, body, stripe, readyEdge, face;
+        Image shadow, body, stripe, readyEdge, face, ghost, plus, pairFace, slot;
         Text idLabel, kindLabel, title, status;
         List<Image>[] blocks;
         Text[] stageLabels, stageCounts;
@@ -88,6 +88,25 @@ namespace KanbanFactory.UI
             face.raycastTarget = false;
             face.rectTransform.Place(new Vector2(1, 1), new Vector2(-12, -32), new Vector2(36, 33));
             face.enabled = false;
+
+            // Responsável (ADR-0074): o rosto de quem está no cartão, ou um avatar fantasma com "+" quando a escala é manual
+            // e não há ninguém. Clicar abre o menu com as pessoas da área, como em Trello, Linear e Notion.
+            ghost = Ui.Rect("Ghost", body.transform).gameObject.AddComponent<Image>();
+            ghost.sprite = Crew.Head(0);
+            ghost.color = new Color(Theme.Ink.r, Theme.Ink.g, Theme.Ink.b, 0.3f);
+            ghost.raycastTarget = false;
+            ghost.rectTransform.Place(new Vector2(1, 1), new Vector2(-12, -32), new Vector2(36, 33));
+            plus = Ui.Box("Plus", ghost.transform, Theme.Safety);
+            plus.rectTransform.Place(new Vector2(1, 0), new Vector2(4, -4), new Vector2(16, 16));
+            Ui.Label("Sign", plus.transform, "+", Theme.MonoBold, 15, Theme.Ink, TextAnchor.MiddleCenter).rectTransform.Fill();
+            pairFace = Ui.Rect("PairFace", body.transform).gameObject.AddComponent<Image>();
+            pairFace.raycastTarget = false;
+            pairFace.rectTransform.Place(new Vector2(1, 1), new Vector2(-4, -58), new Vector2(24, 22));
+            slot = Ui.Box("Assignee", body.transform, new Color(0, 0, 0, 0.001f), raycast: true);
+            slot.rectTransform.Place(new Vector2(1, 1), new Vector2(-4, -26), new Vector2(50, 56));
+            var pick = slot.gameObject.AddComponent<Button>();
+            pick.transition = Selectable.Transition.None;
+            pick.onClick.AddListener(OpenAssignMenu);
             Refresh();
         }
 
@@ -238,8 +257,38 @@ namespace KanbanFactory.UI
             }
             // O rótulo do tipo só sai quando há status: a cor da faixa continua mostrando o tipo.
             kindLabel.enabled = status.text.Length == 0;
+            RefreshAssignee();
         }
 
+
+        /// <summary>Avatar fantasma, segundo rosto (par) e o clique do menu de responsável (ADR-0074).</summary>
+        void RefreshAssignee()
+        {
+            var s = board.State;
+            bool canStaff = s.HasTeam && !Dragging && s.CanStaffCard(Card);
+            var people = s.HasTeam && !Dragging ? s.Team.On(Card) : null;
+            bool empty = people == null || people.Count == 0;
+            ghost.enabled = plus.enabled = canStaff && empty;
+            plus.GetComponentInChildren<Text>().enabled = ghost.enabled;
+
+            var main = empty ? null : people.Find(d => !d.Helping) ?? people[0];
+            var second = empty ? null : people.Find(d => d != main);
+            pairFace.enabled = second != null;
+            if (second != null) pairFace.sprite = Crew.Head(second.Def.appearance);
+            slot.raycastTarget = canStaff;
+
+            var r = title.rectTransform;
+            r.offsetMax = new Vector2(face.enabled || ghost.enabled ? -56 : -14, r.offsetMax.y);
+        }
+
+        void OpenAssignMenu()
+        {
+            if (Dragging || !board.State.CanStaffCard(Card)) return;
+
+            Core.SynthAudioService.Instance.Play(Core.Sfx.Click);
+            board.ShowCardDetail(null);
+            AssignMenu.Open(board.State, Card, Rect);
+        }
         public void SetWidth(float width) => Rect.sizeDelta = new Vector2(width, Height);
 
         /// <summary>Mostra (ou esconde, com -1) o rosto do integrante que está com o cartão.</summary>
@@ -247,11 +296,12 @@ namespace KanbanFactory.UI
         {
             bool on = member >= 0;
             if (on) face.sprite = Crew.Head(member);
-            if (face.enabled == on) return;
-            face.enabled = on;
-            var r = title.rectTransform;
-            r.offsetMax = new Vector2(on ? -56 : -14, r.offsetMax.y);
-            if (on) Tween.Pop(face.transform, 1.2f, 0.25f);
+            if (face.enabled != on)
+            {
+                face.enabled = on;
+                if (on) Tween.Pop(face.transform, 1.2f, 0.25f);
+            }
+            RefreshAssignee();
         }
 
         /// <summary>Posição de destino atual na coluna (evita reiniciar animações já em curso).</summary>
