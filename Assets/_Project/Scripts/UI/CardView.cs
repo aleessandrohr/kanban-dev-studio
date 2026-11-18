@@ -172,6 +172,18 @@ namespace KanbanFactory.UI
                 status.text = "ENTREGUE · " + Card.CycleTime + "D";
                 status.color = Card.CycleTime <= board.State.Def.targetCycleTime ? Theme.Ok : Theme.Partial;
             }
+            else if (Card.Rejections > 0 && col.Kind == ColumnKind.Queue)
+            {
+                // Reprovado no QA (ADR-0064) com o WIP de Desenvolvimento cheio: espera no topo da fila.
+                status.text = "REPROVADO NO QA · RETRABALHO";
+                status.color = Theme.Error;
+            }
+            else if (Card.Rejections > 0 && col.Kind == ColumnKind.Work && Card.Remaining[col.WorkStage] > 0)
+            {
+                int left = Card.Remaining[col.WorkStage];
+                status.text = "RETRABALHO · FALTA" + (left > 1 ? "M " : " ") + left + "D";
+                status.color = Theme.Partial;
+            }
             else if (Card.IsBlocked)
             {
                 // Dependência descoberta (ADR-0062): o cartão espera o outro terminar o desenvolvimento.

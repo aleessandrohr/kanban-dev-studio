@@ -55,6 +55,8 @@ namespace KanbanFactory.Gameplay
 
             foreach (var d in Team.Members)
                 if (!d.IsFree && d.WorksToday) d.SwitchedContext = false;
+            // Reprovados no QA hoje (ADR-0064) voltam depois do trabalho: mexer no quadro durante a volta nas colunas não pode.
+            ReturnRejected(report);
         }
 
         void WorkCardWithTeam(Card card, Column col, DayReport report)
@@ -102,6 +104,7 @@ namespace KanbanFactory.Gameplay
                 d.StagesDone++;
                 TeamState.ChangeMorale(d, MoraleDeltas.StageDone);
             }
+            if (TryRejectInQa(card, col, devs, report)) return;
             report.Finished.Add(card);
         }
 

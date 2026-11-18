@@ -77,6 +77,10 @@ namespace KanbanFactory.Gameplay
         public readonly List<Card> Blocked = new List<Card>();
         /// <summary>Cartões travados que destravaram hoje (a dependência ficou pronta).</summary>
         public readonly List<Card> Unblocked = new List<Card>();
+        /// <summary>Cartões que o QA reprovou hoje (ADR-0064).</summary>
+        public readonly List<Card> Rejected = new List<Card>();
+        /// <summary>Cartões reprovados que voltaram para Desenvolvimento hoje.</summary>
+        public readonly List<Card> Returned = new List<Card>();
         /// <summary>Quem ficou exausto hoje (passou do cansaço para a exaustão).</summary>
         public readonly List<Developer> Exhausted = new List<Developer>();
         public int MoraleBefore, MoraleAfter;

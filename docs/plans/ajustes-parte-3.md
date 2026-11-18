@@ -7,7 +7,7 @@ Ordem sugerida: S → T → V → U → W. A parte W depende de U, porque a auto
 ## Situação
 | Parte | Assunto | Situação |
 |---|---|---|
-| S | Falha nos testes volta o cartão para Desenvolvimento; ainda pode surgir bug depois de entregue | Pendente |
+| S | Falha nos testes volta o cartão para Desenvolvimento; ainda pode surgir bug depois de entregue | Feita (beta.33, [ADR-0064](../decisions/ADR-0064-reprovacao-no-qa-e-retrabalho.md)) |
 | T | XP a cada tarefa concluída por Dev ou QA, com animação | Pendente |
 | U | Melhorias reformuladas: começa sem nada, abas por tipo, um cartão por melhoria com níveis | Pendente |
 | V | Nome novo para o último porte no lugar de "Big Tech" | Pendente |
@@ -16,15 +16,15 @@ Ordem sugerida: S → T → V → U → W. A parte W depende de U, porque a auto
 ## S. Falha nos testes e bug depois da entrega
 Hoje o bug só aparece depois da entrega (`GameState.Risk.cs`, `RollNewBug`), como cartão novo no topo do Backlog. Falta o caminho em que o próprio QA reprova.
 
-- [ ] Sorteio de reprovação ao terminar a etapa de Testes (QA). A chance usa o `BugModifier` de quem desenvolveu, a senioridade do QA, o plano de IA sem revisão e as melhorias de qualidade.
-- [ ] Reprovado: o cartão volta para Desenvolvimento com uma marca visível ("Reprovado no QA") e um retrabalho menor que o original. Padrão: 50% do trabalho de desenvolvimento e de teste.
-- [ ] Depois de corrigido, passa de novo por Code Review (se a coluna existir) e Testes. Limite de 2 reprovações por cartão, para o quadro sempre fechar.
-- [ ] Mantém o bug depois da entrega (`RollNewBug`). Passar pelo QA reduz a chance, mas não zera. Padrão: cartão que passou pelo QA tem metade da chance.
-- [ ] O cartão de volta respeita o WIP da coluna de Desenvolvimento. Sem vaga, fica esperando em Testes, bloqueado, e conta como fila.
-- [ ] Aviso no canto e linha no resumo do fim do dia: quem reprovou, por quê e quantos dias de retrabalho.
-- [ ] Conceito de Kanban: qualidade na fonte e custo do retrabalho. Entra na tabela "Práticas do Kanban" e no relatório do fim.
-- [ ] Testes EditMode: reprovação volta para Desenvolvimento, limite de reprovações, WIP respeitado, bug ainda possível depois da entrega, QA reduz a chance.
-- [ ] Golden master regravado (a regra muda o resultado), com a explicação no commit.
+- [x] Sorteio de reprovação ao terminar a etapa de Testes (QA). A chance usa o `BugModifier` de quem desenvolveu, a senioridade do QA, o plano de IA sem revisão e as melhorias de qualidade.
+- [x] Reprovado: o cartão volta para Desenvolvimento com uma marca visível ("Reprovado no QA") e um retrabalho menor que o original. Ficou em 30% de cada etapa, mínimo 1 dia (ADR-0064).
+- [x] Depois de corrigido, passa de novo por Code Review (se a coluna existir) e Testes. Limite de 2 reprovações por cartão, para o quadro sempre fechar.
+- [x] Mantém o bug depois da entrega (`RollNewBug`). Passar pelo QA reduz a chance, mas não zera. Escapa só o que o QA não achou: QA júnior deixa 50%, sênior 20% (ADR-0064).
+- [x] O cartão de volta respeita o WIP da coluna de Desenvolvimento. Sem vaga, vai para o topo da fila (A Fazer): esperar em Testes travava o fluxo com 1 QA (ADR-0064).
+- [x] Aviso no canto e linha no resumo do fim do dia: quem reprovou, por quê e quantos dias de retrabalho.
+- [x] Conceito de Kanban: qualidade na fonte e custo do retrabalho, na tabela "Práticas do Kanban" (proposta-educativa). O relatório do fim ainda não conta as reprovações.
+- [x] Testes EditMode: reprovação volta para Desenvolvimento, limite de reprovações, WIP respeitado, bug ainda possível depois da entrega, QA reduz a chance.
+- [x] Golden master regravado (a regra muda o resultado), com a explicação no commit.
 
 ## T. XP por tarefa concluída, com animação
 Hoje o XP da campanha é contado por etapa e só entra no fim do projeto (`TeamState`, ADR-0051).

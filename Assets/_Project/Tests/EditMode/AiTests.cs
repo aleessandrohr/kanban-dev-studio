@@ -78,6 +78,9 @@ namespace KanbanFactory.Tests
             var def = WithAiPlan();
             def.risk = new RiskDef(0, 1.0, 5);
             var s = Team(def, Card("A", 1, 1));
+            // Já reprovado o máximo (ADR-0064): o QA aprova e o defeito sai na entrega.
+            s.Board.Find("A").Rejections = GameState.MaxRejections;
+            def.risk.bugChance = 50;
             Pull(s, "A", Dev);
             s.EndDay();
             Pull(s, "A", Dev + 1);

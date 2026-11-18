@@ -30,7 +30,7 @@ Referências que o projeto segue:
 | Classes de serviço | Urgente e crítico | Expedite, data fixa, padrão, intangível (dívida técnica) |
 | Métricas e previsão | Ciclo, vazão | Previsão pelo throughput no mural ([ADR-0023](../decisions/ADR-0023-mural-de-propostas.md)), lei de Little, custo do atraso em reais (salários, juros) |
 | Ritmo sustentável | Não existe | Stamina (ideia 12) e moral (ideia 10) |
-| Qualidade embutida | Bugs por risco | IA (ideia 8): acelera, mas sem revisão e teste gera retrabalho |
+| Qualidade embutida | Bugs por risco | IA (ideia 8): acelera, mas sem revisão e teste gera retrabalho; o QA reprova o cartão com defeito e ele volta com retrabalho, mais barato que o bug em produção (ADR-0064) |
 
 Regra para aceitar uma mecânica nova: ela precisa aparecer numa linha desta tabela. Se não ensina nada de fluxo, fica para depois ou sai.
 

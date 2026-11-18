@@ -325,14 +325,19 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void AutoPlayer_DeliversTheTeamPhase_OnNormal()
+        public void AutoPlayer_DeliversTheTeamPhase_OnEasy_AndMostOfIt_OnNormal()
         {
-            var def = Difficulties.Apply(TeamContent.Create(), Difficulty.Normal);
-            def.seed = 7;
+            var easy = Difficulties.Apply(TeamContent.Create(), Difficulty.Facil);
+            easy.seed = 7;
+            Assert.AreEqual(EndReason.AllDelivered, AutoPlayer.PlayToEnd(new GameState(easy)).Reason);
 
-            var result = AutoPlayer.PlayToEnd(new GameState(def));
-
-            Assert.AreEqual(EndReason.AllDelivered, result.Reason);
+            // Com a reprovação no QA (ADR-0064), o Normal ficou apertado para o jogador automático simples: ele não
+            // espera nem prioriza o retrabalho, e fecha 4 de 20 sementes com tudo entregue (eram 6). Entrega a maior parte.
+            var normal = Difficulties.Apply(TeamContent.Create(), Difficulty.Normal);
+            normal.seed = 7;
+            var s = new GameState(normal);
+            AutoPlayer.PlayToEnd(s);
+            Assert.GreaterOrEqual(s.Delivered * 100 / s.TotalCards, 75);
         }
     }
 }

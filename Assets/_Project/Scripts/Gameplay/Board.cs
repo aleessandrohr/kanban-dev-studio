@@ -35,6 +35,12 @@ namespace KanbanFactory.Gameplay
         public bool DependencyKnown;
         /// <summary>Modo com equipe (ADR-0063): quem já trabalhou no cartão; o bug da entrega pesa na moral dessas pessoas.</summary>
         public readonly List<string> WorkedBy = new List<string>();
+        /// <summary>Vezes que o QA reprovou o cartão (ADR-0064), no máximo <see cref="GameState.MaxRejections"/>.</summary>
+        public int Rejections;
+        /// <summary>Reprovado no QA hoje: volta para Desenvolvimento (ou para o topo da fila) depois do dia de trabalho.</summary>
+        public bool ReturnPending;
+        /// <summary>Aprovado pelo QA: quanto do defeito o QA achava, em % (0 = não passou pelo QA). O resto ainda pode virar bug.</summary>
+        public int QaCatchPercent;
 
         public Card(CardDef def, int workStages)
         {
@@ -173,6 +179,14 @@ namespace KanbanFactory.Gameplay
             Columns[card.ColumnIndex].Cards.Remove(card);
             card.ColumnIndex = toColumn;
             Columns[toColumn].Cards.Add(card);
+        }
+
+        /// <summary>Move para o topo da coluna, sem validar (reprovado no QA voltando à fila).</summary>
+        public void MoveToTop(Card card, int toColumn)
+        {
+            Columns[card.ColumnIndex].Cards.Remove(card);
+            card.ColumnIndex = toColumn;
+            Columns[toColumn].Cards.Insert(0, card);
         }
 
         public int DeliveredCount

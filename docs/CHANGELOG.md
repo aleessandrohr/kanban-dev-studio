@@ -1,5 +1,13 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-18 — Versão 2.0.0-beta.33: reprovação no QA e retrabalho
+
+- No fim dos testes, o QA pode reprovar o cartão com defeito. Ele volta para Desenvolvimento com retrabalho (30% de cada etapa) e passa de novo pelos testes; sem vaga no WIP, vai para o topo de A Fazer ([ADR-0064](decisions/ADR-0064-reprovacao-no-qa-e-retrabalho.md)).
+- QA mais sênior acha mais defeitos. Cada reprovação corta o risco pela metade, e são no máximo 2 por cartão.
+- Mesmo aprovado, o defeito que o QA não achou ainda pode virar bug depois da entrega.
+- O cartão mostra "REPROVADO NO QA" e "RETRABALHO", e o aviso aparece no canto.
+- Golden master do modo com equipe regravado: a regra muda as partidas.
+
 ## 2026-11-15 — Unity 6000.6.9f1 e builds pelo Editor aberto
 
 - O projeto passa para a Unity 6000.6.9f1 (versão nos créditos atualizada).

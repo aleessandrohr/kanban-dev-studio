@@ -18,7 +18,9 @@ namespace KanbanFactory.Gameplay
 
             var tools = ActiveTools;
             int prevented = ToolStats.BugsPrevented;
-            bool hit = Hit(rng.NextDouble(), risk.bugChance * origin.BugModifier, tools.bugPercent, ref prevented);
+            // Aprovado pelo QA (ADR-0064): escapa só o defeito que o QA não achou.
+            double chance = risk.bugChance * DefectModifier(origin) * (100 - origin.QaCatchPercent) / 100.0;
+            bool hit = Hit(rng.NextDouble(), chance, tools.bugPercent, ref prevented);
             if (prevented > ToolStats.BugsPrevented)
             {
                 ToolStats.BugsPrevented = prevented;
