@@ -55,7 +55,9 @@ namespace KanbanFactory.UI
                 ("WIP", WipText(def)),
                 ("PRONTO", "Só avança o cartão que terminou o trabalho da coluna (blocos verdes)."),
                 ("DIA", def.HasTeam
-                    ? "Ao encerrar o dia, a equipe decide quem pega cada cartão, paga os salários (" + Theme.Money(new TeamState(def.team).DailyCost()) + ") e cansa quem trabalhou. Clique numa pessoa para ver o perfil e dar folga."
+                    ? (def.team.automaticStaffing
+                        ? "Ao encerrar o dia, a equipe decide quem pega cada cartão, paga os salários (" + Theme.Money(new TeamState(def.team).DailyCost()) + ") e cansa quem trabalhou. Clique numa pessoa para dar folga."
+                        : "Clique numa pessoa para escolher o cartão dela ou dar folga. O dia paga os salários (" + Theme.Money(new TeamState(def.team).DailyCost()) + ") e cansa quem trabalhou.")
                     : "Encerrar o dia faz a equipe trabalhar e custa " + Theme.Money(def.dailyCost) + "."),
                 ("EVENTO", def.difficulty == Difficulty.Pesadelo
                     ? "Contratempos aparecem sem aviso e algumas decisões não podem ser adiadas. Cartão crítico passa na frente de todos."

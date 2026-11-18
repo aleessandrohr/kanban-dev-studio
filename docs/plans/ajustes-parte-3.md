@@ -64,7 +64,7 @@ Hoje a equipe se escala sozinha (`GameState.Team.cs`, `UpdateStaffing` e `Team.S
 - [x] Cartão sem ninguém fica com um selo "Sem responsável" e não anda. Quem está livre aparece destacado na barra da equipe.
 - [x] Regras claras: até 2 pessoas por cartão (`MaxPerCard`), Dev só em Desenvolvimento e QA só em Testes, a não ser com a melhoria de realocação.
 - [x] Melhoria "Automação da escala" com níveis (parte U): nível I automatiza Dev, nível II automatiza também QA, nível III automatiza Code Review. A realocação entre colunas ficou para depois.
-- [x] Botão no quadro, em cada coluna de trabalho: "ESCALA: MANUAL" ou "ESCALA: AUTO". Sem a melhoria, mostra "AUTO BLOQ." e o clique diz onde está a melhoria.
+- [x] Botão no quadro, em cada coluna de trabalho: "MANUAL" ou "AUTO". Sem a melhoria, fica apagado e o clique diz onde está a melhoria.
 - [x] No modo automático vale a escala de hoje. Trocar para manual mantém as atribuições atuais.
 - [ ] Tutorial: o mentor ensina a atribuir no primeiro projeto. Por ora o tutorial segue com a escala automática (ADR-0068).
 - [x] O `AutoPlayer` e o golden master atribuem como o automático. Regravar se o resultado mudar.

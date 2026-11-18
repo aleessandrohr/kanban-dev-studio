@@ -15,10 +15,10 @@
 - **Como atribuir:** clicar na pessoa abre o perfil, com a seção "CARTÃO". Ela lista os cartões em que a pessoa pode entrar, do mais perto de Pronto para a fila: colunas da área dela, com trabalho na etapa, sem trava e com até 2 pessoas. O cartão atual aparece primeiro, com "TIRAR". A segunda pessoa no cartão entra em par. Sair de um cartão começado custa a troca de contexto no dia seguinte.
 - **No quadro:**
   - o cartão sem ninguém mostra "SEM RESPONSÁVEL" e não anda;
-  - quem está livre aparece em amarelo, "LIVRE · CLIQUE P/ ATRIBUIR";
+  - quem está livre aparece em amarelo, "LIVRE · ATRIBUIR";
   - o rosto de quem foi posto no cartão aparece nele na hora;
   - o aviso do fim do dia explica o cartão que ficou parado sem gente.
-- **Botão por coluna**, no canto da faixa da equipe: "ESCALA: MANUAL", "ESCALA: AUTO" ou "ESCALA: MANUAL · AUTO BLOQ.". Bloqueado, o clique diz onde está a melhoria. Trocar para manual mantém quem já está em cada cartão. Com a melhoria, o papel começa automático.
+- **Botão por coluna**, no canto da faixa da equipe: "MANUAL" (amarelo quando dá para trocar, apagado sem a melhoria) ou "AUTO" (verde). O clique troca o modo; bloqueado, diz onde está a melhoria. O texto é curto para caber na coluna estreita. Trocar para manual mantém quem já está em cada cartão. Com a melhoria, o papel começa automático.
 - **Melhoria "Automação da escala"** (Fluxo e métricas):
   - nível I, Dev: microempresa, R$ 1.500;
   - nível II, QA: pequena, R$ 2.500;

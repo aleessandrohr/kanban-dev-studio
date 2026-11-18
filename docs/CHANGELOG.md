@@ -4,7 +4,7 @@
 
 - Na campanha e na partida rápida com equipe, quem escolhe o cartão de cada pessoa é você: clique na pessoa e escolha o cartão no perfil ([ADR-0068](decisions/ADR-0068-escala-manual-e-automacao-por-melhoria.md)).
 - Cartão sem ninguém mostra "SEM RESPONSÁVEL" e não anda. Quem está livre aparece em amarelo, e o rosto de quem pegou o cartão aparece nele na hora.
-- Cada coluna de trabalho tem o botão "ESCALA: MANUAL / AUTO". A escala automática é a nova melhoria "Automação da escala": Dev (micro), QA (pequena) e Code Review (média).
+- Cada coluna de trabalho tem o botão "MANUAL / AUTO" da escala. A escala automática é a nova melhoria "Automação da escala": Dev (micro), QA (pequena) e Code Review (média).
 - Tutorial, jogador automático e simulação do mural continuam com a escala automática.
 
 ## 2026-11-18 — Versão 2.0.0-beta.36: melhorias em linhas com níveis

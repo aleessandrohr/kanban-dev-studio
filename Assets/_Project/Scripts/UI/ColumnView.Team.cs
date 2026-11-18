@@ -32,13 +32,13 @@ namespace KanbanFactory.UI
         Action<Column> staffToggled;
         Ui.UiButton staffToggle;
 
-        /// <summary>Botão no canto da faixa da equipe: "ESCALA: MANUAL" ou "ESCALA: AUTO", com o cadeado sem a melhoria.</summary>
+        /// <summary>Botão no canto da faixa da equipe: "MANUAL" (amarelo se dá para trocar, apagado sem a melhoria) ou "AUTO".</summary>
         void BuildStaffToggle()
         {
             if (crewStrip == null || staffToggle != null) return;
 
-            staffToggle = Ui.Button("StaffMode" + Column.Id, crewStrip, "", Ui.ButtonStyle.Ghost, () => staffToggled?.Invoke(Column), 12);
-            staffToggle.Rect.Place(new Vector2(1, 1), new Vector2(-4, -6), new Vector2(150, 24));
+            staffToggle = Ui.Button("StaffMode" + Column.Id, crewStrip, "", Ui.ButtonStyle.Ghost, () => staffToggled?.Invoke(Column), 11);
+            staffToggle.Rect.Place(new Vector2(1, 1), new Vector2(-4, -6), new Vector2(74, 22));
             staffToggle.Rect.SetAsLastSibling();
         }
 
@@ -48,7 +48,8 @@ namespace KanbanFactory.UI
 
             var role = TeamState.RoleOf(Column);
             bool auto = team.IsAuto(role), can = team.CanAutomate(role);
-            staffToggle.Label.text = auto ? "ESCALA: AUTO" : can ? "ESCALA: MANUAL" : "ESCALA: MANUAL · AUTO BLOQ.";
+            // Curto para caber na coluna estreita; o clique explica o modo e onde está a melhoria.
+            staffToggle.Label.text = auto ? "AUTO" : "MANUAL";
             staffToggle.Label.color = auto ? Theme.Ok : can ? Theme.Safety : Theme.TextMuted;
             staffToggle.Rect.SetAsLastSibling();
         }
@@ -149,7 +150,7 @@ namespace KanbanFactory.UI
             else if (d.IsUnhappy) w.Set(Pose.Stuck, LastWork(d, "DESANIMADO"), Theme.Partial);
             else if (d.VacationStartsIn > 0) w.Set(WorkPose(d), "FÉRIAS EM " + d.VacationStartsIn + " D", Theme.Partial);
             // Escala manual (ADR-0068): quem está livre fica em destaque, esperando o jogador escolher o cartão.
-            else if (d.IsFree && !team.IsAuto(Column)) w.Set(Pose.Idle, "LIVRE · CLIQUE P/ ATRIBUIR", Theme.Safety);
+            else if (d.IsFree && !team.IsAuto(Column)) w.Set(Pose.Idle, "LIVRE · ATRIBUIR", Theme.Safety);
             else if (!d.IsFree && !team.IsAuto(Column)) w.Set(WorkPose(d), "EM " + d.CardId + " · " + team.PerformancePercentOf(d) + "%", Theme.Text);
             else if (d.LastCardId != null) w.Set(WorkPose(d), LastWork(d, team.PerformancePercentOf(d) + "%"), Theme.Text);
             else w.Set(Pose.Idle, "SEM CARTÃO · " + team.PerformancePercentOf(d) + "%", Theme.TextMuted);
