@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace KanbanFactory.UI
 {
     /// <summary>
-    /// Porte da empresa (ADR-0055), aberto pela placa na parede: à esquerda, a escada da garagem à Big Tech; à
+    /// Porte da empresa (ADR-0055), aberto pela placa na parede: à esquerda, a escada da garagem ao Gigante do software; à
     /// direita, as metas do próximo porte com o que falta e o que ele libera.
     /// </summary>
     public class TierPanel : OfficeModal
@@ -137,7 +137,7 @@ namespace KanbanFactory.UI
         {
             var t = Company.CurrentTier;
             title.text = t.Name.ToUpperInvariant();
-            body.text = Texts.Format("tier.up.body", t.Level == Tiers.BigTech ? t.Name : t.Name.ToLowerInvariant(), Theme.Money(Tiers.BonusOf(t, Company.Settings)));
+            body.text = Texts.Format("tier.up.body", t.Name.ToLowerInvariant(), Theme.Money(Tiers.BonusOf(t, Company.Settings)));
             unlocks.text = Texts.Get("tier.unlocks") + ": " + string.Join(" · ", t.Unlocks);
             SynthAudioService.Instance.Play(Sfx.LevelUp);
         }

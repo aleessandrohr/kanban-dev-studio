@@ -47,7 +47,7 @@ namespace KanbanFactory.Gameplay
             },
             new InvestorRound
             {
-                Id = "ipo", Name = "Abertura de capital (IPO)", Investor = "Bolsa de valores", Tier = Tiers.BigTech, Cash = 200000, Percent = 20,
+                Id = "ipo", Name = "Abertura de capital (IPO)", Investor = "Bolsa de valores", Tier = Tiers.Giant, Cash = 200000, Percent = 20,
                 Detail = "A empresa vira de capital aberto: muito caixa, e os acionistas levam parte de cada lucro."
             }
         };

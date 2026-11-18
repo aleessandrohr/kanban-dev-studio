@@ -10,7 +10,7 @@ namespace KanbanFactory.UI
     /// <summary>
     /// Melhorias (ADR-0053, ADR-0056, ADR-0057), aberto pelo servidor do escritório. Quatro abas
     /// (infraestrutura, licenças, IA e práticas do quadro); em cada uma, os itens agrupados pelo porte que libera,
-    /// da garagem à Big Tech, com rolagem. Item essencial já vem com a empresa. Tudo se decide entre projetos.
+    /// da garagem ao Gigante do software, com rolagem. Item essencial já vem com a empresa. Tudo se decide entre projetos.
     /// </summary>
     public class ToolsPanel : OfficeModal
     {

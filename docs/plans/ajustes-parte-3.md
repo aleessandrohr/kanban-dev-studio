@@ -10,7 +10,7 @@ Ordem sugerida: S → T → V → U → W. A parte W depende de U, porque a auto
 | S | Falha nos testes volta o cartão para Desenvolvimento; ainda pode surgir bug depois de entregue | Feita (beta.33, [ADR-0064](../decisions/ADR-0064-reprovacao-no-qa-e-retrabalho.md)) |
 | T | XP a cada tarefa concluída por Dev ou QA, com animação | Feita (beta.34, [ADR-0065](../decisions/ADR-0065-xp-por-etapa-no-quadro.md)) |
 | U | Melhorias reformuladas: começa sem nada, abas por tipo, um cartão por melhoria com níveis | Pendente |
-| V | Nome novo para o último porte no lugar de "Big Tech" | Pendente |
+| V | Nome novo para o último porte no lugar de "Big Tech" | Feita (beta.35, [ADR-0066](../decisions/ADR-0066-gigante-do-software.md)) |
 | W | Atribuição manual de tarefas por padrão; automação de Dev e depois de QA como melhoria; botão Manual/Automático no quadro | Pendente |
 
 ## S. Falha nos testes e bug depois da entrega
@@ -53,9 +53,9 @@ Hoje há itens essenciais que já vêm com a empresa (`Tools.cs`, `Starter`, ADR
 ## V. Nome do último porte
 "Big Tech" não descreve bem uma empresa de software.
 
-- [ ] Escolher o nome com o usuário antes de implementar. Opções: "Gigante do software", "Software house global", "Líder de mercado", "Unicórnio".
-- [ ] Trocar em `Tiers.cs` (`Name`, `Short` e a constante `BigTech`), em `Investors.cs` (IPO), na placa de neon do `OfficeScreen`, no `TierPanel`, no `ToolsPanel`, nos comentários, nos testes (`TierTests`, `PeopleAndInvestorTests`) e nos docs (ADR-0055, CHANGELOG, GDD).
-- [ ] Teste EditMode: o nome do último porte aparece na escada e no aviso de subir de porte.
+- [x] Nome escolhido pelo usuário em 18/11/2026: "Gigante do software" (curto: "Gigante").
+- [x] Trocar em `Tiers.cs` (`Name`, `Short` e a constante `BigTech`), em `Investors.cs` (IPO), na placa de neon do `OfficeScreen`, no `TierPanel`, no `ToolsPanel`, nos comentários, nos testes (`TierTests`, `PeopleAndInvestorTests`) e no ADR-0055 (nota no status). O CHANGELOG e os ADRs antigos ficam como registro.
+- [x] Teste EditMode: o nome do último porte aparece na escada e no aviso de subir de porte.
 
 ## W. Atribuição de tarefas manual, com automação como melhoria
 Hoje a equipe se escala sozinha (`GameState.Team.cs`, `UpdateStaffing` e `Team.Staff`, ADR-0062).

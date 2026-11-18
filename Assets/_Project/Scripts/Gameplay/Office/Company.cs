@@ -165,7 +165,7 @@ namespace KanbanFactory.Gameplay
 
         public TierDef CurrentTier => Tiers.Get(Data.tier);
 
-        /// <summary>O próximo porte, ou null na Big Tech.</summary>
+        /// <summary>O próximo porte, ou null no Gigante do software.</summary>
         public TierDef NextTier => Data.tier >= Tiers.Max ? null : Tiers.Get(Data.tier + 1);
 
         public List<GoalProgress> NextTierProgress => NextTier == null ? new List<GoalProgress>() : Tiers.ProgressOf(NextTier, this);

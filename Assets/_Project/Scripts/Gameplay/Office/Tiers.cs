@@ -52,13 +52,13 @@ namespace KanbanFactory.Gameplay
     }
 
     /// <summary>
-    /// Porte da empresa (ADR-0055), da startup de garagem à Big Tech, como os marcos de cidade dos jogos de
+    /// Porte da empresa (ADR-0055), da startup de garagem ao Gigante do software, como os marcos de cidade dos jogos de
     /// construção: cada porte pede metas de entrega e de saúde da empresa e libera projetos, candidatos,
     /// ferramentas e um escritório maior. Subir de porte é para sempre; as metas do próximo valem a partir do estado de agora.
     /// </summary>
     public static class Tiers
     {
-        public const int Garage = 0, Micro = 1, Small = 2, Medium = 3, Large = 4, BigTech = 5;
+        public const int Garage = 0, Micro = 1, Small = 2, Medium = 3, Large = 4, Giant = 5;
 
         public static readonly TierDef[] All =
         {
@@ -93,9 +93,9 @@ namespace KanbanFactory.Gameplay
             },
             new TierDef
             {
-                Level = BigTech, Name = "Big Tech", Short = "Big Tech", Bonus = 8000,
+                Level = Giant, Name = "Gigante do software", Short = "Gigante", Bonus = 8000,
                 Goals = new[] { new GoalDef(GoalKind.Delivered, 20), new GoalDef(GoalKind.RankingTop, 1), new GoalDef(GoalKind.Cash, 100000), new GoalDef(GoalKind.OnTimeStreak, 3) },
-                Unlocks = new[] { "Escritório de Big Tech e o final da campanha", "Squad de agentes de IA e plataforma interna", "Escritório híbrido e Kanban de portfólio" }
+                Unlocks = new[] { "Sede de gigante do software e o final da campanha", "Squad de agentes de IA e plataforma interna", "Escritório híbrido e Kanban de portfólio" }
             }
         };
 

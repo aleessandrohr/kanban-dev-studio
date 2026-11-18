@@ -69,7 +69,7 @@ namespace KanbanFactory.Gameplay
 
     /// <summary>
     /// Stack e processos da empresa (ADR-0053, ADR-0056, ADR-0057): estações de trabalho, licenças, IA e práticas que
-    /// otimizam o trabalho no quadro. Cada aba tem item novo em todo porte, da garagem à Big Tech. Preços em R$ do
+    /// otimizam o trabalho no quadro. Cada aba tem item novo em todo porte, da garagem ao Gigante do software. Preços em R$ do
     /// Normal; a dificuldade escala como os salários.
     /// </summary>
     public static class Tools
@@ -110,7 +110,7 @@ namespace KanbanFactory.Gameplay
             Purchase(Canary, ToolTab.Infrastructure, "Deploy canário e feature flags", "A mudança vai para poucos usuários antes: 15% menos bugs e 20% menos ajustes.", "Entrega segura",
                 Tiers.Large, 3500, new ToolEffects { bugPercent = 85, clientReviewPercent = 80 }),
             Purchase(Hybrid, ToolTab.Infrastructure, "Escritório híbrido", "Casa e escritório: +10 de moral no início e stamina 10% mais lenta.", "Pessoas no centro",
-                Tiers.BigTech, 9000, new ToolEffects { moraleStartBonus = 10, staminaCostPercent = 90 }),
+                Tiers.Giant, 9000, new ToolEffects { moraleStartBonus = 10, staminaCostPercent = 90 }),
 
             // ---- Licenças (por dia de projeto) ----
             License(Repo, ToolTab.Licenses, "Repositório Git e CI", "Código versionado e build a cada commit. Todo projeto pede.", "Controle de versão",
@@ -132,7 +132,7 @@ namespace KanbanFactory.Gameplay
             License(Monitoring, ToolTab.Licenses, "Monitoramento e alertas", "Bug em produção chega diagnosticado: o conserto pula os Testes.", "Observabilidade",
                 Tiers.Large, perDay: 40, effects: new ToolEffects { smallBugs = true }),
             License(Platform, ToolTab.Licenses, "Plataforma interna de engenharia", "Deploy, banco e logs em autoatendimento: 40% menos etapas travadas.", "Engenharia de plataforma",
-                Tiers.BigTech, perDay: 60, effects: new ToolEffects { delayPercent = 60 }),
+                Tiers.Giant, perDay: 60, effects: new ToolEffects { delayPercent = 60 }),
 
             // ---- IA (licenças; o plano de IA se escolhe à parte) ----
             License(AiChat, ToolTab.Ai, "Chat de IA para dúvidas", "Explica código desconhecido: trocar de cartão rende 10 pontos a mais.", "Aprendizado contínuo",
@@ -164,7 +164,7 @@ namespace KanbanFactory.Gameplay
             Purchase(Pairing, ToolTab.Practices, "Programação em par", "Duas pessoas no cartão rendem mais juntas: a segunda rende 70% em vez de 50%.", "Swarming",
                 Tiers.Large, 4000, new ToolEffects { pairBonus = 20 }),
             Purchase(Portfolio, ToolTab.Practices, "Kanban de portfólio", "O cliente prioriza com você antes de começar: 30% menos ajustes e 10% menos etapas travadas.", "Kanban upstream",
-                Tiers.BigTech, 7000, new ToolEffects { clientReviewPercent = 70, delayPercent = 90 })
+                Tiers.Giant, 7000, new ToolEffects { clientReviewPercent = 70, delayPercent = 90 })
         };
 
         public static readonly ToolDef[] Licenses = Array.FindAll(All, t => t.IsSubscription);
@@ -189,7 +189,7 @@ namespace KanbanFactory.Gameplay
             },
             new AiPlanDef
             {
-                Plan = AiPlan.Squad, Name = "Squad de agentes", Detail = "Vários agentes dividem a tarefa e testam entre si. Sem revisão, o estrago é grande.", Tier = Tiers.BigTech,
+                Plan = AiPlan.Squad, Name = "Squad de agentes", Detail = "Vários agentes dividem a tarefa e testam entre si. Sem revisão, o estrago é grande.", Tier = Tiers.Giant,
                 LicensePerDay = 90, DevPercent = 200, TestPercent = 160, UnreviewedBug = 2.6, ReviewedBug = 1.2
             }
         };

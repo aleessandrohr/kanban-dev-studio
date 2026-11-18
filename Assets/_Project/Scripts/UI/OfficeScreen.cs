@@ -252,7 +252,7 @@ namespace KanbanFactory.UI
 
         /// <summary>
         /// O escritório cresce com o porte (ADR-0055, ADR-0059): a garagem tem portão de enrolar e caixas; depois vêm
-        /// planta, quadro Kanban, recepção, mesa de RH, pingue-pongue, mesa do financeiro, fliperama, sofá e, na Big Tech,
+        /// planta, quadro Kanban, recepção, mesa de RH, pingue-pongue, mesa do financeiro, fliperama, sofá e, no Gigante do software,
         /// o letreiro luminoso. Os objetos vão nas faixas do chão dos dois lados da coluna central; o que não cabe na
         /// tela fica de fora.
         /// </summary>
@@ -269,12 +269,12 @@ namespace KanbanFactory.UI
                 for (float y = TopHeight + 14; y < WallBottom - 6; y += 26)
                     Ui.Box("Slat", decor, Theme.Rule).rectTransform.HBand(true, y, 4);
             if (t >= Tiers.Medium) Ui.Box("Accent", decor, Theme.Steel).rectTransform.HBand(true, TopHeight + 8, 6);
-            if (t >= Tiers.BigTech)
+            if (t >= Tiers.Giant)
             {
                 Ui.Box("Neon", decor, Theme.Safety).rectTransform.HBand(true, TopHeight + 28, 4);
                 var sign = Ui.Box("NeonPlate", decor, Theme.Floor).rectTransform;
-                sign.Place(new Vector2(0.5f, 1), new Vector2(0, -(TopHeight + 2)), new Vector2(Mathf.Max(240, (company.Data.name.Length + 11) * 13 + 40), 30));
-                Ui.Label("NeonSign", sign, company.Data.name + " · BIG TECH", Theme.Display, 20, Theme.Safety, TextAnchor.MiddleCenter).rectTransform.Fill();
+                sign.Place(new Vector2(0.5f, 1), new Vector2(0, -(TopHeight + 2)), new Vector2(Mathf.Max(240, (company.Data.name.Length + 22) * 13 + 40), 30));
+                Ui.Label("NeonSign", sign, company.Data.name + " · GIGANTE DO SOFTWARE", Theme.Display, 20, Theme.Safety, TextAnchor.MiddleCenter).rectTransform.Fill();
             }
 
             float width = root.rect.width > 0 ? root.rect.width : Ui.RefWidth;
@@ -318,7 +318,7 @@ namespace KanbanFactory.UI
             if (t >= Tiers.Medium) list.Add(OfficeProps.Prop.PingPong);
             if (t >= Tiers.Large) list.Add(OfficeProps.Prop.Bank);
             if (t >= Tiers.Large) list.Add(OfficeProps.Prop.Arcade);
-            if (t >= Tiers.BigTech) list.Add(OfficeProps.Prop.Plant);
+            if (t >= Tiers.Giant) list.Add(OfficeProps.Prop.Plant);
             return list;
         }
 

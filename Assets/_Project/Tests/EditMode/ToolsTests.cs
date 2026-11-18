@@ -61,12 +61,12 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void SquadOfAgents_ArrivesAtBigTech()
+        public void SquadOfAgents_ArrivesAtTheSoftwareGiant()
         {
             var c = Company.New(Difficulty.Normal);
             c.Data.tier = Tiers.Large;
             Assert.IsFalse(c.SetAiPlan(AiPlan.Squad));
-            c.Data.tier = Tiers.BigTech;
+            c.Data.tier = Tiers.Giant;
             Assert.IsTrue(c.SetAiPlan(AiPlan.Squad));
             Assert.Greater(c.BuildTeamDef().aiDevPercent, Tools.Ai(AiPlan.Agent).DevPercent);
         }

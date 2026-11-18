@@ -173,8 +173,8 @@ tier.locked	LIBERA: {0}
 tier.plaque	PORTE
 tier.next	PARA VIRAR {0}
 tier.unlocks	LIBERA
-tier.max	Sua empresa chegou ao topo: é uma Big Tech. As metas acabaram; agora é manter o fluxo saudável.
-tier.ladder	DA GARAGEM À BIG TECH
+tier.max	Sua empresa chegou ao topo: é uma gigante do software. As metas acabaram; agora é manter o fluxo saudável.
+tier.ladder	DA GARAGEM AO GIGANTE DO SOFTWARE
 tier.up.title	A EMPRESA CRESCEU
 tier.up.body	Agora vocês são uma {0}. Bônus de {1} no caixa.
 tier.up.ok	VER O ESCRITÓRIO NOVO

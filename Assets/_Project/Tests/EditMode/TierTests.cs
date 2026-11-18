@@ -5,9 +5,20 @@ using UnityEngine;
 
 namespace KanbanFactory.Tests
 {
-    /// <summary>ADR-0055: porte da empresa, da garagem à Big Tech, o que cada porte libera e o modo desenvolvedor.</summary>
+    /// <summary>ADR-0055: porte da empresa, da garagem ao Gigante do software, o que cada porte libera e o modo desenvolvedor.</summary>
     public class TierTests
     {
+        [Test]
+        public void LastTier_IsTheSoftwareGiant()
+        {
+            var last = Tiers.Get(Tiers.Max);
+
+            Assert.AreEqual(Tiers.Giant, last.Level);
+            Assert.AreEqual("Gigante do software", last.Name, "ADR-0066: empresa de software, não Big Tech.");
+            Assert.AreEqual("Gigante", last.Short);
+            StringAssert.Contains("GIGANTE DO SOFTWARE", KanbanFactory.Core.Texts.Get("tier.ladder"));
+        }
+
         [Test]
         public void NewCompany_StartsInTheGarage_WithOnlyTheBasics()
         {

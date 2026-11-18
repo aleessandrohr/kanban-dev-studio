@@ -1,6 +1,6 @@
 # ADR-0055: Porte da empresa, escritório que cresce e modo desenvolvedor
 
-- **Status:** Aceito; implementado em 14/11/2026 (beta.24)
+- **Status:** Aceito; implementado em 14/11/2026 (beta.24). O último porte foi renomeado para "Gigante do software" em [ADR-0066](ADR-0066-gigante-do-software.md)
 - **Data:** 2026-11-14
 - **Origem:** usuário ("sistema de progresso/conquistas, tipo os marcos do Cities: Skylines"; "a empresa vai evoluindo, micro ou big tech"; "a cada nível tem que corresponder o layout"; "função de desenvolvedor para testar")
 - **Relacionado a:** [ADR-0051](ADR-0051-rh-xp-promocao-e-propostas-pela-equipe.md), [ADR-0053](ADR-0053-ferramentas-estacoes-licencas-e-ia.md), [pesquisa de mecânicas](../pesquisa/reports/Mecânicas%20de%20jogos%20de%20estúdio.md)

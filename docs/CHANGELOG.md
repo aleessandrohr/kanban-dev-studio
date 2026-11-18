@@ -1,5 +1,9 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-18 — Versão 2.0.0-beta.35: Gigante do software
+
+- O último porte da empresa passa de "Big Tech" para "Gigante do software", na escada, no aviso de subir de porte e na placa de neon do escritório ([ADR-0066](decisions/ADR-0066-gigante-do-software.md)). Os saves continuam valendo.
+
 ## 2026-11-18 — Versão 2.0.0-beta.34: XP por etapa no quadro
 
 - Dev, revisor e QA ganham XP na hora em que concluem uma etapa: 10, ou 15 em cartão grande ou crítico ([ADR-0065](decisions/ADR-0065-xp-por-etapa-no-quadro.md)).

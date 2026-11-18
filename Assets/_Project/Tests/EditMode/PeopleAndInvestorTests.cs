@@ -134,7 +134,7 @@ namespace KanbanFactory.Tests
             Assert.IsFalse(c.TakeInvestment("anjo"));
             Assert.IsFalse(c.TakeInvestment("seed"), "A seed abre na pequena empresa.");
 
-            c.Data.tier = Tiers.BigTech;
+            c.Data.tier = Tiers.Giant;
             Assert.AreEqual(4, c.InvestorOffers.Count);
         }
 
