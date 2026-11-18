@@ -38,9 +38,11 @@ namespace KanbanFactory.Gameplay
         public List<Loan> loans = new List<Loan>();
         /// <summary>Acerto dos últimos projetos, o mais recente no fim (no máximo <see cref="Company.HistorySize"/>).</summary>
         public List<ContractSettlement> history = new List<ContractSettlement>();
-        /// <summary>Stack e processos (ADR-0053, ADR-0057): licenças assinadas, plano de IA e compras. As estações vêm do porte.</summary>
+        /// <summary>Licenças de antes da beta.42 (ADR-0073): o load converte em compras e esvazia a lista.</summary>
         public List<string> licenses = new List<string>();
         public AiPlan aiPlan;
+        /// <summary>Planos de IA comprados (ADR-0073); trocar entre eles não custa.</summary>
+        public List<AiPlan> aiPlansOwned = new List<AiPlan>();
         public List<string> upgrades = new List<string>();
         /// <summary>Falso em saves de antes das ferramentas: o construtor completa os dados uma vez.</summary>
         public bool toolsReady;
@@ -221,14 +223,14 @@ namespace KanbanFactory.Gameplay
             {
                 members = Data.team.ToArray(),
                 levels = Hiring.LevelsFor(Settings),
-                officeCostPerDay = Tools.LicenseCost(Data.licenses, Data.team.Count, Settings),
                 aiAvailable = Data.aiPlan != AiPlan.None,
-                aiLicensePerDay = Tools.AiLicense(Data.aiPlan, Settings),
+                // Sem assinatura (ADR-0073): o plano de IA é comprado, e usar não custa por dia.
+                aiLicensePerDay = 0,
                 aiDevPercent = ai.DevPercent,
                 aiTestPercent = ai.TestPercent,
                 aiUnreviewedBugModifier = ai.UnreviewedBug,
                 aiReviewedBugModifier = ai.ReviewedBug,
-                tools = Tools.EffectsOf(Data.licenses, Data.upgrades),
+                tools = Tools.EffectsOf(Data.upgrades),
                 // Na campanha a escala é manual; a melhoria "Automação da escala" libera o automático por papel (ADR-0068).
                 automaticStaffing = false
             };
@@ -322,10 +324,7 @@ namespace KanbanFactory.Gameplay
         public int RunwayDays => Payroll > 0 ? Math.Max(0, Data.cash) / Payroll : 999;
 
         /// <summary>Só os salários, por dia de projeto.</summary>
-        public int SalariesPerDay => Payroll - LicenseCostPerDay;
-
-        /// <summary>IA por dia: com o plano, toda a equipe trabalha com ela (ADR-0063).</summary>
-        public int AiCostPerDayMax => Data.aiPlan == AiPlan.None ? 0 : Tools.AiLicense(Data.aiPlan, Settings) * Data.team.Count;
+        public int SalariesPerDay => Payroll;
 
         /// <summary>
         /// Demite pagando dias de salário pela senioridade (ADR-0051). Precisa sobrar ao menos uma pessoa de cada
@@ -374,7 +373,7 @@ namespace KanbanFactory.Gameplay
         void GrantXp(GameResult result, bool completed)
         {
             bool mentor = HasTechLead;
-            int percent = Tools.EffectsOf(Data.licenses, Data.upgrades).xpPercent;
+            int percent = Tools.EffectsOf(Data.upgrades).xpPercent;
             foreach (var d in Data.team)
             {
                 result.StagesByDeveloper.TryGetValue(d.id, out int stages);
@@ -403,41 +402,57 @@ namespace KanbanFactory.Gameplay
         /// <summary>Contratar exige estação livre.</summary>
         public bool HasFreeSeat => Data.team.Count < Seats;
 
-        public bool IsLicenseUnlocked(string id) => Tiers.LicenseLevel(id) <= Data.tier;
-
         public bool IsAiUnlocked(AiPlan plan) => Tiers.LevelOf(plan) <= Data.tier;
 
         public bool IsUpgradeUnlocked(string id) => Tiers.UpgradeLevel(id) <= Data.tier;
 
-        public bool HasLicense(string id) => Data.licenses.Contains(id);
+        // ---- Compras que o contrato pede (ADR-0073: não há assinatura) ----------------------
 
-        /// <summary>
-        /// Assina ou cancela uma licença entre projetos. A despesa sai por dia de projeto, como a folha. Na linha de
-        /// melhoria (ADR-0067), assinar pede o nível anterior, e cancelar não vale com um nível acima ainda em uso.
-        /// </summary>
-        public bool SetLicense(string id, bool on)
+        /// <summary>Compras que o projeto pede e a empresa ainda não fez: aceitar o contrato compra.</summary>
+        public List<string> MissingFor(ProjectOffer offer) => Tools.RequiredFor(offer).FindAll(id => !HasUpgrade(id));
+
+        /// <summary>Quanto custam as compras que faltam para o projeto.</summary>
+        public int MissingCost(ProjectOffer offer)
         {
-            var l = Tools.License(id);
-            if (l == null || !CanChangeTeam || HasLicense(id) == on || (on && !CanTakeLevel(l))) return false;
-            if (!on && IsAboveOwned(l)) return false;
+            int total = 0;
+            foreach (var id in MissingFor(offer)) total += Tools.UpgradePrice(Tools.Upgrade(id), Settings);
+            return total;
+        }
 
-            if (on) Data.licenses.Add(id);
-            else Data.licenses.Remove(id);
+        /// <summary>O que falta e não dá para comprar agora (porte ou caixa): sem isso, não dá para aceitar.</summary>
+        public List<string> BlockedFor(ProjectOffer offer)
+        {
+            var missing = MissingFor(offer);
+            if (missing.Count == 0) return missing;
+            if (Data.cash < MissingCost(offer)) return missing;
+            return missing.FindAll(id => Tools.Upgrade(id).Tier > Data.tier);
+        }
+
+        // ---- Plano de IA: comprado por estágio, escolhido entre os comprados (ADR-0073) ---------
+
+        /// <summary>A empresa já comprou o plano (Sem IA é sempre dela).</summary>
+        public bool OwnsAiPlan(AiPlan plan) => plan == AiPlan.None || Data.aiPlansOwned.Contains(plan);
+
+        /// <summary>O plano pode ser comprado agora: porte, o estágio anterior já comprado, caixa e sem contrato.</summary>
+        public bool CanBuyAiPlan(AiPlan plan) =>
+            plan != AiPlan.None && !OwnsAiPlan(plan) && CanChangeTeam && IsAiUnlocked(plan) && OwnsAiPlan(plan - 1) &&
+            Data.cash >= Tools.AiPrice(plan, Settings);
+
+        /// <summary>Compra o plano e já passa a usá-lo.</summary>
+        public bool BuyAiPlan(AiPlan plan)
+        {
+            if (!CanBuyAiPlan(plan)) return false;
+
+            Data.cash -= Tools.AiPrice(plan, Settings);
+            Data.aiPlansOwned.Add(plan);
+            Data.aiPlan = plan;
             return true;
         }
 
-        /// <summary>Despesa do dia com licenças (já incluída no custo do dia do quadro).</summary>
-        public int LicenseCostPerDay => Tools.LicenseCost(Data.licenses, Data.team.Count, Settings);
-
-        /// <summary>Licenças que o projeto pede e a empresa não assinou: aceitar o contrato assina as que o porte libera.</summary>
-        public List<string> MissingFor(ProjectOffer offer) => Tools.RequiredFor(offer).FindAll(id => !HasLicense(id));
-
-        /// <summary>Licenças que o projeto pede e o porte ainda não libera: sem elas, não dá para aceitar.</summary>
-        public List<string> BlockedFor(ProjectOffer offer) => MissingFor(offer).FindAll(id => !CanTakeLevel(Tools.License(id)));
-
+        /// <summary>Troca o plano em uso entre os comprados, sem custo; sem contrato ativo.</summary>
         public bool SetAiPlan(AiPlan plan)
         {
-            if (!CanChangeTeam || Data.aiPlan == plan || !IsAiUnlocked(plan)) return false;
+            if (!CanChangeTeam || Data.aiPlan == plan || !OwnsAiPlan(plan)) return false;
 
             Data.aiPlan = plan;
             return true;
@@ -464,7 +479,7 @@ namespace KanbanFactory.Gameplay
         // ---- Linhas de melhoria (ADR-0067) --------------------------------------------------
 
         /// <summary>A empresa tem o item: licença assinada ou compra feita.</summary>
-        public bool Owns(ToolDef t) => t != null && (t.IsSubscription ? HasLicense(t.Id) : HasUpgrade(t.Id));
+        public bool Owns(ToolDef t) => t != null && HasUpgrade(t.Id);
 
         /// <summary>Nível da linha: o mais alto que a empresa tem (0 = nenhum). Save antigo com um nível sem os de baixo fica no mais alto.</summary>
         public int LevelOf(ToolLine line)
@@ -499,7 +514,7 @@ namespace KanbanFactory.Gameplay
             var line = Tools.FindLine(lineId);
             var next = line == null ? null : NextLevel(line);
             if (next == null) return false;
-            return next.IsSubscription ? SetLicense(next.Id, true) : BuyUpgrade(next.Id);
+            return BuyUpgrade(next.Id);
         }
 
         /// <summary>Níveis de melhoria que a empresa tem, somando todas as linhas.</summary>
@@ -525,13 +540,6 @@ namespace KanbanFactory.Gameplay
             }
         }
 
-        /// <summary>Há um nível acima deste na linha ainda em uso (cancelar quebraria a sequência).</summary>
-        bool IsAboveOwned(ToolDef t)
-        {
-            var line = Tools.LineOf(t);
-            return line != null && LevelOf(line) > t.Level;
-        }
-
         /// <summary>Previsão por simulação no mural: no Fácil sempre; nas outras, com a melhoria comprada.</summary>
         public bool ForecastVisible => Settings.forecastVisible || HasUpgrade(Tools.ForecastUpgrade);
 
@@ -548,20 +556,19 @@ namespace KanbanFactory.Gameplay
         }
 
         /// <summary>
-        /// Saves de antes da beta.40 (ADR-0071): a licença que virou compra passa a compra feita, sem cobrar; o chat de IA,
-        /// que saiu, deixa de ser assinado. Ficam assinadas só as licenças dos projetos.
+        /// Saves com assinaturas (ADR-0071, ADR-0073): toda licença assinada vira compra feita, sem cobrar, e o chat de IA,
+        /// que saiu, some. O plano de IA em uso conta como comprado, com os estágios abaixo dele. Roda em todo load: não há
+        /// mais assinatura, então a lista de licenças fica vazia.
         /// </summary>
         static void UpgradeToPurchases(CompanyData d)
         {
-            if (d.purchasesReady) return;
-
-            foreach (var id in d.licenses.ToArray())
-            {
-                if (Tools.License(id) != null) continue;
-
-                d.licenses.Remove(id);
+            if (d.licenses == null) d.licenses = new List<string>();
+            if (d.aiPlansOwned == null) d.aiPlansOwned = new List<AiPlan>();
+            foreach (var id in d.licenses)
                 if (Tools.Upgrade(id) != null && !d.upgrades.Contains(id)) d.upgrades.Add(id);
-            }
+            d.licenses.Clear();
+            for (var p = AiPlan.Assistant; p <= d.aiPlan; p++)
+                if (!d.aiPlansOwned.Contains(p)) d.aiPlansOwned.Add(p);
             d.purchasesReady = true;
         }
 
@@ -683,8 +690,8 @@ namespace KanbanFactory.Gameplay
             var offer = Offers.Find(o => o.id == offerId);
             if (offer == null || BlockedFor(offer).Count > 0) return false;
 
-            // O projeto pede a licença e o porte libera: aceitar assina (ADR-0067). A despesa entra no custo do dia.
-            foreach (var id in MissingFor(offer)) SetLicense(id, true);
+            // O projeto pede a compra e dá para pagar: aceitar compra, na ordem da linha (ADR-0073).
+            foreach (var id in MissingFor(offer)) BuyUpgrade(id);
 
             Data.active = offer;
             Data.hasActive = true;

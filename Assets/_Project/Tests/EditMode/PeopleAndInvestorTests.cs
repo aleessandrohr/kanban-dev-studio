@@ -160,7 +160,7 @@ namespace KanbanFactory.Tests
             var c = Company.New(Difficulty.Normal);
 
             Assert.AreEqual(c.Cash / c.Payroll, c.RunwayDays);
-            Assert.AreEqual(c.Payroll, c.SalariesPerDay + c.LicenseCostPerDay);
+            Assert.AreEqual(c.Payroll, c.SalariesPerDay, "ADR-0073: sem assinatura, a despesa é a folha.");
         }
 
         [Test]

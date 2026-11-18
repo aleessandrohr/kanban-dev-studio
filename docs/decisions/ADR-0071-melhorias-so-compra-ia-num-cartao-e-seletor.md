@@ -1,6 +1,6 @@
 # ADR-0071: Melhorias só de compra, IA num cartão e seletor de níveis
 
-- **Status:** Aceito; implementado em 18/11/2026 (beta.40)
+- **Status:** Aceito; implementado em 18/11/2026 (beta.40). Assinaturas substituídas por compra única no [ADR-0073](ADR-0073-sem-assinaturas.md)
 - **Data:** 2026-11-18
 - **Origem:** usuário ([ajustes, parte 4](../plans/ajustes-parte-4.md), parte Z). Pediu para avaliar:
   - se faz sentido misturar assinatura e compra numa mesma linha de melhoria;

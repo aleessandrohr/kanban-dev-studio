@@ -105,25 +105,24 @@ namespace KanbanFactory.UI
             Ui.Label("Risk", card, Theme.RiskShort(def.risk), Theme.Mono, 13, Theme.InkMuted, TextAnchor.MiddleLeft, wrap: true)
                 .rectTransform.HBand(true, 342, 18, 28, 28);
 
-            // Licença que o projeto pede (ADR-0053, ADR-0067): aceitar assina a que o porte libera; a bloqueada diz o porte.
+            // Compras que o projeto pede (ADR-0073): aceitar compra o que falta; sem porte ou sem caixa, o botão diz o quê.
             var missing = company.MissingFor(offer);
             var blocked = company.BlockedFor(offer);
-            string label = blocked.Count > 0
-                ? "PRECISA: " + Tools.License(blocked[0]).Name.ToUpperInvariant() + " (" + Tiers.Get(Tools.License(blocked[0]).Tier).Short.ToUpperInvariant() + ")"
-                : missing.Count == 0 ? "ACEITAR CONTRATO" : "ACEITAR E ASSINAR " + LicenseNames(missing);
+            var tooBig = blocked.Find(id => Tools.Upgrade(id).Tier > company.Data.tier);
+            string label = tooBig != null
+                ? "PRECISA: " + ShortName(tooBig) + " (" + Tiers.Get(Tools.Upgrade(tooBig).Tier).Short.ToUpperInvariant() + ")"
+                : blocked.Count > 0 ? "FALTA CAIXA: " + Theme.Money(company.MissingCost(offer))
+                : missing.Count == 0 ? "ACEITAR CONTRATO" : "ACEITAR E COMPRAR " + PurchaseNames(missing) + " · " + Theme.Money(company.MissingCost(offer));
             var accept = Ui.Button("Accept" + index, card, label, Ui.ButtonStyle.Primary, () => onAccept?.Invoke(offer), missing.Count == 0 ? 26 : 16);
             accept.Rect.HBand(false, 24, 60, 28, 28);
             accept.Button.interactable = blocked.Count == 0;
         }
 
-        /// <summary>Nomes curtos das licenças que o aceite assina.</summary>
-        static string LicenseNames(List<string> ids)
-        {
-            var names = new List<string>();
-            foreach (var id in ids)
-                names.Add(id == Tools.Repo ? "GIT" : id == Tools.Cloud ? "NUVEM" : id == Tools.TestKit ? "TESTES" : Tools.License(id).Name.ToUpperInvariant());
-            return string.Join(" + ", names);
-        }
+        /// <summary>Nomes curtos das compras que o aceite faz.</summary>
+        static string PurchaseNames(List<string> ids) => string.Join(" + ", ids.ConvertAll(ShortName));
+
+        static string ShortName(string id) =>
+            id == Tools.Repo ? "GIT" : id == Tools.Cloud ? "NUVEM" : Tools.Upgrade(id).Name.ToUpperInvariant();
 
         /// <summary>RISCO BAIXO, MÉDIO ou ALTO com 1 a 3 blocos, no canto do cartão.</summary>
         static void BuildRiskPips(RectTransform card, OfferFit fit)

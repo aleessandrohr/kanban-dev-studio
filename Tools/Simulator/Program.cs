@@ -165,13 +165,10 @@ namespace KanbanFactory.Simulator
 
         static Gameplay.OfferForecast Run(Gameplay.Company c, Gameplay.ProjectOffer offer, System.Collections.Generic.List<string> required, string[] extra, int runs)
         {
-            c.Data.licenses = new System.Collections.Generic.List<string>(required);
-            c.Data.upgrades = new System.Collections.Generic.List<string>();
+            c.Data.upgrades = new System.Collections.Generic.List<string>(required);
             foreach (var id in extra)
             {
-                var t = Gameplay.Tools.Find(id);
-                if (t.IsSubscription) { if (!c.Data.licenses.Contains(id)) c.Data.licenses.Add(id); }
-                else c.Data.upgrades.Add(id);
+                if (!c.Data.upgrades.Contains(id)) c.Data.upgrades.Add(id);
             }
             return c.ForecastOf(offer, runs);
         }
@@ -185,8 +182,8 @@ namespace KanbanFactory.Simulator
 
         static void Prepare(Gameplay.Company c)
         {
-            foreach (var id in new[] { Gameplay.Tools.Cloud, Gameplay.Tools.TestKit }) c.SetLicense(id, true);
-            if (c.IsAiUnlocked(Gameplay.AiPlan.Assistant)) c.SetAiPlan(Gameplay.AiPlan.Assistant);
+            foreach (var id in new[] { Gameplay.Tools.Repo, Gameplay.Tools.Cloud, Gameplay.Tools.TestKit }) c.BuyUpgrade(id);
+            c.BuyAiPlan(Gameplay.AiPlan.Assistant);
             for (int i = c.Data.loans.Count - 1; i >= 0; i--) c.PayOffLoan(i);
             if (c.Data.debt > 0) c.Repay(c.Data.debt);
             foreach (var m in c.Data.team.ToArray()) c.Promote(m.id);

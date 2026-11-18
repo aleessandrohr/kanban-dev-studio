@@ -146,18 +146,13 @@ namespace KanbanFactory.UI
 
         void Expenses(float y)
         {
-            int salaries = Company.SalariesPerDay, licenses = Company.LicenseCostPerDay, ai = Company.AiCostPerDayMax;
-            int total = Mathf.Max(1, salaries + licenses + ai);
+            // Sem assinatura (ADR-0073): a despesa por dia é só a folha; melhorias e IA saem do caixa na compra.
             Caption("CostCaption", "DESPESA POR DIA DE PROJETO", 0, y);
             var bar = Ui.Rect("CostBar", content);
             bar.Place(new Vector2(0, 1), new Vector2(0, -(y + 24)), new Vector2(Half, 20));
             float x = 0;
-            Segment(bar, ref x, salaries / (float)total, Theme.Steel);
-            Segment(bar, ref x, licenses / (float)total, Theme.Safety);
-            Segment(bar, ref x, ai / (float)total, Theme.Partial);
-            Ui.Label("CostLegend", content,
-                    "<color=#4A7FA8>SALÁRIOS</color> " + Theme.Money(salaries) + "   <color=#F2B705>LICENÇAS</color> " + Theme.Money(licenses) +
-                    (ai > 0 ? "   <color=#D98E2B>IA</color> até " + Theme.Money(ai) + " se todos usarem" : "   sem plano de IA"),
+            Segment(bar, ref x, 1f, Theme.Steel);
+            Ui.Label("CostLegend", content, "<color=#4A7FA8>SALÁRIOS</color> " + Theme.Money(Company.SalariesPerDay) + " por dia · melhorias e IA são compra única",
                     Theme.Mono, 13, Theme.TextMuted)
                 .rectTransform.Place(new Vector2(0, 1), new Vector2(0, -(y + 50)), new Vector2(Half, 20));
             Ui.Label("CostNote", content, "Despesas só correm em dia de projeto: entre projetos, o escritório não gasta.", Theme.Body, 14, Theme.TextMuted)
@@ -221,8 +216,8 @@ namespace KanbanFactory.UI
                 box.Place(new Vector2(0, 1), new Vector2(RightX, -(y + 26)), new Vector2(Half, 150));
                 Ui.Box("Mark", box, Theme.Safety).rectTransform.VBand(true, 0, 6);
                 Ui.Label("Text", box,
-                        "Com a licença " + erp.Name + ", esta área mostra para onde o caixa vai nos próximos projetos e o orçamento de cada proposta do mural: " +
-                        "quanto a folha custa no prazo e quanto sobra. Ela fica em Melhorias, na aba Infraestrutura. " + (Company.IsLicenseUnlocked(Tools.Erp) ? "Já liberada no seu porte." : "Libera na " + Tiers.Get(erp.Tier).Name + "."),
+                        "Com a melhoria " + erp.Name + ", esta área mostra para onde o caixa vai nos próximos projetos e o orçamento de cada proposta do mural: " +
+                        "quanto a folha custa no prazo e quanto sobra. Ela fica em Melhorias, na aba Infraestrutura. " + (Company.IsUpgradeUnlocked(Tools.Erp) ? "Já liberada no seu porte." : "Libera na " + Tiers.Get(erp.Tier).Name + "."),
                         Theme.Body, 16, Theme.Text, TextAnchor.UpperLeft, wrap: true)
                     .rectTransform.Anchor(0, 0, 1, 1, 22, 14, 22, 14);
                 return;

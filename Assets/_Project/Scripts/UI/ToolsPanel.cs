@@ -110,17 +110,16 @@ namespace KanbanFactory.UI
 
             note.text = Company.HasActive
                 ? Texts.Get("tools.note.active")
-                : Texts.Format("tools.note", Theme.Money(Company.LicenseCostPerDay), Theme.Money(Company.Payroll));
+                : Texts.Format("tools.note", Theme.Money(Company.Payroll));
         }
 
-        /// <summary>O que a aba mostra: estações e licenças na Infraestrutura, o plano de IA na IA, e as linhas do tipo.</summary>
+        /// <summary>O que a aba mostra: as estações na Infraestrutura, o plano de IA na IA, e as linhas do tipo.</summary>
         List<Action<Vector2>> EntriesFor(ToolTab t)
         {
             var list = new List<Action<Vector2>>();
             if (t == ToolTab.Infrastructure)
             {
                 list.Add(SeatCard);
-                list.Add(LicensesCard);
             }
             if (t == ToolTab.Ai) list.Add(AiPlanCard);
             var lines = new List<ToolLine>(Array.FindAll(Tools.Lines, l => l.Tab == t));
@@ -273,31 +272,7 @@ namespace KanbanFactory.UI
             });
         }
 
-        // ---- Licenças dos projetos e estações ----------------------------------------------
-
-        /// <summary>Licenças que o contrato exige (ADR-0071): assinatura por dia, com quem pede cada uma.</summary>
-        void LicensesCard(Vector2 at)
-        {
-            var s = Company.Settings;
-            var card = Card(at, "Licenses", true, Theme.Steel);
-            Icon(card, "codigo", Theme.PanelRaised, false);
-            Write(card, "Title", "Licenças dos projetos", Theme.Display, 22, Theme.Text, 14, 28);
-            Write(card, "Summary", "ASSINATURA POR DIA DE PROJETO", Theme.MonoBold, 12, Theme.Safety, 44, 16);
-            Write(card, "Detail", "O contrato que pede a licença assina ao ser aceito. Cancelar corta a despesa, mas o próximo projeto que pedir assina de novo.",
-                Theme.Body, 15, Theme.TextMuted, 64, 40, TextX);
-            for (int i = 0; i < Tools.ProjectLicenses.Length; i++)
-            {
-                var l = Tools.License(Tools.ProjectLicenses[i]);
-                bool on = Company.HasLicense(l.Id);
-                float y = 120 + i * 78;
-                string price = l.PerPersonPerDay > 0 ? Texts.Format("tools.price.person", Theme.Money(Tools.LicensePrice(l, s))) : Texts.Format("tools.price.day", Theme.Money(Tools.LicensePrice(l, s)));
-                Write(card, "Name" + i, l.Name.ToUpperInvariant() + (on ? " · ASSINADA" : ""), Theme.MonoBold, 13, on ? Theme.Ok : Theme.Text, y, 18, 20, 200);
-                Write(card, "Why" + i, price + " · " + AskedBy(l.Id), Theme.Body, 14, Theme.TextMuted, y + 22, 40, 20, 200);
-                var b = SmallButton("License" + l.Id, card, LockedOr(Texts.Get(on ? "tools.cancel" : "tools.subscribe")), Company.CanChangeTeam,
-                    () => Act(() => Company.SetLicense(l.Id, !on)), on ? Ui.ButtonStyle.Ghost : Ui.ButtonStyle.Secondary);
-                b.Rect.Place(new Vector2(1, 1), new Vector2(-16, -y), new Vector2(170, 40));
-            }
-        }
+        // ---- Estações ----------------------------------------------------------------------
 
         /// <summary>Estações: crescem sozinhas com o porte (ADR-0057), então o cartão só informa.</summary>
         void SeatCard(Vector2 at)
@@ -317,8 +292,8 @@ namespace KanbanFactory.UI
         // ---- Plano de IA -------------------------------------------------------------------
 
         /// <summary>
-        /// Plano de IA num cartão só (ADR-0071): os estágios Sem IA, Assistente, Agente e Squad no seletor. É escolha, não
-        /// sequência: dá para voltar a um plano menor. A licença é por pessoa que usa, por dia de projeto.
+        /// Plano de IA num cartão só (ADR-0071, ADR-0073): os estágios Sem IA, Assistente, Agente e Squad no seletor. Cada
+        /// estágio é compra única, na ordem; entre os comprados, a troca é livre e dá para voltar a um plano menor.
         /// </summary>
         void AiPlanCard(Vector2 at)
         {
@@ -326,37 +301,40 @@ namespace KanbanFactory.UI
             var plans = Tools.AiPlans;
             int current = Array.FindIndex(plans, p => p.Plan == Company.Data.aiPlan);
             int shown = pickedPlan.HasValue ? Array.FindIndex(plans, p => p.Plan == pickedPlan.Value) : current;
+            int owned = 0;
+            while (owned < plans.Length && Company.OwnsAiPlan(plans[owned].Plan)) owned++;
             var card = Card(at, "AiPlan", current > 0, current > 0 ? Theme.Safety : Theme.Steel);
             Icon(card, "ia", Theme.PanelRaised, false);
             Write(card, "Title", "Plano de IA", Theme.Display, 22, Theme.Text, 14, 28);
-            Write(card, "Summary", "VELOCIDADE × QUALIDADE · ASSINATURA POR PESSOA", Theme.MonoBold, 12, Theme.Safety, 44, 16);
+            Write(card, "Summary", "VELOCIDADE × QUALIDADE · COMPRA POR ESTÁGIO", Theme.MonoBold, 12, Theme.Safety, 44, 16);
             Write(card, "Now", "AGORA · " + plans[current].Name.ToUpperInvariant(), Theme.MonoBold, 12, current > 0 ? Theme.Ok : Theme.TextMuted, 64, 18);
             var names = new[] { "SEM", "I", "II", "III" };
-            // No seletor do plano, "a empresa tem" é o plano em uso: o bloco dele fica verde.
-            Stages(card, "ai", names, 0, current, shown, n => { pickedPlan = plans[n].Plan; Refresh(); });
-            var stageOwned = card.Find("Stage" + current + "/Fill");
-            if (stageOwned != null) stageOwned.GetComponent<Image>().color = Theme.Ok;
+            Stages(card, "ai", names, owned, current, shown, n => { pickedPlan = plans[n].Plan; Refresh(); });
 
             var t = plans[shown];
+            bool has = Company.OwnsAiPlan(t.Plan), isCurrent = shown == current;
             Write(card, "Level", t.Name.ToUpperInvariant() + (t.Plan == AiPlan.None ? "" : "  (" + Tiers.Get(t.Tier).Name + ")"), Theme.MonoBold, 13, Theme.Text, 166, 18, 20);
             Write(card, "Pro", "+ " + t.Detail + (t.Plan == AiPlan.None ? "" : " Dev rende " + (t.DevPercent - 100) + "% a mais."), Theme.Body, 15, Theme.Ok, 186, 38, 20);
             Write(card, "Con", t.Plan == AiPlan.None ? "− Sem aceleração." : "− " + Texts.Format("tools.ai.effect", t.DevPercent - 100, Number(t.UnreviewedBug), Number(t.ReviewedBug)),
                 Theme.Body, 15, Theme.Partial, 224, 36, 20, 290);
-            Write(card, "Cost", t.LicensePerDay > 0 ? Texts.Format("tools.price.user", Theme.Money(Tools.AiLicense(t.Plan, s))) : "Sem custo", Theme.MonoBold, 13, Theme.Text, 262, 22, 20, 290);
+            Write(card, "Cost", t.Plan == AiPlan.None ? "Sem custo" : has ? "COMPRADO · TROCA SEM CUSTO" : Theme.Money(Tools.AiPrice(t.Plan, s)) + " · compra única",
+                Theme.MonoBold, 13, has ? Theme.Ok : Theme.Text, 262, 22, 20, 290);
 
-            bool open = Company.IsAiUnlocked(t.Plan), isCurrent = shown == current;
-            string label = isCurrent ? Texts.Get("tools.ai.current") : !open ? Texts.Format("tier.locked", Tiers.Get(t.Tier).Short.ToUpperInvariant()) : LockedOr("USAR ESTE PLANO");
-            MainButton(card, "Ai" + (int)t.Plan, label, Company.CanChangeTeam && !isCurrent && open, () =>
+            string label;
+            bool enabled;
+            Func<bool> act;
+            if (isCurrent) { label = Texts.Get("tools.ai.current"); enabled = false; act = null; }
+            else if (has) { label = LockedOr("USAR ESTE PLANO"); enabled = Company.CanChangeTeam; act = () => Company.SetAiPlan(t.Plan); }
+            else if (!Company.IsAiUnlocked(t.Plan)) { label = Texts.Format("tier.locked", Tiers.Get(t.Tier).Short.ToUpperInvariant()); enabled = false; act = null; }
+            else if (!Company.OwnsAiPlan(t.Plan - 1)) { label = "PRIMEIRO O " + plans[shown - 1].Name.ToUpperInvariant(); enabled = false; act = null; }
+            else { label = LockedOr("COMPRAR " + Theme.Money(Tools.AiPrice(t.Plan, s))); enabled = Company.CanBuyAiPlan(t.Plan); act = () => Company.BuyAiPlan(t.Plan); }
+            MainButton(card, "Ai" + (int)t.Plan, label, enabled, () =>
             {
                 pickedPlan = null;
-                Act(() => Company.SetAiPlan(t.Plan));
-            }, Ui.ButtonStyle.Secondary);
+                if (act != null) Act(act);
+            }, has ? Ui.ButtonStyle.Secondary : Ui.ButtonStyle.Primary);
         }
 
         static string Number(double v) => v.ToString("0.0#", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',');
-
-        /// <summary>Que projetos pedem a licença (aceitar o contrato assina).</summary>
-        static string AskedBy(string id) =>
-            id == Tools.Repo ? Texts.Get("tools.asked.all") : id == Tools.Cloud ? Texts.Get("tools.asked.web") : "";
     }
 }

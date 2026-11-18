@@ -118,9 +118,7 @@ namespace KanbanFactory.Gameplay
         /// <summary>Porte que libera o plano de IA.</summary>
         public static int LevelOf(AiPlan plan) => Tools.Ai(plan).Tier;
 
-        /// <summary>Porte que libera a ferramenta (licença ou compra), do catálogo de <see cref="Tools"/> (ADR-0056).</summary>
-        public static int LicenseLevel(string id) => Tools.Find(id)?.Tier ?? Garage;
-
+        /// <summary>Porte que libera a melhoria, do catálogo de <see cref="Tools"/> (ADR-0056).</summary>
         public static int UpgradeLevel(string id) => Tools.Find(id)?.Tier ?? Garage;
 
         // ---- Metas -----------------------------------------------------------------------------

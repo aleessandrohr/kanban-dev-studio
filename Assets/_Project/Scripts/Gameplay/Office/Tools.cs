@@ -23,8 +23,8 @@ namespace KanbanFactory.Gameplay
     }
 
     /// <summary>
-    /// Um nível de uma linha de melhoria (ADR-0056, ADR-0067): licença assinada (despesa por dia de projeto, pode cancelar)
-    /// ou compra única (prática, equipamento ou ambiente). O efeito vale em todo projeto depois da compra, e os níveis
+    /// Um nível de uma linha de melhoria (ADR-0056, ADR-0067, ADR-0073): compra única
+    /// (prática, equipamento, ambiente ou ferramenta). O efeito vale em todo projeto depois da compra, e os níveis
     /// de uma linha somam: o nível II acrescenta ao I.
     /// </summary>
     public class ToolDef
@@ -38,10 +38,7 @@ namespace KanbanFactory.Gameplay
         /// <summary>Conceito de Kanban ou de Engenharia de Software que o item representa.</summary>
         public string Concept;
         public ToolTab Tab;
-        /// <summary>Licença por dia de projeto; zero nas compras únicas.</summary>
-        public int PerPersonPerDay;
-        public int PerDay;
-        /// <summary>Preço da compra única, em R$ do Normal; zero nas licenças.</summary>
+        /// <summary>Preço da compra única, em R$ do Normal (ADR-0073: não há mais assinatura).</summary>
         public int Price;
         /// <summary>Porte da empresa que libera este nível (ADR-0055).</summary>
         public int Tier;
@@ -50,7 +47,6 @@ namespace KanbanFactory.Gameplay
         public int Level;
         public ToolEffects Effects = new ToolEffects();
 
-        public bool IsSubscription => Price == 0;
     }
 
     /// <summary>
@@ -78,8 +74,8 @@ namespace KanbanFactory.Gameplay
         public string Detail;
         /// <summary>Porte que libera o plano (ADR-0055).</summary>
         public int Tier;
-        /// <summary>Licença por dia de cada pessoa que liga a IA.</summary>
-        public int LicensePerDay;
+        /// <summary>Preço da compra do plano, em R$ do Normal (ADR-0073); escolher entre planos comprados não custa.</summary>
+        public int Price;
         public int DevPercent;
         public int TestPercent;
         /// <summary>Risco de bug sem revisão de código (sem Pull Request).</summary>
@@ -116,13 +112,11 @@ namespace KanbanFactory.Gameplay
 
         public static readonly ToolDef[] All =
         {
-            // ---- Licenças dos projetos: só o que o contrato exige, por dia (ADR-0071) ----
-            License(Repo, "Repositório Git e CI", "Código versionado e build a cada commit. Todo projeto pede: aceitar o contrato assina.",
-                "Licença por pessoa: a despesa cresce com a equipe.", "Controle de versão", Tiers.Garage, perPerson: 4),
-            License(Cloud, "Hospedagem na nuvem", "Servidor para publicar o portal e o app. Esses projetos pedem: aceitar o contrato assina.",
-                "Despesa fixa por dia de projeto, mesmo no projeto que não publica nada.", "Entrega em produção", Tiers.Garage, perDay: 35),
-
-            // ---- Infraestrutura (compra única por nível, como todas as linhas) ----
+            // ---- Infraestrutura: tudo compra única por nível (ADR-0073: não há mais assinatura) ----
+            Purchase(Repo, "Repositório Git e CI", "Código versionado e build a cada commit. Todo projeto pede: aceitar o primeiro contrato compra.",
+                "Não acelera nada: é o mínimo para trabalhar.", "Controle de versão", Tiers.Garage, 600, null),
+            Purchase(Cloud, "Hospedagem na nuvem", "Servidor para publicar o portal e o app. Esses projetos pedem: aceitar o contrato compra.",
+                "O sistema acadêmico não precisa: só vale para portal e app.", "Entrega em produção", Tiers.Garage, 1500, null),
             Purchase(Erp, "Gestão financeira (ERP)", "Em Finanças, a projeção do caixa nos próximos projetos e o orçamento de cada proposta.",
                 "Não acelera o quadro: só mostra o caixa.", "Planejamento financeiro", Tiers.Micro, 800, null),
             Purchase(Backup, "Nobreak e backup", "Queda de energia não derruba o dia: 15% menos etapas travadas.",
@@ -206,6 +200,7 @@ namespace KanbanFactory.Gameplay
         /// <summary>As linhas de melhoria, na ordem da tela (ADR-0067, ADR-0071). Toda linha é compra; os níveis somam o efeito.</summary>
         public static readonly ToolLine[] Lines =
         {
+            Line("codigo", ToolTab.Infrastructure, "Código e hospedagem", "O que os projetos pedem para começar.", Repo, Cloud),
             Line("entrega", ToolTab.Infrastructure, "Entrega contínua", "Menos etapa travada no último dia.", Backup, Pipeline, Platform),
             Line("financas", ToolTab.Infrastructure, "Gestão financeira", "Ver o caixa antes de aceitar.", Erp),
             Line("bemestar", ToolTab.Team, "Bem-estar", "Moral e stamina aguentam mais.", Pantry, Ergonomics, RestRoom, Hybrid),
@@ -219,15 +214,10 @@ namespace KanbanFactory.Gameplay
             Line("ia", ToolTab.Ai, "Segurança da IA", "O código feito com IA erra menos.", AiReview, AiCodebase)
         };
 
-        /// <summary>Licenças que os projetos exigem (ADR-0071): assinatura por dia, num cartão próprio, fora das linhas.</summary>
-        public static readonly string[] ProjectLicenses = { Repo, Cloud };
-
         /// <summary>O que já foi licença e saiu (ADR-0071): o chat de IA repetia o efeito do chat da equipe.</summary>
         public const string RetiredAiChat = "iachat";
 
-        public static readonly ToolDef[] Licenses = Array.FindAll(All, t => t.IsSubscription);
-
-        public static readonly ToolDef[] Upgrades = Array.FindAll(All, t => !t.IsSubscription);
+        public static readonly ToolDef[] Upgrades = All;
 
         public static readonly AiPlanDef[] AiPlans =
         {
@@ -235,27 +225,19 @@ namespace KanbanFactory.Gameplay
             new AiPlanDef
             {
                 Plan = AiPlan.Assistant, Name = "Assistente de código", Detail = "Sugere código enquanto a pessoa escreve.", Tier = Tiers.Micro,
-                LicensePerDay = 20, DevPercent = 130, TestPercent = 110, UnreviewedBug = 1.5, ReviewedBug = 1.05
+                Price = 1500, DevPercent = 130, TestPercent = 110, UnreviewedBug = 1.5, ReviewedBug = 1.05
             },
             new AiPlanDef
             {
                 Plan = AiPlan.Agent, Name = "Agente de IA", Detail = "Faz tarefas inteiras sozinho. Sem a Revisão por Pull Request, vira retrabalho.", Tier = Tiers.Medium,
-                LicensePerDay = 50, DevPercent = 170, TestPercent = 130, UnreviewedBug = 2.2, ReviewedBug = 1.2
+                Price = 3500, DevPercent = 170, TestPercent = 130, UnreviewedBug = 2.2, ReviewedBug = 1.2
             },
             new AiPlanDef
             {
                 Plan = AiPlan.Squad, Name = "Squad de agentes", Detail = "Vários agentes dividem a tarefa e testam entre si. Sem a Revisão por Pull Request, o estrago é grande.", Tier = Tiers.Giant,
-                LicensePerDay = 90, DevPercent = 200, TestPercent = 160, UnreviewedBug = 2.6, ReviewedBug = 1.2
+                Price = 7000, DevPercent = 200, TestPercent = 160, UnreviewedBug = 2.6, ReviewedBug = 1.2
             }
         };
-
-        static ToolDef License(string id, string name, string detail, string downside, string concept, int tier, int perPerson = 0, int perDay = 0,
-            ToolEffects effects = null) =>
-            new ToolDef
-            {
-                Id = id, Name = name, Detail = detail, Downside = downside, Concept = concept, Tier = tier,
-                PerPersonPerDay = perPerson, PerDay = perDay, Effects = effects ?? new ToolEffects()
-            };
 
         static ToolDef Purchase(string id, string name, string detail, string downside, string concept, int tier, int price, ToolEffects effects) =>
             new ToolDef { Id = id, Name = name, Detail = detail, Downside = downside, Concept = concept, Tier = tier, Price = price, Effects = effects ?? new ToolEffects() };
@@ -275,8 +257,6 @@ namespace KanbanFactory.Gameplay
 
         public static ToolDef Find(string id) => Array.Find(All, t => t.Id == id);
 
-        public static ToolDef License(string id) => Array.Find(Licenses, l => l.Id == id);
-
         public static ToolDef Upgrade(string id) => Array.Find(Upgrades, u => u.Id == id);
 
         public static ToolLine LineOf(ToolDef t) => t == null ? null : Array.Find(Lines, l => l.Id == t.Line);
@@ -295,7 +275,7 @@ namespace KanbanFactory.Gameplay
 
         public static AiPlanDef Ai(AiPlan plan) => Array.Find(AiPlans, p => p.Plan == plan) ?? AiPlans[0];
 
-        /// <summary>Licenças que o projeto pede (ADR-0071): repositório sempre, nuvem no portal e no app.</summary>
+        /// <summary>Compras que o projeto pede (ADR-0073): repositório sempre, nuvem no portal e no app. Aceitar compra o que faltar.</summary>
         public static List<string> RequiredFor(ProjectOffer offer)
         {
             var list = new List<string> { Repo };
@@ -303,33 +283,20 @@ namespace KanbanFactory.Gameplay
             return list;
         }
 
-        /// <summary>Efeito somado das licenças assinadas e das compras feitas, para o quadro.</summary>
-        public static ToolEffects EffectsOf(IEnumerable<string> licenses, IEnumerable<string> upgrades)
+        /// <summary>Efeito somado das compras feitas, para o quadro.</summary>
+        public static ToolEffects EffectsOf(IEnumerable<string> upgrades)
         {
             var total = new ToolEffects();
-            foreach (var id in licenses) total.Add(Find(id)?.Effects);
             foreach (var id in upgrades) total.Add(Find(id)?.Effects);
             return total;
         }
 
-        /// <summary>Despesa do dia com as licenças assinadas, na dificuldade da campanha.</summary>
-        public static int LicenseCost(IEnumerable<string> owned, int people, CampaignSettings s)
-        {
-            int total = 0;
-            foreach (var id in owned)
-            {
-                var l = License(id);
-                if (l != null) total += l.PerDay + l.PerPersonPerDay * people;
-            }
-            return Scaled(total, s);
-        }
-
         public static int UpgradePrice(ToolDef u, CampaignSettings s) => Scaled(u.Price, s);
 
-        /// <summary>Licença por dia do item, na dificuldade (por pessoa ou fixa).</summary>
-        public static int LicensePrice(ToolDef l, CampaignSettings s) => Scaled(l.PerPersonPerDay > 0 ? l.PerPersonPerDay : l.PerDay, s);
+        /// <summary>Preço do plano de IA, na dificuldade (ADR-0073).</summary>
+        public static int AiPrice(AiPlan plan, CampaignSettings s) => Scaled(Ai(plan).Price, s);
 
-        public static int AiLicense(AiPlan plan, CampaignSettings s) => Scaled(Ai(plan).LicensePerDay, s);
+
 
         static int Scaled(int value, CampaignSettings s) => value * s.salaryPercent / 100;
     }

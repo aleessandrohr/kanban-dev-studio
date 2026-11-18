@@ -47,8 +47,9 @@ namespace KanbanFactory.Tests
             c.MarkTierSeen();
             Assert.IsFalse(c.HasNewTier);
             Assert.AreEqual(ProjectTemplates.Portal, c.Offers[1].template);
-            Assert.IsTrue(c.SetAiPlan(AiPlan.Assistant));
-            Assert.IsFalse(c.SetAiPlan(AiPlan.Agent), "O agente vem depois.");
+            c.Data.cash = 100000;
+            Assert.IsTrue(c.BuyAiPlan(AiPlan.Assistant));
+            Assert.IsFalse(c.BuyAiPlan(AiPlan.Agent), "O agente vem depois.");
         }
 
         [Test]
@@ -108,13 +109,13 @@ namespace KanbanFactory.Tests
 
             Assert.IsFalse(c.BuyUpgrade(Tools.TestKit), "Testes automatizados chegam na pequena empresa.");
             Assert.IsFalse(c.BuyUpgrade(Tools.ForecastUpgrade));
-            Assert.IsTrue(c.SetLicense(Tools.Cloud, true), "A nuvem é liberada desde a garagem.");
+            Assert.IsTrue(c.BuyUpgrade(Tools.Repo) && c.BuyUpgrade(Tools.Cloud), "A nuvem é liberada desde a garagem, depois do repositório.");
 
             c.Data.tier = Tiers.Medium;
             Assert.IsTrue(c.BuyUpgrade(Tools.TestKit));
             Assert.IsTrue(c.BuyUpgrade(Tools.StalledUpgrade) && c.BuyUpgrade(Tools.FlowDiagram), "Os níveis de baixo da previsão (ADR-0067).");
             Assert.IsTrue(c.BuyUpgrade(Tools.ForecastUpgrade));
-            Assert.IsTrue(c.SetAiPlan(AiPlan.Agent));
+            Assert.IsTrue(c.BuyAiPlan(AiPlan.Assistant) && c.BuyAiPlan(AiPlan.Agent));
         }
 
         [Test]

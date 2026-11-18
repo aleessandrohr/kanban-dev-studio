@@ -21,7 +21,7 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void AcceptingTheFirstContract_SubscribesTheRepository()
+        public void AcceptingTheFirstContract_BuysTheRepository()
         {
             var c = Company.New(Difficulty.Normal);
 
@@ -29,7 +29,7 @@ namespace KanbanFactory.Tests
             Assert.IsEmpty(c.BlockedFor(c.Offers[0]), "O porte libera o repositório: dá para aceitar.");
             Assert.IsTrue(c.Accept(c.Offers[0].id));
 
-            Assert.IsTrue(c.HasLicense(Tools.Repo));
+            Assert.IsTrue(c.HasUpgrade(Tools.Repo));
         }
 
         [Test]
@@ -44,7 +44,7 @@ namespace KanbanFactory.Tests
                     if (i > 0) Assert.GreaterOrEqual(line.Levels[i].Tier, line.Levels[i - 1].Tier, line.Id + ": o nível de cima não libera antes do de baixo.");
                 }
             foreach (var t in Tools.All)
-                if (System.Array.IndexOf(Tools.ProjectLicenses, t.Id) < 0) Assert.IsNotNull(Tools.LineOf(t), t.Id + " fora de uma linha.");
+                Assert.IsNotNull(Tools.LineOf(t), t.Id + " fora de uma linha.");
             for (int tier = Tiers.Micro; tier <= Tiers.Max; tier++)
                 Assert.IsTrue(System.Array.Exists(Tools.All, t => t.Tier == tier), "Nada novo no porte " + Tiers.Get(tier).Name);
         }
@@ -84,37 +84,52 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void Improvements_AreOnlyPurchases_AndSubscriptionsAreTheProjectLicenses()
+        public void Everything_IsAOneTimePurchase_InALine()
         {
-            foreach (var line in Tools.Lines)
-                foreach (var t in line.Levels)
-                    Assert.IsFalse(t.IsSubscription, t.Id + ": ADR-0071, toda linha de melhoria é compra.");
-            CollectionAssert.AreEquivalent(Tools.ProjectLicenses, System.Array.ConvertAll(Tools.Licenses, l => l.Id));
+            Assert.AreSame(Tools.All, Tools.Upgrades, "ADR-0073: não há assinatura, todo item é compra.");
+            Assert.IsNotNull(Tools.LineOf(Tools.Upgrade(Tools.Repo)));
+            Assert.IsNotNull(Tools.LineOf(Tools.Upgrade(Tools.Cloud)));
+            foreach (var t in Tools.All) Assert.Greater(t.Price, 0, t.Id);
         }
 
         [Test]
-        public void ProjectLicense_CanBeCancelled_BetweenProjects()
-        {
-            var c = Company.New(Difficulty.Normal);
-            Assert.IsTrue(c.SetLicense(Tools.Cloud, true));
-
-            Assert.IsTrue(c.SetLicense(Tools.Cloud, false));
-            Assert.IsFalse(c.HasLicense(Tools.Cloud));
-            Assert.IsFalse(c.SetLicense(Tools.Chat, true), "O chat virou compra: não se assina.");
-        }
-
-        [Test]
-        public void OldSave_SubscribedImprovements_BecomePurchases()
+        public void OldSave_Subscriptions_BecomePurchases_WithoutCharging()
         {
             var data = Company.New(Difficulty.Normal).Data;
-            data.purchasesReady = false;
-            data.licenses.AddRange(new[] { Tools.Repo, Tools.Chat, Tools.Lint, Tools.RetiredAiChat });
+            data.licenses.AddRange(new[] { Tools.Repo, Tools.Cloud, Tools.Chat, Tools.Lint, Tools.RetiredAiChat });
+            data.aiPlan = AiPlan.Agent;
+            int cash = data.cash;
 
             var c = new Company(data);
 
-            CollectionAssert.AreEquivalent(new[] { Tools.Repo }, c.Data.licenses, "Só a licença do projeto continua assinada.");
-            Assert.IsTrue(c.HasUpgrade(Tools.Chat) && c.HasUpgrade(Tools.Lint), "O que era assinatura vira compra feita, sem cobrar.");
+            Assert.IsEmpty(c.Data.licenses, "ADR-0073: nada continua assinado.");
+            Assert.IsTrue(c.HasUpgrade(Tools.Repo) && c.HasUpgrade(Tools.Cloud), "A licença do projeto vira compra feita.");
+            Assert.IsTrue(c.HasUpgrade(Tools.Chat) && c.HasUpgrade(Tools.Lint));
             Assert.IsFalse(c.Data.upgrades.Contains(Tools.RetiredAiChat), "O chat de IA saiu.");
+            Assert.IsTrue(c.OwnsAiPlan(AiPlan.Assistant) && c.OwnsAiPlan(AiPlan.Agent), "O plano em uso e os de baixo contam como comprados.");
+            Assert.IsFalse(c.OwnsAiPlan(AiPlan.Squad));
+            Assert.AreEqual(cash, c.Cash);
+        }
+
+        [Test]
+        public void AiPlans_AreBoughtInOrder_ThenSwitchedFreely()
+        {
+            var c = Company.New(Difficulty.Normal);
+            c.Data.tier = Tiers.Medium;
+            c.Data.cash = 100000;
+
+            Assert.IsFalse(c.BuyAiPlan(AiPlan.Agent), "Primeiro o assistente.");
+            Assert.IsTrue(c.BuyAiPlan(AiPlan.Assistant));
+            Assert.AreEqual(100000 - Tools.AiPrice(AiPlan.Assistant, c.Settings), c.Cash);
+            Assert.IsTrue(c.BuyAiPlan(AiPlan.Agent));
+            Assert.AreEqual(AiPlan.Agent, c.Data.aiPlan, "Comprar já passa a usar.");
+            int cash = c.Cash;
+
+            Assert.IsTrue(c.SetAiPlan(AiPlan.Assistant));
+            Assert.IsTrue(c.SetAiPlan(AiPlan.None));
+            Assert.AreEqual(cash, c.Cash, "Trocar entre os comprados não custa.");
+            Assert.IsFalse(c.SetAiPlan(AiPlan.Squad), "Não comprado.");
+            Assert.IsFalse(c.BuyAiPlan(AiPlan.Assistant), "Já comprado.");
         }
 
         [Test]
@@ -147,9 +162,11 @@ namespace KanbanFactory.Tests
         {
             var c = Company.New(Difficulty.Normal);
             c.Data.tier = Tiers.Large;
-            Assert.IsFalse(c.SetAiPlan(AiPlan.Squad));
+            c.Data.cash = 100000;
+            c.Data.aiPlansOwned.AddRange(new[] { AiPlan.Assistant, AiPlan.Agent });
+            Assert.IsFalse(c.BuyAiPlan(AiPlan.Squad));
             c.Data.tier = Tiers.Giant;
-            Assert.IsTrue(c.SetAiPlan(AiPlan.Squad));
+            Assert.IsTrue(c.BuyAiPlan(AiPlan.Squad));
             Assert.Greater(c.BuildTeamDef().aiDevPercent, Tools.Ai(AiPlan.Agent).DevPercent);
         }
 
@@ -215,19 +232,33 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void Licenses_AreADailyExpense_InThePayroll()
+        public void Purchases_DoNotAddToTheDailyExpense()
         {
             var c = Company.New(Difficulty.Normal);
+            c.Data.tier = Tiers.Micro;
+            c.Data.cash = 100000;
             int payroll = c.Payroll;
 
-            Assert.IsTrue(c.SetLicense(Tools.Cloud, true));
+            Assert.IsTrue(c.BuyUpgrade(Tools.Repo) && c.BuyUpgrade(Tools.Cloud));
+            Assert.IsTrue(c.BuyAiPlan(AiPlan.Assistant));
 
-            Assert.AreEqual(payroll + Tools.License(Tools.Cloud).PerDay, c.Payroll);
-            Assert.AreEqual(c.LicenseCostPerDay, c.BuildTeamDef().officeCostPerDay);
+            Assert.AreEqual(payroll, c.Payroll, "ADR-0073: a despesa do dia é só a folha.");
+            Assert.AreEqual(0, c.BuildTeamDef().officeCostPerDay);
+            Assert.AreEqual(0, c.BuildTeamDef().aiLicensePerDay);
         }
 
         [Test]
-        public void Accept_SubscribesTheLicensesTheProjectAsks()
+        public void Accept_WithoutCashForThePurchases_IsBlocked()
+        {
+            var c = Company.New(Difficulty.Normal);
+            c.Data.cash = Tools.UpgradePrice(Tools.Upgrade(Tools.Repo), c.Settings) - 1;
+
+            CollectionAssert.AreEqual(new[] { Tools.Repo }, c.BlockedFor(c.Offers[0]));
+            Assert.IsFalse(c.Accept(c.Offers[0].id));
+        }
+
+        [Test]
+        public void Accept_BuysWhatTheProjectAsks()
         {
             var c = Company.New(Difficulty.Normal);
             c.Data.completed = 2;
@@ -239,9 +270,9 @@ namespace KanbanFactory.Tests
             Assert.IsEmpty(c.BlockedFor(offer), "A nuvem é liberada desde a garagem.");
             Assert.AreEqual(1, c.MissingFor(c.Offers[0]).Count, "O sistema acadêmico só pede o repositório.");
 
-            Assert.IsTrue(c.Accept(offer.id), "ADR-0067: aceitar assina o que o projeto pede.");
-            Assert.IsTrue(c.HasLicense(Tools.Cloud));
-            Assert.IsTrue(c.HasLicense(Tools.Repo));
+            Assert.IsTrue(c.Accept(offer.id), "ADR-0073: aceitar compra o que o projeto pede.");
+            Assert.IsTrue(c.HasUpgrade(Tools.Cloud));
+            Assert.IsTrue(c.HasUpgrade(Tools.Repo));
         }
 
         [Test]
@@ -287,7 +318,9 @@ namespace KanbanFactory.Tests
             c.Data.tier = Tiers.Medium;
             Assert.IsFalse(c.BuildTeamDef().aiAvailable, "Sem plano, sem IA.");
 
-            c.SetAiPlan(AiPlan.Agent);
+            c.Data.cash = 100000;
+            c.BuyAiPlan(AiPlan.Assistant);
+            c.BuyAiPlan(AiPlan.Agent);
             var agent = c.BuildTeamDef();
             c.SetAiPlan(AiPlan.Assistant);
             var assistant = c.BuildTeamDef();
@@ -295,7 +328,6 @@ namespace KanbanFactory.Tests
             Assert.IsTrue(agent.aiAvailable);
             Assert.Greater(agent.aiDevPercent, assistant.aiDevPercent);
             Assert.Greater(agent.aiUnreviewedBugModifier, assistant.aiUnreviewedBugModifier, "Mais ganho, mais risco sem revisão.");
-            Assert.Greater(agent.aiLicensePerDay, assistant.aiLicensePerDay);
         }
 
         [Test]
@@ -327,8 +359,8 @@ namespace KanbanFactory.Tests
             c.Data.cash = 100000;
             c.Accept(c.Offers[0].id);
 
-            Assert.IsFalse(c.SetLicense(Tools.Cloud, true));
-            Assert.IsFalse(c.SetAiPlan(AiPlan.Agent));
+            Assert.IsFalse(c.BuyUpgrade(Tools.Cloud));
+            Assert.IsFalse(c.BuyAiPlan(AiPlan.Assistant));
             Assert.IsFalse(c.BuyUpgrade(Tools.StalledUpgrade));
         }
 
@@ -344,7 +376,6 @@ namespace KanbanFactory.Tests
                 Assert.IsNotEmpty(t.Detail, t.Id);
                 Assert.IsNotEmpty(t.Concept, t.Id);
                 Assert.That(t.Tier, Is.InRange(Tiers.Garage, Tiers.Max), t.Id);
-                Assert.AreEqual(t.IsSubscription, t.PerDay + t.PerPersonPerDay > 0, t.Id + ": licença tem custo por dia, compra tem preço.");
             }
             Assert.AreEqual("Previsão de entrega (Monte Carlo)", Tools.Upgrade(Tools.ForecastUpgrade).Name);
         }
@@ -464,7 +495,7 @@ namespace KanbanFactory.Tests
             var c = new Company(data);
 
             Assert.AreEqual(5, c.Seats);
-            Assert.IsTrue(c.HasLicense(Tools.Repo));
+            Assert.IsTrue(c.HasUpgrade(Tools.Repo));
             Assert.AreEqual(AiPlan.Assistant, c.Data.aiPlan);
         }
 
@@ -474,7 +505,9 @@ namespace KanbanFactory.Tests
             var c = Company.New(Difficulty.Normal);
             c.Data.tier = Tiers.Medium;
             c.BuyUpgrade(Tools.TestKit);
-            c.SetAiPlan(AiPlan.Agent);
+            c.Data.cash = 100000;
+            c.BuyAiPlan(AiPlan.Assistant);
+            c.BuyAiPlan(AiPlan.Agent);
             c.BuyUpgrade(Tools.StalledUpgrade);
 
             var copy = new Company(JsonUtility.FromJson<CompanyData>(JsonUtility.ToJson(c.Data)));

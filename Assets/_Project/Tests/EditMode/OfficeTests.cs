@@ -135,9 +135,10 @@ namespace KanbanFactory.Tests
         {
             var c = new Company();
             var offer = c.Offers[1];
+            int purchases = c.MissingCost(offer);
 
             Assert.IsTrue(c.Accept(offer.id));
-            Assert.AreEqual(StartCash + offer.Deposit, c.Cash);
+            Assert.AreEqual(StartCash + offer.Deposit - purchases, c.Cash, "ADR-0073: aceitar compra o repositório.");
             Assert.IsTrue(c.HasActive);
             Assert.AreEqual(offer.client, c.Active.client);
             Assert.AreEqual(c.Cash, c.CreateProject().startBudget, "O quadro usa o caixa da empresa como verba.");
@@ -160,6 +161,7 @@ namespace KanbanFactory.Tests
         {
             var c = new Company();
             var offer = c.Offers[1];
+            int purchases = c.MissingCost(offer);
             c.Accept(offer.id);
 
             int budget = c.Cash;
@@ -168,7 +170,7 @@ namespace KanbanFactory.Tests
             Assert.IsTrue(s.completed);
             Assert.AreEqual(8000, s.cost, "Gasto = verba inicial − o que sobrou.");
             Assert.AreEqual(offer.value - 8000, s.Profit);
-            Assert.AreEqual(StartCash + offer.value - 8000, c.Cash);
+            Assert.AreEqual(StartCash + offer.value - 8000 - purchases, c.Cash);
             Assert.IsFalse(c.HasActive);
             Assert.AreEqual(1, c.Data.completed);
             Assert.AreSame(s, c.Last);

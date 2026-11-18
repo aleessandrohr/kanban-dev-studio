@@ -1,5 +1,12 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-18 — Versão 2.0.0-beta.42: sem assinaturas
+
+- Não há mais assinatura: tudo é compra única, e a despesa do dia é só a folha ([ADR-0073](decisions/ADR-0073-sem-assinaturas.md)).
+- Repositório e nuvem viraram a linha "Código e hospedagem". Aceitar o contrato compra o que falta, e o botão mostra o preço ("ACEITAR E COMPRAR GIT · R$ 600").
+- O plano de IA é comprado por estágio (Assistente, Agente, Squad). Entre os comprados, a troca é livre.
+- Saves antigos: o que era assinado vira compra feita, sem cobrar.
+
 ## 2026-11-18 — Versão 2.0.0-beta.41: mentor na campanha
 
 - Téo, o coach de agilidade, apresenta a empresa no primeiro escritório: mural e contrato, caixa e folha, equipe, RH, melhorias, porte e a sala do projeto ([ADR-0072](decisions/ADR-0072-mentor-na-campanha.md)).

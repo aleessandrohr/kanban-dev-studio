@@ -109,7 +109,7 @@ namespace KanbanFactory.UI
         {
             int used = Company.LevelsOwned, open = Company.LevelsAvailable;
             return used + " níveis de melhoria · " + (open > 0 ? "<color=#F2B705>" + open + " liberados para comprar</color>" : "nada novo liberado") + "\n" +
-                   "IA: " + Tools.Ai(Company.Data.aiPlan).Name + " · licenças " + Theme.Money(Company.LicenseCostPerDay) + "/dia";
+                   "IA: " + Tools.Ai(Company.Data.aiPlan).Name + " · tudo compra única";
         }
 
         string LastText()
