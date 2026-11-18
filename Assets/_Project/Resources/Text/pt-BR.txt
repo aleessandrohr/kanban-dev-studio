@@ -156,7 +156,6 @@ tools.tab.infrastructure	INFRAESTRUTURA
 tools.tab.ai	IA
 tools.asked.all	Todo projeto pede
 tools.asked.web	Portal e app pedem
-tools.asked.app	O app pede
 tools.buy	COMPRAR
 tools.subscribe	ASSINAR
 tools.cancel	CANCELAR
@@ -164,9 +163,8 @@ tools.upgrade	UPGRADE P/ NÍVEL {0}
 tools.price.person	{0} por pessoa/dia
 tools.price.day	{0}/dia
 tools.price.user	{0} por pessoa que usa/dia
-tools.ai.effect	Dev +{0}%. Risco de bug ×{1} sem revisão por PR, ×{2} com.
+tools.ai.effect	Dev +{0}%. Risco de bug ×{1} sem a melhoria Revisão por Pull Request (Qualidade), ×{2} com ela.
 tools.ai.current	EM USO
-tools.ai.choose	ESCOLHER
 tools.note	Licenças somam {0} por dia de projeto, já na folha de {1}/dia. Compras valem em todo projeto. Cada linha tem níveis: o porte libera o próximo, e o resultado do projeto mostra o que renderam.
 tier.locked	LIBERA: {0}
 tier.plaque	PORTE

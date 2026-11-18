@@ -7,7 +7,7 @@ Pedido do usuário em 18/11/2026, depois de jogar a beta.37. Cada parte vira um 
 |---|---|---|
 | X | Escala automática na hora: a pessoa entra no cartão assim que ele chega à coluna, sem esperar o fim do dia | Feita (beta.38, [ADR-0069](../decisions/ADR-0069-escala-automatica-na-hora.md)) |
 | Y | Bloqueio claro durante o projeto: o que não dá para mexer na empresa com contrato ativo, e por quê | Feita (beta.39, [ADR-0070](../decisions/ADR-0070-bloqueio-claro-durante-o-projeto.md)) |
-| Z | Melhorias mais simples: um jeito de pagar por linha, IA num cartão só, texto do risco da IA sem a coluna de review, seletor de níveis | Pendente |
+| Z | Melhorias mais simples: um jeito de pagar por linha, IA num cartão só, texto do risco da IA sem a coluna de review, seletor de níveis | Feita (beta.40, [ADR-0071](../decisions/ADR-0071-melhorias-so-compra-ia-num-cartao-e-seletor.md)) |
 | M | Mentor (Téo) na campanha: escritório, primeiro quadro e cada mecânica nova que uma melhoria ou o porte libera | Pendente |
 
 ## X. Escala automática na hora
@@ -22,13 +22,13 @@ Pedido do usuário em 18/11/2026, depois de jogar a beta.37. Cada parte vira um 
 
 ## Z. Melhorias mais simples
 Avaliação: misturar assinatura e compra na mesma linha confunde (o nível I é por dia, o II é compra, o III volta a ser por dia). Decisão:
-- [ ] Toda linha de melhoria é compra única por nível. As licenças que eram melhoria viram compra (preço ≈ 100 dias da licença).
-- [ ] Assinatura fica só para o que o projeto exige (repositório e nuvem, num cartão "Licenças dos projetos") e para o plano de IA (por pessoa, por dia). Os testes automatizados deixam de ser exigidos pelo app; viram nível de Testes.
-- [ ] IA num cartão: "Plano de IA" com os estágios Sem IA, Assistente, Agente e Squad (escolha, não sequência). As ferramentas que reduzem o risco da IA (revisão por IA, IA treinada) viram a linha "Segurança da IA". O chat de IA sai: repetia o efeito do chat da equipe.
-- [ ] O risco da IA fala da melhoria que existe: "sem Revisão por Pull Request" (a linha Revisão de código), não de uma coluna de review que a campanha não tem.
-- [ ] Revisar se há outros itens soltos que cabem num cartão só (ex.: código e hospedagem).
-- [ ] Seletor de níveis no cartão: clicar em I, II, III mostra o que aquele nível traz (vantagem, desvantagem, custo, porte), com o atual marcado. O botão só compra o próximo.
-- [ ] Saves antigos: licença de melhoria assinada vira compra feita, sem cobrar; o chat de IA assinado sai.
+- [x] Toda linha de melhoria é compra única por nível. As licenças que eram melhoria viram compra (preço ≈ 100 dias da licença).
+- [x] Assinatura fica só para o que o projeto exige (repositório e nuvem, num cartão "Licenças dos projetos") e para o plano de IA (por pessoa, por dia). Os testes automatizados deixam de ser exigidos pelo app; viram nível de Testes.
+- [x] IA num cartão: "Plano de IA" com os estágios Sem IA, Assistente, Agente e Squad (escolha, não sequência). As ferramentas que reduzem o risco da IA (revisão por IA, IA treinada) viram a linha "Segurança da IA". O chat de IA sai: repetia o efeito do chat da equipe.
+- [x] O risco da IA fala da melhoria que existe: "sem Revisão por Pull Request" (a linha Revisão de código), não de uma coluna de review que a campanha não tem.
+- [x] Outros itens soltos: repositório e nuvem viraram o cartão "Licenças dos projetos".
+- [x] Seletor de níveis no cartão: clicar em I, II, III mostra o que aquele nível traz (vantagem, desvantagem, custo, porte), com o atual marcado. O botão só compra o próximo.
+- [x] Saves antigos: licença de melhoria assinada vira compra feita, sem cobrar; o chat de IA assinado sai.
 
 ## M. Mentor na campanha
 - [ ] Téo aparece no escritório da empresa nova e explica a empresa: mural e contrato (sinal, multa), caixa e folha, equipe (Dev, QA, stamina, moral), RH, melhorias e porte, banco e a sala do projeto.

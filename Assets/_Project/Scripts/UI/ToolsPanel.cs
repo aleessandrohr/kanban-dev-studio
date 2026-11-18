@@ -8,15 +8,16 @@ using UnityEngine.UI;
 namespace KanbanFactory.UI
 {
     /// <summary>
-    /// Melhorias (ADR-0053, ADR-0056, ADR-0067), aberto pelo bloco da parede. Uma aba por tipo (equipe, qualidade, fluxo,
-    /// infraestrutura e IA); em cada uma, um cartão por linha de melhoria, com ícone, o nível atual, o que o próximo nível
-    /// traz de vantagem e de desvantagem, o custo e o porte que libera. A empresa começa sem nenhuma. Tudo se decide entre projetos.
+    /// Melhorias (ADR-0053, ADR-0067, ADR-0071), aberto pelo bloco da parede. Uma aba por tipo (equipe, qualidade, fluxo,
+    /// infraestrutura e IA); em cada uma, um cartão por linha de melhoria, só de compra. Os blocos I, II, III do cartão
+    /// são um seletor: clicar mostra o que aquele nível traz, com o atual marcado; o botão compra só o próximo. As
+    /// licenças que o projeto exige e o plano de IA (assinaturas por dia) têm cartões próprios. Tudo se decide entre projetos.
     /// </summary>
     public class ToolsPanel : OfficeModal
     {
         protected override string LockedDuringProject => "as melhorias e o plano de IA ficam como estão até o fim do contrato. Volte aqui entre projetos.";
 
-        const float TabHeight = 48, CardHeight = 262, Gap = 12, NoteHeight = 36, IconBox = 76, TextX = 108;
+        const float TabHeight = 48, CardHeight = 290, Gap = 12, NoteHeight = 36, IconBox = 76, TextX = 108, PipW = 46;
 
         static readonly ToolTab[] Tabs = { ToolTab.Team, ToolTab.Quality, ToolTab.Flow, ToolTab.Infrastructure, ToolTab.Ai };
 
@@ -25,6 +26,10 @@ namespace KanbanFactory.UI
         Ui.UiButton[] tabButtons;
         Text note;
         ToolTab tab = ToolTab.Team;
+        /// <summary>Nível escolhido no seletor de cada linha (0 = nenhum escolhido: mostra o próximo).</summary>
+        readonly Dictionary<string, int> picked = new Dictionary<string, int>();
+        /// <summary>Plano de IA escolhido no seletor, para ver antes de usar.</summary>
+        AiPlan? pickedPlan;
 
         ToolsPanel(Company c, Action onChanged) : base(c, onChanged) { }
 
@@ -95,29 +100,33 @@ namespace KanbanFactory.UI
 
         protected override void Refresh()
         {
+            float keep = scroll != null ? scroll.verticalNormalizedPosition : 1;
             Clear(content);
             RefreshTabs();
             var entries = EntriesFor(tab);
             for (int i = 0; i < entries.Count; i++) entries[i](new Vector2(i % 2, i / 2 * (CardHeight + Gap)));
             content.sizeDelta = new Vector2(0, (entries.Count + 1) / 2 * (CardHeight + Gap));
+            if (scroll != null) scroll.verticalNormalizedPosition = keep;
 
             note.text = Company.HasActive
                 ? Texts.Get("tools.note.active")
                 : Texts.Format("tools.note", Theme.Money(Company.LicenseCostPerDay), Theme.Money(Company.Payroll));
         }
 
-        /// <summary>O que a aba mostra: as linhas do tipo, do porte menor para o maior; estações e planos de IA nas abas deles.</summary>
+        /// <summary>O que a aba mostra: estações e licenças na Infraestrutura, o plano de IA na IA, e as linhas do tipo.</summary>
         List<Action<Vector2>> EntriesFor(ToolTab t)
         {
             var list = new List<Action<Vector2>>();
-            if (t == ToolTab.Infrastructure) list.Add(SeatCard);
+            if (t == ToolTab.Infrastructure)
+            {
+                list.Add(SeatCard);
+                list.Add(LicensesCard);
+            }
+            if (t == ToolTab.Ai) list.Add(AiPlanCard);
             var lines = new List<ToolLine>(Array.FindAll(Tools.Lines, l => l.Tab == t));
             // Ordem estável: pelo porte do nível I, e na ordem do catálogo dentro do mesmo porte.
             lines.Sort((a, b) => a.Tier != b.Tier ? a.Tier.CompareTo(b.Tier) : Array.IndexOf(Tools.Lines, a).CompareTo(Array.IndexOf(Tools.Lines, b)));
             foreach (var line in lines) list.Add(at => LineCard(line, at));
-            if (t == ToolTab.Ai)
-                foreach (var p in Tools.AiPlans)
-                    list.Add(at => AiCard(p, at));
             return list;
         }
 
@@ -126,7 +135,7 @@ namespace KanbanFactory.UI
             for (int i = 0; i < Tabs.Length; i++)
             {
                 var b = tabButtons[i];
-                int ready = ReadyIn(Tabs[i]);
+                int ready = Company.HasActive ? 0 : ReadyIn(Tabs[i]);
                 b.Label.text = TabName(Tabs[i]) + (ready > 0 ? " · " + ready + " NOVO" + (ready > 1 ? "S" : "") : "");
                 b.Label.color = Tabs[i] == tab ? Theme.Safety : ready > 0 ? Theme.Text : Theme.TextMuted;
                 b.Background.color = Tabs[i] == tab ? Theme.PanelRaised : Theme.Panel;
@@ -146,7 +155,7 @@ namespace KanbanFactory.UI
             return n;
         }
 
-        // ---- Cartões ----------------------------------------------------------------------
+        // ---- Peças dos cartões -------------------------------------------------------------
 
         /// <summary>Cartão vazio em <paramref name="at"/> (coluna, topo) da grade de 2 colunas.</summary>
         RectTransform Card(Vector2 at, string name, bool active, Color accent)
@@ -184,22 +193,47 @@ namespace KanbanFactory.UI
             return t;
         }
 
-        /// <summary>Um bloco por nível (I, II, III...): cheio quando a empresa tem, apagado quando falta.</summary>
-        static void LevelPips(RectTransform card, ToolLine line, int level)
+        /// <summary>
+        /// Seletor de estágios: um bloco por estágio, na faixa do cartão. Verde = a empresa tem; contorno amarelo = o que está
+        /// sendo mostrado; "ATUAL" sobre o estágio em uso. Clicar mostra o estágio embaixo.
+        /// </summary>
+        void Stages(RectTransform card, string id, string[] names, int owned, int current, int shown, Action<int> onPick)
         {
-            for (int i = 0; i < line.Levels.Length; i++)
+            Write(card, "StagesCaption", "ESTÁGIOS · CLIQUE PARA VER", Theme.MonoBold, 11, Theme.TextMuted, 102, 14, TextX);
+            for (int i = 0; i < names.Length; i++)
             {
-                int n = line.Levels.Length - i;
-                bool owned = n <= level;
-                var pip = Ui.Box("Pip" + n, card, owned ? Theme.Ok : Theme.Panel).rectTransform;
-                pip.Place(new Vector2(1, 1), new Vector2(-20 - i * 42, -18), new Vector2(36, 24));
-                Ui.Label("Roman", pip, Tools.Roman(n), Theme.MonoBold, 12, owned ? Theme.Ink : Theme.TextMuted, TextAnchor.MiddleCenter).rectTransform.Fill();
+                int n = i;
+                bool has = i < owned, isShown = i == shown, isCurrent = i == current;
+                var frame = Ui.Box("Stage" + i, card, isShown ? Theme.Safety : Theme.Rule, raycast: true).rectTransform;
+                frame.Place(new Vector2(0, 1), new Vector2(TextX + i * (PipW + 6), -120), new Vector2(PipW, 30));
+                var fill = Ui.Box("Fill", frame, has ? Theme.Ok : isShown ? Theme.PanelRaised : Theme.Panel).rectTransform;
+                fill.Fill(isShown ? 3 : 1);
+                Ui.Label("Name", fill, names[i], Theme.MonoBold, 12, has ? Theme.Ink : isShown ? Theme.Text : Theme.TextMuted, TextAnchor.MiddleCenter).rectTransform.Fill();
+                var b = frame.gameObject.AddComponent<Button>();
+                b.transition = Selectable.Transition.None;
+                b.onClick.AddListener(() =>
+                {
+                    SynthAudioService.Instance.Play(Sfx.Click);
+                    onPick(n);
+                });
+                if (isCurrent)
+                    Ui.Label("Current", card, "ATUAL", Theme.MonoBold, 10, Theme.Ok, TextAnchor.MiddleCenter)
+                        .rectTransform.Place(new Vector2(0, 1), new Vector2(TextX + i * (PipW + 6), -152), new Vector2(PipW, 12));
             }
         }
 
+        static Ui.UiButton MainButton(RectTransform card, string name, string label, bool enabled, Action onClick, Ui.ButtonStyle style = Ui.ButtonStyle.Primary)
+        {
+            var b = SmallButton(name, card, label, enabled, onClick, style);
+            b.Rect.Place(new Vector2(1, 0), new Vector2(-16, 12), new Vector2(260, 44));
+            return b;
+        }
+
+        // ---- Linha de melhoria -------------------------------------------------------------
+
         /// <summary>
-        /// Linha de melhoria: ícone, nome, níveis, o que a empresa já tem e o próximo nível com vantagem, desvantagem,
-        /// custo e o botão de comprar, assinar ou fazer o upgrade. Bloqueada, diz o porte que libera.
+        /// Linha de melhoria: ícone, nome, o seletor I, II, III e o nível escolhido nele, com vantagem, desvantagem, custo e o
+        /// porte que libera. O botão compra só o próximo nível; os outros dizem por que não.
         /// </summary>
         void LineCard(ToolLine line, Vector2 at)
         {
@@ -209,50 +243,60 @@ namespace KanbanFactory.UI
             bool unlocked = Company.IsLineUnlocked(line) || level > 0;
             var card = Card(at, line.Id, level > 0, level == line.Levels.Length ? Theme.Ok : level > 0 ? Theme.Safety : unlocked ? Theme.Steel : Theme.Rule);
             Icon(card, line.Id, unlocked ? Theme.PanelRaised : Theme.Panel, !unlocked);
-            LevelPips(card, line, level);
 
-            Write(card, "Title", line.Name, Theme.Display, 22, unlocked ? Theme.Text : Theme.TextMuted, 14, 28, TextX, 20 + line.Levels.Length * 42);
+            Write(card, "Title", line.Name, Theme.Display, 22, unlocked ? Theme.Text : Theme.TextMuted, 14, 28);
             Write(card, "Summary", line.Summary.ToUpperInvariant(), Theme.MonoBold, 12, Theme.Safety, 44, 16);
-            var current = level > 0 ? line.Levels[level - 1] : null;
-            Write(card, "Now", current == null ? "Nenhum nível ainda." : "AGORA · NÍVEL " + Tools.Roman(level) + " · " + current.Name.ToUpperInvariant(),
-                Theme.MonoBold, 12, current == null ? Theme.TextMuted : Theme.Ok, 64, 18);
+            Write(card, "Now", level == 0 ? "Nenhum nível ainda." : "AGORA · NÍVEL " + Tools.Roman(level) + " DE " + Tools.Roman(line.Levels.Length),
+                Theme.MonoBold, 12, level == 0 ? Theme.TextMuted : Theme.Ok, 64, 18);
 
-            if (next == null)
+            // Sem escolha no seletor, mostra o próximo nível (ou o último, com a linha completa).
+            int shown = picked.TryGetValue(line.Id, out int p) ? p : (next != null ? next.Level : line.Levels.Length) - 1;
+            var names = Array.ConvertAll(line.Levels, l => Tools.Roman(l.Level));
+            Stages(card, line.Id, names, level, level - 1, shown, n => { picked[line.Id] = n; Refresh(); });
+
+            var t = line.Levels[shown];
+            Write(card, "Level", "NÍVEL " + Tools.Roman(t.Level) + " · " + t.Name.ToUpperInvariant() + "  (" + t.Concept + ")", Theme.MonoBold, 13, Theme.Text, 166, 18, 20);
+            Write(card, "Pro", "+ " + t.Detail, Theme.Body, 15, Theme.Ok, 186, 38, 20);
+            Write(card, "Con", "− " + t.Downside, Theme.Body, 15, Theme.Partial, 224, 36, 20, 290);
+            Write(card, "Cost", Theme.Money(Tools.UpgradePrice(t, s)) + " · compra única", Theme.MonoBold, 13, Theme.Text, 262, 22, 20, 290);
+
+            bool owned = t.Level <= level, isNext = next != null && t.Level == next.Level;
+            string label = owned ? "JÁ TEM ESTE NÍVEL"
+                : !isNext ? "PRIMEIRO O NÍVEL " + Tools.Roman(next.Level)
+                : t.Tier > Company.Tier ? Texts.Format("tier.locked", Tiers.Get(t.Tier).Short.ToUpperInvariant())
+                : LockedOr(level == 0 ? Texts.Get("tools.buy") + " NÍVEL I" : Texts.Format("tools.upgrade", Tools.Roman(t.Level)));
+            bool can = isNext && Company.CanTakeLevel(t) && Company.CanChangeTeam && Company.Cash >= Tools.UpgradePrice(t, s);
+            MainButton(card, "Take" + line.Id, label, can, () =>
             {
-                Write(card, "Done", "Linha completa: todos os níveis já valem em todo projeto.", Theme.Body, 15, Theme.TextMuted, 104, 40);
-                CancelButton(card, current);
-                return;
-            }
-
-            Write(card, "Next", "PRÓXIMO · NÍVEL " + Tools.Roman(next.Level) + " · " + next.Name.ToUpperInvariant() + "  (" + next.Concept + ")",
-                Theme.MonoBold, 13, Theme.Text, 98, 18, 20);
-            Write(card, "Pro", "+ " + next.Detail, Theme.Body, 15, Theme.Ok, 120, 40, 20);
-            Write(card, "Con", "− " + next.Downside, Theme.Body, 15, Theme.Partial, 162, 38, 20);
-
-            string cost = next.IsSubscription
-                ? (next.PerPersonPerDay > 0 ? Texts.Format("tools.price.person", Theme.Money(Tools.LicensePrice(next, s))) : Texts.Format("tools.price.day", Theme.Money(Tools.LicensePrice(next, s)))) + " · assinatura"
-                : Theme.Money(Tools.UpgradePrice(next, s)) + " · compra única";
-            string asked = AskedBy(next.Id);
-            Write(card, "Cost", cost + (asked != null ? " · " + asked : ""), Theme.MonoBold, 13, Theme.Text, 214, 34, 20, 270);
-
-            bool open = Company.CanTakeLevel(next), free = Company.CanChangeTeam;
-            bool afford = next.IsSubscription || Company.Cash >= Tools.UpgradePrice(next, s);
-            string label = next.Tier > Company.Tier ? Locked(next.Tier)
-                : level == 0 ? Texts.Get(next.IsSubscription ? "tools.subscribe" : "tools.buy") + " NÍVEL I"
-                : Texts.Format("tools.upgrade", Tools.Roman(next.Level));
-            var b = SmallButton("Take" + line.Id, card, label, open && free && afford, () => Act(() => Company.TakeNextLevel(line.Id)), Ui.ButtonStyle.Primary);
-            b.Rect.Place(new Vector2(1, 0), new Vector2(-16, 12), new Vector2(240, 44));
-            if (current != null && current.IsSubscription) CancelButton(card, current, 264);
+                picked.Remove(line.Id);
+                Act(() => Company.TakeNextLevel(line.Id));
+            });
         }
 
-        /// <summary>Cancelar a assinatura do nível mais alto da linha (os de baixo continuam).</summary>
-        void CancelButton(RectTransform card, ToolDef current, float right = 16)
-        {
-            if (current == null || !current.IsSubscription) return;
+        // ---- Licenças dos projetos e estações ----------------------------------------------
 
-            var b = SmallButton("Cancel" + current.Id, card, Texts.Get("tools.cancel") + " " + Tools.Roman(current.Level), Company.CanChangeTeam,
-                () => Act(() => Company.SetLicense(current.Id, false)), Ui.ButtonStyle.Ghost);
-            b.Rect.Place(new Vector2(1, 0), new Vector2(-right, 12), new Vector2(150, 44));
+        /// <summary>Licenças que o contrato exige (ADR-0071): assinatura por dia, com quem pede cada uma.</summary>
+        void LicensesCard(Vector2 at)
+        {
+            var s = Company.Settings;
+            var card = Card(at, "Licenses", true, Theme.Steel);
+            Icon(card, "codigo", Theme.PanelRaised, false);
+            Write(card, "Title", "Licenças dos projetos", Theme.Display, 22, Theme.Text, 14, 28);
+            Write(card, "Summary", "ASSINATURA POR DIA DE PROJETO", Theme.MonoBold, 12, Theme.Safety, 44, 16);
+            Write(card, "Detail", "O contrato que pede a licença assina ao ser aceito. Cancelar corta a despesa, mas o próximo projeto que pedir assina de novo.",
+                Theme.Body, 15, Theme.TextMuted, 64, 40, TextX);
+            for (int i = 0; i < Tools.ProjectLicenses.Length; i++)
+            {
+                var l = Tools.License(Tools.ProjectLicenses[i]);
+                bool on = Company.HasLicense(l.Id);
+                float y = 120 + i * 78;
+                string price = l.PerPersonPerDay > 0 ? Texts.Format("tools.price.person", Theme.Money(Tools.LicensePrice(l, s))) : Texts.Format("tools.price.day", Theme.Money(Tools.LicensePrice(l, s)));
+                Write(card, "Name" + i, l.Name.ToUpperInvariant() + (on ? " · ASSINADA" : ""), Theme.MonoBold, 13, on ? Theme.Ok : Theme.Text, y, 18, 20, 200);
+                Write(card, "Why" + i, price + " · " + AskedBy(l.Id), Theme.Body, 14, Theme.TextMuted, y + 22, 40, 20, 200);
+                var b = SmallButton("License" + l.Id, card, LockedOr(Texts.Get(on ? "tools.cancel" : "tools.subscribe")), Company.CanChangeTeam,
+                    () => Act(() => Company.SetLicense(l.Id, !on)), on ? Ui.ButtonStyle.Ghost : Ui.ButtonStyle.Secondary);
+                b.Rect.Place(new Vector2(1, 1), new Vector2(-16, -y), new Vector2(170, 40));
+            }
         }
 
         /// <summary>Estações: crescem sozinhas com o porte (ADR-0057), então o cartão só informa.</summary>
@@ -270,31 +314,49 @@ namespace KanbanFactory.UI
                 : Texts.Get("tools.seats.full"), Theme.MonoBold, 13, Theme.Ok, 214, 34, 20);
         }
 
-        void AiCard(AiPlanDef p, Vector2 at)
+        // ---- Plano de IA -------------------------------------------------------------------
+
+        /// <summary>
+        /// Plano de IA num cartão só (ADR-0071): os estágios Sem IA, Assistente, Agente e Squad no seletor. É escolha, não
+        /// sequência: dá para voltar a um plano menor. A licença é por pessoa que usa, por dia de projeto.
+        /// </summary>
+        void AiPlanCard(Vector2 at)
         {
             var s = Company.Settings;
-            bool current = Company.Data.aiPlan == p.Plan, open = Company.IsAiUnlocked(p.Plan);
-            var card = Card(at, "Ai" + (int)p.Plan, current, current ? Theme.Ok : open ? Theme.Partial : Theme.Rule);
-            Icon(card, "ia", open ? Theme.PanelRaised : Theme.Panel, !open);
-            Write(card, "Title", p.Name, Theme.Display, 22, open ? Theme.Text : Theme.TextMuted, 14, 28);
-            Write(card, "Summary", p.Plan == AiPlan.None ? "SEM ACELERAÇÃO" : "PLANO DE IA · VELOCIDADE × QUALIDADE", Theme.MonoBold, 12, Theme.Safety, 44, 16);
-            Write(card, "Now", current ? "EM USO NA EMPRESA" : "", Theme.MonoBold, 12, Theme.Ok, 64, 18);
-            Write(card, "Pro", "+ " + p.Detail, Theme.Body, 15, Theme.Ok, 104, 40, 20);
-            if (p.Plan != AiPlan.None)
-                Write(card, "Con", "− " + Texts.Format("tools.ai.effect", p.DevPercent - 100, Number(p.UnreviewedBug), Number(p.ReviewedBug)), Theme.Body, 15, Theme.Partial, 150, 38, 20);
-            Write(card, "Cost", p.LicensePerDay > 0 ? Texts.Format("tools.price.user", Theme.Money(Tools.AiLicense(p.Plan, s))) : "Sem custo", Theme.MonoBold, 13, Theme.Text, 214, 34, 20, 270);
-            string label = !open ? Locked(p.Tier) : Texts.Get(current ? "tools.ai.current" : "tools.ai.choose");
-            var b = SmallButton("Ai" + (int)p.Plan, card, label, Company.CanChangeTeam && !current && open, () => Act(() => Company.SetAiPlan(p.Plan)), Ui.ButtonStyle.Secondary);
-            b.Rect.Place(new Vector2(1, 0), new Vector2(-16, 12), new Vector2(240, 44));
+            var plans = Tools.AiPlans;
+            int current = Array.FindIndex(plans, p => p.Plan == Company.Data.aiPlan);
+            int shown = pickedPlan.HasValue ? Array.FindIndex(plans, p => p.Plan == pickedPlan.Value) : current;
+            var card = Card(at, "AiPlan", current > 0, current > 0 ? Theme.Safety : Theme.Steel);
+            Icon(card, "ia", Theme.PanelRaised, false);
+            Write(card, "Title", "Plano de IA", Theme.Display, 22, Theme.Text, 14, 28);
+            Write(card, "Summary", "VELOCIDADE × QUALIDADE · ASSINATURA POR PESSOA", Theme.MonoBold, 12, Theme.Safety, 44, 16);
+            Write(card, "Now", "AGORA · " + plans[current].Name.ToUpperInvariant(), Theme.MonoBold, 12, current > 0 ? Theme.Ok : Theme.TextMuted, 64, 18);
+            var names = new[] { "SEM", "I", "II", "III" };
+            // No seletor do plano, "a empresa tem" é o plano em uso: o bloco dele fica verde.
+            Stages(card, "ai", names, 0, current, shown, n => { pickedPlan = plans[n].Plan; Refresh(); });
+            var stageOwned = card.Find("Stage" + current + "/Fill");
+            if (stageOwned != null) stageOwned.GetComponent<Image>().color = Theme.Ok;
+
+            var t = plans[shown];
+            Write(card, "Level", t.Name.ToUpperInvariant() + (t.Plan == AiPlan.None ? "" : "  (" + Tiers.Get(t.Tier).Name + ")"), Theme.MonoBold, 13, Theme.Text, 166, 18, 20);
+            Write(card, "Pro", "+ " + t.Detail + (t.Plan == AiPlan.None ? "" : " Dev rende " + (t.DevPercent - 100) + "% a mais."), Theme.Body, 15, Theme.Ok, 186, 38, 20);
+            Write(card, "Con", t.Plan == AiPlan.None ? "− Sem aceleração." : "− " + Texts.Format("tools.ai.effect", t.DevPercent - 100, Number(t.UnreviewedBug), Number(t.ReviewedBug)),
+                Theme.Body, 15, Theme.Partial, 224, 36, 20, 290);
+            Write(card, "Cost", t.LicensePerDay > 0 ? Texts.Format("tools.price.user", Theme.Money(Tools.AiLicense(t.Plan, s))) : "Sem custo", Theme.MonoBold, 13, Theme.Text, 262, 22, 20, 290);
+
+            bool open = Company.IsAiUnlocked(t.Plan), isCurrent = shown == current;
+            string label = isCurrent ? Texts.Get("tools.ai.current") : !open ? Texts.Format("tier.locked", Tiers.Get(t.Tier).Short.ToUpperInvariant()) : LockedOr("USAR ESTE PLANO");
+            MainButton(card, "Ai" + (int)t.Plan, label, Company.CanChangeTeam && !isCurrent && open, () =>
+            {
+                pickedPlan = null;
+                Act(() => Company.SetAiPlan(t.Plan));
+            }, Ui.ButtonStyle.Secondary);
         }
 
         static string Number(double v) => v.ToString("0.0#", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',');
 
         /// <summary>Que projetos pedem a licença (aceitar o contrato assina).</summary>
         static string AskedBy(string id) =>
-            id == Tools.Repo ? Texts.Get("tools.asked.all") : id == Tools.Cloud ? Texts.Get("tools.asked.web") : id == Tools.TestKit ? Texts.Get("tools.asked.app") : null;
-
-        /// <summary>Botão de nível bloqueado: o porte que libera (ADR-0055).</summary>
-        static string Locked(int tier) => Texts.Format("tier.locked", Tiers.Get(tier).Short.ToUpperInvariant());
+            id == Tools.Repo ? Texts.Get("tools.asked.all") : id == Tools.Cloud ? Texts.Get("tools.asked.web") : "";
     }
 }

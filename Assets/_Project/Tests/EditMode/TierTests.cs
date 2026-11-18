@@ -106,12 +106,12 @@ namespace KanbanFactory.Tests
             var c = Company.New(Difficulty.Normal);
             c.Data.cash = 100000;
 
-            Assert.IsFalse(c.SetLicense(Tools.TestKit, true), "Testes automatizados chegam com o app.");
+            Assert.IsFalse(c.BuyUpgrade(Tools.TestKit), "Testes automatizados chegam na pequena empresa.");
             Assert.IsFalse(c.BuyUpgrade(Tools.ForecastUpgrade));
             Assert.IsTrue(c.SetLicense(Tools.Cloud, true), "A nuvem é liberada desde a garagem.");
 
             c.Data.tier = Tiers.Medium;
-            Assert.IsTrue(c.SetLicense(Tools.TestKit, true));
+            Assert.IsTrue(c.BuyUpgrade(Tools.TestKit));
             Assert.IsTrue(c.BuyUpgrade(Tools.StalledUpgrade) && c.BuyUpgrade(Tools.FlowDiagram), "Os níveis de baixo da previsão (ADR-0067).");
             Assert.IsTrue(c.BuyUpgrade(Tools.ForecastUpgrade));
             Assert.IsTrue(c.SetAiPlan(AiPlan.Agent));

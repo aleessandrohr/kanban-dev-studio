@@ -84,3 +84,4 @@ Cada decisão estrutural vira um arquivo `ADR-NNNN-<titulo>.md` com o [template]
 | [0068](ADR-0068-escala-manual-e-automacao-por-melhoria.md) | Escala manual por padrão, automação como melhoria | usuário | Ajustes 3 |
 | [0069](ADR-0069-escala-automatica-na-hora.md) | Escala automática na hora | usuário | Ajustes 4 |
 | [0070](ADR-0070-bloqueio-claro-durante-o-projeto.md) | Bloqueio claro durante o projeto | usuário | Ajustes 4 |
+| [0071](ADR-0071-melhorias-so-compra-ia-num-cartao-e-seletor.md) | Melhorias só de compra, IA num cartão e seletor de níveis | usuário | Ajustes 4 |

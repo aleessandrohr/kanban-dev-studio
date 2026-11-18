@@ -24,10 +24,11 @@ namespace KanbanFactory.Tests
         {
             var c = Company.New(Difficulty.Normal);
             Assert.IsFalse(c.HasCashPlanning);
-            Assert.IsFalse(c.SetLicense(Tools.Erp, true), "O ERP abre na microempresa.");
+            c.Data.cash = 100000;
+            Assert.IsFalse(c.BuyUpgrade(Tools.Erp), "O ERP abre na microempresa.");
 
             c.Data.tier = Tiers.Micro;
-            Assert.IsTrue(c.SetLicense(Tools.Erp, true));
+            Assert.IsTrue(c.BuyUpgrade(Tools.Erp), "ADR-0071: a gestão financeira é compra.");
             Assert.IsTrue(c.HasCashPlanning);
         }
 

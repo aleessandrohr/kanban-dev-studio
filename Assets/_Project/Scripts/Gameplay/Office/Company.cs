@@ -44,6 +44,8 @@ namespace KanbanFactory.Gameplay
         public List<string> upgrades = new List<string>();
         /// <summary>Falso em saves de antes das ferramentas: o construtor completa os dados uma vez.</summary>
         public bool toolsReady;
+        /// <summary>Falso em saves de antes da beta.40 (ADR-0071): as licenças que viraram compra passam para as compras.</summary>
+        public bool purchasesReady;
         /// <summary>Porte da empresa (ADR-0055) e o último porte que o escritório já anunciou.</summary>
         public int tier;
         public int tierSeen;
@@ -87,6 +89,7 @@ namespace KanbanFactory.Gameplay
             Gameplay.Ranking.Upgrade(Data.competitors, Data.Contracts);
             UpgradeXp(Data.team);
             UpgradeTools(Data);
+            UpgradeToPurchases(Data);
             UpgradeTiers(Data);
             UpgradeTraits(Data);
             if (Data.cashHistory.Count == 0) Data.cashHistory.Add(Data.cash);
@@ -144,6 +147,7 @@ namespace KanbanFactory.Gameplay
             // Sem melhoria nenhuma (ADR-0067): o repositório é assinado ao aceitar o primeiro contrato.
             licenses = new List<string>(),
             toolsReady = true,
+            purchasesReady = true,
             tiersReady = true,
             traitsReady = true,
             cashHistory = new List<int> { CampaignRules.For(difficulty).startCash },
@@ -434,7 +438,7 @@ namespace KanbanFactory.Gameplay
         }
 
         /// <summary>Planejamento financeiro em Finanças (ADR-0059): projeção de caixa e orçamento das propostas.</summary>
-        public bool HasCashPlanning => HasLicense(Tools.Erp);
+        public bool HasCashPlanning => HasUpgrade(Tools.Erp);
 
         public bool HasUpgrade(string id) => Data.upgrades.Contains(id);
 
@@ -535,6 +539,24 @@ namespace KanbanFactory.Gameplay
             if (!d.licenses.Contains(Tools.Repo)) d.licenses.Add(Tools.Repo);
             if (d.Contracts >= 2) d.aiPlan = AiPlan.Assistant;
             d.toolsReady = true;
+        }
+
+        /// <summary>
+        /// Saves de antes da beta.40 (ADR-0071): a licença que virou compra passa a compra feita, sem cobrar; o chat de IA,
+        /// que saiu, deixa de ser assinado. Ficam assinadas só as licenças dos projetos.
+        /// </summary>
+        static void UpgradeToPurchases(CompanyData d)
+        {
+            if (d.purchasesReady) return;
+
+            foreach (var id in d.licenses.ToArray())
+            {
+                if (Tools.License(id) != null) continue;
+
+                d.licenses.Remove(id);
+                if (Tools.Upgrade(id) != null && !d.upgrades.Contains(id)) d.upgrades.Add(id);
+            }
+            d.purchasesReady = true;
         }
 
         // ---- Banco -------------------------------------------------------------------------

@@ -1,5 +1,13 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-18 — Versão 2.0.0-beta.40: melhorias só de compra, IA num cartão e seletor de níveis
+
+- Toda linha de melhoria é compra única por nível. Assinatura por dia fica só para as licenças que o contrato exige (repositório e nuvem, num cartão próprio) e para o plano de IA ([ADR-0071](decisions/ADR-0071-melhorias-so-compra-ia-num-cartao-e-seletor.md)).
+- A IA virou o cartão "Plano de IA" (Sem IA, Assistente, Agente, Squad) e a linha "Segurança da IA". O chat de IA saiu: repetia o chat da equipe.
+- O risco da IA diz de onde vem a revisão: a melhoria Revisão por Pull Request, na aba Qualidade.
+- Em cada cartão, os blocos I, II, III são um seletor: clicar mostra o que o nível traz, com o atual marcado.
+- O app não exige mais os testes automatizados. Saves antigos: o que era assinatura vira compra feita, sem cobrar.
+
 ## 2026-11-18 — Versão 2.0.0-beta.39: bloqueio claro durante o projeto
 
 - Com contrato ativo, Melhorias, Perfil, Vaga e Finanças mostram a faixa "CONTRATO EM ANDAMENTO", dizendo o que fica travado até o fim do projeto e o que continua liberado ([ADR-0070](decisions/ADR-0070-bloqueio-claro-durante-o-projeto.md)).

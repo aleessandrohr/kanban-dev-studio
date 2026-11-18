@@ -106,8 +106,8 @@ namespace KanbanFactory.Gameplay
         // Fluxo e métricas
         public const string StalledUpgrade = "parados", FlowDiagram = "cfd", ForecastUpgrade = "previsao";
         public const string AutoDev = "escaladev", AutoQa = "escalaqa", AutoReview = "escalarevisao";
-        // IA (licenças; o plano de IA se escolhe à parte)
-        public const string AiChat = "iachat", AiReview = "iarevisao", AiCodebase = "iabase";
+        // IA: o que reduz o risco do plano de IA (o plano se escolhe à parte)
+        public const string AiReview = "iarevisao", AiCodebase = "iabase";
 
         /// <summary>Testes automatizados: rendimento nas colunas de Testes, em %.</summary>
         public const int TestKitPercent = 115;
@@ -116,20 +116,21 @@ namespace KanbanFactory.Gameplay
 
         public static readonly ToolDef[] All =
         {
-            // ---- Infraestrutura ----
+            // ---- Licenças dos projetos: só o que o contrato exige, por dia (ADR-0071) ----
             License(Repo, "Repositório Git e CI", "Código versionado e build a cada commit. Todo projeto pede: aceitar o contrato assina.",
                 "Licença por pessoa: a despesa cresce com a equipe.", "Controle de versão", Tiers.Garage, perPerson: 4),
             License(Cloud, "Hospedagem na nuvem", "Servidor para publicar o portal e o app. Esses projetos pedem: aceitar o contrato assina.",
                 "Despesa fixa por dia de projeto, mesmo no projeto que não publica nada.", "Entrega em produção", Tiers.Garage, perDay: 35),
-            License(Erp, "Gestão financeira (ERP)", "Em Finanças, a projeção do caixa nos próximos projetos e o orçamento de cada proposta.",
-                "Não acelera o quadro: só mostra o caixa.", "Planejamento financeiro", Tiers.Micro, perDay: 8),
+
+            // ---- Infraestrutura (compra única por nível, como todas as linhas) ----
+            Purchase(Erp, "Gestão financeira (ERP)", "Em Finanças, a projeção do caixa nos próximos projetos e o orçamento de cada proposta.",
+                "Não acelera o quadro: só mostra o caixa.", "Planejamento financeiro", Tiers.Micro, 800, null),
             Purchase(Backup, "Nobreak e backup", "Queda de energia não derruba o dia: 15% menos etapas travadas.",
                 "Só protege contra a queda de energia; o resto do atraso continua.", "Continuidade", Tiers.Garage, 900, new ToolEffects { delayPercent = 85 }),
             Purchase(Pipeline, "Pipeline de CI/CD", "Build, testes e publicação automáticos: 40% menos etapas travadas.",
                 "Caro: só se paga quando o projeto tem muitas etapas para travar.", "Entrega contínua", Tiers.Small, 3500, new ToolEffects { delayPercent = 60 }),
-            License(Platform, "Plataforma interna de engenharia", "Deploy, banco e logs em autoatendimento: corta mais 40% das etapas travadas.",
-                "A assinatura mais cara da infraestrutura, paga todo dia de projeto.", "Engenharia de plataforma", Tiers.Giant, perDay: 60,
-                effects: new ToolEffects { delayPercent = 60 }),
+            Purchase(Platform, "Plataforma interna de engenharia", "Deploy, banco e logs em autoatendimento: corta mais 40% das etapas travadas.",
+                "O nível mais caro da infraestrutura, só no topo.", "Engenharia de plataforma", Tiers.Giant, 6000, new ToolEffects { delayPercent = 60 }),
 
             // ---- Equipe ----
             Purchase(Pantry, "Copa com café e lanche", "A equipe começa cada projeto animada: 20 de moral a mais.",
@@ -141,15 +142,13 @@ namespace KanbanFactory.Gameplay
             Purchase(Hybrid, "Escritório híbrido", "Casa e escritório: +10 de moral no início e stamina 10% mais lenta.",
                 "O nível mais caro da linha, com ganho menor que os anteriores.", "Pessoas no centro", Tiers.Giant, 9000,
                 new ToolEffects { moraleStartBonus = 10, staminaCostPercent = 90 }),
-            License(Chat, "Chat da equipe", "Dúvida resolvida na hora: trocar de cartão rende 10 pontos a mais.",
-                "Licença por pessoa; só ajuda quando alguém troca de cartão.", "Comunicação", Tiers.Garage, perPerson: 2,
-                effects: new ToolEffects { contextSwitchBonus = 10 }),
-            Purchase(Wiki, "Wiki da equipe", "Contexto escrito: trocar de cartão custa menos (rendimento de 50% para 75%).",
+            Purchase(Chat, "Chat da equipe", "Dúvida resolvida na hora: trocar de cartão rende 10 pontos a mais.",
+                "Só ajuda quando alguém troca de cartão.", "Comunicação", Tiers.Garage, 800, new ToolEffects { contextSwitchBonus = 10 }),
+            Purchase(Wiki, "Wiki da equipe", "Contexto escrito: trocar de cartão custa menos (mais 25 pontos de rendimento).",
                 "Só ajuda na troca de cartão; não acelera quem continua no mesmo.", "Conhecimento compartilhado", Tiers.Garage, 800,
                 new ToolEffects { contextSwitchBonus = 25 }),
-            License(DevEnv, "Ambiente de dev na nuvem", "O ambiente sobe pronto: trocar de cartão rende mais 15 pontos.",
-                "Licença por pessoa; o efeito é o mesmo tipo do chat e da wiki.", "Onboarding rápido", Tiers.Medium, perPerson: 3,
-                effects: new ToolEffects { contextSwitchBonus = 15 }),
+            Purchase(DevEnv, "Ambiente de dev na nuvem", "O ambiente sobe pronto: trocar de cartão rende mais 15 pontos.",
+                "O mesmo tipo de ganho do chat e da wiki, mais caro.", "Onboarding rápido", Tiers.Medium, 1200, new ToolEffects { contextSwitchBonus = 15 }),
             Purchase(Retro, "Retrospectiva", "A equipe ajusta o processo a cada projeto: +5 de moral e 10% menos etapas travadas.",
                 "Efeito pequeno: vale pelo hábito de melhorar.", "Melhoria contínua", Tiers.Small, 1500, new ToolEffects { moraleStartBonus = 5, delayPercent = 90 }),
             Purchase(Mentoring, "Programa de mentoria", "Quem é mais experiente ensina: a equipe ganha 25% a mais de XP.",
@@ -158,27 +157,26 @@ namespace KanbanFactory.Gameplay
                 "Só rende com gente sobrando para formar par.", "Swarming", Tiers.Large, 4000, new ToolEffects { pairBonus = 20 }),
 
             // ---- Qualidade ----
-            Purchase(PullRequest, "Revisão por Pull Request", "Outra pessoa revisa cada mudança: 30% menos bugs, e a IA passa a correr o risco baixo.",
+            Purchase(PullRequest, "Revisão por Pull Request", "Outra pessoa revisa cada mudança antes do teste: 30% menos bugs, e o código feito com IA corre o risco baixo.",
                 "Não acelera: o ganho é menos bug e menos reprovação no QA.", "Code Review", Tiers.Micro, 2000,
                 new ToolEffects { bugPercent = 70, codeReview = true }),
-            License(Lint, "Análise estática de código", "Aponta erro comum antes do teste: corta mais 30% dos bugs.",
-                "Licença por pessoa, paga mesmo nos projetos fáceis.", "Qualidade na origem", Tiers.Small, perPerson: 2,
-                effects: new ToolEffects { bugPercent = 70 }),
-            License(TestKit, "Testes automatizados", "QA rende 15% a mais e 15% menos bugs escapam. O app pede: aceitar o contrato assina.",
-                "Despesa por dia de projeto.", "Testes de regressão", Tiers.Small, perDay: 25,
-                effects: new ToolEffects { testPercent = TestKitPercent, bugPercent = 85 }),
+            Purchase(Lint, "Análise estática de código", "Aponta erro comum antes do teste: corta mais 30% dos bugs.",
+                "Não acelera o quadro: só evita bug.", "Qualidade na origem", Tiers.Small, 800, new ToolEffects { bugPercent = 70 }),
+            Purchase(TestKit, "Testes automatizados", "QA rende 15% a mais e 15% menos bugs escapam.",
+                "Só ajuda nas colunas de Testes.", "Testes de regressão", Tiers.Small, 2500,
+                new ToolEffects { testPercent = TestKitPercent, bugPercent = 85 }),
             Purchase(Staging, "Ambiente de homologação", "O cliente testa antes: 40% menos ajustes e 15% menos bugs.",
                 "Não acelera o quadro: só evita ajuste e bug.", "Validação antes da produção", Tiers.Medium, 2500,
                 new ToolEffects { clientReviewPercent = 60, bugPercent = 85 }),
             Purchase(Canary, "Deploy canário e feature flags", "A mudança vai para poucos usuários antes: 15% menos bugs e 20% menos ajustes.",
                 "Caro para o efeito; vale em projeto grande.", "Entrega segura", Tiers.Large, 3500,
                 new ToolEffects { bugPercent = 85, clientReviewPercent = 80 }),
-            License(Monitoring, "Monitoramento e alertas", "Bug em produção chega diagnosticado: o conserto pula os Testes.",
-                "Não evita o bug: só deixa o conserto menor.", "Observabilidade", Tiers.Large, perDay: 40, effects: new ToolEffects { smallBugs = true }),
+            Purchase(Monitoring, "Monitoramento e alertas", "Bug em produção chega diagnosticado: o conserto pula os Testes.",
+                "Não evita o bug: só deixa o conserto menor.", "Observabilidade", Tiers.Large, 4000, new ToolEffects { smallBugs = true }),
             Purchase(DefinitionOfDone, "Definição de Pronto", "Critério de aceite combinado: o cliente pede 40% menos ajustes.",
                 "Não muda bug nem prazo, só os ajustes do cliente.", "Critério de aceite", Tiers.Micro, 1200, new ToolEffects { clientReviewPercent = 60 }),
-            License(Prototype, "Protótipo de telas", "O cliente aprova o desenho antes do código: corta mais 20% dos ajustes.",
-                "Despesa por dia, mesmo no projeto pequeno.", "Validar cedo", Tiers.Micro, perDay: 20, effects: new ToolEffects { clientReviewPercent = 80 }),
+            Purchase(Prototype, "Protótipo de telas", "O cliente aprova o desenho antes do código: corta mais 20% dos ajustes.",
+                "Só ajuda nos ajustes do cliente.", "Validar cedo", Tiers.Micro, 2000, new ToolEffects { clientReviewPercent = 80 }),
             Purchase(Portfolio, "Kanban de portfólio", "O cliente prioriza com você antes de começar: 30% menos ajustes e 10% menos etapas travadas.",
                 "O nível mais caro da qualidade, só no topo.", "Kanban upstream", Tiers.Giant, 7000,
                 new ToolEffects { clientReviewPercent = 70, delayPercent = 90 }),
@@ -190,29 +188,24 @@ namespace KanbanFactory.Gameplay
                 "Só aparece no resultado, depois do projeto.", "Métricas de fluxo", Tiers.Medium, 1500, null),
             Purchase(ForecastUpgrade, "Previsão de entrega (Monte Carlo)", "O mural mostra em quantas tentativas a equipe fecha no prazo e o lucro provável.",
                 "Só informa o mural; não muda o quadro.", "Previsão probabilística", Tiers.Medium, 3000, null),
-            Purchase(AutoDev, "Escala automática de Dev", "No quadro, o botão da coluna deixa a escala de Dev automática: o jogo põe cada dev no cartão certo ao encerrar o dia.",
+            Purchase(AutoDev, "Escala automática de Dev", "O botão da coluna deixa a escala de Dev automática: o jogo põe cada dev livre no cartão assim que ele chega.",
                 "Você deixa de escolher quem pega cada cartão de Dev.", "Automação do processo", Tiers.Micro, 1500, new ToolEffects { autoDev = true }),
             Purchase(AutoQa, "Escala automática de QA", "A escala dos testes também pode ficar automática.",
                 "Você deixa de escolher quem testa cada cartão.", "Automação do processo", Tiers.Small, 2500, new ToolEffects { autoQa = true }),
-            Purchase(AutoReview, "Escala automática de Code Review", "A escala da revisão de código também pode ficar automática.",
+            Purchase(AutoReview, "Escala automática de Code Review", "Nos projetos com coluna de Code Review, a escala dela também pode ficar automática.",
                 "Você deixa de escolher quem revisa cada cartão.", "Automação do processo", Tiers.Medium, 2000, new ToolEffects { autoReview = true }),
 
-            // ---- IA ----
-            License(AiChat, "Chat de IA para dúvidas", "Explica código desconhecido: trocar de cartão rende 10 pontos a mais.",
-                "Licença por pessoa; não acelera quem continua no mesmo cartão.", "Aprendizado contínuo", Tiers.Garage, perPerson: 3,
-                effects: new ToolEffects { contextSwitchBonus = 10 }),
-            License(AiReview, "Revisão de código por IA", "Uma IA revisa cada mudança: o risco extra do código feito com IA cai 30%.",
-                "Sem plano de IA, não rende nada.", "Code Review", Tiers.Small, perDay: 20, effects: new ToolEffects { aiRiskPercent = 70 }),
-            License(AiCodebase, "IA treinada no código da empresa", "Conhece a base inteira: risco da IA 40% menor e troca de cartão rende 10 a mais.",
-                "Assinatura cara; só vale com plano de IA.", "Conhecimento do sistema", Tiers.Large, perDay: 50,
-                effects: new ToolEffects { aiRiskPercent = 60, contextSwitchBonus = 10 })
+            // ---- IA: o plano se escolhe no cartão "Plano de IA"; aqui, o que reduz o risco dele ----
+            Purchase(AiReview, "Revisão de código por IA", "Uma IA revisa cada mudança: o risco extra do código feito com IA cai 30%.",
+                "Sem plano de IA, não rende nada.", "Code Review", Tiers.Small, 2000, new ToolEffects { aiRiskPercent = 70 }),
+            Purchase(AiCodebase, "IA treinada no código da empresa", "Conhece a base inteira: o risco extra da IA cai mais 40% e trocar de cartão rende 10 a mais.",
+                "Caro; só vale com plano de IA.", "Conhecimento do sistema", Tiers.Large, 5000,
+                new ToolEffects { aiRiskPercent = 60, contextSwitchBonus = 10 })
         };
 
-        /// <summary>As linhas de melhoria, na ordem da tela (ADR-0067). Os níveis somam o efeito.</summary>
+        /// <summary>As linhas de melhoria, na ordem da tela (ADR-0067, ADR-0071). Toda linha é compra; os níveis somam o efeito.</summary>
         public static readonly ToolLine[] Lines =
         {
-            Line("codigo", ToolTab.Infrastructure, "Código e versão", "Todo projeto pede um repositório.", Repo),
-            Line("hospedagem", ToolTab.Infrastructure, "Hospedagem", "Portal e app precisam de um servidor.", Cloud),
             Line("entrega", ToolTab.Infrastructure, "Entrega contínua", "Menos etapa travada no último dia.", Backup, Pipeline, Platform),
             Line("financas", ToolTab.Infrastructure, "Gestão financeira", "Ver o caixa antes de aceitar.", Erp),
             Line("bemestar", ToolTab.Team, "Bem-estar", "Moral e stamina aguentam mais.", Pantry, Ergonomics, RestRoom, Hybrid),
@@ -223,8 +216,14 @@ namespace KanbanFactory.Gameplay
             Line("cliente", ToolTab.Quality, "Validação com o cliente", "Menos ajuste pedido no Pronto.", DefinitionOfDone, Prototype, Portfolio),
             Line("visao", ToolTab.Flow, "Visão do fluxo", "Ver o gargalo e prever a entrega.", StalledUpgrade, FlowDiagram, ForecastUpgrade),
             Line("escala", ToolTab.Flow, "Automação da escala", "Quem pega cada cartão, sem você escolher.", AutoDev, AutoQa, AutoReview),
-            Line("ia", ToolTab.Ai, "Ferramentas de IA", "Usar a IA com menos risco.", AiChat, AiReview, AiCodebase)
+            Line("ia", ToolTab.Ai, "Segurança da IA", "O código feito com IA erra menos.", AiReview, AiCodebase)
         };
+
+        /// <summary>Licenças que os projetos exigem (ADR-0071): assinatura por dia, num cartão próprio, fora das linhas.</summary>
+        public static readonly string[] ProjectLicenses = { Repo, Cloud };
+
+        /// <summary>O que já foi licença e saiu (ADR-0071): o chat de IA repetia o efeito do chat da equipe.</summary>
+        public const string RetiredAiChat = "iachat";
 
         public static readonly ToolDef[] Licenses = Array.FindAll(All, t => t.IsSubscription);
 
@@ -240,12 +239,12 @@ namespace KanbanFactory.Gameplay
             },
             new AiPlanDef
             {
-                Plan = AiPlan.Agent, Name = "Agente de IA", Detail = "Faz tarefas inteiras sozinho. Sem revisão por PR, vira retrabalho.", Tier = Tiers.Medium,
+                Plan = AiPlan.Agent, Name = "Agente de IA", Detail = "Faz tarefas inteiras sozinho. Sem a Revisão por Pull Request, vira retrabalho.", Tier = Tiers.Medium,
                 LicensePerDay = 50, DevPercent = 170, TestPercent = 130, UnreviewedBug = 2.2, ReviewedBug = 1.2
             },
             new AiPlanDef
             {
-                Plan = AiPlan.Squad, Name = "Squad de agentes", Detail = "Vários agentes dividem a tarefa e testam entre si. Sem revisão, o estrago é grande.", Tier = Tiers.Giant,
+                Plan = AiPlan.Squad, Name = "Squad de agentes", Detail = "Vários agentes dividem a tarefa e testam entre si. Sem a Revisão por Pull Request, o estrago é grande.", Tier = Tiers.Giant,
                 LicensePerDay = 90, DevPercent = 200, TestPercent = 160, UnreviewedBug = 2.6, ReviewedBug = 1.2
             }
         };
@@ -296,12 +295,11 @@ namespace KanbanFactory.Gameplay
 
         public static AiPlanDef Ai(AiPlan plan) => Array.Find(AiPlans, p => p.Plan == plan) ?? AiPlans[0];
 
-        /// <summary>Licenças que o projeto pede: repositório sempre, nuvem no portal e no app, testes automatizados no app.</summary>
+        /// <summary>Licenças que o projeto pede (ADR-0071): repositório sempre, nuvem no portal e no app.</summary>
         public static List<string> RequiredFor(ProjectOffer offer)
         {
             var list = new List<string> { Repo };
             if (offer.template != ProjectTemplates.Academic) list.Add(Cloud);
-            if (offer.template == ProjectTemplates.App) list.Add(TestKit);
             return list;
         }
 

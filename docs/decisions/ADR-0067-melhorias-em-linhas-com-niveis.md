@@ -1,6 +1,6 @@
 # ADR-0067: Melhorias em linhas com níveis, sem nada de graça
 
-- **Status:** Aceito; implementado em 18/11/2026 (beta.36)
+- **Status:** Aceito; implementado em 18/11/2026 (beta.36). Pagamento e IA revistos em [ADR-0071](ADR-0071-melhorias-so-compra-ia-num-cartao-e-seletor.md): toda linha é compra, e a IA virou um cartão de plano mais a linha Segurança da IA
 - **Data:** 2026-11-18
 - **Origem:** usuário ([ajustes, parte 3](../plans/ajustes-parte-3.md), parte U). Pediu:
   - nada já assinado ou comprado ao fundar a empresa;

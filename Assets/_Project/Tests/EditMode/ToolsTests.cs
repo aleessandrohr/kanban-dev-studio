@@ -43,7 +43,8 @@ namespace KanbanFactory.Tests
                     Assert.IsFalse(string.IsNullOrEmpty(line.Levels[i].Downside), line.Levels[i].Id + " sem desvantagem.");
                     if (i > 0) Assert.GreaterOrEqual(line.Levels[i].Tier, line.Levels[i - 1].Tier, line.Id + ": o nível de cima não libera antes do de baixo.");
                 }
-            foreach (var t in Tools.All) Assert.IsNotNull(Tools.LineOf(t), t.Id + " fora de uma linha.");
+            foreach (var t in Tools.All)
+                if (System.Array.IndexOf(Tools.ProjectLicenses, t.Id) < 0) Assert.IsNotNull(Tools.LineOf(t), t.Id + " fora de uma linha.");
             for (int tier = Tiers.Micro; tier <= Tiers.Max; tier++)
                 Assert.IsTrue(System.Array.Exists(Tools.All, t => t.Tier == tier), "Nada novo no porte " + Tiers.Get(tier).Name);
         }
@@ -65,7 +66,7 @@ namespace KanbanFactory.Tests
 
             c.Data.tier = Tiers.Giant;
             Assert.IsTrue(c.TakeNextLevel("entrega"));
-            Assert.IsTrue(c.HasLicense(Tools.Platform));
+            Assert.IsTrue(c.HasUpgrade(Tools.Platform));
             Assert.IsNull(c.NextLevel(Tools.FindLine("entrega")), "Linha completa.");
         }
 
@@ -83,18 +84,37 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void License_CannotBeCancelled_UnderAHigherLevel()
+        public void Improvements_AreOnlyPurchases_AndSubscriptionsAreTheProjectLicenses()
+        {
+            foreach (var line in Tools.Lines)
+                foreach (var t in line.Levels)
+                    Assert.IsFalse(t.IsSubscription, t.Id + ": ADR-0071, toda linha de melhoria é compra.");
+            CollectionAssert.AreEquivalent(Tools.ProjectLicenses, System.Array.ConvertAll(Tools.Licenses, l => l.Id));
+        }
+
+        [Test]
+        public void ProjectLicense_CanBeCancelled_BetweenProjects()
         {
             var c = Company.New(Difficulty.Normal);
-            c.Data.cash = 1000000;
-            c.Data.tier = Tiers.Medium;
-            Assert.IsTrue(c.TakeNextLevel("comunicacao"));
-            Assert.IsTrue(c.TakeNextLevel("comunicacao"));
+            Assert.IsTrue(c.SetLicense(Tools.Cloud, true));
 
-            Assert.IsFalse(c.SetLicense(Tools.Chat, false), "A wiki (nível II) está em cima do chat (nível I).");
-            Assert.IsTrue(c.TakeNextLevel("comunicacao"));
-            Assert.IsTrue(c.SetLicense(Tools.DevEnv, false), "O nível mais alto pode ser cancelado.");
-            Assert.AreEqual(2, c.LevelOf(Tools.FindLine("comunicacao")));
+            Assert.IsTrue(c.SetLicense(Tools.Cloud, false));
+            Assert.IsFalse(c.HasLicense(Tools.Cloud));
+            Assert.IsFalse(c.SetLicense(Tools.Chat, true), "O chat virou compra: não se assina.");
+        }
+
+        [Test]
+        public void OldSave_SubscribedImprovements_BecomePurchases()
+        {
+            var data = Company.New(Difficulty.Normal).Data;
+            data.purchasesReady = false;
+            data.licenses.AddRange(new[] { Tools.Repo, Tools.Chat, Tools.Lint, Tools.RetiredAiChat });
+
+            var c = new Company(data);
+
+            CollectionAssert.AreEquivalent(new[] { Tools.Repo }, c.Data.licenses, "Só a licença do projeto continua assinada.");
+            Assert.IsTrue(c.HasUpgrade(Tools.Chat) && c.HasUpgrade(Tools.Lint), "O que era assinatura vira compra feita, sem cobrar.");
+            Assert.IsFalse(c.Data.upgrades.Contains(Tools.RetiredAiChat), "O chat de IA saiu.");
         }
 
         [Test]
@@ -225,17 +245,18 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void AppProjects_AskForTestAutomation_ThatSpeedsUpQa()
+        public void TestAutomation_SpeedsUpQa_WithoutBeingRequired()
         {
             var c = Company.New(Difficulty.Normal);
             c.Data.completed = 4;
             c.Data.tier = Tiers.Small;
             var app = c.Offers[1];
             Assert.AreEqual(ProjectTemplates.App, app.template);
-            CollectionAssert.Contains(Tools.RequiredFor(app), Tools.TestKit);
+            CollectionAssert.DoesNotContain(Tools.RequiredFor(app), Tools.TestKit, "ADR-0071: o app não exige mais os testes automatizados.");
+            c.Data.cash = 100000;
 
             Assert.AreEqual(100, c.BuildTeamDef().tools.testPercent);
-            c.SetLicense(Tools.TestKit, true);
+            c.BuyUpgrade(Tools.TestKit);
             Assert.AreEqual(Tools.TestKitPercent, c.BuildTeamDef().tools.testPercent);
         }
 
@@ -335,7 +356,7 @@ namespace KanbanFactory.Tests
             c.Data.tier = Tiers.Medium;
             c.Data.cash = 100000;
             c.BuyUpgrade(Tools.PullRequest);
-            c.SetLicense(Tools.Lint, true);
+            c.BuyUpgrade(Tools.Lint);
             c.BuyUpgrade(Tools.Backup);
             c.BuyUpgrade(Tools.Pipeline);
 
@@ -398,7 +419,7 @@ namespace KanbanFactory.Tests
             c.Data.cash = 100000;
             c.BuyUpgrade(Tools.Pipeline);
             c.BuyUpgrade(Tools.Ergonomics);
-            c.SetLicense(Tools.Lint, true);
+            c.BuyUpgrade(Tools.Lint);
 
             var after = c.Offers[1];
 
@@ -452,13 +473,13 @@ namespace KanbanFactory.Tests
         {
             var c = Company.New(Difficulty.Normal);
             c.Data.tier = Tiers.Medium;
-            c.SetLicense(Tools.TestKit, true);
+            c.BuyUpgrade(Tools.TestKit);
             c.SetAiPlan(AiPlan.Agent);
             c.BuyUpgrade(Tools.StalledUpgrade);
 
             var copy = new Company(JsonUtility.FromJson<CompanyData>(JsonUtility.ToJson(c.Data)));
 
-            Assert.IsTrue(copy.HasLicense(Tools.TestKit));
+            Assert.IsTrue(copy.HasUpgrade(Tools.TestKit));
             Assert.AreEqual(AiPlan.Agent, copy.Data.aiPlan);
             Assert.IsTrue(copy.HasUpgrade(Tools.StalledUpgrade));
         }
