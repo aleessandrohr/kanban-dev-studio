@@ -35,9 +35,13 @@ namespace KanbanFactory.UI
         public static readonly Color Steel = Hex("#4A7FA8");
 
         // Equipe (Crew): só nos bonecos de pixel art
-        public static readonly Color[] CrewSkin = { Hex("#F1C9A5"), Hex("#C98E62"), Hex("#8A5636") };
-        public static readonly Color[] CrewHair = { Hex("#2B2118"), Hex("#6B3E1F"), Hex("#D9A441"), Hex("#151515"), Hex("#A0442A") };
-        public static readonly Color[] CrewShirt = { Steel, Ok, Partial, Hex("#7A5BA8"), Hex("#3E9C9A") };
+        public static readonly Color[] CrewSkin = { Hex("#F1C9A5"), Hex("#C98E62"), Hex("#8A5636"), Hex("#E0AC83"), Hex("#5E3A24"), Hex("#FADCC4") };
+        public static readonly Color[] CrewHair = { Hex("#2B2118"), Hex("#6B3E1F"), Hex("#D9A441"), Hex("#151515"), Hex("#A0442A"), Hex("#9A9A9A"), Hex("#E8D7B0"), Hex("#4A7FA8") };
+        public static readonly Color[] CrewShirt = { Steel, Ok, Partial, Hex("#7A5BA8"), Hex("#3E9C9A"), Hex("#B84A62"), Hex("#4F6B3A"), Hex("#C9B27A") };
+        // Acessórios e objetos de mesa da equipe (ADR-0080)
+        public static readonly Color CrewGear = Hex("#24282E");
+        public static readonly Color CrewBook = Hex("#B84A62");
+        public static readonly Color CrewTea = Hex("#8FB07A");
         public static readonly Color CrewDeskTop = Hex("#5A606A");
         public static readonly Color CrewDesk = Hex("#3B414A");
         public static readonly Color CrewLaptop = Hex("#A7AEB8");

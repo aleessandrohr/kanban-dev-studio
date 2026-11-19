@@ -14,6 +14,8 @@ namespace KanbanFactory.UI
     {
         public RectTransform Rect { get; private set; }
         public int Member { get; private set; }
+        /// <summary>Área da pessoa, para a roupa (ADR-0080); sem área, roupa lisa.</summary>
+        public Skill? Area { get; private set; }
 
         /// <summary>Clique no boneco; só chega quando <see cref="SetClickable"/> está ligado.</summary>
         public event Action Clicked;
@@ -26,12 +28,13 @@ namespace KanbanFactory.UI
         bool posed, held;
 
         /// <param name="scale">Pixels de tela por pixel do desenho.</param>
-        public static WorkerView Create(Transform parent, int member, int scale, bool labels)
+        public static WorkerView Create(Transform parent, int member, int scale, bool labels, Skill? area = null)
         {
             var rt = Ui.Rect("Worker " + Crew.Name(member), parent);
             float h = Crew.H * scale + (labels ? 34 : 0);
             rt.sizeDelta = new Vector2(Mathf.Max(Crew.W * scale, 96), h);
             var v = rt.gameObject.AddComponent<WorkerView>();
+            v.Area = area;
             v.Build(rt, member, scale, labels);
             return v;
         }
@@ -160,7 +163,7 @@ namespace KanbanFactory.UI
 
             clock = 0;
             frame = -1;
-            figure.sprite = Crew.Get(Member, pose, 1);
+            figure.sprite = Crew.Get(Member, pose, 1, Area);
         }
 
         public void OnPointerClick(PointerEventData e) => Clicked?.Invoke();
@@ -179,7 +182,7 @@ namespace KanbanFactory.UI
             if (f == frame) return;
 
             frame = f;
-            figure.sprite = Crew.Get(Member, pose, f);
+            figure.sprite = Crew.Get(Member, pose, f, Area);
             figure.color = pose == Pose.Absent ? new Color(1, 1, 1, 0.7f) : Color.white;
         }
     }

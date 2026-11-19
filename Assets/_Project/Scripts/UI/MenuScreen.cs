@@ -254,7 +254,7 @@ namespace KanbanFactory.UI
             for (int i = 0; i < team.Count; i++)
             {
                 var m = team[i];
-                var w = WorkerView.Create(root, m.appearance, team.Count > 6 ? 4 : DeskScale, true);
+                var w = WorkerView.Create(root, m.appearance, team.Count > 6 ? 4 : DeskScale, true, m.skill);
                 float x = right - (team.Count - 1 - i) * slot - (slot - w.Rect.sizeDelta.x) / 2;
                 w.Rect.Place(new Vector2(1, 0), new Vector2(x, 34), w.Rect.sizeDelta);
                 bool dev = m.skill == Skill.Development;

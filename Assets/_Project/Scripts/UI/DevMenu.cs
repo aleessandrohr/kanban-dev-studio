@@ -79,7 +79,7 @@ namespace KanbanFactory.UI
             var card = Ui.Box("Card", content, Theme.Paper).rectTransform;
             card.Place(new Vector2(0, 1), new Vector2(Side, -20), new Vector2(CardW, 560));
             Ui.Box("Stripe", card, Theme.Safety).rectTransform.HBand(true, 0, 8);
-            PeopleUi.Portrait(card, d.appearance, 12, new Vector2(0, -28));
+            PeopleUi.Portrait(card, d.appearance, 12, new Vector2(0, -28), d.skill);
             Ui.Label("Name", card, d.name, Theme.Display, 44, Theme.Ink, TextAnchor.MiddleCenter).rectTransform.HBand(true, 300, 52, 12, 12);
             Ui.Label("Role", card, PeopleUi.Area(d.skill).ToUpperInvariant() + " · " + PeopleUi.Level(d.seniority).ToUpperInvariant(), Theme.MonoBold, 15, Theme.InkMuted,
                 TextAnchor.MiddleCenter).rectTransform.HBand(true, 354, 22, 12, 12);

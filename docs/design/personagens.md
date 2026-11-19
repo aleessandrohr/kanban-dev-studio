@@ -10,13 +10,22 @@ Regras para desenhar e escrever as pessoas do jogo. Base técnica: `UI/Crew.cs` 
 5. **Consistência.** Contorno grafite, escala inteira, filtro Point, paleta do `Theme.cs`.
 
 ## Equipe atual
-| Nome | Cabelo | Camisa (índice da paleta) |
-|---|---|---|
-| ANA | longo | 0 |
-| BETO | curto | 1 |
-| CAIO | cacheado | 2 |
-| DUDA | coque | 3 |
-| ELI | curto | 4 |
+O visual de cada pessoa sai de `Looks` (Gameplay) e é desenhado por `UI/Crew` ([ADR-0080](../decisions/ADR-0080-pixel-art-e-ui.md)):
+- 6 tons de pele e 8 cores de cabelo;
+- 10 cortes: curto, longo, cacheado, coque, raspado, rabo de cavalo, espetado, black power, chanel e careca;
+- barba (por fazer, bigode ou cheia), óculos;
+- um acessório: fone, gorro, boné ou brinco;
+- o objeto que fica na mesa: café, chá, celular, pato de borracha ou livro.
+
+A equipe inicial e o Téo têm desenho fixo; quem é contratado ganha um visual próprio a partir do índice de aparência, sempre o mesmo para a mesma pessoa. A roupa diz a área: moletom com cordão para quem desenvolve, gola e crachá amarelo para quem testa.
+
+| Nome | Cabelo | Detalhe | Objeto na mesa |
+|---|---|---|---|
+| ANA | longo | — | café |
+| BETO | espetado | fone | celular |
+| CAIO | cacheado | barba cheia | livro |
+| DUDA | coque | óculos e brinco | pato de borracha |
+| ELI | rabo de cavalo | — | chá |
 
 Modo clássico: uma pessoa por vaga de WIP; acima de 5, "PESSOA N". Modo com equipe (Fase 6): cada pessoa é um `Developer` com senioridade e especialidade (ANA PL e CAIO SR e BETO JR em Desenvolvimento; DUDA PL e ELI JR em Testes). A faixa da coluna mostra sempre as pessoas da área, com duas barras curtas (stamina verde, moral azul) e o estado: rendimento, cansado, desanimado, hora extra, folga, faltou, férias ou férias marcadas. Ninguém trabalha fora da área, e o cartão não mostra quem está nele ([ADR-0063](../decisions/ADR-0063-avisos-no-canto-hora-extra-automatica-e-moral-por-pessoa.md)).
 
@@ -24,7 +33,7 @@ Modo clássico: uma pessoa por vaga de WIP; acima de 5, "PESSOA N". Modo com equ
 | Estado do jogo | Pose | Animação |
 |---|---|---|
 | Cartão em andamento | Digitando no notebook | 2 quadros, 0,28 s |
-| Vaga livre | Notebook fechado e café | piscada a cada 3,2 s |
+| Vaga livre | Notebook fechado e o objeto da mesa | a cada 3,2 s pisca e mexe no objeto (gole, olhada no celular, página virada) |
 | Etapa terminou, pode puxar | Braços para cima | 2 quadros, 0,42 s |
 | Atrasou ou ambiente caiu | Mãos na cabeça | 2 quadros, 0,5 s |
 | Falta ou férias | Cadeira vazia | parado |
@@ -47,7 +56,7 @@ Pose nova só entra se representar um estado que muda decisão do jogador.
 - **Visual:** retrato maior (32x32 px) na caixa de diálogo, mesma técnica do `Crew.cs`; prancheta com um mini quadro Kanban como marca.
 - **Voz:** frases curtas, segunda pessoa, tom de colega experiente; explica o porquê com um exemplo de software real. Nunca dá a resposta antes de o jogador tentar.
 - **Exemplo:** "Testes está cheio. Se você puxar mais um para Desenvolvimento, ele só vai ficar esperando. Que tal ajudar quem está testando?"
-- **Nome:** Téo (Fase 9). Rosto em `Crew.MentorHead` (cabelo cacheado claro, camisa aço) com a prancheta de mini quadro desenhada na caixa de diálogo.
+- **Nome:** Téo (Fase 9). Rosto em `Crew.MentorHead` (cabelo cacheado claro, óculos, barba por fazer, camisa aço) com a prancheta de mini quadro desenhada na caixa de diálogo.
 
 ## Quem fala nos eventos
 Papéis fixos, com rosto gerado em `Crew.SpeakerHead`: CLIENTE (priorização), EQUIPE (impedimentos), QUALIDADE (definição de pronto) e GESTÃO DO PROJETO (o resto). Um evento pode trocar com o campo `speaker`.

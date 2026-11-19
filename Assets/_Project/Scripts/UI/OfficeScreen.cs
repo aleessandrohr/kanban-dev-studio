@@ -716,7 +716,7 @@ namespace KanbanFactory.UI
                 }
 
                 var m = members[i];
-                var w = WorkerView.Create(crew, m.appearance, WorkerScale, true);
+                var w = WorkerView.Create(crew, m.appearance, WorkerScale, true, m.skill);
                 w.Rect.Place(new Vector2(side, 1), new Vector2(x, -(ZoneTop + 70)), w.Rect.sizeDelta);
                 w.SetName(m.name + " · " + ColumnView.SeniorityTag(m.seniority));
                 ShowState(w, m);
@@ -798,7 +798,7 @@ namespace KanbanFactory.UI
             string line = GameText.Get(LineOf(errand, n));
 
             desk.Set(Pose.Absent, GameText.Get(errand == Errand.Coffee ? "office.state.coffee" : "office.state.away"), Theme.TextMuted);
-            walker = WorkerView.Create(crew, member.appearance, WalkerScale, false);
+            walker = WorkerView.Create(crew, member.appearance, WalkerScale, false, member.skill);
             walker.Rect.anchorMin = walker.Rect.anchorMax = new Vector2(0.5f, 0.5f);
             walker.Rect.pivot = new Vector2(0.5f, 0);
             walker.Rect.anchoredPosition = start;

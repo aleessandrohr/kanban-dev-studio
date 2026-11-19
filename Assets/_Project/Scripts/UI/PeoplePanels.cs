@@ -22,14 +22,14 @@ namespace KanbanFactory.UI
         public static string Area(Skill s) => s == Skill.Development ? "Desenvolvimento" : GameText.Get("pessoas.people_panels.testes_qa");
 
         /// <summary>Retrato grande em moldura: o boneco da pessoa em pixel art, sem filtro.</summary>
-        public static RectTransform Portrait(Transform parent, int appearance, int scale, Vector2 pos)
+        public static RectTransform Portrait(Transform parent, int appearance, int scale, Vector2 pos, Skill? area = null)
         {
             var frame = Ui.Box("Portrait", parent, Theme.SafetyDark).rectTransform;
             var size = new Vector2(Crew.W * scale + 24, Crew.H * scale + 24);
             frame.Place(new Vector2(0.5f, 1), pos, size);
             Ui.Box("Back", frame, Theme.Floor).rectTransform.Fill(6);
             var img = Ui.Rect("Figure", frame).gameObject.AddComponent<Image>();
-            img.sprite = Crew.Get(appearance, Pose.Happy, 0);
+            img.sprite = Crew.Get(appearance, Pose.Happy, 0, area);
             img.raycastTarget = false;
             img.rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(Crew.W * scale, Crew.H * scale));
             return frame;
@@ -101,7 +101,7 @@ namespace KanbanFactory.UI
             var card = Ui.Box("Card", content, Theme.Paper).rectTransform;
             card.Place(new Vector2(0, 1), Vector2.zero, new Vector2(CardW, 672));
             Ui.Box("Stripe", card, Theme.Safety).rectTransform.HBand(true, 0, 8);
-            PeopleUi.Portrait(card, d.appearance, 14, new Vector2(0, -30));
+            PeopleUi.Portrait(card, d.appearance, 14, new Vector2(0, -30), d.skill);
             Ui.Label("Name", card, d.name, Theme.Display, 44, Theme.Ink, TextAnchor.MiddleCenter).rectTransform.HBand(true, 344, 52, 12, 12);
             Ui.Label("Role", card, PeopleUi.Area(d.skill).ToUpperInvariant() + " · " + PeopleUi.Level(d.seniority).ToUpperInvariant(), Theme.MonoBold, 15, Theme.InkMuted,
                 TextAnchor.MiddleCenter).rectTransform.HBand(true, 398, 22, 12, 12);
@@ -296,7 +296,7 @@ namespace KanbanFactory.UI
             var card = Ui.Box("Candidate" + i, content, Theme.Paper).rectTransform;
             card.Place(new Vector2(0, 1), new Vector2(i * (CardW + CardGap), 0), new Vector2(CardW, CardH));
             Ui.Box("Stripe", card, Theme.Safety).rectTransform.HBand(true, 0, 8);
-            PeopleUi.Portrait(card, d.appearance, 8, new Vector2(0, -24));
+            PeopleUi.Portrait(card, d.appearance, 8, new Vector2(0, -24), d.skill);
             Ui.Label("Name", card, d.name, Theme.Display, 36, Theme.Ink, TextAnchor.MiddleCenter).rectTransform.HBand(true, 226, 44, 12, 12);
             Ui.Label("Role", card, PeopleUi.Area(d.skill).ToUpperInvariant() + " · " + PeopleUi.Level(d.seniority).ToUpperInvariant(), Theme.MonoBold, 14, Theme.InkMuted,
                 TextAnchor.MiddleCenter).rectTransform.HBand(true, 272, 20, 12, 12);

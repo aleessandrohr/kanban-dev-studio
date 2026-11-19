@@ -120,7 +120,6 @@ pessoas.crew.duda	DUDA
 pessoas.crew.eli	ELI
 pessoas.crew.dev	DEV
 pessoas.crew.pessoa	PESSOA
-pessoas.crew.teo	TÉO
 
 
 # ---- team_content ----

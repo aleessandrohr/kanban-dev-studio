@@ -1,5 +1,12 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-19 — Versão 2.0.0-beta.49: rostos e roupas em pixel art
+
+- Cada pessoa tem um visual próprio ([ADR-0080](decisions/ADR-0080-pixel-art-e-ui.md)): 6 tons de pele, 8 cores e 10 cortes de cabelo, barba, óculos, fone, gorro, boné ou brinco. Quem é contratado não repete mais o rosto da equipe inicial.
+- A roupa diz a área: moletom para quem desenvolve, gola e crachá para quem testa.
+- Na mesa, cada um tem o seu objeto (café, chá, celular, pato de borracha ou livro) e mexe nele de vez em quando.
+- O Téo ganhou óculos e barba por fazer.
+
 ## 2026-11-19 — Versão 2.0.0-beta.48: economia real, salário mensal e traços com custo
 
 - Salários de mercado ([ADR-0079](decisions/ADR-0079-economia-real-e-tracos.md)): júnior R$ 4.200 por mês, pleno R$ 7.980, sênior R$ 13.650 e tech lead R$ 17.850. Fichas e perfis mostram "R$ 4.200/mês · R$ 200 por dia".

@@ -89,7 +89,7 @@ namespace KanbanFactory.UI
                 var dev = shown[i];
                 var slot = Ui.Rect("Slot" + i, crewStrip);
                 slot.Anchor(i / (float)n, 0, (i + 1) / (float)n, 1);
-                var w = WorkerView.Create(slot, dev.Def.appearance, 4, true);
+                var w = WorkerView.Create(slot, dev.Def.appearance, 4, true, dev.Def.skill);
                 w.Rect.Place(new Vector2(0.5f, 0), new Vector2(0, 2), w.Rect.sizeDelta);
                 w.SetClickable(true);
                 w.Clicked += () => developerClicked?.Invoke(dev);
