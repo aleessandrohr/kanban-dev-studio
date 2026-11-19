@@ -62,7 +62,7 @@ namespace KanbanFactory.Gameplay
                 m.Earned = MilestoneRules.EarnedOf(m.Def, m.Late);
                 m.Paid = MilestoneRules.PaidOf(m.Def, m.Late);
                 Budget += m.Paid;
-                string text = "Marco " + m.Def.index + " (" + m.Def.name + ") entregue" + (m.Late ? " depois do prazo do dia " + m.Def.dueDay + ": o cliente pagou " + MilestoneRules.LatePercent + "% da parcela." : " no prazo: o cliente pagou a parcela.");
+                string text = (GameText.Get("quadro.game_state_milestones.marco") + " ") + m.Def.index + " (" + m.Def.name + GameText.Get("quadro.game_state_milestones.entregue") + (m.Late ? (" " + GameText.Get("quadro.game_state_milestones.depois_do_prazo_do_dia") + " ") + m.Def.dueDay + (GameText.Get("quadro.game_state_milestones.o_cliente_pagou") + " ") + MilestoneRules.LatePercent + GameText.Get("quadro.game_state_milestones.da_parcela") : (" " + GameText.Get("quadro.game_state_milestones.no_prazo_o_cliente_pagou")));
                 Log.Add(new LogEntry { Day = Day, Kind = LogKind.Reward, Title = "Marco", Message = text, BudgetDelta = m.Paid });
                 MilestoneClosed?.Invoke(m);
             }

@@ -14,8 +14,8 @@ namespace KanbanFactory.UI
 
         public static RectTransform Create(RectTransform root, System.Action onClose)
         {
-            var p = MenuPanels.CreateLarge(root, Texts.Get("menu.credits"), onClose, out var summary);
-            summary.text = Texts.Format("credits.summary", GameVersion.Label);
+            var p = MenuPanels.CreateLarge(root, GameText.Get("menu.credits"), onClose, out var summary);
+            summary.text = GameText.Format("credits.summary", GameVersion.Label);
             BuildDev(p);
 
             float width = (MenuPanels.LargeSize.x - 2 * Margin - ColumnGap) / 2;
@@ -43,9 +43,9 @@ namespace KanbanFactory.UI
             w.Rect.Place(new Vector2(0, 0.5f), new Vector2(20, -6), w.Rect.sizeDelta);
             w.Set(Pose.Work, "", Theme.Text);
 
-            Ui.Label("DevCaption", card, Texts.Get("credits.dev.caption"), Theme.MonoBold, 13, Theme.Safety).rectTransform.Place(new Vector2(0, 1), new Vector2(140, -18), new Vector2(600, 18));
+            Ui.Label("DevCaption", card, GameText.Get("credits.dev.caption"), Theme.MonoBold, 13, Theme.Safety).rectTransform.Place(new Vector2(0, 1), new Vector2(140, -18), new Vector2(600, 18));
             Ui.Label("DevName", card, CreditsContent.DevName, Theme.Display, 40, Theme.Text).rectTransform.Place(new Vector2(0, 1), new Vector2(140, -38), new Vector2(600, 48));
-            Ui.Label("DevRole", card, Texts.Get("credits.dev.role"), Theme.Body, 17, Theme.TextMuted).rectTransform.Place(new Vector2(0, 1), new Vector2(140, -90), new Vector2(640, 24));
+            Ui.Label("DevRole", card, GameText.Get("credits.dev.role"), Theme.Body, 17, Theme.TextMuted).rectTransform.Place(new Vector2(0, 1), new Vector2(140, -90), new Vector2(640, 24));
 
             var site = Ui.Button("DevSite", card, CreditsContent.DevSiteLabel.ToUpperInvariant(), Ui.ButtonStyle.Primary, () => Application.OpenURL(CreditsContent.DevSite), 22);
             site.Rect.Place(new Vector2(1, 0.5f), new Vector2(-20, 0), new Vector2(340, 60));

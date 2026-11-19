@@ -1,3 +1,4 @@
+using KanbanFactory.Gameplay;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -271,7 +272,7 @@ namespace KanbanFactory.UI
             tex.SetPixels32(px);
             tex.Apply();
             s = Sprite.Create(tex, new Rect(0, 0, Size, Size), new Vector2(0.5f, 0.5f), Size);
-            s.name = "ToolIcon " + id;
+            s.name = ("ToolIcon" + " ") + id;
             cache[id] = s;
             return s;
         }

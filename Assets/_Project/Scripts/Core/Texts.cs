@@ -1,46 +1,45 @@
+using System;
+using System.Collections.Generic;
 using KanbanFactory.Gameplay;
 using UnityEngine;
 
 namespace KanbanFactory.Core
 {
     /// <summary>
-    /// Textos das telas, lidos de <c>Resources/Text/pt-BR.txt</c> (ADR-0029). Só pt-BR por enquanto; outra
-    /// língua é outro arquivo com as mesmas chaves.
+    /// Carrega a central de textos (ADR-0029, ADR-0078): os arquivos de <c>Resources/Text/&lt;língua&gt;/</c>, um por
+    /// área, viram a tabela de <see cref="GameText"/>. A tabela é instalada antes da primeira cena, para nenhum texto
+    /// de conteúdo ser lido vazio. Trocar de língua instala outra tabela; as telas abertas depois já mostram a nova.
     /// </summary>
     public static class Texts
     {
-        public const string Language = "pt-BR";
-        public const string ResourcePath = "Text/" + Language;
+        /// <summary>Línguas com tabela. Uma língua nova é uma pasta nova com as mesmas chaves.</summary>
+        public static readonly string[] Languages = { GameText.DefaultLanguage };
 
-        static TextTable table;
+        public static string Language => GameText.Language;
 
-        public static TextTable Table => table ?? (table = Load());
+        public static TextTable Table => GameText.Table;
 
-        public static string Get(string key) => Table.Get(key);
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Install() => Use(GameText.DefaultLanguage);
 
-        public static string Format(string key, params object[] args) => Table.Format(key, args);
-
-        /// <summary>
-        /// Texto com contagem: usa <c>key.one</c> quando <paramref name="n"/> é 1 e <c>key</c> nos outros casos,
-        /// para não escrever "empresa(s)". {0} é a contagem; {1}, {2}… são os demais argumentos.
-        /// </summary>
-        public static string Plural(string key, int n, params object[] rest)
+        /// <summary>Instala a tabela da língua; uma língua sem tabela cai no pt-BR.</summary>
+        public static void Use(string language)
         {
-            var args = new object[rest.Length + 1];
-            args[0] = n;
-            rest.CopyTo(args, 1);
-            string chosen = n == 1 && Table.Has(key + ".one") ? key + ".one" : key;
-            return Table.Format(chosen, args);
+            if (string.IsNullOrEmpty(language) || Array.IndexOf(Languages, language) < 0) language = GameText.DefaultLanguage;
+            GameText.Use(Load(language), language);
         }
 
-        /// <summary>Troca a tabela (testes).</summary>
-        public static void Use(TextTable t) => table = t;
+        /// <summary>Nome da língua, como a própria tabela dela escreve (chave <c>comum.language.name</c>).</summary>
+        public static string NameOf(string language) => language == GameText.Language ? GameText.Get("comum.language.name") : Load(language).Get("comum.language.name");
 
-        static TextTable Load()
+        static TextTable Load(string language)
         {
-            var asset = Resources.Load<TextAsset>(ResourcePath);
-            if (asset == null) Debug.LogWarning("[KanbanFactory] Tabela de textos não encontrada: " + ResourcePath);
-            return TextTable.Parse(asset != null ? asset.text : "");
+            var assets = Resources.LoadAll<TextAsset>("Text/" + language);
+            if (assets.Length == 0) Debug.LogWarning("[KanbanFactory] Tabela de textos não encontrada: Text/" + language);
+            Array.Sort(assets, (a, b) => string.CompareOrdinal(a.name, b.name));
+            var texts = new List<string>();
+            foreach (var a in assets) texts.Add(a.text);
+            return GameText.Merge(texts);
         }
     }
 }

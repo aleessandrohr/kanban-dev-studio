@@ -60,10 +60,10 @@ namespace KanbanFactory.UI
         {
             switch (k)
             {
-                case CardKind.Defeito: return "DEFEITO";
-                case CardKind.Urgente: return "URGENTE";
-                case CardKind.Critico: return "CRÍTICO";
-                default: return "FUNCIONALIDADE";
+                case CardKind.Defeito: return GameText.Get("comum.theme.defeito");
+                case CardKind.Urgente: return GameText.Get("comum.theme.urgente");
+                case CardKind.Critico: return GameText.Get("comum.theme.critico");
+                default: return GameText.Get("comum.theme.funcionalidade");
             }
         }
 
@@ -71,7 +71,7 @@ namespace KanbanFactory.UI
             o == OutcomeKind.Correct ? Ok : o == OutcomeKind.Partial ? Partial : Error;
 
         public static string OutcomeLabel(OutcomeKind o) =>
-            o == OutcomeKind.Correct ? "ACERTO" : o == OutcomeKind.Partial ? "PARCIAL" : "ERRO";
+            o == OutcomeKind.Correct ? GameText.Get("comum.theme.acerto") : o == OutcomeKind.Partial ? GameText.Get("comum.theme.parcial") : GameText.Get("comum.theme.erro");
 
         // Fontes (SIL OFL 1.1, ver docs/LICENSES.md)
         static Font display, displayRegular, body, bodyBold, mono, monoBold;
@@ -106,8 +106,8 @@ namespace KanbanFactory.UI
         {
             int abs = Mathf.Abs(value);
             string sign = value < 0 ? "-" : "";
-            if (abs >= 1000000) return sign + "R$ " + Number(abs / 1000000.0, "0.0") + " mi";
-            if (abs >= 1000) return sign + "R$ " + (abs / 1000) + " mil";
+            if (abs >= 1000000) return sign + "R$ " + Number(abs / 1000000.0, "0.0") + (" " + GameText.Get("comum.theme.mi"));
+            if (abs >= 1000) return sign + "R$ " + (abs / 1000) + (" " + GameText.Get("comum.theme.mil"));
             return Money(value);
         }
 
@@ -126,9 +126,9 @@ namespace KanbanFactory.UI
         static int Percent(double chance) => Mathf.RoundToInt((float)chance * 100);
 
         public static string RiskShort(RiskDef r) =>
-            r == null ? "" : "Risco: " + Percent(r.delayChance) + "% de atraso · " + Percent(r.bugChance) + "% de bug";
+            r == null ? "" : (GameText.Get("comum.theme.risco") + " ") + Percent(r.delayChance) + (GameText.Get("comum.theme.de_atraso") + " ") + Percent(r.bugChance) + GameText.Get("comum.theme.de_bug");
 
         public static string RiskText(RiskDef r) =>
-            r == null ? "" : "Etapa pode não terminar no dia (" + Percent(r.delayChance) + "%). Entrega pode gerar bug novo (" + Percent(r.bugChance) + "%).";
+            r == null ? "" : GameText.Get("comum.theme.etapa_pode_nao_terminar_no") + Percent(r.delayChance) + GameText.Get("comum.theme.entrega_pode_gerar_bug_novo") + Percent(r.bugChance) + "%).";
     }
 }

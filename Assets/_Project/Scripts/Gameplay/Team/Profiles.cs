@@ -18,20 +18,20 @@ namespace KanbanFactory.Gameplay
     {
         static readonly string[] Towns =
         {
-            "Recife (PE)", "Belo Horizonte (MG)", "Porto Alegre (RS)", "Fortaleza (CE)", "Manaus (AM)", "Curitiba (PR)",
-            "Salvador (BA)", "Goiânia (GO)", "Florianópolis (SC)", "Belém (PA)", "Campinas (SP)", "Natal (RN)"
+            GameText.Get("pessoas.profiles.recife_pe"), GameText.Get("pessoas.profiles.belo_horizonte_mg"), GameText.Get("pessoas.profiles.porto_alegre_rs"), GameText.Get("pessoas.profiles.fortaleza_ce"), GameText.Get("pessoas.profiles.manaus_am"), GameText.Get("pessoas.profiles.curitiba_pr"),
+            GameText.Get("pessoas.profiles.salvador_ba"), GameText.Get("pessoas.profiles.goiania_go"), GameText.Get("pessoas.profiles.florianopolis_sc"), GameText.Get("pessoas.profiles.belem_pa"), GameText.Get("pessoas.profiles.campinas_sp"), GameText.Get("pessoas.profiles.natal_rn")
         };
 
         static readonly string[] Hobbies =
         {
-            "café coado e teclado mecânico", "trilha no fim de semana", "jogos de tabuleiro", "cozinhar para os amigos",
-            "fotografia de rua", "maratonar séries de ficção científica", "skate no fim da tarde", "violão e karaokê",
-            "plantas na varanda", "corrida de rua", "quadrinhos", "pão de queijo às 16h"
+            GameText.Get("pessoas.profiles.cafe_coado_e_teclado_mecanico"), GameText.Get("pessoas.profiles.trilha_no_fim_de_semana"), GameText.Get("pessoas.profiles.jogos_de_tabuleiro"), GameText.Get("pessoas.profiles.cozinhar_para_os_amigos"),
+            GameText.Get("pessoas.profiles.fotografia_de_rua"), GameText.Get("pessoas.profiles.maratonar_series_de_ficcao_cientifica"), GameText.Get("pessoas.profiles.skate_no_fim_da_tarde"), GameText.Get("pessoas.profiles.violao_e_karaoke"),
+            GameText.Get("pessoas.profiles.plantas_na_varanda"), GameText.Get("pessoas.profiles.corrida_de_rua"), "quadrinhos", GameText.Get("pessoas.profiles.pao_de_queijo_as_16h")
         };
 
-        static readonly string[] Tools = { "Git", "o terminal", "o quadro Kanban", "testes automatizados", "a wiki da equipe", "o debugger", "post-its", "um bom café" };
+        static readonly string[] Tools = { "Git", GameText.Get("pessoas.profiles.o_terminal"), GameText.Get("pessoas.profiles.o_quadro_kanban"), GameText.Get("pessoas.profiles.testes_automatizados"), GameText.Get("pessoas.profiles.a_wiki_da_equipe"), GameText.Get("pessoas.profiles.o_debugger"), "post-its", GameText.Get("pessoas.profiles.um_bom_cafe") };
 
-        static readonly string[] Months = { "janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro" };
+        static readonly string[] Months = { "janeiro", "fevereiro", GameText.Get("pessoas.profiles.marco"), "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro" };
 
         public static ProfileInfo Of(DeveloperDef d)
         {
@@ -41,7 +41,7 @@ namespace KanbanFactory.Gameplay
                 Hometown = Towns[h % Towns.Length],
                 Likes = Hobbies[(h / 7) % Hobbies.Length],
                 Favorite = Tools[(h / 13) % Tools.Length],
-                Birthday = (1 + (h / 17) % 28) + " de " + Months[(h / 31) % Months.Length],
+                Birthday = (1 + (h / 17) % 28) + (" " + GameText.Get("pessoas.profiles.de") + " ") + Months[(h / 31) % Months.Length],
                 Quote = QuoteOf(d)
             };
         }
@@ -51,13 +51,13 @@ namespace KanbanFactory.Gameplay
         {
             switch (d.trait)
             {
-                case Trait.Fast: return "\"Manda o próximo cartão, esse eu já fecho hoje.\"";
-                case Trait.Careful: return "\"Antes de mover para Pronto, deixa eu olhar mais uma vez.\"";
-                case Trait.Tireless: return "\"Prazo apertado? Respira, a gente chega.\"";
-                case Trait.Mentor: return "\"Senta aqui que eu te mostro como eu faria.\"";
-                case Trait.Versatile: return "\"Cartão cabeludo? Deixa comigo que eu me viro.\"";
-                case Trait.Communicator: return "\"Me conta onde você parou que eu continuo dali.\"";
-                default: return d.skill == Skill.Testing ? "\"Achei um bug. Calma, é pequeno.\"" : "\"Funciona na minha máquina.\"";
+                case Trait.Fast: return GameText.Get("pessoas.profiles.manda_o_proximo_cartao_esse");
+                case Trait.Careful: return GameText.Get("pessoas.profiles.antes_de_mover_para_pronto");
+                case Trait.Tireless: return GameText.Get("pessoas.profiles.prazo_apertado_respira_a_gente");
+                case Trait.Mentor: return GameText.Get("pessoas.profiles.senta_aqui_que_eu_te");
+                case Trait.Versatile: return GameText.Get("pessoas.profiles.cartao_cabeludo_deixa_comigo_que");
+                case Trait.Communicator: return GameText.Get("pessoas.profiles.me_conta_onde_voce_parou");
+                default: return d.skill == Skill.Testing ? GameText.Get("pessoas.profiles.achei_um_bug_calma_e") : GameText.Get("pessoas.profiles.funciona_na_minha_maquina");
             }
         }
 

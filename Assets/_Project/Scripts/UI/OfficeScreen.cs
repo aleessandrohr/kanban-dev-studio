@@ -170,7 +170,7 @@ namespace KanbanFactory.UI
         {
             menuTiles = Ui.Rect("MenuTiles", root);
             string[] names = { "TileFinance", "TileUpgrades", "TileTier" };
-            string[] titles = { "FINANÇAS", "MELHORIAS", "PORTE" };
+            string[] titles = { GameText.Get("escritorio.office_screen.financas"), GameText.Get("escritorio.office_screen.melhorias"), GameText.Get("escritorio.office_screen.porte") };
             string[] icons = { "R$", "+", "P" };
             int[] tabs = { OfficeModal.HubFinance, OfficeModal.HubStack, OfficeModal.HubTier };
             for (int i = 0; i < 3; i++)
@@ -238,10 +238,10 @@ namespace KanbanFactory.UI
             var board = Ui.Button("OverviewBoard", root, "", Ui.ButtonStyle.Secondary, () => OpenHub(OfficeModal.HubOverview), 13);
             board.Rect.Place(new Vector2(0, 1), new Vector2(Margin + OverviewX, -(TopHeight + 36)), new Vector2(OverviewWidth, 300));
             Ui.Box("Stripe", board.Rect, Theme.Safety).rectTransform.HBand(true, 0, 6);
-            var heading = Ui.Label("Heading", board.Rect, Texts.Get("office.overview"), Theme.MonoBold, 13, Theme.Safety);
+            var heading = Ui.Label("Heading", board.Rect, GameText.Get("office.overview"), Theme.MonoBold, 13, Theme.Safety);
             heading.rectTransform.HBand(true, 18, 18, 16, 16);
             heading.raycastTarget = false;
-            var cashCaption = Ui.Label("CashCaption", board.Rect, Texts.Get("office.cash"), Theme.MonoBold, 11, Theme.TextMuted);
+            var cashCaption = Ui.Label("CashCaption", board.Rect, GameText.Get("office.cash"), Theme.MonoBold, 11, Theme.TextMuted);
             cashCaption.rectTransform.HBand(true, 46, 14, 16, 16);
             cashCaption.raycastTarget = false;
             cashLabel = Ui.Label("Cash", board.Rect, "", Theme.Display, 38, Theme.Text);
@@ -251,7 +251,7 @@ namespace KanbanFactory.UI
             statsLabel.lineSpacing = 1.25f;
             statsLabel.rectTransform.HBand(true, 112, 176, 16, 12);
             statsLabel.raycastTarget = false;
-            SceneObject.Attach(board.Rect, Texts.Get("office.hint.hub"));
+            SceneObject.Attach(board.Rect, GameText.Get("office.hint.hub"));
         }
 
         /// <summary>
@@ -278,7 +278,7 @@ namespace KanbanFactory.UI
                 Ui.Box("Neon", decor, Theme.Safety).rectTransform.HBand(true, TopHeight + 28, 4);
                 var sign = Ui.Box("NeonPlate", decor, Theme.Floor).rectTransform;
                 sign.Place(new Vector2(0.5f, 1), new Vector2(0, -(TopHeight + 2)), new Vector2(Mathf.Max(240, (company.Data.name.Length + 22) * 13 + 40), 30));
-                Ui.Label("NeonSign", sign, company.Data.name + " · GIGANTE DO SOFTWARE", Theme.Display, 20, Theme.Safety, TextAnchor.MiddleCenter).rectTransform.Fill();
+                Ui.Label("NeonSign", sign, company.Data.name + (" " + GameText.Get("escritorio.office_screen.gigante_do_software")), Theme.Display, 20, Theme.Safety, TextAnchor.MiddleCenter).rectTransform.Fill();
             }
 
             float width = root.rect.width > 0 ? root.rect.width : Ui.RefWidth;
@@ -340,7 +340,7 @@ namespace KanbanFactory.UI
             tierBadge.Label.alignment = TextAnchor.MiddleLeft;
             tierBadge.Label.color = Theme.Safety;
 
-            var menu = Ui.Button("Menu", bar, Texts.Get("common.menu"), Ui.ButtonStyle.Ghost, GoToMenu, 24);
+            var menu = Ui.Button("Menu", bar, GameText.Get("common.menu"), Ui.ButtonStyle.Ghost, GoToMenu, 24);
             menu.Rect.Place(new Vector2(1, 1), new Vector2(-40, -22), new Vector2(140, 52));
         }
 
@@ -351,13 +351,13 @@ namespace KanbanFactory.UI
             mural.Rect.Place(new Vector2(0, 1), new Vector2(Margin, -(TopHeight + 36)), new Vector2(560, 300));
             var cork = Ui.Box("Cork", mural.Rect, Theme.SafetyDark).rectTransform;
             cork.Anchor(0, 0, 1, 1, 14, 14, 14, 52);
-            Ui.Label("Heading", mural.Rect, Texts.Get("office.mural"), Theme.Display, 26, Theme.Text).rectTransform.HBand(true, 10, 34, 18, 18);
-            Ui.Label("Hint", mural.Rect, Texts.Get("office.mural.hint"), Theme.MonoBold, 12, Theme.Safety, TextAnchor.MiddleRight).rectTransform.HBand(true, 18, 20, 18, 18);
+            Ui.Label("Heading", mural.Rect, GameText.Get("office.mural"), Theme.Display, 26, Theme.Text).rectTransform.HBand(true, 10, 34, 18, 18);
+            Ui.Label("Hint", mural.Rect, GameText.Get("office.mural.hint"), Theme.MonoBold, 12, Theme.Safety, TextAnchor.MiddleRight).rectTransform.HBand(true, 18, 20, 18, 18);
             muralButton = mural.Button;
             muralNotes = Ui.Rect("Notes", cork);
             muralNotes.Fill();
             muralRect = mural.Rect;
-            SceneObject.Attach(mural.Rect, Texts.Get("office.hint.mural"));
+            SceneObject.Attach(mural.Rect, GameText.Get("office.hint.mural"));
         }
 
         void BuildLastContract()
@@ -365,7 +365,7 @@ namespace KanbanFactory.UI
             var poster = Ui.Box("LastContract", root, Theme.Paper).rectTransform;
             poster.Place(new Vector2(0, 1), new Vector2(Margin + 590, -(TopHeight + 36)), new Vector2(400, 300));
             Ui.Box("Stripe", poster, Theme.Steel).rectTransform.HBand(true, 0, 8);
-            Ui.Label("Heading", poster, Texts.Get("office.last"), Theme.MonoBold, 14, Theme.InkMuted).rectTransform.HBand(true, 24, 20, 24, 24);
+            Ui.Label("Heading", poster, GameText.Get("office.last"), Theme.MonoBold, 14, Theme.InkMuted).rectTransform.HBand(true, 24, 20, 24, 24);
             lastLabel = Ui.Label("Body", poster, "", Theme.Body, 17, Theme.Ink, TextAnchor.UpperLeft, wrap: true);
             lastLabel.lineSpacing = 1.15f;
             lastLabel.rectTransform.HBand(true, 52, 236, 24, 24);
@@ -377,11 +377,11 @@ namespace KanbanFactory.UI
             var board = Ui.Box("Ranking", root, Theme.PanelRaised).rectTransform;
             board.Place(new Vector2(0, 1), new Vector2(Margin + 1010, -(TopHeight + 36)), new Vector2(250, 300));
             Ui.Box("Stripe", board, Theme.Safety).rectTransform.HBand(true, 0, 6);
-            Ui.Label("Heading", board, Texts.Get("office.ranking"), Theme.MonoBold, 13, Theme.Safety).rectTransform.HBand(true, 18, 18, 16, 16);
+            Ui.Label("Heading", board, GameText.Get("office.ranking"), Theme.MonoBold, 13, Theme.Safety).rectTransform.HBand(true, 18, 18, 16, 16);
             // ADR-0048: duas abas, reputação e valor de mercado.
-            reputationTab = Ui.Button("TabReputation", board, Texts.Get("office.ranking.reputation"), Ui.ButtonStyle.Ghost, () => ShowRanking(RankingKind.Reputation), 13);
+            reputationTab = Ui.Button("TabReputation", board, GameText.Get("office.ranking.reputation"), Ui.ButtonStyle.Ghost, () => ShowRanking(RankingKind.Reputation), 13);
             reputationTab.Rect.Place(new Vector2(0, 1), new Vector2(12, -44), new Vector2(110, 30));
-            valueTab = Ui.Button("TabValue", board, Texts.Get("office.ranking.value"), Ui.ButtonStyle.Ghost, () => ShowRanking(RankingKind.MarketValue), 13);
+            valueTab = Ui.Button("TabValue", board, GameText.Get("office.ranking.value"), Ui.ButtonStyle.Ghost, () => ShowRanking(RankingKind.MarketValue), 13);
             valueTab.Rect.Place(new Vector2(0, 1), new Vector2(128, -44), new Vector2(110, 30));
             rankingLabel = Ui.Label("List", board, "", Theme.Mono, 14, Theme.Text, TextAnchor.UpperLeft, wrap: true);
             rankingLabel.lineSpacing = 1.4f;
@@ -407,8 +407,8 @@ namespace KanbanFactory.UI
             door.transition = Selectable.Transition.None;
             door.onClick.AddListener(EnterProject);
             doorButton = door;
-            SceneObject.Attach(frame, Texts.Get("office.hint.door"));
-            Ui.Label("Sign", frame, Texts.Get("office.door"), Theme.MonoBold, 16, Theme.Text, TextAnchor.MiddleCenter).rectTransform.HBand(true, 10, 24, 16, 16);
+            SceneObject.Attach(frame, GameText.Get("office.hint.door"));
+            Ui.Label("Sign", frame, GameText.Get("office.door"), Theme.MonoBold, 16, Theme.Text, TextAnchor.MiddleCenter).rectTransform.HBand(true, 10, 24, 16, 16);
             var leaf = Ui.Box("Leaf", frame, Theme.CrewChairDark).rectTransform;
             leaf.Anchor(0, 0, 1, 1, 14, 0, 14, 42);
             doorLeaf = leaf.GetComponent<Image>();
@@ -417,10 +417,10 @@ namespace KanbanFactory.UI
             doorClient = Ui.Label("Client", leaf, "", Theme.Display, 26, Theme.Safety, TextAnchor.MiddleCenter, wrap: true);
             doorClient.rectTransform.HBand(true, 22, 62, 48, 48);
             doorClient.raycastTarget = false;
-            var enter = Ui.Button("Enter", leaf, Texts.Get("office.door.enter"), Ui.ButtonStyle.Primary, EnterProject, 22);
+            var enter = Ui.Button("Enter", leaf, GameText.Get("office.door.enter"), Ui.ButtonStyle.Primary, EnterProject, 22);
             enter.Rect.HBand(false, 24, 56, 50, 50);
             doorAction = enter.Rect;
-            noProject = Ui.Label("NoProject", leaf, Texts.Get("office.door.none"), Theme.MonoBold, 14, Theme.TextMuted, TextAnchor.MiddleCenter, wrap: true).rectTransform;
+            noProject = Ui.Label("NoProject", leaf, GameText.Get("office.door.none"), Theme.MonoBold, 14, Theme.TextMuted, TextAnchor.MiddleCenter, wrap: true).rectTransform;
             noProject.HBand(false, 30, 60, 30, 30);
         }
 
@@ -429,19 +429,19 @@ namespace KanbanFactory.UI
         {
             int runway = company.RunwayDays;
             int offers = company.InvestorOffers.Count;
-            SetTile(0, (runway >= 999 ? "Sem folha" : "Fôlego de " + runway + " dias") + "\n" +
-                       (company.TotalDebt > 0 ? "Deve " + Theme.MoneyShort(company.TotalDebt) : offers > 0 ? offers + " investidor(es) à espera" : "Sem dívidas"),
+            SetTile(0, (runway >= 999 ? GameText.Get("escritorio.office_screen.sem_folha") : (GameText.Get("escritorio.office_screen.folego_de") + " ") + runway + (" " + GameText.Get("escritorio.office_screen.dias"))) + "\n" +
+                       (company.TotalDebt > 0 ? (GameText.Get("escritorio.office_screen.deve") + " ") + Theme.MoneyShort(company.TotalDebt) : offers > 0 ? offers + (" " + GameText.Get("escritorio.office_screen.investidor_es_a_espera")) : GameText.Get("escritorio.office_screen.sem_dividas")),
                 runway < 25 || company.TotalDebt > 0 || offers > 0);
             int used = company.LevelsOwned, open = company.LevelsAvailable;
             // Contrato ativo (ADR-0070): o bloco já diz que as melhorias esperam o fim do projeto.
-            SetTile(1, used + " em uso\n" + (company.HasActive ? "travado no projeto" : open > 0 ? open + " para comprar" : "nada novo"), open > 0 && !company.HasActive);
+            SetTile(1, used + (" " + GameText.Get("escritorio.office_screen.em_uso_n")) + (company.HasActive ? GameText.Get("escritorio.office_screen.travado_no_projeto") : open > 0 ? open + (" " + GameText.Get("escritorio.office_screen.para_comprar")) : GameText.Get("escritorio.office_screen.nada_novo")), open > 0 && !company.HasActive);
             var next = company.NextTier;
-            if (next == null) SetTile(2, company.CurrentTier.Name + " · no topo", false);
+            if (next == null) SetTile(2, company.CurrentTier.Name + (" " + GameText.Get("escritorio.office_screen.no_topo")), false);
             else
             {
                 var goals = company.NextTierProgress;
                 int done = goals.FindAll(g => g.Done).Count;
-                SetTile(2, company.CurrentTier.Name + "\nMetas " + done + " de " + goals.Count + " para virar " + next.Name, done == goals.Count - 1);
+                SetTile(2, company.CurrentTier.Name + (GameText.Get("escritorio.office_screen.nmetas") + " ") + done + (" " + GameText.Get("escritorio.office_screen.de") + " ") + goals.Count + (" " + GameText.Get("escritorio.office_screen.para_virar") + " ") + next.Name, done == goals.Count - 1);
             }
         }
 
@@ -455,8 +455,8 @@ namespace KanbanFactory.UI
         void BuildFloor()
         {
             // Desenvolvimento preso à esquerda e Testes à direita: cabe de 4:3 a 16:9.
-            BuildZone(Texts.Get("office.zone.dev"), 0, Margin, DevZoneWidth);
-            BuildZone(Texts.Get("office.zone.test"), 1, -Margin, TestZoneWidth);
+            BuildZone(GameText.Get("office.zone.dev"), 0, Margin, DevZoneWidth);
+            BuildZone(GameText.Get("office.zone.test"), 1, -Margin, TestZoneWidth);
             BuildCenter();
             crew = Ui.Rect("Crew", root);
             crew.Fill();
@@ -471,14 +471,14 @@ namespace KanbanFactory.UI
         {
             var right = new Vector2(1, 0);
             float x = -Margin;
-            coffee = Prop("Coffee", OfficeProps.Prop.Coffee, right, x, PropScale, Texts.Get("office.hint.coffee"), CoffeeNow);
+            coffee = Prop("Coffee", OfficeProps.Prop.Coffee, right, x, PropScale, GameText.Get("office.hint.coffee"), CoffeeNow);
             x -= coffee.sizeDelta.x + PropGap;
             plant = Prop("Plant", OfficeProps.Prop.Plant, right, x, PropScale, null, null);
             x -= plant.sizeDelta.x + PropGap;
             shelf = Prop("Shelf", OfficeProps.Prop.Shelf, right, x, PropScale, null, null);
             x -= shelf.sizeDelta.x + PropGap * 2;
             server = Prop("Server", OfficeProps.Prop.Server, right, x, 4, null, null);
-            Ui.Label("CoffeeSign", coffee, Texts.Get("office.coffee"), Theme.MonoBold, 11, Theme.TextMuted, TextAnchor.MiddleCenter)
+            Ui.Label("CoffeeSign", coffee, GameText.Get("office.coffee"), Theme.MonoBold, 11, Theme.TextMuted, TextAnchor.MiddleCenter)
                 .rectTransform.HBand(true, -18, 14, -20, -20);
             StartCoroutine(BlinkServer());
         }
@@ -505,7 +505,7 @@ namespace KanbanFactory.UI
 
         void Tip(string key)
         {
-            message.text = Texts.Get(key);
+            message.text = GameText.Get(key);
             Tween.Flash(message, Theme.Safety);
         }
 
@@ -587,16 +587,16 @@ namespace KanbanFactory.UI
         void Refresh()
         {
             var d = company.Data;
-            caption.text = Texts.Format("office.caption", Difficulties.Name(d.difficulty).ToUpperInvariant());
+            caption.text = GameText.Format("office.caption", Difficulties.Name(d.difficulty).ToUpperInvariant());
             cashLabel.text = Theme.Money(company.Cash);
             cashLabel.color = company.Cash < 0 ? Theme.Error : Theme.Text;
             int runway = company.RunwayDays;
             statsLabel.text =
-                "Fôlego <b>" + (runway >= 999 ? "-" : runway + " dias") + "</b> de folha\n" +
-                "Reputação " + d.reputation + " · " + company.Position + "º no ranking\n" +
-                "Valor " + Theme.MoneyShort(company.MarketValue) + " · " + company.ValuePosition + "º em valor\n" +
-                (company.TotalDebt > 0 ? "<color=#E0533D>Deve " + Theme.Money(company.TotalDebt) + "</color>" : "Sem dívidas") + " · folha " + Theme.Money(company.Payroll) + "/dia\n" +
-                d.completed + " entregas · " + d.failed + " com multa";
+                GameText.Get("escritorio.office_screen.folego_b") + (runway >= 999 ? "-" : runway + (" " + GameText.Get("escritorio.office_screen.dias"))) + GameText.Get("escritorio.office_screen.b_de_folha_n") +
+                (GameText.Get("escritorio.office_screen.reputacao") + " ") + d.reputation + " · " + company.Position + GameText.Get("escritorio.office_screen.no_ranking_n") +
+                (GameText.Get("escritorio.office_screen.valor") + " ") + Theme.MoneyShort(company.MarketValue) + " · " + company.ValuePosition + GameText.Get("escritorio.office_screen.em_valor_n") +
+                (company.TotalDebt > 0 ? (GameText.Get("escritorio.office_screen.color_e0533d_deve") + " ") + Theme.Money(company.TotalDebt) + "</color>" : GameText.Get("escritorio.office_screen.sem_dividas")) + (" " + GameText.Get("escritorio.office_screen.folha") + " ") + Theme.Money(company.Payroll) + "/dia\n" +
+                d.completed + (" " + GameText.Get("escritorio.office_screen.entregas") + " ") + d.failed + (" " + GameText.Get("escritorio.office_screen.com_multa"));
             doorAction.gameObject.SetActive(company.HasActive);
             doorButton.interactable = company.HasActive;
             noProject.gameObject.SetActive(!company.HasActive);
@@ -616,8 +616,8 @@ namespace KanbanFactory.UI
             var next = company.NextTier;
 
             int done = company.NextTierProgress.FindAll(g => g.Done).Count, total = company.NextTierProgress.Count;
-            tierBadge.Label.text = Texts.Get("tier.plaque") + ": " + company.CurrentTier.Name.ToUpperInvariant() +
-                                   (next == null ? "" : " · METAS " + done + "/" + total + " PARA " + next.Short.ToUpperInvariant());
+            tierBadge.Label.text = GameText.Get("tier.plaque") + ": " + company.CurrentTier.Name.ToUpperInvariant() +
+                                   (next == null ? "" : (" " + GameText.Get("escritorio.office_screen.metas") + " ") + done + "/" + total + (" " + GameText.Get("escritorio.office_screen.para") + " ") + next.Short.ToUpperInvariant());
         }
 
         void RefreshNotes()
@@ -645,17 +645,17 @@ namespace KanbanFactory.UI
             var s = company.Last;
             if (s == null)
             {
-                lastLabel.text = Texts.Get("office.last.none");
+                lastLabel.text = GameText.Get("office.last.none");
                 return;
             }
 
             lastLabel.text = s.client + "\n" +
-                             Texts.Format(s.completed ? "office.last.delivered" : "office.last.failed", s.delivered, s.total) + "\n" +
-                             Texts.Format("office.last.revenue", Theme.Money(s.earned)) + (s.fine > 0 ? Texts.Format("office.last.fine", Theme.Money(-s.fine)) : "") + "\n" +
-                             Texts.Format("office.last.cost", Theme.Money(-s.cost)) + (s.interest > 0 ? Texts.Format("office.last.interest", Theme.Money(s.interest)) : "") + "\n" +
-                             Texts.Format("office.last.profit", Theme.Money(s.Profit)) + (s.repaid > 0 ? Texts.Format("office.last.repaid", Theme.Money(s.repaid)) : "") +
-                             (s.loanPaid > 0 ? Texts.Format("office.last.loan", Theme.Money(s.loanPaid)) : "") + "\n" +
-                             Texts.Format("office.last.reputation", s.reputationBefore, s.reputationAfter);
+                             GameText.Format(s.completed ? "office.last.delivered" : "office.last.failed", s.delivered, s.total) + "\n" +
+                             GameText.Format("office.last.revenue", Theme.Money(s.earned)) + (s.fine > 0 ? GameText.Format("office.last.fine", Theme.Money(-s.fine)) : "") + "\n" +
+                             GameText.Format("office.last.cost", Theme.Money(-s.cost)) + (s.interest > 0 ? GameText.Format("office.last.interest", Theme.Money(s.interest)) : "") + "\n" +
+                             GameText.Format("office.last.profit", Theme.Money(s.Profit)) + (s.repaid > 0 ? GameText.Format("office.last.repaid", Theme.Money(s.repaid)) : "") +
+                             (s.loanPaid > 0 ? GameText.Format("office.last.loan", Theme.Money(s.loanPaid)) : "") + "\n" +
+                             GameText.Format("office.last.reputation", s.reputationBefore, s.reputationAfter);
         }
 
         void RefreshRanking()
@@ -722,7 +722,7 @@ namespace KanbanFactory.UI
                 ShowState(w, m);
                 w.SetClickable(true);
                 w.Clicked += () => profile.ShowFor(m, false);
-                SceneObject.Attach(w.Rect, Texts.Format("office.hint.person", m.name));
+                SceneObject.Attach(w.Rect, GameText.Format("office.hint.person", m.name));
                 workers.Add(w);
                 workerDefs.Add(m);
             }
@@ -734,14 +734,14 @@ namespace KanbanFactory.UI
             var w = WorkerView.Create(crew, 0, WorkerScale, true);
             w.name = "EmptyDesk" + emptyDesks.Count;
             w.Rect.Place(new Vector2(side, 1), new Vector2(x, -(ZoneTop + 70)), w.Rect.sizeDelta);
-            w.SetName(Texts.Get("office.desk.free"));
+            w.SetName(GameText.Get("office.desk.free"));
             bool open = company.IsRecruiting;
-            w.Set(Pose.Absent, Texts.Get(open ? "office.desk.open" : "office.desk.hire"), open ? Theme.Safety : Theme.TextMuted);
+            w.Set(Pose.Absent, GameText.Get(open ? "office.desk.open" : "office.desk.hire"), open ? Theme.Safety : Theme.TextMuted);
             var button = w.gameObject.AddComponent<Button>();
             button.transition = Selectable.Transition.None;
             button.onClick.AddListener(() => vacancy.Show());
             w.SetClickable(true);
-            SceneObject.Attach(w.Rect, Texts.Get("office.hint.desk"));
+            SceneObject.Attach(w.Rect, GameText.Get("office.hint.desk"));
             emptyDesks.Add(w.Rect);
         }
 
@@ -795,9 +795,9 @@ namespace KanbanFactory.UI
             float y = LocalOf(coffee, new Vector2(0.5f, 0)).y + CorridorAbove;
             var start = new Vector2(LocalOf(desk.Rect, new Vector2(0.5f, 0)).x, y);
             var spot = new Vector2(DestinationX(errand, index), y);
-            string line = Texts.Get(LineOf(errand, n));
+            string line = GameText.Get(LineOf(errand, n));
 
-            desk.Set(Pose.Absent, Texts.Get(errand == Errand.Coffee ? "office.state.coffee" : "office.state.away"), Theme.TextMuted);
+            desk.Set(Pose.Absent, GameText.Get(errand == Errand.Coffee ? "office.state.coffee" : "office.state.away"), Theme.TextMuted);
             walker = WorkerView.Create(crew, member.appearance, WalkerScale, false);
             walker.Rect.anchorMin = walker.Rect.anchorMax = new Vector2(0.5f, 0.5f);
             walker.Rect.pivot = new Vector2(0.5f, 0);
@@ -885,31 +885,31 @@ namespace KanbanFactory.UI
         void ShowState(WorkerView w, DeveloperDef m)
         {
             var last = company.Last;
-            string area = Texts.Get(m.skill == Skill.Development ? "office.area.dev" : "office.area.test");
-            if (company.IsBankrupt) w.Set(Pose.Absent, Texts.Get("office.state.bankrupt"), Theme.Error);
-            else if (company.HasActive) w.Set(Pose.Work, Texts.Get("office.state.project"), Theme.Safety);
-            else if (Hiring.CanPromote(m)) w.Set(Pose.Happy, Texts.Get("office.state.promote"), Theme.Safety);
-            else if (last != null && last.completed) w.Set(Pose.Happy, Texts.Get("office.state.delivered"), Theme.Ok);
-            else if (last != null) w.Set(Pose.Stuck, Texts.Get("office.state.fined"), Theme.Error);
-            else w.Set(Pose.Idle, Texts.Format("office.state.free", area), Theme.TextMuted);
+            string area = GameText.Get(m.skill == Skill.Development ? "office.area.dev" : "office.area.test");
+            if (company.IsBankrupt) w.Set(Pose.Absent, GameText.Get("office.state.bankrupt"), Theme.Error);
+            else if (company.HasActive) w.Set(Pose.Work, GameText.Get("office.state.project"), Theme.Safety);
+            else if (Hiring.CanPromote(m)) w.Set(Pose.Happy, GameText.Get("office.state.promote"), Theme.Safety);
+            else if (last != null && last.completed) w.Set(Pose.Happy, GameText.Get("office.state.delivered"), Theme.Ok);
+            else if (last != null) w.Set(Pose.Stuck, GameText.Get("office.state.fined"), Theme.Error);
+            else w.Set(Pose.Idle, GameText.Format("office.state.free", area), Theme.TextMuted);
         }
 
         string MessageText()
         {
-            if (company.IsBankrupt) return Texts.Get("office.msg.bankrupt");
+            if (company.IsBankrupt) return GameText.Get("office.msg.bankrupt");
             if (company.HasActive)
-                return Texts.Format("office.msg.active", company.Active.client);
+                return GameText.Format("office.msg.active", company.Active.client);
 
             var s = company.Last;
             if (s == null)
-                return Texts.Get("office.msg.welcome");
+                return GameText.Get("office.msg.welcome");
             if (company.IsAiUnlocked(AiPlan.Assistant) && company.Data.aiPlan == AiPlan.None && company.Tier == Tiers.Micro)
-                return Texts.Get("office.msg.ai");
+                return GameText.Get("office.msg.ai");
             if (company.Data.debt > 0)
-                return Texts.Format("office.msg.debt", Theme.Money(company.DailyInterest));
+                return GameText.Format("office.msg.debt", Theme.Money(company.DailyInterest));
             return s.completed
-                ? Texts.Get("office.msg.delivered")
-                : Texts.Get("office.msg.failed");
+                ? GameText.Get("office.msg.delivered")
+                : GameText.Get("office.msg.failed");
         }
 
         // ---- Equipe entrando e saindo pela porta (ADR-0061) ------------------------------------

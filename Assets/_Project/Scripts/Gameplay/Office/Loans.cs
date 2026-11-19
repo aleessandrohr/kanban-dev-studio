@@ -47,8 +47,8 @@ namespace KanbanFactory.Gameplay
 
         public static List<LoanOffer> OffersFor(CampaignSettings s) => new List<LoanOffer>
         {
-            Offer("giro", "Capital de giro", 3000, 3, 6, s),
-            Offer("expansao", "Expansão", 8000, 5, 12, s),
+            Offer("giro", GameText.Get("escritorio.loans.capital_de_giro"), 3000, 3, 6, s),
+            Offer("expansao", GameText.Get("escritorio.loans.expansao"), 8000, 5, 12, s),
             Offer("investimento", "Investimento", 15000, 8, 20, s)
         };
 

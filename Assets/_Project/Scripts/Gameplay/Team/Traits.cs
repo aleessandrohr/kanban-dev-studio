@@ -39,13 +39,13 @@ namespace KanbanFactory.Gameplay
     {
         public static readonly TraitDef[] All =
         {
-            new TraitDef { Trait = Trait.None, Name = "Sem destaque", Detail = "Faz o trabalho do nível, sem surpresa." },
-            new TraitDef { Trait = Trait.Fast, Name = "Veloz", Detail = "Rende 20% a mais, mas o código sai com 30% mais chance de bug.", OutputPercent = 120, BugModifier = 1.3 },
-            new TraitDef { Trait = Trait.Careful, Name = "Detalhista", Detail = "Revisa tudo: 30% menos chance de bug, rendendo 10% a menos.", OutputPercent = 90, BugModifier = 0.7 },
-            new TraitDef { Trait = Trait.Tireless, Name = "Incansável", Detail = "A stamina cai 30% mais devagar: aguenta a reta final.", StaminaPercent = 70 },
-            new TraitDef { Trait = Trait.Mentor, Name = "Ensina bem", Detail = "Ensina quem está perto: o resto da equipe ganha 20% a mais de XP.", TeamXpPercent = 120 },
-            new TraitDef { Trait = Trait.Versatile, Name = "Versátil", Detail = "Se vira no que é difícil: acima da própria complexidade rende 75% em vez de 50%.", OverComplexityBonus = 25 },
-            new TraitDef { Trait = Trait.Communicator, Name = "Boa comunicação", Detail = "Pega o contexto rápido: trocar de cartão rende 20 pontos a mais.", SwitchBonus = 20 }
+            new TraitDef { Trait = Trait.None, Name = GameText.Get("pessoas.traits.sem_destaque"), Detail = GameText.Get("pessoas.traits.faz_o_trabalho_do_nivel") },
+            new TraitDef { Trait = Trait.Fast, Name = "Veloz", Detail = GameText.Get("pessoas.traits.rende_20_a_mais_mas"), OutputPercent = 120, BugModifier = 1.3 },
+            new TraitDef { Trait = Trait.Careful, Name = "Detalhista", Detail = GameText.Get("pessoas.traits.revisa_tudo_30_menos_chance"), OutputPercent = 90, BugModifier = 0.7 },
+            new TraitDef { Trait = Trait.Tireless, Name = GameText.Get("pessoas.traits.incansavel"), Detail = GameText.Get("pessoas.traits.a_stamina_cai_30_mais"), StaminaPercent = 70 },
+            new TraitDef { Trait = Trait.Mentor, Name = GameText.Get("pessoas.traits.ensina_bem"), Detail = GameText.Get("pessoas.traits.ensina_quem_esta_perto_o"), TeamXpPercent = 120 },
+            new TraitDef { Trait = Trait.Versatile, Name = GameText.Get("pessoas.traits.versatil"), Detail = GameText.Get("pessoas.traits.se_vira_no_que_e"), OverComplexityBonus = 25 },
+            new TraitDef { Trait = Trait.Communicator, Name = GameText.Get("pessoas.traits.boa_comunicacao"), Detail = GameText.Get("pessoas.traits.pega_o_contexto_rapido_trocar"), SwitchBonus = 20 }
         };
 
         public static TraitDef Get(Trait t) => Array.Find(All, d => d.Trait == t) ?? All[0];

@@ -28,7 +28,7 @@ namespace KanbanFactory.Gameplay
             Log.Add(new LogEntry
             {
                 Day = Day, Kind = LogKind.Day, BudgetDelta = -cost,
-                Message = $"Dia {Day} encerrado: {report.Progressed} dia(s) de trabalho, {report.Finished.Count} etapa(s) concluída(s)."
+                Message = GameText.Format("quadro.game_state_day.dia_n_encerrado_n_dia", Day, report.Progressed, report.Finished.Count)
             });
             ChargeInterest(report);
             DaysPlayed++;
@@ -40,7 +40,7 @@ namespace KanbanFactory.Gameplay
 
             // Imprevistos
             if (report.Delayed.Count > 0)
-                report.Setbacks.Add(new SetbackResult { Title = "ATRASO", Text = DelayText(report.Delayed) });
+                report.Setbacks.Add(new SetbackResult { Title = GameText.Get("quadro.game_state_day.atraso"), Text = DelayText(report.Delayed) });
             CheckCriticalDeadlines(report);
             RollSetbacks(report);
             if (HasTeam) report.MoraleAfter = Team.Morale;
@@ -112,7 +112,7 @@ namespace KanbanFactory.Gameplay
             ChangeMorale(MoraleDeltas.OrganizedDay);
             report.Bonus = Def.scoring.organizedDay;
             Score += report.Bonus;
-            Log.Add(new LogEntry { Day = Day, Kind = LogKind.Reward, Title = "dia_organizado", Message = "Dia organizado.", ScoreDelta = report.Bonus });
+            Log.Add(new LogEntry { Day = Day, Kind = LogKind.Reward, Title = "dia_organizado", Message = GameText.Get("quadro.game_state_day.dia_organizado"), ScoreDelta = report.Bonus });
         }
 
         /// <summary>Sorteia se o cartão, no último dia da etapa, deixa de terminar hoje.</summary>
@@ -125,12 +125,12 @@ namespace KanbanFactory.Gameplay
             if (prevented > ToolStats.DelaysPrevented)
             {
                 ToolStats.DelaysPrevented = prevented;
-                ToolLog(card.Id, $"O pipeline de CI/CD evitou que \"{card.Title}\" travasse na integração.");
+                ToolLog(card.Id, GameText.Format("quadro.game_state_day.o_pipeline_de_ci_cd", card.Title));
             }
             if (!hit) return false;
 
             card.Delayed = true;
-            Log.Add(new LogEntry { Day = Day, Kind = LogKind.Delay, CardId = card.Id, Title = "Atraso", Message = $"\"{card.Title}\" não terminou {col.Title} no dia previsto." });
+            Log.Add(new LogEntry { Day = Day, Kind = LogKind.Delay, CardId = card.Id, Title = "Atraso", Message = GameText.Format("quadro.game_state_day.n_nao_terminou_n_no", card.Title, col.Title) });
             return true;
         }
 
@@ -139,7 +139,7 @@ namespace KanbanFactory.Gameplay
             var ids = new List<string>();
             foreach (var c in cards) ids.Add(c.Id);
 
-            string verb = cards.Count == 1 ? " não terminou hoje: falta 1 dia na etapa." : " não terminaram hoje: falta 1 dia na etapa.";
+            string verb = cards.Count == 1 ? (" " + GameText.Get("quadro.game_state_day.nao_terminou_hoje_falta_1")) : (" " + GameText.Get("quadro.game_state_day.nao_terminaram_hoje_falta_1"));
             return string.Join(", ", ids) + verb;
         }
     }

@@ -22,7 +22,7 @@ namespace KanbanFactory.UI
 
         public static HistoryPanel Create(RectTransform root, System.Action onClose)
         {
-            var rt = MenuPanels.CreateLarge(root, "HISTÓRICO", onClose, out var summaryLabel);
+            var rt = MenuPanels.CreateLarge(root, GameText.Get("escritorio.history_panel.historico"), onClose, out var summaryLabel);
             var panel = rt.gameObject.AddComponent<HistoryPanel>();
             panel.summary = summaryLabel;
             panel.content = Ui.Rect("Content", rt);
@@ -36,7 +36,7 @@ namespace KanbanFactory.UI
             foreach (Transform c in content) Destroy(c.gameObject);
 
             var history = ProgressStore.Current;
-            summary.text = history.Matches.Count + " PARTIDA(S) · " + history.UnlockedCount + "/" + Achievements.All.Length + " CONQUISTAS";
+            summary.text = history.Matches.Count + (" " + GameText.Get("escritorio.history_panel.partida_s") + " ") + history.UnlockedCount + "/" + Achievements.All.Length + (" " + GameText.Get("escritorio.history_panel.conquistas"));
 
             float half = (MenuPanels.LargeSize.x - 2 * Margin - ColumnGap) / 2;
             BuildMatches(history, half);
@@ -46,12 +46,12 @@ namespace KanbanFactory.UI
 
         void BuildMatches(History history, float width)
         {
-            var cap = Ui.Label("MatchesCaption", content, "ÚLTIMAS PARTIDAS", Theme.MonoBold, 14, Theme.Safety);
+            var cap = Ui.Label("MatchesCaption", content, GameText.Get("escritorio.history_panel.ultimas_partidas"), Theme.MonoBold, 14, Theme.Safety);
             cap.rectTransform.Place(new Vector2(0, 1), new Vector2(Margin, -112), new Vector2(width, 20));
 
             if (history.Matches.Count == 0)
             {
-                var empty = Ui.Label("Empty", content, "Nenhuma partida ainda. Termine uma partida para ela aparecer aqui.", Theme.Body, 18, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true);
+                var empty = Ui.Label("Empty", content, GameText.Get("escritorio.history_panel.nenhuma_partida_ainda_termine_uma"), Theme.Body, 18, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true);
                 empty.rectTransform.Place(new Vector2(0, 1), new Vector2(Margin, -142), new Vector2(width, 60));
                 return;
             }
@@ -66,7 +66,7 @@ namespace KanbanFactory.UI
 
         void BuildEvolution(History history, float width)
         {
-            var cap = Ui.Label("EvolutionCaption", content, "CONCEITOS NAS ÚLTIMAS " + EvolutionWindow + " PARTIDAS", Theme.MonoBold, 14, Theme.Safety);
+            var cap = Ui.Label("EvolutionCaption", content, (GameText.Get("escritorio.history_panel.conceitos_nas_ultimas") + " ") + EvolutionWindow + (" " + GameText.Get("escritorio.history_panel.partidas")), Theme.MonoBold, 14, Theme.Safety);
             cap.rectTransform.Place(new Vector2(0, 1), new Vector2(Margin, -470), new Vector2(width, 20));
 
             var totals = history.GetConceptTotals(EvolutionWindow);
@@ -84,7 +84,7 @@ namespace KanbanFactory.UI
         void BuildAchievements(History history, float width)
         {
             float x = Margin + width + ColumnGap;
-            var cap = Ui.Label("AchievementsCaption", content, "CONQUISTAS", Theme.MonoBold, 14, Theme.Safety);
+            var cap = Ui.Label("AchievementsCaption", content, GameText.Get("escritorio.history_panel.conquistas"), Theme.MonoBold, 14, Theme.Safety);
             cap.rectTransform.Place(new Vector2(0, 1), new Vector2(x, -112), new Vector2(width, 20));
 
             for (int i = 0; i < Achievements.All.Length; i++)
@@ -104,8 +104,8 @@ namespace KanbanFactory.UI
         static string MatchLine(MatchSummary m)
         {
             string date = m.date != null && m.date.Length >= 16 ? m.date.Substring(8, 2) + "/" + m.date.Substring(5, 2) + " " + m.date.Substring(11, 5) : "";
-            string stars = m.stars + "/3 ESTRELAS";
-            return date + "   " + (m.difficulty ?? "").ToUpperInvariant().PadRight(9) + stars + "   " + Theme.Thousands(m.score) + " PTS   " + m.delivered + "/" + m.totalCards;
+            string stars = m.stars + GameText.Get("escritorio.history_panel.n3_estrelas");
+            return date + "   " + (m.difficulty ?? "").ToUpperInvariant().PadRight(9) + stars + "   " + Theme.Thousands(m.score) + (" " + GameText.Get("escritorio.history_panel.pts") + "   ") + m.delivered + "/" + m.totalCards;
         }
 
         static string ConceptName(string code)

@@ -48,14 +48,14 @@ namespace KanbanFactory.UI
             logo.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(Theme.Gutter, 0), new Vector2(290, 60));
 
             float x = 330;
-            project = Segment(top.transform, ref x, 270, "PROJETO", "");
-            day = Segment(top.transform, ref x, 130, "DIA", "");
-            budget = Segment(top.transform, ref x, 200, "ORÇAMENTO", "");
-            score = Segment(top.transform, ref x, 200, "PONTUAÇÃO", "");
+            project = Segment(top.transform, ref x, 270, GameText.Get("quadro.hud.projeto"), "");
+            day = Segment(top.transform, ref x, 130, GameText.Get("quadro.hud.dia"), "");
+            budget = Segment(top.transform, ref x, 200, GameText.Get("quadro.hud.orcamento"), "");
+            score = Segment(top.transform, ref x, 200, GameText.Get("quadro.hud.pontuacao"), "");
 
             back = Ui.Button("Menu", top.transform, backLabel, Ui.ButtonStyle.Ghost, onBack, 20);
             back.Rect.Place(new Vector2(1, 0.5f), new Vector2(-Theme.Gutter, 0), new Vector2(BackWidth, 44));
-            hint = Ui.Button("Hint", top.transform, "DICA · 0", Ui.ButtonStyle.Secondary, onHint, 22);
+            hint = Ui.Button("Hint", top.transform, GameText.Get("quadro.hud.dica_0"), Ui.ButtonStyle.Secondary, onHint, 22);
             hint.Rect.Place(new Vector2(1, 0.5f), new Vector2(-Theme.Gutter - BackWidth - Theme.Gap, 0), new Vector2(190, 44));
             var mark = Ui.Box("HintMark", hint.Background.transform, Theme.Safety);
             mark.rectTransform.VBand(true, 0, 4);
@@ -72,7 +72,7 @@ namespace KanbanFactory.UI
             wip[1] = Metric(strip, ref mx, 0.15f);
             // Ritmo: acertos seguidos (bônus a partir de 3).
             streak = Metric(strip, ref mx, 0.14f);
-            help = Ui.Label("Help", strip, "ARRASTE · DUPLO CLIQUE PUXA",
+            help = Ui.Label("Help", strip, GameText.Get("quadro.hud.arraste_duplo_clique_puxa"),
                 Theme.Mono, 15, Theme.TextMuted, TextAnchor.MiddleRight);
             help.rectTransform.Anchor(0, 0, 1, 1);
             var under = Ui.Box("Under", strip, Theme.Rule);
@@ -114,7 +114,7 @@ namespace KanbanFactory.UI
         }
 
         static string M(string caption, string value, string color = "#E9E6DF") =>
-            caption + "  <color=" + color + "><b>" + value + "</b></color>";
+            caption + ("  " + "<color=") + color + "><b>" + value + "</b></color>";
 
         public void Refresh()
         {
@@ -132,18 +132,18 @@ namespace KanbanFactory.UI
                 Tween.Pop(score.transform, 1.12f, 0.25f);
             }
 
-            delivered.text = M("CONCLUÍDOS", state.Delivered + "/" + state.TotalCards);
+            delivered.text = M(GameText.Get("quadro.hud.concluidos"), state.Delivered + "/" + state.TotalCards);
             for (int i = 0; i < 2; i++)
             {
                 var c = wipColumns[i];
                 if (c == null) { wip[i].text = ""; continue; }
-                wip[i].text = M("WIP " + c.Def.shortTitle, c.Count + "/" + c.WipLimit, c.IsFull ? "#F2B705" : "#E9E6DF");
+                wip[i].text = M((GameText.Get("quadro.hud.wip") + " ") + c.Def.shortTitle, c.Count + "/" + c.WipLimit, c.IsFull ? "#F2B705" : "#E9E6DF");
             }
             if (state.HasTeam) help.text = TeamText();
-            hint.Label.text = "DICA · " + state.HintsUsed;
+            hint.Label.text = (GameText.Get("quadro.hud.dica") + " ") + state.HintsUsed;
 
             int tier = state.StreakTier;
-            streak.text = state.HasMilestones ? MilestoneText() : M("RITMO", state.Streak.ToString(), tier > 0 ? "#F2B705" : "#E9E6DF");
+            streak.text = state.HasMilestones ? MilestoneText() : M(GameText.Get("quadro.hud.ritmo"), state.Streak.ToString(), tier > 0 ? "#F2B705" : "#E9E6DF");
             if (tier > shownTier) Tween.Pop(streak.transform, 1.3f, 0.3f);
             shownTier = tier;
         }
@@ -156,7 +156,7 @@ namespace KanbanFactory.UI
             string moraleColor = morale < TeamState.LowMoraleBelow ? "#E0533D" : morale > TeamState.HighMoraleAbove ? "#5FA777" : "#E9E6DF";
             int performance = team.PerformancePercent;
             string performanceColor = performance < 60 ? "#E0533D" : performance >= 80 ? "#5FA777" : "#E9E6DF";
-            return M("MORAL", morale.ToString(), moraleColor) + "    " + M("RENDIMENTO", performance + "%", performanceColor) + "    " +
+            return M(GameText.Get("quadro.hud.moral"), morale.ToString(), moraleColor) + "    " + M(GameText.Get("quadro.hud.rendimento"), performance + "%", performanceColor) + "    " +
                    M("CUSTO/DIA", Theme.Money(state.DailyCost));
         }
 
@@ -164,12 +164,12 @@ namespace KanbanFactory.UI
         string MilestoneText()
         {
             var m = state.NextMilestone;
-            if (m == null) return M("MARCOS", "TODOS PAGOS", "#5FA777");
+            if (m == null) return M(GameText.Get("quadro.hud.marcos"), GameText.Get("quadro.hud.todos_pagos"), "#5FA777");
 
             var cards = state.CardsOf(m);
             int done = cards.FindAll(c => c.IsDelivered).Count;
             bool late = state.Day > m.Def.dueDay;
-            return M("MARCO " + m.Def.index, done + "/" + cards.Count + " · DIA " + m.Def.dueDay.ToString("00"), late ? "#E0533D" : "#F2B705");
+            return M((GameText.Get("quadro.hud.marco") + " ") + m.Def.index, done + "/" + cards.Count + (" " + GameText.Get("quadro.hud.dia_2") + " ") + m.Def.dueDay.ToString("00"), late ? "#E0533D" : "#F2B705");
         }
 
         /// <summary>
@@ -181,7 +181,7 @@ namespace KanbanFactory.UI
             var strip = transform.Find("Metrics");
             if (strip == null || strip.Find("Map") != null) return;
 
-            var map = Ui.Button("Map", strip, "MAPA DO PROJETO", Ui.ButtonStyle.Secondary, onMap, 16);
+            var map = Ui.Button("Map", strip, GameText.Get("quadro.hud.mapa_do_projeto"), Ui.ButtonStyle.Secondary, onMap, 16);
             map.Rect.Place(new Vector2(1, 0.5f), Vector2.zero, new Vector2(190, 36));
             Ui.Box("Mark", map.Background.transform, Theme.Safety).rectTransform.VBand(true, 0, 4);
             help.rectTransform.offsetMax = new Vector2(-206, help.rectTransform.offsetMax.y);

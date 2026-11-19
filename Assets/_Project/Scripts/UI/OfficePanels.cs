@@ -39,7 +39,7 @@ namespace KanbanFactory.UI
         // ---- Contrato ativo (ADR-0070): o que o painel trava, dito no alto ------------------------
 
         /// <summary>Texto dos botões travados durante o contrato.</summary>
-        public const string BetweenProjects = "SÓ ENTRE PROJETOS";
+        public static string BetweenProjects => GameText.Get("escritorio.office_panels.so_entre_projetos");
 
         Image lockBanner;
         Text lockText;
@@ -63,7 +63,7 @@ namespace KanbanFactory.UI
                 lockText = Ui.Label("LockText", lockBanner.transform, "", Theme.MonoBold, 14, Theme.Ink, TextAnchor.MiddleLeft, wrap: true);
                 lockText.rectTransform.Fill(12);
             }
-            lockText.text = ("CONTRATO EM ANDAMENTO · " + text).ToUpperInvariant();
+            lockText.text = ((GameText.Get("escritorio.office_panels.contrato_em_andamento") + " ") + text).ToUpperInvariant();
             lockBanner.gameObject.SetActive(true);
         }
 
@@ -81,7 +81,7 @@ namespace KanbanFactory.UI
             Ui.Label("Heading", Panel, heading, Theme.Display, 40, Theme.Text).rectTransform.HBand(true, 22, 46, 48, 220);
             if (closable)
             {
-                var close = Ui.Button("Close", Panel, "FECHAR", Ui.ButtonStyle.Secondary, Hide, 24);
+                var close = Ui.Button("Close", Panel, GameText.Get("escritorio.office_panels.fechar"), Ui.ButtonStyle.Secondary, Hide, 24);
                 close.Rect.Place(new Vector2(1, 1), new Vector2(-40, -26), new Vector2(160, 52));
             }
             Body = Ui.Rect("Body", Panel);
@@ -93,7 +93,7 @@ namespace KanbanFactory.UI
 
         public const int HubOverview = 0, HubFinance = 1, HubStack = 2, HubTier = 3;
 
-        static readonly string[] HubNames = { "VISÃO GERAL", "FINANÇAS", "MELHORIAS", "PORTE" };
+        static readonly string[] HubNames = { GameText.Get("escritorio.office_panels.visao_geral"), GameText.Get("escritorio.office_panels.financas"), GameText.Get("escritorio.office_panels.melhorias"), GameText.Get("escritorio.office_panels.porte") };
 
         /// <summary>Moldura de um menu da empresa: só o título dele, sem abas para os outros (ADR-0060).</summary>
         protected void BuildHubFrame(RectTransform root, string name, int tab) =>
@@ -144,20 +144,20 @@ namespace KanbanFactory.UI
 
         void Build(RectTransform root)
         {
-            BuildFrame(root, "Campaign", Texts.Get("bankrupt.title"), new Vector2(1100, 460), false);
+            BuildFrame(root, "Campaign", GameText.Get("bankrupt.title"), new Vector2(1100, 460), false);
             intro = Ui.Label("Intro", Body, "", Theme.Body, 21, Theme.Text, TextAnchor.UpperLeft, wrap: true);
             intro.lineSpacing = 1.25f;
             intro.rectTransform.HBand(true, 0, 200);
-            var fresh = Ui.Button("NewCompany", Body, Texts.Get("bankrupt.new"), Ui.ButtonStyle.Primary, () => onNew?.Invoke(), 26);
+            var fresh = Ui.Button("NewCompany", Body, GameText.Get("bankrupt.new"), Ui.ButtonStyle.Primary, () => onNew?.Invoke(), 26);
             fresh.Rect.Place(new Vector2(1, 0), Vector2.zero, new Vector2(300, 64));
-            var menu = Ui.Button("CampaignMenu", Body, Texts.Get("common.menu"), Ui.ButtonStyle.Ghost, () => onMenu?.Invoke(), 22);
+            var menu = Ui.Button("CampaignMenu", Body, GameText.Get("common.menu"), Ui.ButtonStyle.Ghost, () => onMenu?.Invoke(), 22);
             menu.Rect.Place(Vector2.zero, Vector2.zero, new Vector2(160, 64));
         }
 
         protected override void Refresh()
         {
             var d = Company.Data;
-            intro.text = Texts.Plural("bankrupt.body", d.completed, d.name, d.failed, Theme.Money(d.interestPaid), Company.Position);
+            intro.text = GameText.Plural("bankrupt.body", d.completed, d.name, d.failed, Theme.Money(d.interestPaid), Company.Position);
         }
     }
 }

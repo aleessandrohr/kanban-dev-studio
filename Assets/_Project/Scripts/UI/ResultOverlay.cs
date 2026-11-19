@@ -21,9 +21,9 @@ namespace KanbanFactory.UI
         /// <summary>Contrato do escritório (ADR-0043): não dá para jogar de novo, só voltar ao escritório.</summary>
         public void UseOfficeActions()
         {
-            replay.Label.text = "VOLTAR AO ESCRITÓRIO";
+            replay.Label.text = GameText.Get("resultado.result_overlay.voltar_ao_escritorio");
             replay.Label.fontSize = 26;
-            menu.Label.text = "MENU";
+            menu.Label.text = GameText.Get("resultado.result_overlay.menu");
         }
 
         public static ResultOverlay Create(Transform parent, Action onReplay, Action onMenu)
@@ -39,7 +39,7 @@ namespace KanbanFactory.UI
         void Build(Transform parent)
         {
             BuildFrame(parent, new Vector2(1280, 1010));
-            caption = Caption("RESULTADO DA FASE", 40);
+            caption = Caption(GameText.Get("resultado.result_overlay.resultado_da_fase"), 40);
             title = Ui.Label("Title", Panel, "", Theme.Display, 72, Theme.Text);
             title.rectTransform.HBand(true, 64, 80, 56, 420);
 
@@ -53,7 +53,7 @@ namespace KanbanFactory.UI
                 stars[i] = img;
             }
 
-            var scoreCap = Ui.Label("ScoreCap", Panel, "PONTUAÇÃO", Theme.Mono, 14, Theme.TextMuted);
+            var scoreCap = Ui.Label("ScoreCap", Panel, GameText.Get("resultado.result_overlay.pontuacao"), Theme.Mono, 14, Theme.TextMuted);
             scoreCap.rectTransform.HBand(true, 160, 20, 56, 56);
             scoreValue = Ui.Label("Score", Panel, "0", Theme.Display, 64, Theme.Safety);
             scoreValue.rectTransform.HBand(true, 178, 70, 56, 56);
@@ -65,14 +65,14 @@ namespace KanbanFactory.UI
             var rule = Ui.Box("Rule", Panel, Theme.Rule);
             rule.rectTransform.HBand(true, 344, 1, 56, 56);
 
-            medalsCaption = Ui.Label("MedalsTitle", Panel, "MEDALHAS", Theme.MonoBold, 14, Theme.Safety);
+            medalsCaption = Ui.Label("MedalsTitle", Panel, GameText.Get("resultado.result_overlay.medalhas"), Theme.MonoBold, 14, Theme.Safety);
             medalsCaption.rectTransform.HBand(true, 362, 20, 56, 56);
             medals = Ui.Rect("Medals", Panel);
             medals.HBand(true, 392, 112, 56, 56);
             var rule2 = Ui.Box("Rule2", Panel, Theme.Rule);
             rule2.rectTransform.HBand(true, 524, 1, 56, 56);
 
-            conceptsTitle = Ui.Label("ConceptsTitle", Panel, "RESULTADO POR CONCEITO", Theme.MonoBold, 14, Theme.Safety);
+            conceptsTitle = Ui.Label("ConceptsTitle", Panel, GameText.Get("resultado.result_overlay.resultado_por_conceito"), Theme.MonoBold, 14, Theme.Safety);
             conceptsTitle.rectTransform.HBand(true, 542, 20, 56, 56);
             concepts = Ui.Rect("Concepts", Panel);
             concepts.HBand(true, 572, 320, 56, 56);
@@ -80,21 +80,21 @@ namespace KanbanFactory.UI
             toolsArea = Ui.Rect("Tools", Panel);
             toolsArea.HBand(true, 572, 320, 56, 56);
             toolsArea.gameObject.SetActive(false);
-            conceptsTab = Ui.Button("ConceptsTab", Panel, "RESULTADO POR CONCEITO", Ui.ButtonStyle.Ghost, () => ShowToolsTab(false), 14);
+            conceptsTab = Ui.Button("ConceptsTab", Panel, GameText.Get("resultado.result_overlay.resultado_por_conceito"), Ui.ButtonStyle.Ghost, () => ShowToolsTab(false), 14);
             conceptsTab.Rect.Place(new Vector2(0, 1), new Vector2(48, -536), new Vector2(290, 30));
-            toolsTab = Ui.Button("ToolsTab", Panel, "FERRAMENTAS E FLUXO", Ui.ButtonStyle.Ghost, () => ShowToolsTab(true), 14);
+            toolsTab = Ui.Button("ToolsTab", Panel, GameText.Get("resultado.result_overlay.ferramentas_e_fluxo"), Ui.ButtonStyle.Ghost, () => ShowToolsTab(true), 14);
             toolsTab.Rect.Place(new Vector2(0, 1), new Vector2(350, -536), new Vector2(260, 30));
             conceptsTab.Rect.gameObject.SetActive(false);
             toolsTab.Rect.gameObject.SetActive(false);
 
-            replay = Ui.Button("Replay", Panel, "JOGAR DE NOVO", Ui.ButtonStyle.Primary, () => onReplay?.Invoke(), 32);
+            replay = Ui.Button("Replay", Panel, GameText.Get("resultado.result_overlay.jogar_de_novo"), Ui.ButtonStyle.Primary, () => onReplay?.Invoke(), 32);
             replay.Rect.Place(new Vector2(0, 0), new Vector2(56, 44), new Vector2(330, 68));
-            menu = Ui.Button("Menu", Panel, "MENU", Ui.ButtonStyle.Secondary, () => onMenu?.Invoke(), 28);
+            menu = Ui.Button("Menu", Panel, GameText.Get("resultado.result_overlay.menu"), Ui.ButtonStyle.Secondary, () => onMenu?.Invoke(), 28);
             menu.Rect.Place(new Vector2(0, 0), new Vector2(56 + 330 + 16, 44), new Vector2(180, 68));
             savedPath = Ui.Label("Saved", Panel, "", Theme.Mono, 13, Theme.TextMuted, TextAnchor.MiddleRight, wrap: true);
             if (SessionExporter.IsWeb)
             {
-                var download = Ui.Button("Download", Panel, "BAIXAR REGISTRO (JSON)", Ui.ButtonStyle.Ghost, SessionExporter.DownloadLast, 24);
+                var download = Ui.Button("Download", Panel, GameText.Get("resultado.result_overlay.baixar_registro_json"), Ui.ButtonStyle.Ghost, SessionExporter.DownloadLast, 24);
                 download.Rect.Place(new Vector2(1, 0), new Vector2(-56, 44), new Vector2(300, 68));
                 savedPath.rectTransform.HBand(false, 44, 68, 640, 372);
             }
@@ -106,19 +106,19 @@ namespace KanbanFactory.UI
 
         public void Bind(GameResult r, string jsonPath, IReadOnlyList<AchievementDef> unlocked = null)
         {
-            caption.text = "RESULTADO DA FASE · DIFICULDADE " + Difficulties.Name(r.Difficulty).ToUpperInvariant();
+            caption.text = (GameText.Get("resultado.result_overlay.resultado_da_fase_dificuldade") + " ") + Difficulties.Name(r.Difficulty).ToUpperInvariant();
             title.text = r.ReasonText.ToUpperInvariant();
             title.color = r.Reason == EndReason.AllDelivered ? Theme.Text : r.Reason == EndReason.OutOfBudget ? Theme.Error : Theme.Partial;
 
             foreach (Transform c in stats) Destroy(c.gameObject);
             var cells = new List<(string cap, string val)>
             {
-                ("ENTREGUES", r.Delivered + "/" + r.TotalCards),
-                ("CICLO MÉDIO", r.Delivered == 0 ? "—" : Theme.Number(r.AverageCycleTime) + " d"),
-                ("DIAS USADOS", r.DaysUsed.ToString()),
-                ("ORÇAMENTO", Theme.Money(r.BudgetLeft)),
-                ("ERROS", r.Errors.ToString()),
-                ("DICAS USADAS", r.HintsUsed.ToString())
+                (GameText.Get("resultado.result_overlay.entregues"), r.Delivered + "/" + r.TotalCards),
+                (GameText.Get("resultado.result_overlay.ciclo_medio"), r.Delivered == 0 ? "—" : Theme.Number(r.AverageCycleTime) + " d"),
+                (GameText.Get("resultado.result_overlay.dias_usados"), r.DaysUsed.ToString()),
+                (GameText.Get("resultado.result_overlay.orcamento"), Theme.Money(r.BudgetLeft)),
+                (GameText.Get("resultado.result_overlay.erros"), r.Errors.ToString()),
+                (GameText.Get("resultado.result_overlay.dicas_usadas"), r.HintsUsed.ToString())
             };
             float w = (1280 - 112) / (float)cells.Count;
             for (int i = 0; i < cells.Count; i++)
@@ -164,11 +164,11 @@ namespace KanbanFactory.UI
             BindMedals(r);
 
             if (SessionExporter.IsWeb)
-                savedPath.text = "Vai responder ao formulário?\nBaixe o registro e envie junto.";
+                savedPath.text = GameText.Get("resultado.result_overlay.vai_responder_ao_formulario_nbaixe");
             else
-                savedPath.text = jsonPath != null ? "Registro da partida salvo em\n" + jsonPath : "Registro da partida não pôde ser salvo.";
+                savedPath.text = jsonPath != null ? GameText.Get("resultado.result_overlay.registro_da_partida_salvo_em") + jsonPath : GameText.Get("resultado.result_overlay.registro_da_partida_nao_pode");
             if (unlocked != null && unlocked.Count > 0)
-                savedPath.text = "<color=#F2B705><b>CONQUISTA NOVA: " + AchievementNames(unlocked) + "</b></color>\n" + savedPath.text;
+                savedPath.text = (GameText.Get("resultado.result_overlay.color_f2b705_b_conquista_nova") + " ") + AchievementNames(unlocked) + "</b></color>\n" + savedPath.text;
 
             Show();
             Tween.Count(scoreValue, 0, r.Score, 1.2f, v => Theme.Thousands(v), 0.3f);
@@ -217,40 +217,40 @@ namespace KanbanFactory.UI
 
         static string ToolLines(ToolReport t)
         {
-            if (t.IsEmpty) return "<color=#959CA6>Nenhuma ferramenta fez diferença neste projeto. Em Melhorias, no menu da empresa, há práticas que evitam bugs, ajustes do cliente e etapas travadas.</color>";
+            if (t.IsEmpty) return GameText.Get("resultado.result_overlay.color_959ca6_nenhuma_ferramenta_fez");
 
             var lines = new List<string>();
-            if (t.BugsPrevented > 0) lines.Add(Line(t.BugsPrevented, t.BugsPrevented == 1 ? "bug evitado" : "bugs evitados", "análise estática, PR, testes e homologação"));
-            if (t.ReviewsPrevented > 0) lines.Add(Line(t.ReviewsPrevented, t.ReviewsPrevented == 1 ? "ajuste do cliente evitado" : "ajustes do cliente evitados", "Definição de Pronto e homologação"));
-            if (t.DelaysPrevented > 0) lines.Add(Line(t.DelaysPrevented, t.DelaysPrevented == 1 ? "etapa que não travou" : "etapas que não travaram", "pipeline de CI/CD"));
-            if (t.DiagnosedBugs > 0) lines.Add(Line(t.DiagnosedBugs, t.DiagnosedBugs == 1 ? "bug já diagnosticado" : "bugs já diagnosticados", "monitoramento: o conserto pulou os Testes"));
-            if (t.ExtraPoints > 0) lines.Add(Line(t.ExtraPoints, "pontos de trabalho a mais", "testes automatizados"));
-            if (t.LostPoints > 0) lines.Add("<color=#E0533D><b>−" + t.LostPoints + "</b></color> pontos de trabalho gastos com as ferramentas");
+            if (t.BugsPrevented > 0) lines.Add(Line(t.BugsPrevented, t.BugsPrevented == 1 ? GameText.Get("resultado.result_overlay.bug_evitado") : GameText.Get("resultado.result_overlay.bugs_evitados"), GameText.Get("resultado.result_overlay.analise_estatica_pr_testes_e")));
+            if (t.ReviewsPrevented > 0) lines.Add(Line(t.ReviewsPrevented, t.ReviewsPrevented == 1 ? GameText.Get("resultado.result_overlay.ajuste_do_cliente_evitado") : GameText.Get("resultado.result_overlay.ajustes_do_cliente_evitados"), GameText.Get("resultado.result_overlay.definicao_de_pronto_e_homologacao")));
+            if (t.DelaysPrevented > 0) lines.Add(Line(t.DelaysPrevented, t.DelaysPrevented == 1 ? GameText.Get("resultado.result_overlay.etapa_que_nao_travou") : GameText.Get("resultado.result_overlay.etapas_que_nao_travaram"), GameText.Get("resultado.result_overlay.pipeline_de_ci_cd")));
+            if (t.DiagnosedBugs > 0) lines.Add(Line(t.DiagnosedBugs, t.DiagnosedBugs == 1 ? GameText.Get("resultado.result_overlay.bug_ja_diagnosticado") : GameText.Get("resultado.result_overlay.bugs_ja_diagnosticados"), GameText.Get("resultado.result_overlay.monitoramento_o_conserto_pulou_os")));
+            if (t.ExtraPoints > 0) lines.Add(Line(t.ExtraPoints, GameText.Get("resultado.result_overlay.pontos_de_trabalho_a_mais"), GameText.Get("resultado.result_overlay.testes_automatizados")));
+            if (t.LostPoints > 0) lines.Add("<color=#E0533D><b>−" + t.LostPoints + GameText.Get("resultado.result_overlay.b_color_pontos_de_trabalho"));
             return string.Join("\n", lines);
         }
 
         static string Line(int n, string what, string source) =>
-            "<color=#5FA777><b>" + n + "</b></color> " + what + " <color=#959CA6>· " + source + "</color>";
+            "<color=#5FA777><b>" + n + ("</b></color>" + " ") + what + (" " + GameText.Get("resultado.result_overlay.color_959ca6") + " ") + source + "</color>";
 
         /// <summary>ADR-0037: quantos dos bugs novos vieram de cartões feitos com IA.</summary>
         public void ShowAiBugs(int aiBugs)
         {
             if (aiBugs <= 0) return;
 
-            rewardLine.text += "  ·  <color=#E0533D><b>" + aiBugs + "</b></color> DELES COM IA";
+            rewardLine.text += ("  " + GameText.Get("resultado.result_overlay.color_e0533d_b")) + aiBugs + GameText.Get("resultado.result_overlay.b_color_deles_com_ia");
         }
 
         void BindMedals(GameResult r)
         {
-            rewardLine.text = "BÔNUS  <color=#F2B705><b>+" + Theme.Thousands(r.MedalBonus) + "</b></color>" +
-                              "  ·  RITMO  <color=#E9E6DF><b>" + r.BestStreak + "</b></color>" +
-                              "  ·  ORGANIZADOS  <color=#E9E6DF><b>" + r.OrganizedDays + "/" + r.DaysPlayed + "</b></color>" +
-                              (r.Setbacks > 0 ? "  ·  CONTRATEMPOS  <color=#E0533D><b>" + r.Setbacks + "</b></color>" : "") +
-                              "  ·  ATRASOS  <color=#E0533D><b>" + r.Delays + "</b></color>" +
-                              "  ·  BUGS  <color=#E0533D><b>" + r.NewBugs + "</b></color>";
+            rewardLine.text = GameText.Get("resultado.result_overlay.bonus_color_f2b705_b") + Theme.Thousands(r.MedalBonus) + "</b></color>" +
+                              ("  " + GameText.Get("resultado.result_overlay.ritmo_color_e9e6df_b")) + r.BestStreak + "</b></color>" +
+                              ("  " + GameText.Get("resultado.result_overlay.organizados_color_e9e6df_b")) + r.OrganizedDays + "/" + r.DaysPlayed + "</b></color>" +
+                              (r.Setbacks > 0 ? ("  " + GameText.Get("resultado.result_overlay.contratempos_color_e0533d_b")) + r.Setbacks + "</b></color>" : "") +
+                              ("  " + GameText.Get("resultado.result_overlay.atrasos_color_e0533d_b")) + r.Delays + "</b></color>" +
+                              ("  " + GameText.Get("resultado.result_overlay.bugs_color_e0533d_b")) + r.NewBugs + "</b></color>";
             medalsCaption.text = r.Reason == EndReason.AllDelivered
-                ? "MEDALHAS · " + r.MedalsEarned + "/" + r.Medals.Count
-                : "MEDALHAS · ENTREGUE TODOS OS CARTÕES PARA GANHAR";
+                ? (GameText.Get("resultado.result_overlay.medalhas_2") + " ") + r.MedalsEarned + "/" + r.Medals.Count
+                : GameText.Get("resultado.result_overlay.medalhas_entregue_todos_os_cartoes");
 
             foreach (Transform c in medals) Destroy(c.gameObject);
             int n = r.Medals.Count;
@@ -268,7 +268,7 @@ namespace KanbanFactory.UI
                 var req = Ui.Label("Req", tile, m.Requirement, Theme.Body, 14, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true);
                 req.rectTransform.HBand(true, 42, 40, 12, 8);
                 req.lineSpacing = 0.95f;
-                var bonus = Ui.Label("Bonus", tile, (m.Earned ? "+" : "") + m.Bonus + " PTS", Theme.MonoBold, 16, m.Earned ? Theme.Safety : Theme.Rule);
+                var bonus = Ui.Label("Bonus", tile, (m.Earned ? "+" : "") + m.Bonus + (" " + GameText.Get("resultado.result_overlay.pts")), Theme.MonoBold, 16, m.Earned ? Theme.Safety : Theme.Rule);
                 bonus.rectTransform.HBand(false, 8, 22, 12, 8);
                 if (m.Earned)
                 {
@@ -287,10 +287,10 @@ namespace KanbanFactory.UI
 
         static string Counts(ConceptTally t)
         {
-            if (t.Total == 0) return "não avaliado";
-            var s = t.Correct + (t.Correct == 1 ? " acerto" : " acertos");
-            if (t.Partial > 0) s += " · " + t.Partial + (t.Partial == 1 ? " parcial" : " parciais");
-            s += " · " + t.Wrong + (t.Wrong == 1 ? " erro" : " erros");
+            if (t.Total == 0) return GameText.Get("resultado.result_overlay.nao_avaliado");
+            var s = t.Correct + (t.Correct == 1 ? (" " + GameText.Get("resultado.result_overlay.acerto")) : (" " + GameText.Get("resultado.result_overlay.acertos")));
+            if (t.Partial > 0) s += " · " + t.Partial + (t.Partial == 1 ? (" " + GameText.Get("resultado.result_overlay.parcial")) : (" " + GameText.Get("resultado.result_overlay.parciais")));
+            s += " · " + t.Wrong + (t.Wrong == 1 ? (" " + GameText.Get("resultado.result_overlay.erro")) : (" " + GameText.Get("resultado.result_overlay.erros_2")));
             return s;
         }
     }

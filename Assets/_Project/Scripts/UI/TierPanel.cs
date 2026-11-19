@@ -29,7 +29,7 @@ namespace KanbanFactory.UI
         void Build(RectTransform root)
         {
             BuildHubFrame(root, "TierPanel", HubTier);
-            Caption("LadderCaption", Texts.Get("tier.ladder"), 0);
+            Caption("LadderCaption", GameText.Get("tier.ladder"), 0);
             ladder = Ui.Rect("Ladder", Body);
             ladder.Place(new Vector2(0, 1), new Vector2(0, -28), new Vector2(Half, Tiers.All.Length * (StepHeight + StepGap)));
 
@@ -37,7 +37,7 @@ namespace KanbanFactory.UI
             nextTitle = Caption("NextCaption", "", x);
             goals = Ui.Rect("Goals", Body);
             goals.Place(new Vector2(0, 1), new Vector2(x, -28), new Vector2(Half, 5 * (GoalHeight + 6)));
-            unlocksCaption = Ui.Label("UnlocksCaption", Body, Texts.Get("tier.unlocks"), Theme.MonoBold, 13, Theme.Safety);
+            unlocksCaption = Ui.Label("UnlocksCaption", Body, GameText.Get("tier.unlocks"), Theme.MonoBold, 13, Theme.Safety);
             unlocksCaption.rectTransform.Place(new Vector2(0, 1), new Vector2(x, -320), new Vector2(Half, 18));
             unlocks = Ui.Label("Unlocks", Body, "", Theme.Body, 18, Theme.Text, TextAnchor.UpperLeft, wrap: true);
             unlocks.lineSpacing = 1.3f;
@@ -62,15 +62,15 @@ namespace KanbanFactory.UI
             {
                 nextTitle.text = Company.CurrentTier.Name.ToUpperInvariant();
                 unlocksCaption.text = "";
-                unlocks.text = Texts.Get("tier.max");
+                unlocks.text = GameText.Get("tier.max");
                 return;
             }
 
-            nextTitle.text = Texts.Format("tier.next", next.Name.ToUpperInvariant());
-            unlocksCaption.text = Texts.Get("tier.unlocks");
+            nextTitle.text = GameText.Format("tier.next", next.Name.ToUpperInvariant());
+            unlocksCaption.text = GameText.Get("tier.unlocks");
             var progress = Company.NextTierProgress;
             for (int i = 0; i < progress.Count; i++) Goal(progress[i], i);
-            unlocks.text = "· " + string.Join("\n· ", next.Unlocks) + "\n· Bônus de " + Theme.Money(Tiers.BonusOf(next, Company.Settings)) + " no caixa";
+            unlocks.text = "· " + string.Join("\n· ", next.Unlocks) + (GameText.Get("escritorio.tier_panel.n_bonus_de") + " ") + Theme.Money(Tiers.BonusOf(next, Company.Settings)) + (" " + GameText.Get("escritorio.tier_panel.no_caixa"));
         }
 
         void Step(TierDef t, int i)
@@ -85,7 +85,7 @@ namespace KanbanFactory.UI
                 .rectTransform.Place(new Vector2(0, 1), new Vector2(76, -8), new Vector2(Half - 220, 32));
             Ui.Label("Unlocks", row, string.Join(" · ", t.Unlocks), Theme.Body, 13, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true)
                 .rectTransform.Place(new Vector2(0, 1), new Vector2(76, -40), new Vector2(Half - 100, 34));
-            string state = current ? "VOCÊS ESTÃO AQUI" : reached ? "CONQUISTADO" : "";
+            string state = current ? GameText.Get("escritorio.tier_panel.voces_estao_aqui") : reached ? GameText.Get("escritorio.tier_panel.conquistado") : "";
             Ui.Label("State", row, state, Theme.MonoBold, 12, current ? Theme.Safety : Theme.Ok, TextAnchor.MiddleRight)
                 .rectTransform.Place(new Vector2(1, 1), new Vector2(-14, -12), new Vector2(200, 18));
         }
@@ -116,7 +116,7 @@ namespace KanbanFactory.UI
 
         void Build(RectTransform root)
         {
-            BuildFrame(root, "TierUp", Texts.Get("tier.up.title"), new Vector2(900, 560), false);
+            BuildFrame(root, "TierUp", GameText.Get("tier.up.title"), new Vector2(900, 560), false);
             title = Ui.Label("Tier", Body, "", Theme.Display, 56, Theme.Safety, TextAnchor.MiddleCenter);
             title.rectTransform.HBand(true, 0, 70);
             body = Ui.Label("Body", Body, "", Theme.Body, 20, Theme.Text, TextAnchor.MiddleCenter, wrap: true);
@@ -124,7 +124,7 @@ namespace KanbanFactory.UI
             unlocks = Ui.Label("Unlocks", Body, "", Theme.Body, 18, Theme.TextMuted, TextAnchor.UpperCenter, wrap: true);
             unlocks.lineSpacing = 1.3f;
             unlocks.rectTransform.HBand(true, 130, 180);
-            var ok = Ui.Button("Ok", Body, Texts.Get("tier.up.ok"), Ui.ButtonStyle.Primary, () =>
+            var ok = Ui.Button("Ok", Body, GameText.Get("tier.up.ok"), Ui.ButtonStyle.Primary, () =>
             {
                 Company.MarkTierSeen();
                 CompanyStore.Save();
@@ -137,8 +137,8 @@ namespace KanbanFactory.UI
         {
             var t = Company.CurrentTier;
             title.text = t.Name.ToUpperInvariant();
-            body.text = Texts.Format("tier.up.body", t.Name.ToLowerInvariant(), Theme.Money(Tiers.BonusOf(t, Company.Settings)));
-            unlocks.text = Texts.Get("tier.unlocks") + ": " + string.Join(" · ", t.Unlocks);
+            body.text = GameText.Format("tier.up.body", t.Name.ToLowerInvariant(), Theme.Money(Tiers.BonusOf(t, Company.Settings)));
+            unlocks.text = GameText.Get("tier.unlocks") + ": " + string.Join(" · ", t.Unlocks);
             SynthAudioService.Instance.Play(Sfx.LevelUp);
         }
     }

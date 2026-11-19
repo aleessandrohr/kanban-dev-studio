@@ -60,12 +60,12 @@ namespace KanbanFactory.UI
                 return;
             }
             if (IsOfficeRun)
-                bottom.ShowFeedback("CONTRATO", Theme.Rule, "CONTRATO · " + CompanyStore.Current.Active.client,
-                    "Entregue tudo no prazo para receber o valor cheio. A escala é sua: clique no avatar do cartão e escolha quem trabalha nele. Cartão sem ninguém não anda; a escala automática é uma melhoria.");
+                bottom.ShowFeedback(GameText.Get("quadro.game_screen.contrato"), Theme.Rule, (GameText.Get("quadro.game_screen.contrato_2") + " ") + CompanyStore.Current.Active.client,
+                    GameText.Get("quadro.game_screen.entregue_tudo_no_prazo_para"));
             else if (state.HasTeam)
-                bottom.ShowFeedback("EQUIPE", Theme.Rule, "COMO JOGAR COM EQUIPE", "Cada coluna cabe tantos cartões quanto as pessoas da área. Clique no avatar do cartão para escolher quem trabalha nele; clique numa pessoa para ver stamina e moral e dar folga. Cartão sem ninguém não anda.");
+                bottom.ShowFeedback(GameText.Get("quadro.game_screen.equipe"), Theme.Rule, GameText.Get("quadro.game_screen.como_jogar_com_equipe"), GameText.Get("quadro.game_screen.cada_coluna_cabe_tantos_cartoes"));
             else
-                bottom.ShowFeedback("PRONTO", Theme.Rule, "COMO JOGAR", "Arraste um cartão do Backlog para A Fazer. Depois puxe-o para Desenvolvimento.");
+                bottom.ShowFeedback(GameText.Get("quadro.game_screen.pronto"), Theme.Rule, GameText.Get("quadro.game_screen.como_jogar"), GameText.Get("quadro.game_screen.arraste_um_cartao_do_backlog"));
 
             if (GameSession.AutoPlay || GameSession.AutoShotDir != null) StartCoroutine(AutoRun());
         }
@@ -111,8 +111,8 @@ namespace KanbanFactory.UI
             TutorialStore.MarkDone(index);
             bool hasNext = TutorialContent.Lesson(index + 1) != null;
             string[] lines = hasNext
-                ? new[] { "Lição concluída! Quando quiser, seguimos para a próxima." }
-                : new[] { "Tutorial concluído! Agora é com você: a Partida rápida cobra o quadro e a Campanha cobra a empresa inteira." };
+                ? new[] { GameText.Get("quadro.game_screen.licao_concluida_quando_quiser_seguimos") }
+                : new[] { GameText.Get("quadro.game_screen.tutorial_concluido_agora_e_com") };
             dialogue.Say(Speakers.Mentor, Crew.MentorHead(), true, lines, null, () =>
             {
                 if (!hasNext)
@@ -142,8 +142,8 @@ namespace KanbanFactory.UI
             ((RectTransform)board.transform).Anchor(0, 0, 1, 1, Theme.Gutter, BottomBar.Height + Theme.Gap,
                 Theme.Gutter, Hud.TopHeight + Hud.MetricsHeight + Theme.Gap);
 
-            hud = Hud.Create(root, OnHint, GoToMenu, IsOfficeRun ? CompanyStore.Current.Data.name.ToUpperInvariant() : Texts.Get("game.name"),
-                GameSession.OfficeRun ? "VOLTAR AO ESCRITÓRIO" : "VOLTAR AO MENU");
+            hud = Hud.Create(root, OnHint, GoToMenu, IsOfficeRun ? CompanyStore.Current.Data.name.ToUpperInvariant() : GameText.Get("game.name"),
+                GameSession.OfficeRun ? GameText.Get("quadro.game_screen.voltar_ao_escritorio") : GameText.Get("quadro.game_screen.voltar_ao_menu"));
             bottom = BottomBar.Create(root, OnEndDay);
 
             briefing = BriefingOverlay.Create(root, OnBegin);
@@ -185,20 +185,20 @@ namespace KanbanFactory.UI
         void OnMilestoneClosed(MilestoneState m)
         {
             audioService.Play(Sfx.Purchase);
-            string head = "MARCO " + m.Def.index + " · " + m.Def.name.ToUpperInvariant() + " ENTREGUE";
+            string head = (GameText.Get("quadro.game_screen.marco") + " ") + m.Def.index + " · " + m.Def.name.ToUpperInvariant() + (" " + GameText.Get("quadro.game_screen.entregue"));
             string body = m.Late
-                ? "Fechou depois do dia " + m.Def.dueDay.ToString("00") + ": o cliente pagou " + MilestoneRules.LatePercent + "% da parcela, " + Theme.Money(m.Paid) + " no caixa agora."
-                : "No prazo: o cliente pagou a parcela, " + Theme.Money(m.Paid) + " no caixa agora (o sinal já cobria o resto).";
-            bottom.ShowBatch(new System.Collections.Generic.List<Notice> { new Notice("MARCO", m.Late ? Theme.Partial : Theme.Ok, head, body) });
+                ? (GameText.Get("quadro.game_screen.fechou_depois_do_dia") + " ") + m.Def.dueDay.ToString("00") + (GameText.Get("quadro.game_screen.o_cliente_pagou") + " ") + MilestoneRules.LatePercent + (GameText.Get("quadro.game_screen.da_parcela") + " ") + Theme.Money(m.Paid) + (" " + GameText.Get("quadro.game_screen.no_caixa_agora"))
+                : (GameText.Get("quadro.game_screen.no_prazo_o_cliente_pagou") + " ") + Theme.Money(m.Paid) + (" " + GameText.Get("quadro.game_screen.no_caixa_agora_o_sinal"));
+            bottom.ShowBatch(new System.Collections.Generic.List<Notice> { new Notice(GameText.Get("quadro.game_screen.marco"), m.Late ? Theme.Partial : Theme.Ok, head, body) });
             hud.Refresh();
         }
 
         void OnLoanGranted(int amount)
         {
             audioService.Play(Sfx.Event);
-            bottom.ShowFeedback("BANCO", Theme.Error, "EMPRÉSTIMO DE EMERGÊNCIA",
-                "O caixa zerou e o banco cobriu " + Theme.Money(amount) + ". A dívida agora é " + Theme.Money(state.Credit.Debt) +
-                " e cobra " + Theme.Money(state.Credit.DailyInterest) + " de juros por dia até ser paga.");
+            bottom.ShowFeedback(GameText.Get("quadro.game_screen.banco"), Theme.Error, GameText.Get("quadro.game_screen.emprestimo_de_emergencia"),
+                (GameText.Get("quadro.game_screen.o_caixa_zerou_e_o") + " ") + Theme.Money(amount) + (GameText.Get("quadro.game_screen.a_divida_agora_e") + " ") + Theme.Money(state.Credit.Debt) +
+                (" " + GameText.Get("quadro.game_screen.e_cobra") + " ") + Theme.Money(state.Credit.DailyInterest) + (" " + GameText.Get("quadro.game_screen.de_juros_por_dia_ate")));
         }
 
         void OnDestroy()
@@ -280,7 +280,7 @@ namespace KanbanFactory.UI
             hud.Bind(state);
             briefing.Bind(state.Def);
             briefing.Show();
-            bottom.ShowFeedback("PRONTO", Theme.Rule, "NOVA TENTATIVA", "O mesmo projeto, do zero. Desta vez, tente entregar mais rápido e errar menos.");
+            bottom.ShowFeedback(GameText.Get("quadro.game_screen.pronto"), Theme.Rule, GameText.Get("quadro.game_screen.nova_tentativa"), GameText.Get("quadro.game_screen.o_mesmo_projeto_do_zero"));
             RefreshChrome();
         }
 
@@ -309,7 +309,7 @@ namespace KanbanFactory.UI
         {
             if (toolNotes.Count == 0) return "";
 
-            string s = " <color=#5FA777><b>" + string.Join(" ", toolNotes) + "</b></color>";
+            string s = (" " + GameText.Get("quadro.game_screen.color_5fa777_b")) + string.Join(" ", toolNotes) + "</b></color>";
             toolNotes.Clear();
             return s;
         }
@@ -321,26 +321,26 @@ namespace KanbanFactory.UI
             {
                 string body = c.Explanation;
                 if (o.Delivered && o.Card.Def.rework)
-                    body += " Consertar bug é retrabalho e não soma pontos de entrega.";
+                    body += (" " + GameText.Get("quadro.game_screen.consertar_bug_e_retrabalho_e"));
                 else if (o.Delivered)
-                    body += " Tempo de ciclo: " + o.Card.CycleTime + " dia" + (o.Card.CycleTime > 1 ? "s" : "") +
-                            (o.FastCycle ? " (dentro da meta, bônus)." : " (acima da meta de " + state.Def.targetCycleTime + ").");
+                    body += (" " + GameText.Get("quadro.game_screen.tempo_de_ciclo") + " ") + o.Card.CycleTime + (" " + GameText.Get("quadro.game_screen.dia")) + (o.Card.CycleTime > 1 ? "s" : "") +
+                            (o.FastCycle ? (" " + GameText.Get("quadro.game_screen.dentro_da_meta_bonus")) : (" " + GameText.Get("quadro.game_screen.acima_da_meta_de") + " ") + state.Def.targetCycleTime + ").");
                 string header = Concepts.Name(c.Concept).ToUpperInvariant() + " · " + c.Title.ToUpperInvariant() + "   +" + o.ScoreDelta;
-                if (o.StreakBonus > 0) header += "   RITMO " + o.Streak + " (+" + o.StreakBonus + ")";
-                var batch = new System.Collections.Generic.List<Notice> { new Notice("ACERTO", Theme.Ok, header, body + ToolNotes()) };
+                if (o.StreakBonus > 0) header += ("   " + GameText.Get("quadro.game_screen.ritmo") + " ") + o.Streak + " (+" + o.StreakBonus + ")";
+                var batch = new System.Collections.Generic.List<Notice> { new Notice(GameText.Get("quadro.game_screen.acerto"), Theme.Ok, header, body + ToolNotes()) };
                 if (o.Delivered) audioService.Play(Sfx.Deliver);
                 if (o.NewBug != null)
                 {
                     audioService.Play(Sfx.Bug);
-                    batch.Add(new Notice("BUG", Theme.Error, "BUG NA ENTREGA · " + o.Card.Id,
-                        o.Card.Id + " foi entregue, mas gerou " + o.NewBug.Id + ". O bug entrou no topo do Backlog e também precisa ser entregue." + WorkersText(o.Card)));
+                    batch.Add(new Notice(GameText.Get("quadro.game_screen.bug"), Theme.Error, (GameText.Get("quadro.game_screen.bug_na_entrega") + " ") + o.Card.Id,
+                        o.Card.Id + (" " + GameText.Get("quadro.game_screen.foi_entregue_mas_gerou") + " ") + o.NewBug.Id + GameText.Get("quadro.game_screen.o_bug_entrou_no_topo") + WorkersText(o.Card)));
                 }
                 bottom.ShowBatch(batch);
             }
             else
             {
-                bottom.ShowFeedback("ERRO", Theme.Error,
-                    Concepts.Name(c.Concept).ToUpperInvariant() + " · " + c.Title.ToUpperInvariant() + "   " + o.ScoreDelta + " PTS · " + Theme.Money(o.BudgetDelta),
+                bottom.ShowFeedback(GameText.Get("quadro.game_screen.erro"), Theme.Error,
+                    Concepts.Name(c.Concept).ToUpperInvariant() + " · " + c.Title.ToUpperInvariant() + "   " + o.ScoreDelta + (" " + GameText.Get("quadro.game_screen.pts") + " ") + Theme.Money(o.BudgetDelta),
                     c.Explanation, shake: true);
             }
         }
@@ -356,7 +356,7 @@ namespace KanbanFactory.UI
                 var d = state.Team.Find(id);
                 if (d != null) names.Add(d.Name);
             }
-            return " A moral de " + string.Join(" e ", names) + " caiu " + -MoraleDeltas.NewBug + ".";
+            return (" " + GameText.Get("quadro.game_screen.a_moral_de") + " ") + string.Join(" e ", names) + (" " + GameText.Get("quadro.game_screen.caiu") + " ") + -MoraleDeltas.NewBug + ".";
         }
 
         /// <summary>O evento é a única janela sobre o quadro (ADR-0063).</summary>
@@ -371,7 +371,7 @@ namespace KanbanFactory.UI
             eventOverlay.Hide();
             var o = r.Option;
             audioService.Play(o.outcome == OutcomeKind.Wrong ? Sfx.Error : Sfx.Drop);
-            string delta = (o.scoreDelta >= 0 ? "+" : "") + o.scoreDelta + " PTS" + (o.budgetDelta != 0 ? " · " + Theme.Money(o.budgetDelta) : "");
+            string delta = (o.scoreDelta >= 0 ? "+" : "") + o.scoreDelta + (" " + GameText.Get("quadro.game_screen.pts_2")) + (o.budgetDelta != 0 ? " · " + Theme.Money(o.budgetDelta) : "");
             bottom.ShowFeedback(Theme.OutcomeLabel(o.outcome), Theme.OutcomeColor(o.outcome),
                 Concepts.Name(r.Event.Def.concept).ToUpperInvariant() + " · " + o.label.ToUpperInvariant() + "   " + delta,
                 o.explanation, shake: o.outcome == OutcomeKind.Wrong);
@@ -391,21 +391,21 @@ namespace KanbanFactory.UI
         Notice DayNotice(DayReport report)
         {
             string text = report.Progressed + report.Delayed.Count == 0
-                ? "Ninguém trabalhou porque não havia cartão em Desenvolvimento nem em Testes, e os salários do dia foram pagos mesmo assim."
+                ? GameText.Get("quadro.game_screen.ninguem_trabalhou_porque_nao_havia")
                 : report.Finished.Count == 0
                     ? report.Delayed.Count > 0 && report.Progressed == 0
-                        ? "A equipe trabalhou, mas nenhuma etapa terminou. O cartão precisa de mais um dia."
-                        : (report.Progressed == 1 ? "1 dia de trabalho avançou" : report.Progressed + " dias de trabalho avançaram") + " nos cartões em andamento."
-                    : (report.Finished.Count == 1 ? "1 cartão terminou a etapa e está pronto" : report.Finished.Count + " cartões terminaram a etapa e estão prontos") + " para puxar (borda verde).";
-            string stamp = "DIA " + report.Day.ToString("00");
+                        ? GameText.Get("quadro.game_screen.a_equipe_trabalhou_mas_nenhuma")
+                        : (report.Progressed == 1 ? GameText.Get("quadro.game_screen.n1_dia_de_trabalho_avancou") : report.Progressed + (" " + GameText.Get("quadro.game_screen.dias_de_trabalho_avancaram"))) + (" " + GameText.Get("quadro.game_screen.nos_cartoes_em_andamento"))
+                    : (report.Finished.Count == 1 ? GameText.Get("quadro.game_screen.n1_cartao_terminou_a_etapa") : report.Finished.Count + (" " + GameText.Get("quadro.game_screen.cartoes_terminaram_a_etapa_e"))) + (" " + GameText.Get("quadro.game_screen.para_puxar_borda_verde"));
+            string stamp = (GameText.Get("quadro.game_screen.dia_2") + " ") + report.Day.ToString("00");
             if (report.Organized)
-                return new Notice(stamp, Theme.Ok, "DIA ORGANIZADO   +" + report.Bonus + " · CUSTO " + Theme.Money(report.Cost), text + " Nenhum erro e nenhum cartão parado hoje." + ToolNotes());
+                return new Notice(stamp, Theme.Ok, GameText.Get("quadro.game_screen.dia_organizado") + report.Bonus + (" " + GameText.Get("quadro.game_screen.custo") + " ") + Theme.Money(report.Cost), text + (" " + GameText.Get("quadro.game_screen.nenhum_erro_e_nenhum_cartao")) + ToolNotes());
 
             if (report.Waiting.Count > 0)
-                text = report.Waiting[0].Id + " já estava pronto e ficou um dia parado. Puxe os cartões prontos antes de encerrar o dia para ganhar o bônus de dia organizado.";
+                text = report.Waiting[0].Id + (" " + GameText.Get("quadro.game_screen.ja_estava_pronto_e_ficou"));
             else if (report.Errors > 0)
-                text += " Como houve erro hoje, o dia não conta como organizado.";
-            return new Notice(stamp, Theme.Rule, "DIA ENCERRADO · CUSTO " + Theme.Money(report.Cost), text + ToolNotes());
+                text += (" " + GameText.Get("quadro.game_screen.como_houve_erro_hoje_o"));
+            return new Notice(stamp, Theme.Rule, (GameText.Get("quadro.game_screen.dia_encerrado_custo") + " ") + Theme.Money(report.Cost), text + ToolNotes());
         }
 
         void OnHintShown(string hint)
@@ -416,7 +416,7 @@ namespace KanbanFactory.UI
                 eventOverlay.ShowHint(hint);
                 return;
             }
-            bottom.ShowFeedback("DICA", Theme.Safety, "DICA " + state.HintsUsed + " · O USO É CONTADO NO RESULTADO", hint);
+            bottom.ShowFeedback(GameText.Get("quadro.game_screen.dica"), Theme.Safety, (GameText.Get("quadro.game_screen.dica") + " ") + state.HintsUsed + (" " + GameText.Get("quadro.game_screen.o_uso_e_contado_no")), hint);
         }
 
         void OnEnded(GameResult r)
@@ -438,11 +438,11 @@ namespace KanbanFactory.UI
             var company = CompanyStore.Current;
             var s = company.Settle(r, state.Credit);
             CompanyStore.Save();
-            string body = (s.completed ? "Entregue. O cliente pagou o restante, " : "Não concluído. A empresa recebeu pelos cartões entregues e pagou multa de " + Theme.Money(s.fine) + ". No caixa entraram ") +
-                          Theme.Money(s.Payment) + ". Receita " + Theme.Money(s.Net) + " − custo do projeto " + Theme.Money(s.cost) + " = lucro " + Theme.Money(s.Profit) + "." +
-                          (s.repaid > 0 ? " Metade do lucro, " + Theme.Money(s.repaid) + ", foi para a dívida." : "") +
-                          (company.IsBankrupt ? " Sem caixa e sem crédito, a empresa faliu." : "");
-            bottom.ShowFeedback("CONTRATO", s.completed ? Theme.Ok : Theme.Error, "ACERTO · " + s.client, body);
+            string body = (s.completed ? (GameText.Get("quadro.game_screen.entregue_o_cliente_pagou_o") + " ") : (GameText.Get("quadro.game_screen.nao_concluido_a_empresa_recebeu") + " ") + Theme.Money(s.fine) + (GameText.Get("quadro.game_screen.no_caixa_entraram") + " ")) +
+                          Theme.Money(s.Payment) + (GameText.Get("quadro.game_screen.receita") + " ") + Theme.Money(s.Net) + (" " + GameText.Get("quadro.game_screen.custo_do_projeto") + " ") + Theme.Money(s.cost) + (" " + GameText.Get("quadro.game_screen.lucro") + " ") + Theme.Money(s.Profit) + "." +
+                          (s.repaid > 0 ? (" " + GameText.Get("quadro.game_screen.metade_do_lucro") + " ") + Theme.Money(s.repaid) + GameText.Get("quadro.game_screen.foi_para_a_divida") : "") +
+                          (company.IsBankrupt ? (" " + GameText.Get("quadro.game_screen.sem_caixa_e_sem_credito")) : "");
+            bottom.ShowFeedback(GameText.Get("quadro.game_screen.contrato"), s.completed ? Theme.Ok : Theme.Error, (GameText.Get("quadro.game_screen.acerto_2") + " ") + s.client, body);
         }
 
         IEnumerator ShowResultSoon(GameResult r)

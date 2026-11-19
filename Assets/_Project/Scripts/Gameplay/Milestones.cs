@@ -39,7 +39,7 @@ namespace KanbanFactory.Gameplay
         /// <summary>Marco fechado depois do prazo paga 80% da parcela.</summary>
         public const int LatePercent = 80;
 
-        public static readonly string[] Names = { "", "Base", "Funcionalidades", "Integrações" };
+        public static readonly string[] Names = { "", "Base", "Funcionalidades", GameText.Get("quadro.milestones.integracoes") };
 
         public static string NameOf(int index) => index > 0 && index < Names.Length ? Names[index] : "";
 

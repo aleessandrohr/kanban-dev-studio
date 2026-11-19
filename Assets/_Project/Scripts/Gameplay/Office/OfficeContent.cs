@@ -11,9 +11,9 @@ namespace KanbanFactory.Gameplay
     {
         public const string PhaseId = "escritorio";
 
-        static readonly string[] SafeClients = { "COLÉGIO AURORA", "ESCOLA RIO CLARO", "CURSO PONTO ALTO" };
-        static readonly string[] FitClients = { "FACULDADE HORIZONTE", "INSTITUTO VALE NOVO", "CENTRO UNIVERSITÁRIO SERRA" };
-        static readonly string[] BoldClients = { "UNIVERSIDADE ATLAS", "REDE EDUCAR BRASIL", "GRUPO SABER INTEGRADO" };
+        static readonly string[] SafeClients = { GameText.Get("escritorio.office_content.colegio_aurora"), GameText.Get("escritorio.office_content.escola_rio_claro"), GameText.Get("escritorio.office_content.curso_ponto_alto") };
+        static readonly string[] FitClients = { GameText.Get("escritorio.office_content.faculdade_horizonte"), GameText.Get("escritorio.office_content.instituto_vale_novo"), GameText.Get("escritorio.office_content.centro_universitario_serra") };
+        static readonly string[] BoldClients = { GameText.Get("escritorio.office_content.universidade_atlas"), GameText.Get("escritorio.office_content.rede_educar_brasil"), GameText.Get("escritorio.office_content.grupo_saber_integrado") };
 
         /// <summary>Cartões da segura e da no tamanho pelo tamanho da equipe: 3 pessoas fazem 4 e 6; 5 fazem 6 e 9.</summary>
         public static int SafeCards(int people) => Math.Max(3, people + 1);
@@ -119,7 +119,7 @@ namespace KanbanFactory.Gameplay
             MilestoneRules.Build(def, offer.value);
             if (budget > 0) def.startBudget = budget;
             // O nome do cliente vai no briefing: no topo do quadro só cabe o nome curto do projeto.
-            def.briefing = "Contrato com " + Titled(offer.client) + ". " + def.briefing;
+            def.briefing = (GameText.Get("escritorio.office_content.contrato_com") + " ") + Titled(offer.client) + ". " + def.briefing;
             return def;
         }
 
@@ -127,9 +127,9 @@ namespace KanbanFactory.Gameplay
         {
             switch (fit)
             {
-                case OfferFit.Segura: return "SEGURA";
-                case OfferFit.NoTamanho: return "NO TAMANHO";
-                default: return "AMBICIOSA";
+                case OfferFit.Segura: return GameText.Get("escritorio.office_content.segura");
+                case OfferFit.NoTamanho: return GameText.Get("escritorio.office_content.no_tamanho");
+                default: return GameText.Get("escritorio.office_content.ambiciosa");
             }
         }
 

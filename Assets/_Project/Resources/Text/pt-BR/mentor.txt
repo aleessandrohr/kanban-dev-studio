@@ -1,0 +1,121 @@
+# Mentor (Téo) e tutorial (ADR-0078). Formato: chave<TAB>texto. \n quebra a linha; {0}, {1}… são preenchidos pelo jogo.
+# Guia de escrita: docs/design/guia-de-textos.md. Contagens: chave.one quando o número é 1.
+
+# ---- mentor_tour ----
+mentor.mentor_tour.clique_aqui	CLIQUE AQUI
+mentor.mentor_tour.pular_tour	PULAR TOUR
+
+# ---- mentor_guide ----
+mentor.mentor_guide.oi_eu_sou_o_teo	Oi! Eu sou o Téo, coach de agilidade. Vou te mostrar a empresa, do primeiro contrato ao topo do mercado. Olhe para onde eu apontar.
+mentor.mentor_guide.o_mural_na_parede_tem	O mural na parede tem as propostas dos clientes. Clique nele.
+mentor.mentor_guide.clique_no_mural	clique no mural
+mentor.mentor_guide.sao_tres_por_vez_a	São três por vez: a segura paga menos e arrisca menos; a ambiciosa paga mais e arrisca mais.
+mentor.mentor_guide.aceitar_paga_um_sinal_de	Aceitar paga um sinal de 30% na hora. Não entregar tudo no prazo custa multa.
+mentor.mentor_guide.vamos_ver_o_resto_da	Vamos ver o resto da empresa primeiro. Eu fecho o mural; você volta nele quando quiser.
+mentor.mentor_guide.o_caixa_paga_a_folha	O caixa paga a folha todo dia de projeto. Clique na placa de Finanças.
+mentor.mentor_guide.clique_em_financas	clique em finanças
+mentor.mentor_guide.aqui_voce_ve_quantos_dias	Aqui você vê quantos dias de fôlego o caixa tem, o banco e os investidores.
+mentor.mentor_guide.sem_caixa_e_sem_credito	Sem caixa e sem crédito, a empresa quebra. De olho no fôlego antes de aceitar um projeto longo.
+mentor.mentor_guide.esta_e_a_equipe_dois	Esta é a equipe: dois devs e uma pessoa de QA, todos júniores. Stamina e moral fazem o rendimento. Clique numa pessoa quando quiser ver o perfil.
+mentor.mentor_guide.melhorias_deixam_o_trabalho_mais	Melhorias deixam o trabalho mais rápido e mais seguro. Clique na placa de Melhorias.
+mentor.mentor_guide.clique_em_melhorias	clique em melhorias
+mentor.mentor_guide.cada_cartao_e_uma_linha	Cada cartão é uma linha com níveis I, II e III. Clique nos blocos para ver o que cada nível traz.
+mentor.mentor_guide.tudo_e_compra_unica_paga	Tudo é compra única: paga uma vez e vale em todo projeto. O porte da empresa libera os níveis de cima.
+mentor.mentor_guide.o_porte_sobe_cumprindo_as	O porte sobe cumprindo as metas desta placa. Porte novo traz mesas, candidatos melhores e melhorias novas.
+mentor.mentor_guide.durante_o_contrato_melhorias_e	Durante o contrato, melhorias e equipe ficam como estão. Escolha uma proposta no mural e entre na sala do projeto, no centro. Bom trabalho!
+mentor.mentor_guide.este_e_o_quadro_do	Este é o quadro do contrato. Cada coluna é uma etapa: o cartão vai do Backlog até Pronto.
+mentor.mentor_guide.arraste_o_cartao_uma_coluna	Arraste o cartão uma coluna por vez. A coluna de trabalho aceita até o número de pessoas da área: esse é o limite de WIP.
+mentor.mentor_guide.a_escala_e_sua_no	A escala é sua: no cartão em Desenvolvimento, clique no avatar fantasma e escolha quem trabalha nele. Cartão sem ninguém não anda.
+mentor.mentor_guide.o_qa_pode_reprovar_o	O QA pode reprovar o cartão com defeito: ele volta para Desenvolvimento com retrabalho. Cada etapa concluída dá XP para quem trabalhou.
+mentor.mentor_guide.encerrar_dia_faz_a_equipe	ENCERRAR DIA faz a equipe trabalhar e paga a folha. A borda verde mostra a etapa pronta para puxar adiante. Entregue tudo antes do prazo!
+mentor.mentor_guide.este_projeto_tem_mapa_os	Este projeto tem mapa: os cartões vêm em camadas, como um diagrama de classes. Primeiro a base, depois o que usa a base.
+mentor.mentor_guide.cartao_com_precisa_de_so	Cartão com PRECISA DE só termina o desenvolvimento depois do outro. Puxar fora de ordem trava o cartão ocupando WIP.
+mentor.mentor_guide.cada_camada_e_um_marco	Cada camada é um marco. Fechou todos os cartões da camada, o cliente paga a parcela na hora. Atrasou o marco, paga 80%.
+mentor.mentor_guide.agora_a_escala_de_dev	Agora a escala de Dev pode ser automática. No quadro, o botão MANUAL no canto da coluna vira AUTO: quem está livre entra no cartão assim que ele chega.
+mentor.mentor_guide.automatico_poupa_cliques_mas_voce	Automático poupa cliques, mas você deixa de escolher. Volte para o manual quando quiser pôr o sênior no cartão difícil.
+mentor.mentor_guide.a_escala_dos_testes_tambem	A escala dos testes também pode ficar automática agora. O botão fica no canto da coluna de Testes.
+mentor.mentor_guide.com_o_alerta_de_cartao	Com o alerta de cartão parado, o cartão pronto há 2 dias sem ninguém puxar ganha o aviso PARADO. Gargalo à vista é gargalo que se resolve.
+mentor.mentor_guide.no_fim_de_cada_projeto	No fim de cada projeto, o resultado agora mostra o diagrama de fluxo cumulativo. A faixa que engorda é onde o trabalho acumulou.
+mentor.mentor_guide.o_mural_agora_mostra_a	O mural agora mostra a previsão Monte Carlo: o jogo simula o projeto muitas vezes e diz em quantas a equipe fecha no prazo.
+mentor.mentor_guide.previsao_boa_vem_do_historico	Previsão boa vem do histórico, não do chute.
+mentor.mentor_guide.com_a_revisao_por_pull	Com a Revisão por Pull Request, outra pessoa revisa cada mudança antes do teste. Menos bug, menos reprovação no QA, e o código feito com IA passa a correr o risco baixo.
+mentor.mentor_guide.plano_de_ia_ligado_toda	Plano de IA ligado: toda a equipe usa. O dev rende mais, mas sem revisão o código erra mais.
+mentor.mentor_guide.junte_a_ia_com_a	Junte a IA com a Revisão por Pull Request, na aba Qualidade, e com a Segurança da IA. Velocidade sem qualidade vira retrabalho.
+mentor.mentor_guide.com_a_gestao_financeira_financas	Com a gestão financeira, Finanças mostra a projeção do caixa e o orçamento de cada proposta. Veja antes de aceitar um contrato grande.
+mentor.mentor_guide.a_empresa_virou	A empresa virou
+mentor.mentor_guide.o_porte_novo_liberou_niveis	! O porte novo liberou níveis de melhoria, mais estações e candidatos mais experientes.
+mentor.mentor_guide.em_melhorias_as_abas_com	Em Melhorias, as abas com NOVO têm o que dá para comprar agora. Na placa Porte estão as metas do próximo.
+
+# ---- tutorial_content ----
+mentor.tutorial_content.licao_1_fluxo	Lição 1 · Fluxo
+mentor.tutorial_content.tela_de_login	Tela de login
+mentor.tutorial_content.cadastro_de_aluno	Cadastro de aluno
+mentor.tutorial_content.oi_eu_sou_o_teo	Oi! Eu sou o Téo, coach de agilidade aqui da fábrica. Vou te mostrar como o trabalho anda num quadro Kanban.
+mentor.tutorial_content.cada_coluna_e_uma_etapa	Cada coluna é uma etapa. O cartão anda da esquerda para a direita, uma coluna por vez, puxado por quem vai trabalhar nele.
+mentor.tutorial_content.arraste_t1_do_backlog_para	Arraste T1 do Backlog para A Fazer.
+mentor.tutorial_content.comece_escolhendo_o_que_vem	Comece escolhendo o que vem a seguir. Arraste o cartão T1 do Backlog para A Fazer (duplo clique também puxa).
+mentor.tutorial_content.puxe_t1_para_desenvolvimento	Puxe T1 para Desenvolvimento.
+mentor.tutorial_content.agora_puxe_t1_para_desenvolvimento	Agora puxe T1 para Desenvolvimento: é aqui que alguém trabalha nele.
+mentor.tutorial_content.clique_em_encerrar_dia	Clique em ENCERRAR DIA.
+mentor.tutorial_content.trabalho_leva_tempo_cada_dia	Trabalho leva tempo. Cada dia que você encerra, a equipe trabalha nos cartões em andamento. Encerre o dia.
+mentor.tutorial_content.puxe_t1_para_testes	Puxe T1 para Testes.
+mentor.tutorial_content.viu_a_borda_verde_a	Viu a borda verde? A etapa terminou e o cartão pode ser puxado. Leve T1 para Testes.
+mentor.tutorial_content.encerre_mais_um_dia	Encerre mais um dia.
+mentor.tutorial_content.testar_tambem_leva_um_dia	Testar também leva um dia. Encerre mais um.
+mentor.tutorial_content.puxe_t1_para_pronto	Puxe T1 para Pronto.
+mentor.tutorial_content.testado_puxe_t1_para_pronto	Testado! Puxe T1 para Pronto: entregue ao cliente.
+mentor.tutorial_content.isso_e_fluxo_voce_so	Isso é fluxo: você só puxa o próximo passo quando o anterior terminou. Ninguém empurra trabalho para ninguém.
+mentor.tutorial_content.agora_leve_o_t2_ate	Agora leve o T2 até Pronto sozinho. Eu fico olhando.
+mentor.tutorial_content.leve_t2_ate_pronto	Leve T2 até Pronto.
+mentor.tutorial_content.sua_vez_t2_do_backlog	Sua vez: T2 do Backlog até Pronto.
+mentor.tutorial_content.muito_bem_o_tempo_de	Muito bem! O tempo de ciclo é quantos dias o cartão levou do começo ao fim. Fluxo bom é ciclo curto e previsível.
+mentor.tutorial_content.proxima_licao_o_limite_de	Próxima lição: o limite de WIP.
+mentor.tutorial_content.licao_2_limite_de_wip	Lição 2 · Limite de WIP
+mentor.tutorial_content.busca_de_livros	Busca de livros
+mentor.tutorial_content.reserva_de_sala	Reserva de sala
+mentor.tutorial_content.agenda_de_provas	Agenda de provas
+mentor.tutorial_content.wip_e_o_trabalho_em	WIP é o trabalho em andamento. O limite de WIP diz quantos cartões cabem numa etapa ao mesmo tempo.
+mentor.tutorial_content.neste_quadro_desenvolvimento_aceita_so	Neste quadro, Desenvolvimento aceita só 2. Repare no número no alto da coluna.
+mentor.tutorial_content.leve_w1_e_w2_ate	Leve W1 e W2 até Desenvolvimento.
+mentor.tutorial_content.ponha_w3_em_a_fazer	Ponha W3 em A Fazer e tente puxar para Desenvolvimento.
+mentor.tutorial_content.agora_ponha_w3_em_a	Agora ponha W3 em A Fazer e tente puxar para Desenvolvimento. Pode tentar: eu explico o que acontece.
+mentor.tutorial_content.barrou_ne_coluna_cheia_nao	Barrou, né? Coluna cheia não recebe cartão. A faixa zebrada avisa que o limite chegou.
+mentor.tutorial_content.comecar_mais_coisa_nao_faz	Começar mais coisa não faz nada andar mais rápido: só espalha a atenção da equipe. Pare de começar e comece a terminar.
+mentor.tutorial_content.encerre_os_dias_e_entregue	Encerre os dias e entregue um cartão.
+mentor.tutorial_content.encerre_os_dias_ate_um	Encerre os dias até um cartão sair de Desenvolvimento e entregue ele. Quando abrir vaga, aí sim puxe W3.
+mentor.tutorial_content.isso_com_wip_baixo_o	Isso! Com WIP baixo, o gargalo aparece e o ciclo fica curto. Na Partida rápida o limite vale para Desenvolvimento e Testes.
+mentor.tutorial_content.proxima_licao_a_equipe_de	Próxima lição: a equipe de verdade.
+mentor.tutorial_content.licao_3_equipe_e_gargalo	Lição 3 · Equipe e gargalo
+mentor.tutorial_content.boletim_online	Boletim online
+mentor.tutorial_content.aviso_de_faltas	Aviso de faltas
+mentor.tutorial_content.agora_com_equipe_de_verdade	Agora com equipe de verdade. Você não escolhe quem pega cada cartão: ao encerrar o dia, a equipe se organiza sozinha, e o cartão mais difícil vai para quem tem mais experiência.
+mentor.tutorial_content.o_limite_de_cada_coluna	O limite de cada coluna é o tamanho da equipe daquela área. Ana e Caio desenvolvem: cabem 2 em Desenvolvimento. Só Duda testa: cabe 1 em Testes.
+mentor.tutorial_content.leve_e1_e_e2_ate	Leve E1 e E2 até Desenvolvimento.
+mentor.tutorial_content.encerre_o_dia	Encerre o dia.
+mentor.tutorial_content.encerre_o_dia_os_avisos	Encerre o dia. Os avisos do canto de baixo contam quem trabalhou em quê.
+mentor.tutorial_content.puxe_e1_para_testes	Puxe E1 para Testes.
+mentor.tutorial_content.os_dois_terminaram_o_desenvolvimento	Os dois terminaram o desenvolvimento, mas Testes só cabe um. Puxe E1 para Testes.
+mentor.tutorial_content.clique_em_ana_ou_caio	Clique em Ana ou Caio e dê folga.
+mentor.tutorial_content.repare_ana_e_caio_ficaram	Repare: Ana e Caio ficaram sem trabalho, e E2 espera. Testes é o gargalo, porque só Duda testa.
+mentor.tutorial_content.clique_em_ana_ou_caio_2	Clique em Ana ou Caio para ver o perfil: stamina, moral e o rendimento que sai dos dois. Quem está parado pode folgar: recupera energia e fica mais feliz, sem atrasar nada.
+mentor.tutorial_content.a_folga_vale_um_dia	A folga vale um dia. Encerre o dia.
+mentor.tutorial_content.leve_e1_e_e2_ate_2	Leve E1 e E2 até Pronto.
+mentor.tutorial_content.agora_leve_os_dois_ate	Agora leve os dois até Pronto.
+mentor.tutorial_content.e_isso_voce_gerencia_o	É isso: você gerencia o fluxo e cuida das pessoas, não de quem faz cada tarefa. Se um cartão atrasa, quem está nele faz hora extra para terminar, e isso cansa e baixa a moral.
+mentor.tutorial_content.no_jogo_completo_ainda_tem	No jogo completo ainda tem cartões que dependem de outros, férias, faltas, salário e banco. Você está pronto para a Partida rápida e para a Campanha!
+mentor.tutorial_content.licao_guiada_pelo_mentor	Lição guiada pelo mentor.
+mentor.tutorial_content.desenv	DESENV.
+mentor.tutorial_content.ana	ANA
+mentor.tutorial_content.caio	CAIO
+mentor.tutorial_content.duda	DUDA
+
+# ---- concepts ----
+mentor.concepts.fluxo_puxado	Fluxo puxado
+mentor.concepts.limite_de_wip	Limite de WIP
+mentor.concepts.definicao_de_pronto	Definição de pronto
+mentor.concepts.priorizacao	Priorização
+mentor.concepts.o_trabalho_anda_da_esquerda	O trabalho anda da esquerda para a direita, uma etapa por vez.
+mentor.concepts.termine_antes_de_comecar_respeite	Termine antes de começar: respeite o máximo de cartões por coluna.
+mentor.concepts.um_cartao_so_sai_da	Um cartão só sai da coluna quando o trabalho dela terminou.
+mentor.concepts.problema_visivel_no_quadro_e	Problema visível no quadro é tratado na causa, não escondido.
+mentor.concepts.o_urgente_entra_no_topo	O urgente entra no topo da fila, sem furar o limite de WIP.

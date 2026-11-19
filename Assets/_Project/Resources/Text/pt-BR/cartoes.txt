@@ -1,0 +1,112 @@
+# Cartões e projetos (ADR-0078). Formato: chave<TAB>texto. \n quebra a linha; {0}, {1}… são preenchidos pelo jogo.
+# Guia de escrita: docs/design/guia-de-textos.md. Contagens: chave.one quando o número é 1.
+
+# ---- phase1content ----
+cartoes.phase1content.fase_1_sistema_academico	Fase 1 — Sistema Acadêmico
+cartoes.phase1content.sistema_academico	Sistema Acadêmico
+cartoes.phase1content.a_equipe_vai_entregar_o	A equipe vai entregar o Sistema Acadêmico da faculdade dentro do prazo.\n
+cartoes.phase1content.arraste_cada_cartao_uma_coluna	Arraste cada cartão uma coluna por vez, da esquerda para a direita.\n
+cartoes.phase1content.desenvolvimento_e_testes_tem_limite	Desenvolvimento e Testes têm limite de WIP. Ao encerrar o dia, a equipe trabalha nos cartões dessas colunas.\n
+cartoes.phase1content.errar_faz_parte_cada_erro	Errar faz parte: cada erro mostra a regra que foi quebrada. Se travar, use a dica.
+cartoes.phase1content.backlog	BACKLOG
+cartoes.phase1content.a_fazer	A Fazer
+cartoes.phase1content.a_fazer_2	A FAZER
+cartoes.phase1content.desenv	DESENV.
+cartoes.phase1content.testes	TESTES
+cartoes.phase1content.pronto	PRONTO
+cartoes.phase1content.login_de_alunos_e_professores	Login de alunos e professores
+cartoes.phase1content.autenticacao_com_matricula_e_senha	Autenticação com matrícula e senha
+cartoes.phase1content.matricula_em_disciplinas	Matrícula em disciplinas
+cartoes.phase1content.escolha_de_turmas_com_checagem	Escolha de turmas com checagem de vagas
+cartoes.phase1content.cadastro_de_cursos	Cadastro de cursos
+cartoes.phase1content.crud_de_cursos_e_grade	CRUD de cursos e grade curricular
+cartoes.phase1content.relatorio_de_notas_por_turma	Relatório de notas por turma
+cartoes.phase1content.exportar_notas_e_medias_da	Exportar notas e médias da turma
+cartoes.phase1content.estoque_da_biblioteca	Estoque da biblioteca
+cartoes.phase1content.entrada_saida_e_emprestimo_de	Entrada, saída e empréstimo de livros
+cartoes.phase1content.recuperacao_de_senha	Recuperação de senha
+cartoes.phase1content.link_de_redefinicao_por_e	Link de redefinição por e-mail
+cartoes.phase1content.corrigir_arredondamento_de_nota	Corrigir arredondamento de nota
+cartoes.phase1content.media_6_95_aparece_como	Média 6,95 aparece como reprovado
+cartoes.phase1content.historico_escolar_em_pdf	Histórico escolar em PDF
+cartoes.phase1content.gerar_documento_assinado	Gerar documento assinado
+cartoes.phase1content.lancamento_de_frequencia	Lançamento de frequência
+cartoes.phase1content.chamada_por_aula_com_faltas	Chamada por aula, com faltas no boletim
+cartoes.phase1content.defeito_critico_nos_testes	Defeito crítico nos testes
+cartoes.phase1content.os_testes_de_card_encontraram	Os testes de "{card}" encontraram um defeito que apaga dados do aluno. O que a equipe faz?
+cartoes.phase1content.acerto_o_impedimento_fica_visivel	Acerto. O impedimento fica visível no quadro e a equipe corrige a causa: +1 dia de trabalho agora evita retrabalho em produção.
+cartoes.phase1content.realocar_profissional	Realocar profissional
+cartoes.phase1content.parcial_trazer_alguem_de_outro	Parcial. Trazer alguém de outro projeto resolve, mas custa caro (R$ 1.500) e não ataca a causa do defeito.
+cartoes.phase1content.erro_esconder_um_impedimento_nao	Erro. Esconder um impedimento não o elimina: o defeito chega ao cliente e o retrabalho custa R$ 2.500.
+cartoes.phase1content.pressao_para_comecar_mais_tarefas	Pressão para começar mais tarefas
+cartoes.phase1content.o_gerente_quer_duas_tarefas	O gerente quer duas tarefas novas em Desenvolvimento hoje, "para ganhar tempo".
+cartoes.phase1content.mostrar_o_quadro_e_negociar	Mostrar o quadro e negociar
+cartoes.phase1content.acerto_o_quadro_mostra_que	Acerto. O quadro mostra que Desenvolvimento está no limite. Terminar o que já começou entrega antes do que abrir tarefas novas.
+cartoes.phase1content.aceitar_e_fazer_tudo_junto	Aceitar e fazer tudo junto
+cartoes.phase1content.erro_trabalhar_em_tudo_ao	Erro. Trabalhar em tudo ao mesmo tempo gera troca de contexto: cada cartão em Desenvolvimento ganhou +1 dia.
+cartoes.phase1content.comecar_fora_do_quadro	Começar fora do quadro
+cartoes.phase1content.erro_trabalho_invisivel_nao_aparece	Erro. Trabalho invisível não aparece no WIP, mas consome a equipe. O quadro deixa de mostrar a realidade (R$ 800 perdidos).
+cartoes.phase1content.pedido_urgente_da_reitoria	Pedido urgente da reitoria
+cartoes.phase1content.a_reitoria_precisa_do_relatorio	A reitoria precisa do relatório de alunos ativos até o fim do mês. Onde o pedido entra?
+cartoes.phase1content.relatorio_de_alunos_ativos	Relatório de alunos ativos
+cartoes.phase1content.topo_do_a_fazer	Topo do A Fazer
+cartoes.phase1content.acerto_o_urgente_fica_no	Acerto. O urgente fica no topo da fila e é puxado assim que abrir vaga, sem furar o limite de WIP.
+cartoes.phase1content.fim_do_backlog	Fim do Backlog
+cartoes.phase1content.parcial_o_pedido_ficou_visivel	Parcial. O pedido ficou visível, mas sem prioridade: ele espera atrás de tudo e pode não sair a tempo.
+cartoes.phase1content.parar_uma_tarefa_em_andamento	Parar uma tarefa em andamento
+cartoes.phase1content.erro_interromper_trabalho_em_andamento	Erro. Interromper trabalho em andamento desperdiça o que já foi feito. Priorizar é ordenar a fila, não furar o fluxo.
+
+# ---- project_templates ----
+cartoes.project_templates.app_de_matricula	App de matrícula
+cartoes.project_templates.portal_do_aluno	Portal do aluno
+cartoes.project_templates.sistema_academico	Sistema acadêmico
+cartoes.project_templates.app	· APP
+cartoes.project_templates.portal	· PORTAL
+cartoes.project_templates.qualidade_com_aceleracao_ia_so	Qualidade com aceleração: IA só com revisão por PR
+cartoes.project_templates.criterio_de_aceite_o_cliente	Critério de aceite: o cliente revisa no Pronto
+cartoes.project_templates.fluxo_wip_e_qualidade	Fluxo, WIP e qualidade
+cartoes.project_templates.fluxo_desenvolvimento_testes_com_qa	Fluxo: Desenvolvimento, Testes com QA e Pronto, onde o cliente revisa cada entrega.
+cartoes.project_templates.fluxo_desenvolvimento_testes_com_qa_2	Fluxo: Desenvolvimento, Testes com QA e Pronto.
+cartoes.project_templates.a_ia_acelera_o_desenvolvimento	A IA acelera o desenvolvimento, mas sem revisão por Pull Request o código volta como bug.
+cartoes.project_templates.backlog	BACKLOG
+cartoes.project_templates.a_fazer	A Fazer
+cartoes.project_templates.a_fazer_2	A FAZER
+cartoes.project_templates.desenv	DESENV.
+cartoes.project_templates.dev	DEV
+cartoes.project_templates.testes	TESTES
+cartoes.project_templates.qa	QA
+cartoes.project_templates.pronto	PRONTO
+cartoes.project_templates.painel_do_aluno	Painel do aluno
+cartoes.project_templates.notas_faltas_e_avisos_numa	Notas, faltas e avisos numa tela
+cartoes.project_templates.rematricula_online	Rematrícula online
+cartoes.project_templates.confirmar_o_proximo_semestre	Confirmar o próximo semestre
+cartoes.project_templates.mural_de_avisos	Mural de avisos
+cartoes.project_templates.coordenacao_publica_aluno_le	Coordenação publica, aluno lê
+cartoes.project_templates.boleto_e_mensalidades	Boleto e mensalidades
+cartoes.project_templates.segunda_via_e_historico	Segunda via e histórico
+cartoes.project_templates.agenda_de_provas	Agenda de provas
+cartoes.project_templates.calendario_por_turma	Calendário por turma
+cartoes.project_templates.pedidos_a_secretaria_com_protocolo	Pedidos à secretaria com protocolo
+cartoes.project_templates.corrigir_login_no_celular	Corrigir login no celular
+cartoes.project_templates.botao_some_em_telas_pequenas	Botão some em telas pequenas
+cartoes.project_templates.biblioteca_digital	Biblioteca digital
+cartoes.project_templates.busca_e_emprestimo_de_e	Busca e empréstimo de e-books
+cartoes.project_templates.avaliacao_de_disciplinas	Avaliação de disciplinas
+cartoes.project_templates.questionario_anonimo_no_fim_do	Questionário anônimo no fim do semestre
+cartoes.project_templates.login_com_matricula	Login com matrícula
+cartoes.project_templates.entrar_pelo_app_com_a	Entrar pelo app com a conta da faculdade
+cartoes.project_templates.grade_de_horarios	Grade de horários
+cartoes.project_templates.aulas_do_dia_e_da	Aulas do dia e da semana
+cartoes.project_templates.escolha_de_turmas	Escolha de turmas
+cartoes.project_templates.matricula_com_checagem_de_vagas	Matrícula com checagem de vagas
+cartoes.project_templates.notificacoes	Notificações
+cartoes.project_templates.aviso_de_nota_lancada_e	Aviso de nota lançada e prazo
+cartoes.project_templates.carteirinha_digital	Carteirinha digital
+cartoes.project_templates.qr_code_para_entrar_no	QR code para entrar no campus
+cartoes.project_templates.modo_sem_internet	Modo sem internet
+cartoes.project_templates.grade_e_carteirinha_salvas_no	Grade e carteirinha salvas no aparelho
+cartoes.project_templates.corrigir_fuso_das_aulas	Corrigir fuso das aulas
+cartoes.project_templates.horario_aparece_uma_hora_adiantado	Horário aparece uma hora adiantado
+cartoes.project_templates.pagamento_por_pix	Pagamento por Pix
+cartoes.project_templates.mensalidade_direto_no_app	Mensalidade direto no app
+cartoes.project_templates.leitor_de_tela_e_fonte	Leitor de tela e fonte maior

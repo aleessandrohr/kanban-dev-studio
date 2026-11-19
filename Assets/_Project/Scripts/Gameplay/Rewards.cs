@@ -40,12 +40,12 @@ namespace KanbanFactory.Gameplay
         {
             switch (m)
             {
-                case Medal.FluxoLimpo: return "Fluxo limpo";
-                case Medal.CicloNaMeta: return "Ciclo na meta";
-                case Medal.DecisoesCertas: return "Decisões certas";
-                case Medal.RitmoDeOuro: return "Ritmo de ouro";
-                case Medal.QuadroOrganizado: return "Quadro organizado";
-                case Medal.EntregaAntecipada: return "Entrega antecipada";
+                case Medal.FluxoLimpo: return GameText.Get("resultado.rewards.fluxo_limpo");
+                case Medal.CicloNaMeta: return GameText.Get("resultado.rewards.ciclo_na_meta");
+                case Medal.DecisoesCertas: return GameText.Get("resultado.rewards.decisoes_certas");
+                case Medal.RitmoDeOuro: return GameText.Get("resultado.rewards.ritmo_de_ouro");
+                case Medal.QuadroOrganizado: return GameText.Get("resultado.rewards.quadro_organizado");
+                case Medal.EntregaAntecipada: return GameText.Get("resultado.rewards.entrega_antecipada");
                 default: return m.ToString();
             }
         }
@@ -68,12 +68,12 @@ namespace KanbanFactory.Gameplay
         {
             switch (m)
             {
-                case Medal.FluxoLimpo: return "Nenhum erro de movimento.";
-                case Medal.CicloNaMeta: return "Todas as entregas na meta de ciclo.";
-                case Medal.DecisoesCertas: return "Eventos resolvidos com acerto.";
-                case Medal.RitmoDeOuro: return RitmoDeOuroStreak + " acertos seguidos.";
-                case Medal.QuadroOrganizado: return "4 de cada 5 dias organizados.";
-                case Medal.EntregaAntecipada: return "Tudo entregue até o dia " + s.earlyDeliveryDay + ".";
+                case Medal.FluxoLimpo: return GameText.Get("resultado.rewards.nenhum_erro_de_movimento");
+                case Medal.CicloNaMeta: return GameText.Get("resultado.rewards.todas_as_entregas_na_meta");
+                case Medal.DecisoesCertas: return GameText.Get("resultado.rewards.eventos_resolvidos_com_acerto");
+                case Medal.RitmoDeOuro: return RitmoDeOuroStreak + (" " + GameText.Get("resultado.rewards.acertos_seguidos"));
+                case Medal.QuadroOrganizado: return GameText.Get("resultado.rewards.n4_de_cada_5_dias");
+                case Medal.EntregaAntecipada: return (GameText.Get("resultado.rewards.tudo_entregue_ate_o_dia") + " ") + s.earlyDeliveryDay + ".";
                 default: return "";
             }
         }

@@ -1,3 +1,4 @@
+using KanbanFactory.Gameplay;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -43,11 +44,11 @@ namespace KanbanFactory.UI
 
         static readonly Member[] members =
         {
-            new Member { Name = "ANA", Skin = 0, HairColor = 1, Shirt = 0, Style = Hair.Long },
-            new Member { Name = "BETO", Skin = 2, HairColor = 0, Shirt = 1, Style = Hair.Short },
-            new Member { Name = "CAIO", Skin = 1, HairColor = 3, Shirt = 2, Style = Hair.Curly },
-            new Member { Name = "DUDA", Skin = 1, HairColor = 4, Shirt = 3, Style = Hair.Bun },
-            new Member { Name = "ELI", Skin = 0, HairColor = 2, Shirt = 4, Style = Hair.Short }
+            new Member { Name = GameText.Get("pessoas.crew.ana"), Skin = 0, HairColor = 1, Shirt = 0, Style = Hair.Long },
+            new Member { Name = GameText.Get("pessoas.crew.beto"), Skin = 2, HairColor = 0, Shirt = 1, Style = Hair.Short },
+            new Member { Name = GameText.Get("pessoas.crew.caio"), Skin = 1, HairColor = 3, Shirt = 2, Style = Hair.Curly },
+            new Member { Name = GameText.Get("pessoas.crew.duda"), Skin = 1, HairColor = 4, Shirt = 3, Style = Hair.Bun },
+            new Member { Name = GameText.Get("pessoas.crew.eli"), Skin = 0, HairColor = 2, Shirt = 4, Style = Hair.Short }
         };
 
         static readonly Dictionary<int, Sprite> cache = new Dictionary<int, Sprite>();
@@ -59,10 +60,10 @@ namespace KanbanFactory.UI
         public const int DevMember = 1000;
 
         /// <summary>O dev do jogo: cabelo curto escuro, óculos e camisa roxa.</summary>
-        static readonly Member Dev = new Member { Name = "DEV", Skin = 1, HairColor = 0, Shirt = 3, Style = Hair.Short, Glasses = true };
+        static readonly Member Dev = new Member { Name = GameText.Get("pessoas.crew.dev"), Skin = 1, HairColor = 0, Shirt = 3, Style = Hair.Short, Glasses = true };
 
         public static string Name(int member) =>
-            member == DevMember ? Dev.Name : member < members.Length ? members[member].Name : "PESSOA " + (member + 1);
+            member == DevMember ? Dev.Name : member < members.Length ? members[member].Name : (GameText.Get("pessoas.crew.pessoa") + " ") + (member + 1);
 
         /// <summary>Quadro de animação para o tempo <paramref name="t"/> (segundos).</summary>
         public static int FrameAt(Pose pose, float t)
@@ -103,7 +104,7 @@ namespace KanbanFactory.UI
         }
 
         /// <summary>Mentor do Tutorial (personagens.md): cabelo cacheado claro e camisa cor de aço, fora da equipe.</summary>
-        static readonly Member Mentor = new Member { Name = "TÉO", Skin = 2, HairColor = 2, Shirt = 0, Style = Hair.Curly };
+        static readonly Member Mentor = new Member { Name = GameText.Get("pessoas.crew.teo"), Skin = 2, HairColor = 2, Shirt = 0, Style = Hair.Curly };
 
         static Sprite mentorHead;
 

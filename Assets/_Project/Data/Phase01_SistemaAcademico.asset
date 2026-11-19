@@ -23,6 +23,8 @@ MonoBehaviour:
     maxClientReviews: 2
     stalledAlert: 0
     flowDiagram: 0
+    dependencyMap: 0
+    milestones: []
     dailyCost: 500
     targetCycleTime: 5
     star2Score: 1900
@@ -74,6 +76,7 @@ MonoBehaviour:
           rework: 0
           complexity: 0
           dependsOn: 
+          milestone: 0
         forced: 0
         options:
         - label: Renegociar o escopo
@@ -120,6 +123,7 @@ MonoBehaviour:
           rework: 0
           complexity: 0
           dependsOn: 
+          milestone: 0
         forced: 1
         options:
         - label: Pagar o conserto
@@ -157,6 +161,7 @@ MonoBehaviour:
           rework: 0
           complexity: 0
           dependsOn: 
+          milestone: 0
         forced: 1
         options:
         - label: Colocar no topo do A Fazer
@@ -185,6 +190,7 @@ MonoBehaviour:
           rework: 0
           complexity: 0
           dependsOn: 
+          milestone: 0
         forced: 0
         options:
         - label: Reduzir o WIP para 2
@@ -231,6 +237,7 @@ MonoBehaviour:
           rework: 0
           complexity: 0
           dependsOn: 
+          milestone: 0
         forced: 0
         options:
         - label: "Mostrar o que est\xE1 pronto"
@@ -277,6 +284,7 @@ MonoBehaviour:
           rework: 0
           complexity: 0
           dependsOn: 
+          milestone: 0
         forced: 1
         options:
         - label: Contratar consultoria
@@ -314,6 +322,7 @@ MonoBehaviour:
           rework: 0
           complexity: 0
           dependsOn: 
+          milestone: 0
         forced: 1
         options:
         - label: Colocar no topo do A Fazer
@@ -342,6 +351,7 @@ MonoBehaviour:
           rework: 0
           complexity: 0
           dependsOn: 
+          milestone: 0
         forced: 0
         options:
         - label: Escalar o impedimento
@@ -379,6 +389,7 @@ MonoBehaviour:
           rework: 0
           complexity: 0
           dependsOn: 
+          milestone: 0
         forced: 0
         options:
         - label: Negociar para depois
@@ -447,6 +458,7 @@ MonoBehaviour:
         rework: 0
         complexity: 0
         dependsOn: 
+        milestone: 0
       - id: BUG-02
         title: Tela de turma trava no celular
         detail: Relatado pela secretaria
@@ -456,6 +468,7 @@ MonoBehaviour:
         rework: 0
         complexity: 0
         dependsOn: 
+        milestone: 0
       - id: BUG-03
         title: E-mail de senha cai no spam
         detail: Relatado pelo suporte
@@ -465,6 +478,7 @@ MonoBehaviour:
         rework: 0
         complexity: 0
         dependsOn: 
+        milestone: 0
     seed: 0
     risk:
       delayChance: 0
@@ -530,6 +544,7 @@ MonoBehaviour:
       rework: 0
       complexity: 0
       dependsOn: 
+      milestone: 0
     - id: KF-02
       title: "Matr\xEDcula em disciplinas"
       detail: Escolha de turmas com checagem de vagas
@@ -539,6 +554,7 @@ MonoBehaviour:
       rework: 0
       complexity: 0
       dependsOn: 
+      milestone: 0
     - id: KF-03
       title: Cadastro de cursos
       detail: CRUD de cursos e grade curricular
@@ -548,6 +564,7 @@ MonoBehaviour:
       rework: 0
       complexity: 0
       dependsOn: 
+      milestone: 0
     - id: KF-04
       title: "Relat\xF3rio de notas por turma"
       detail: "Exportar notas e m\xE9dias da turma"
@@ -557,6 +574,7 @@ MonoBehaviour:
       rework: 0
       complexity: 0
       dependsOn: 
+      milestone: 0
     - id: KF-05
       title: Estoque da biblioteca
       detail: "Entrada, sa\xEDda e empr\xE9stimo de livros"
@@ -566,6 +584,7 @@ MonoBehaviour:
       rework: 0
       complexity: 0
       dependsOn: 
+      milestone: 0
     - id: KF-06
       title: "Recupera\xE7\xE3o de senha"
       detail: "Link de redefini\xE7\xE3o por e-mail"
@@ -575,6 +594,7 @@ MonoBehaviour:
       rework: 0
       complexity: 0
       dependsOn: 
+      milestone: 0
     - id: KF-07
       title: Corrigir arredondamento de nota
       detail: "M\xE9dia 6,95 aparece como reprovado"
@@ -584,6 +604,7 @@ MonoBehaviour:
       rework: 0
       complexity: 0
       dependsOn: 
+      milestone: 0
     - id: KF-08
       title: "Hist\xF3rico escolar em PDF"
       detail: Gerar documento assinado
@@ -593,6 +614,7 @@ MonoBehaviour:
       rework: 0
       complexity: 0
       dependsOn: 
+      milestone: 0
     - id: KF-09
       title: "Lan\xE7amento de frequ\xEAncia"
       detail: Chamada por aula, com faltas no boletim
@@ -602,6 +624,7 @@ MonoBehaviour:
       rework: 0
       complexity: 0
       dependsOn: 
+      milestone: 0
     events:
     - id: ev-defeito-critico
       day: 4
@@ -619,6 +642,7 @@ MonoBehaviour:
         rework: 0
         complexity: 0
         dependsOn: 
+        milestone: 0
       forced: 0
       options:
       - label: Investigar
@@ -665,6 +689,7 @@ MonoBehaviour:
         rework: 0
         complexity: 0
         dependsOn: 
+        milestone: 0
       forced: 0
       options:
       - label: Mostrar o quadro e negociar
@@ -711,6 +736,7 @@ MonoBehaviour:
         rework: 0
         complexity: 0
         dependsOn: 
+        milestone: 0
       forced: 0
       options:
       - label: Topo do A Fazer
@@ -825,7 +851,6 @@ MonoBehaviour:
         contextSwitchBonus: 0
         codeReview: 0
         smallBugs: 0
-        pairBonus: 0
         moraleStartBonus: 0
         restGainBonus: 0
         aiRiskPercent: 100

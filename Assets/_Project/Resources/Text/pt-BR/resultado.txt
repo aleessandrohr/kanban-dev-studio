@@ -1,0 +1,101 @@
+# Resultado, conquistas e recompensas (ADR-0078). Formato: chave<TAB>texto. \n quebra a linha; {0}, {1}… são preenchidos pelo jogo.
+# Guia de escrita: docs/design/guia-de-textos.md. Contagens: chave.one quando o número é 1.
+
+# ---- result_overlay ----
+resultado.result_overlay.voltar_ao_escritorio	VOLTAR AO ESCRITÓRIO
+resultado.result_overlay.menu	MENU
+resultado.result_overlay.resultado_da_fase	RESULTADO DA FASE
+resultado.result_overlay.pontuacao	PONTUAÇÃO
+resultado.result_overlay.medalhas	MEDALHAS
+resultado.result_overlay.resultado_por_conceito	RESULTADO POR CONCEITO
+resultado.result_overlay.ferramentas_e_fluxo	FERRAMENTAS E FLUXO
+resultado.result_overlay.jogar_de_novo	JOGAR DE NOVO
+resultado.result_overlay.baixar_registro_json	BAIXAR REGISTRO (JSON)
+resultado.result_overlay.resultado_da_fase_dificuldade	RESULTADO DA FASE · DIFICULDADE
+resultado.result_overlay.entregues	ENTREGUES
+resultado.result_overlay.ciclo_medio	CICLO MÉDIO
+resultado.result_overlay.dias_usados	DIAS USADOS
+resultado.result_overlay.orcamento	ORÇAMENTO
+resultado.result_overlay.erros	ERROS
+resultado.result_overlay.dicas_usadas	DICAS USADAS
+resultado.result_overlay.vai_responder_ao_formulario_nbaixe	Vai responder ao formulário?\nBaixe o registro e envie junto.
+resultado.result_overlay.registro_da_partida_salvo_em	Registro da partida salvo em\n
+resultado.result_overlay.registro_da_partida_nao_pode	Registro da partida não pôde ser salvo.
+resultado.result_overlay.color_f2b705_b_conquista_nova	<color=#F2B705><b>CONQUISTA NOVA:
+resultado.result_overlay.color_959ca6_nenhuma_ferramenta_fez	<color=#959CA6>Nenhuma ferramenta fez diferença neste projeto. Em Melhorias, no menu da empresa, há práticas que evitam bugs, ajustes do cliente e etapas travadas.</color>
+resultado.result_overlay.bug_evitado	bug evitado
+resultado.result_overlay.bugs_evitados	bugs evitados
+resultado.result_overlay.analise_estatica_pr_testes_e	análise estática, PR, testes e homologação
+resultado.result_overlay.ajuste_do_cliente_evitado	ajuste do cliente evitado
+resultado.result_overlay.ajustes_do_cliente_evitados	ajustes do cliente evitados
+resultado.result_overlay.definicao_de_pronto_e_homologacao	Definição de Pronto e homologação
+resultado.result_overlay.etapa_que_nao_travou	etapa que não travou
+resultado.result_overlay.etapas_que_nao_travaram	etapas que não travaram
+resultado.result_overlay.pipeline_de_ci_cd	pipeline de CI/CD
+resultado.result_overlay.bug_ja_diagnosticado	bug já diagnosticado
+resultado.result_overlay.bugs_ja_diagnosticados	bugs já diagnosticados
+resultado.result_overlay.monitoramento_o_conserto_pulou_os	monitoramento: o conserto pulou os Testes
+resultado.result_overlay.pontos_de_trabalho_a_mais	pontos de trabalho a mais
+resultado.result_overlay.testes_automatizados	testes automatizados
+resultado.result_overlay.b_color_pontos_de_trabalho	</b></color> pontos de trabalho gastos com as ferramentas
+resultado.result_overlay.color_959ca6	<color=#959CA6>·
+resultado.result_overlay.color_e0533d_b	·  <color=#E0533D><b>
+resultado.result_overlay.b_color_deles_com_ia	</b></color> DELES COM IA
+resultado.result_overlay.bonus_color_f2b705_b	BÔNUS  <color=#F2B705><b>+
+resultado.result_overlay.ritmo_color_e9e6df_b	·  RITMO  <color=#E9E6DF><b>
+resultado.result_overlay.organizados_color_e9e6df_b	·  ORGANIZADOS  <color=#E9E6DF><b>
+resultado.result_overlay.contratempos_color_e0533d_b	·  CONTRATEMPOS  <color=#E0533D><b>
+resultado.result_overlay.atrasos_color_e0533d_b	·  ATRASOS  <color=#E0533D><b>
+resultado.result_overlay.bugs_color_e0533d_b	·  BUGS  <color=#E0533D><b>
+resultado.result_overlay.medalhas_2	MEDALHAS ·
+resultado.result_overlay.medalhas_entregue_todos_os_cartoes	MEDALHAS · ENTREGUE TODOS OS CARTÕES PARA GANHAR
+resultado.result_overlay.pts	PTS
+resultado.result_overlay.nao_avaliado	não avaliado
+resultado.result_overlay.acerto	acerto
+resultado.result_overlay.acertos	acertos
+resultado.result_overlay.parcial	parcial
+resultado.result_overlay.parciais	parciais
+resultado.result_overlay.erro	erro
+resultado.result_overlay.erros_2	erros
+
+# ---- rewards ----
+resultado.rewards.fluxo_limpo	Fluxo limpo
+resultado.rewards.ciclo_na_meta	Ciclo na meta
+resultado.rewards.decisoes_certas	Decisões certas
+resultado.rewards.ritmo_de_ouro	Ritmo de ouro
+resultado.rewards.quadro_organizado	Quadro organizado
+resultado.rewards.entrega_antecipada	Entrega antecipada
+resultado.rewards.nenhum_erro_de_movimento	Nenhum erro de movimento.
+resultado.rewards.todas_as_entregas_na_meta	Todas as entregas na meta de ciclo.
+resultado.rewards.eventos_resolvidos_com_acerto	Eventos resolvidos com acerto.
+resultado.rewards.acertos_seguidos	acertos seguidos.
+resultado.rewards.n4_de_cada_5_dias	4 de cada 5 dias organizados.
+resultado.rewards.tudo_entregue_ate_o_dia	Tudo entregue até o dia
+
+# ---- game_results ----
+resultado.game_results.todos_os_cartoes_entregues	Todos os cartões entregues
+resultado.game_results.prazo_encerrado	Prazo encerrado
+resultado.game_results.orcamento_esgotado	Orçamento esgotado
+
+# ---- achievements ----
+resultado.achievements.primeiro_projeto	Primeiro projeto
+resultado.achievements.termine_uma_partida	Termine uma partida.
+resultado.achievements.entrega_completa	Entrega completa
+resultado.achievements.entregue_todos_os_cartoes_de	Entregue todos os cartões de um projeto.
+resultado.achievements.sem_tropeco	Sem tropeço
+resultado.achievements.entregue_tudo_sem_nenhum_erro	Entregue tudo sem nenhum erro de movimento.
+resultado.achievements.tres_estrelas	Três estrelas
+resultado.achievements.faca_3_estrelas_em_qualquer	Faça 3 estrelas em qualquer dificuldade.
+resultado.achievements.por_conta_propria	Por conta própria
+resultado.achievements.faca_3_estrelas_sem_usar	Faça 3 estrelas sem usar dica.
+resultado.achievements.quadro_exemplar	Quadro exemplar
+resultado.achievements.ganhe_as_6_medalhas_numa	Ganhe as 6 medalhas numa partida.
+resultado.achievements.dominio_do_kanban	Domínio do Kanban
+resultado.achievements.termine_uma_partida_com_os	Termine uma partida com os 5 conceitos dominados.
+resultado.achievements.prazo_apertado	Prazo apertado
+resultado.achievements.faca_3_estrelas_no_dificil	Faça 3 estrelas no Difícil.
+resultado.achievements.entregue_tudo_no_pesadelo	Entregue tudo no Pesadelo.
+resultado.achievements.recomecar_melhor	Recomeçar melhor
+resultado.achievements.jogue_de_novo_na_mesma	Jogue de novo na mesma dificuldade e faça mais pontos que da última vez.
+resultado.achievements.persistencia	Persistência
+resultado.achievements.jogue_10_partidas	Jogue 10 partidas.

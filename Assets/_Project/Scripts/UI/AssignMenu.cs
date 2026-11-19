@@ -98,17 +98,17 @@ namespace KanbanFactory.UI
             Ui.Box("Stripe", body, Theme.Safety).rectTransform.HBand(true, 0, 4);
 
             var col = state.Board.Columns[card.ColumnIndex];
-            Ui.Label("Title", body, "RESPONSÁVEL · " + card.Id + " · " + col.Def.shortTitle.ToUpperInvariant(), Theme.MonoBold, 13, Theme.Safety)
+            Ui.Label("Title", body, (GameText.Get("quadro.assign_menu.responsavel") + " ") + card.Id + " · " + col.Def.shortTitle.ToUpperInvariant(), Theme.MonoBold, 13, Theme.Safety)
                 .rectTransform.HBand(true, 12, 18, 16, 16);
-            Ui.Label("Hint", body, "Uma pessoa por cartão. Clique para pôr, trocar ou tirar.", Theme.Body, 14, Theme.TextMuted)
+            Ui.Label("Hint", body, GameText.Get("quadro.assign_menu.uma_pessoa_por_cartao_clique"), Theme.Body, 14, Theme.TextMuted)
                 .rectTransform.HBand(true, 30, 18, 16, 16);
 
             for (int i = 0; i < people.Count; i++) Row(body, people[i], HeaderH + i * RowH);
             if (people.Count == 0)
-                Ui.Label("Empty", body, "Ninguém desta área na equipe.", Theme.Body, 16, Theme.TextMuted).rectTransform.HBand(true, HeaderH + 16, 24, 16, 16);
+                Ui.Label("Empty", body, GameText.Get("quadro.assign_menu.ninguem_desta_area_na_equipe"), Theme.Body, 16, Theme.TextMuted).rectTransform.HBand(true, HeaderH + 16, 24, 16, 16);
 
             Ui.Box("Rule", body, Theme.Rule).rectTransform.HBand(false, FooterH, 1, 12, 12);
-            Ui.Label("Footer", body, "Trocar de cartão começado custa rendimento amanhã.", Theme.Mono, 12, Theme.TextMuted, wrap: true)
+            Ui.Label("Footer", body, GameText.Get("quadro.assign_menu.trocar_de_cartao_comecado_custa"), Theme.Mono, 12, Theme.TextMuted, wrap: true)
                 .rectTransform.HBand(false, 8, FooterH - 14, 16, 16);
         }
 
@@ -150,7 +150,7 @@ namespace KanbanFactory.UI
             if (!enabled) head.color = new Color(1, 1, 1, 0.4f);
 
             string trait = Traits.Get(d.Def.trait).Name.ToUpperInvariant();
-            Ui.Label("Name", row.Rect, d.Name + "  <size=12>" + ColumnView.SeniorityTag(d.Def.seniority) + " · " + trait + "</size>", Theme.BodyBold, 17, ink)
+            Ui.Label("Name", row.Rect, d.Name + ("  " + "<size=12>") + ColumnView.SeniorityTag(d.Def.seniority) + " · " + trait + "</size>", Theme.BodyBold, 17, ink)
                 .rectTransform.HBand(true, 6, 22, 64, StatsW + 16);
             Ui.Label("State", row.Rect, StateOf(d), Theme.Mono, 12, muted).rectTransform.HBand(true, 28, 16, 64, StatsW + 16);
             Ui.Label("Output", row.Rect, OutputOf(d), Theme.Mono, 12, on ? Theme.Ink : Theme.Text).rectTransform.HBand(true, 45, 16, 64, StatsW + 16);
@@ -159,8 +159,8 @@ namespace KanbanFactory.UI
             var (tag, color) = TagOf(option);
             Ui.Label("Tag", row.Rect, tag, Theme.MonoBold, 12, on ? Theme.Ink : color, TextAnchor.MiddleRight)
                 .rectTransform.Place(new Vector2(1, 1), new Vector2(-12, -8), new Vector2(StatsW, 16));
-            Bar(row.Rect, "Stamina", "ENERGIA", d.Stamina, 30, on);
-            Bar(row.Rect, "Morale", "MORAL", d.Morale, 52, on);
+            Bar(row.Rect, "Stamina", GameText.Get("quadro.assign_menu.energia"), d.Stamina, 30, on);
+            Bar(row.Rect, "Morale", GameText.Get("quadro.assign_menu.moral"), d.Morale, 52, on);
             if (on) Ui.Box("Check", row.Rect, Theme.Ok).rectTransform.VBand(true, 0, 5);
         }
 
@@ -178,31 +178,31 @@ namespace KanbanFactory.UI
         /// <summary>Quanto a pessoa rende neste cartão hoje, em pontos e em parte de um dia de cartão.</summary>
         string OutputOf(Developer d)
         {
-            if (!d.WorksToday) return "NÃO RENDE HOJE";
+            if (!d.WorksToday) return GameText.Get("quadro.assign_menu.nao_rende_hoje");
 
             var team = state.Team;
             int points = team.GetOutput(d, card, state.Board, false);
             int perDay = Mathf.Max(1, team.Def.pointsPerDay);
-            return "RENDE " + points + "/" + perDay + " PTS · " + Mathf.RoundToInt(points * 100f / perDay) + "% DO DIA";
+            return (GameText.Get("quadro.assign_menu.rende") + " ") + points + "/" + perDay + (" " + GameText.Get("quadro.assign_menu.pts") + " ") + Mathf.RoundToInt(points * 100f / perDay) + GameText.Get("quadro.assign_menu.do_dia");
         }
 
         static string XpOf(Developer d)
         {
-            if (d.Def.seniority == Seniority.TechLead) return "XP · NÍVEL MÁXIMO";
+            if (d.Def.seniority == Seniority.TechLead) return GameText.Get("quadro.assign_menu.xp_nivel_maximo");
 
             int need = Hiring.XpToPromote(d.Def.seniority);
-            return "XP " + (d.Def.xp + d.XpEarned) + "/" + need + " P/ " + ColumnView.SeniorityTag(Hiring.Next(d.Def.seniority));
+            return (GameText.Get("quadro.assign_menu.xp") + " ") + (d.Def.xp + d.XpEarned) + "/" + need + " P/ " + ColumnView.SeniorityTag(Hiring.Next(d.Def.seniority));
         }
 
         string StateOf(Developer d)
         {
-            if (d.OnVacation) return "DE FÉRIAS";
-            if (d.Absent) return "FALTOU HOJE";
-            if (d.Resting) return "DE FOLGA HOJE";
-            string where = d.IsFree ? "LIVRE" : d.CardId == card.Id ? "NESTE CARTÃO" : "EM " + d.CardId;
-            if (d.IsExhausted) return where + " · EXAUSTO";
-            if (d.IsTired) return where + " · CANSADO";
-            if (d.IsUnhappy) return where + " · MORAL BAIXA";
+            if (d.OnVacation) return GameText.Get("quadro.assign_menu.de_ferias");
+            if (d.Absent) return GameText.Get("quadro.assign_menu.faltou_hoje");
+            if (d.Resting) return GameText.Get("quadro.assign_menu.de_folga_hoje");
+            string where = d.IsFree ? GameText.Get("quadro.assign_menu.livre") : d.CardId == card.Id ? GameText.Get("quadro.assign_menu.neste_cartao") : (GameText.Get("quadro.assign_menu.em") + " ") + d.CardId;
+            if (d.IsExhausted) return where + (" " + GameText.Get("quadro.assign_menu.exausto"));
+            if (d.IsTired) return where + (" " + GameText.Get("quadro.assign_menu.cansado"));
+            if (d.IsUnhappy) return where + (" " + GameText.Get("quadro.assign_menu.moral_baixa"));
             return where;
         }
 
@@ -210,11 +210,11 @@ namespace KanbanFactory.UI
         {
             switch (option)
             {
-                case AssignOption.OnCard: return ("NO CARTÃO · TIRAR", Theme.Ok);
-                case AssignOption.Free: return ("ATRIBUIR", Theme.Safety);
-                case AssignOption.Replace: return ("COLOCAR NO LUGAR", Theme.Safety);
-                case AssignOption.Switch: return ("TRAZER P/ CÁ", Theme.Partial);
-                default: return ("NÃO TRABALHA HOJE", Theme.TextMuted);
+                case AssignOption.OnCard: return (GameText.Get("quadro.assign_menu.no_cartao_tirar"), Theme.Ok);
+                case AssignOption.Free: return (GameText.Get("quadro.assign_menu.atribuir"), Theme.Safety);
+                case AssignOption.Replace: return (GameText.Get("quadro.assign_menu.colocar_no_lugar"), Theme.Safety);
+                case AssignOption.Switch: return (GameText.Get("quadro.assign_menu.trazer_p_ca"), Theme.Partial);
+                default: return (GameText.Get("quadro.assign_menu.nao_trabalha_hoje"), Theme.TextMuted);
             }
         }
 

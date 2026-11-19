@@ -18,13 +18,13 @@ namespace KanbanFactory.Gameplay
             return new PhaseDefinition
             {
                 id = "fase-01-sistema-academico",
-                title = "Fase 1 — Sistema Acadêmico",
-                projectName = "Sistema Acadêmico",
+                title = GameText.Get("cartoes.phase1content.fase_1_sistema_academico"),
+                projectName = GameText.Get("cartoes.phase1content.sistema_academico"),
                 briefing =
-                    "A equipe vai entregar o Sistema Acadêmico da faculdade dentro do prazo.\n" +
-                    "Arraste cada cartão uma coluna por vez, da esquerda para a direita.\n" +
-                    "Desenvolvimento e Testes têm limite de WIP. Ao encerrar o dia, a equipe trabalha nos cartões dessas colunas.\n" +
-                    "Errar faz parte: cada erro mostra a regra que foi quebrada. Se travar, use a dica.",
+                    GameText.Get("cartoes.phase1content.a_equipe_vai_entregar_o") +
+                    GameText.Get("cartoes.phase1content.arraste_cada_cartao_uma_coluna") +
+                    GameText.Get("cartoes.phase1content.desenvolvimento_e_testes_tem_limite") +
+                    GameText.Get("cartoes.phase1content.errar_faz_parte_cada_erro"),
                 totalDays = 20,
                 startBudget = 13000,
                 dailyCost = 500,
@@ -37,24 +37,24 @@ namespace KanbanFactory.Gameplay
                 nightmare = NightmareContent.Create(),
                 columns = new[]
                 {
-                    new ColumnDef(Backlog, "Backlog", "BACKLOG", ColumnKind.Queue),
-                    new ColumnDef(Todo, "A Fazer", "A FAZER", ColumnKind.Queue),
-                    new ColumnDef(Dev, "Desenvolvimento", "DESENV.", ColumnKind.Work, 3),
-                    new ColumnDef(Test, "Testes", "TESTES", ColumnKind.Work, 2),
-                    new ColumnDef(Done, "Pronto", "PRONTO", ColumnKind.Done)
+                    new ColumnDef(Backlog, "Backlog", GameText.Get("cartoes.phase1content.backlog"), ColumnKind.Queue),
+                    new ColumnDef(Todo, GameText.Get("cartoes.phase1content.a_fazer"), GameText.Get("cartoes.phase1content.a_fazer_2"), ColumnKind.Queue),
+                    new ColumnDef(Dev, "Desenvolvimento", GameText.Get("cartoes.phase1content.desenv"), ColumnKind.Work, 3),
+                    new ColumnDef(Test, "Testes", GameText.Get("cartoes.phase1content.testes"), ColumnKind.Work, 2),
+                    new ColumnDef(Done, "Pronto", GameText.Get("cartoes.phase1content.pronto"), ColumnKind.Done)
                 },
                 // work = { dias de desenvolvimento, dias de testes }
                 cards = new[]
                 {
-                    new CardDef("KF-01", "Login de alunos e professores", "Autenticação com matrícula e senha", CardKind.Funcionalidade, 2, 1),
-                    new CardDef("KF-02", "Matrícula em disciplinas", "Escolha de turmas com checagem de vagas", CardKind.Funcionalidade, 3, 2),
-                    new CardDef("KF-03", "Cadastro de cursos", "CRUD de cursos e grade curricular", CardKind.Funcionalidade, 1, 1),
-                    new CardDef("KF-04", "Relatório de notas por turma", "Exportar notas e médias da turma", CardKind.Funcionalidade, 2, 2),
-                    new CardDef("KF-05", "Estoque da biblioteca", "Entrada, saída e empréstimo de livros", CardKind.Funcionalidade, 3, 1),
-                    new CardDef("KF-06", "Recuperação de senha", "Link de redefinição por e-mail", CardKind.Funcionalidade, 1, 1),
-                    new CardDef("KF-07", "Corrigir arredondamento de nota", "Média 6,95 aparece como reprovado", CardKind.Defeito, 1, 1),
-                    new CardDef("KF-08", "Histórico escolar em PDF", "Gerar documento assinado", CardKind.Funcionalidade, 2, 1),
-                    new CardDef("KF-09", "Lançamento de frequência", "Chamada por aula, com faltas no boletim", CardKind.Funcionalidade, 2, 2)
+                    new CardDef("KF-01", GameText.Get("cartoes.phase1content.login_de_alunos_e_professores"), GameText.Get("cartoes.phase1content.autenticacao_com_matricula_e_senha"), CardKind.Funcionalidade, 2, 1),
+                    new CardDef("KF-02", GameText.Get("cartoes.phase1content.matricula_em_disciplinas"), GameText.Get("cartoes.phase1content.escolha_de_turmas_com_checagem"), CardKind.Funcionalidade, 3, 2),
+                    new CardDef("KF-03", GameText.Get("cartoes.phase1content.cadastro_de_cursos"), GameText.Get("cartoes.phase1content.crud_de_cursos_e_grade"), CardKind.Funcionalidade, 1, 1),
+                    new CardDef("KF-04", GameText.Get("cartoes.phase1content.relatorio_de_notas_por_turma"), GameText.Get("cartoes.phase1content.exportar_notas_e_medias_da"), CardKind.Funcionalidade, 2, 2),
+                    new CardDef("KF-05", GameText.Get("cartoes.phase1content.estoque_da_biblioteca"), GameText.Get("cartoes.phase1content.entrada_saida_e_emprestimo_de"), CardKind.Funcionalidade, 3, 1),
+                    new CardDef("KF-06", GameText.Get("cartoes.phase1content.recuperacao_de_senha"), GameText.Get("cartoes.phase1content.link_de_redefinicao_por_e"), CardKind.Funcionalidade, 1, 1),
+                    new CardDef("KF-07", GameText.Get("cartoes.phase1content.corrigir_arredondamento_de_nota"), GameText.Get("cartoes.phase1content.media_6_95_aparece_como"), CardKind.Defeito, 1, 1),
+                    new CardDef("KF-08", GameText.Get("cartoes.phase1content.historico_escolar_em_pdf"), GameText.Get("cartoes.phase1content.gerar_documento_assinado"), CardKind.Funcionalidade, 2, 1),
+                    new CardDef("KF-09", GameText.Get("cartoes.phase1content.lancamento_de_frequencia"), GameText.Get("cartoes.phase1content.chamada_por_aula_com_faltas"), CardKind.Funcionalidade, 2, 2)
                 },
                 events = new[]
                 {
@@ -62,8 +62,8 @@ namespace KanbanFactory.Gameplay
                     {
                         id = "ev-defeito-critico",
                         day = 4,
-                        title = "Defeito crítico nos testes",
-                        description = "Os testes de \"{card}\" encontraram um defeito que apaga dados do aluno. O que a equipe faz?",
+                        title = GameText.Get("cartoes.phase1content.defeito_critico_nos_testes"),
+                        description = GameText.Get("cartoes.phase1content.os_testes_de_card_encontraram"),
                         concept = Concept.Impedimentos,
                         target = EventTarget.CardInLastWorkColumn,
                         options = new[]
@@ -72,19 +72,19 @@ namespace KanbanFactory.Gameplay
                             {
                                 label = "Investigar", outcome = OutcomeKind.Correct, scoreDelta = 80, budgetDelta = -300,
                                 effect = EventEffect.AddWorkToTarget, effectAmount = 1,
-                                explanation = "Acerto. O impedimento fica visível no quadro e a equipe corrige a causa: +1 dia de trabalho agora evita retrabalho em produção."
+                                explanation = GameText.Get("cartoes.phase1content.acerto_o_impedimento_fica_visivel")
                             },
                             new EventOptionDef
                             {
-                                label = "Realocar profissional", outcome = OutcomeKind.Partial, scoreDelta = 20, budgetDelta = -1500,
+                                label = GameText.Get("cartoes.phase1content.realocar_profissional"), outcome = OutcomeKind.Partial, scoreDelta = 20, budgetDelta = -1500,
                                 effect = EventEffect.AddWorkToTarget, effectAmount = 1,
-                                explanation = "Parcial. Trazer alguém de outro projeto resolve, mas custa caro (R$ 1.500) e não ataca a causa do defeito."
+                                explanation = GameText.Get("cartoes.phase1content.parcial_trazer_alguem_de_outro")
                             },
                             new EventOptionDef
                             {
                                 label = "Ignorar", outcome = OutcomeKind.Wrong, scoreDelta = -60, budgetDelta = -2500,
                                 effect = EventEffect.None,
-                                explanation = "Erro. Esconder um impedimento não o elimina: o defeito chega ao cliente e o retrabalho custa R$ 2.500."
+                                explanation = GameText.Get("cartoes.phase1content.erro_esconder_um_impedimento_nao")
                             }
                         }
                     },
@@ -92,29 +92,29 @@ namespace KanbanFactory.Gameplay
                     {
                         id = "ev-gerente-wip",
                         day = 7,
-                        title = "Pressão para começar mais tarefas",
-                        description = "O gerente quer duas tarefas novas em Desenvolvimento hoje, \"para ganhar tempo\".",
+                        title = GameText.Get("cartoes.phase1content.pressao_para_comecar_mais_tarefas"),
+                        description = GameText.Get("cartoes.phase1content.o_gerente_quer_duas_tarefas"),
                         concept = Concept.LimiteWip,
                         target = EventTarget.None,
                         options = new[]
                         {
                             new EventOptionDef
                             {
-                                label = "Mostrar o quadro e negociar", outcome = OutcomeKind.Correct, scoreDelta = 80, budgetDelta = 0,
+                                label = GameText.Get("cartoes.phase1content.mostrar_o_quadro_e_negociar"), outcome = OutcomeKind.Correct, scoreDelta = 80, budgetDelta = 0,
                                 effect = EventEffect.None,
-                                explanation = "Acerto. O quadro mostra que Desenvolvimento está no limite. Terminar o que já começou entrega antes do que abrir tarefas novas."
+                                explanation = GameText.Get("cartoes.phase1content.acerto_o_quadro_mostra_que")
                             },
                             new EventOptionDef
                             {
-                                label = "Aceitar e fazer tudo junto", outcome = OutcomeKind.Wrong, scoreDelta = -50, budgetDelta = -500,
+                                label = GameText.Get("cartoes.phase1content.aceitar_e_fazer_tudo_junto"), outcome = OutcomeKind.Wrong, scoreDelta = -50, budgetDelta = -500,
                                 effect = EventEffect.AddWorkToColumn, effectAmount = 1, columnId = Dev,
-                                explanation = "Erro. Trabalhar em tudo ao mesmo tempo gera troca de contexto: cada cartão em Desenvolvimento ganhou +1 dia."
+                                explanation = GameText.Get("cartoes.phase1content.erro_trabalhar_em_tudo_ao")
                             },
                             new EventOptionDef
                             {
-                                label = "Começar fora do quadro", outcome = OutcomeKind.Wrong, scoreDelta = -60, budgetDelta = -800,
+                                label = GameText.Get("cartoes.phase1content.comecar_fora_do_quadro"), outcome = OutcomeKind.Wrong, scoreDelta = -60, budgetDelta = -800,
                                 effect = EventEffect.None,
-                                explanation = "Erro. Trabalho invisível não aparece no WIP, mas consome a equipe. O quadro deixa de mostrar a realidade (R$ 800 perdidos)."
+                                explanation = GameText.Get("cartoes.phase1content.erro_trabalho_invisivel_nao_aparece")
                             }
                         }
                     },
@@ -122,30 +122,30 @@ namespace KanbanFactory.Gameplay
                     {
                         id = "ev-pedido-urgente",
                         day = 9,
-                        title = "Pedido urgente da reitoria",
-                        description = "A reitoria precisa do relatório de alunos ativos até o fim do mês. Onde o pedido entra?",
+                        title = GameText.Get("cartoes.phase1content.pedido_urgente_da_reitoria"),
+                        description = GameText.Get("cartoes.phase1content.a_reitoria_precisa_do_relatorio"),
                         concept = Concept.Priorizacao,
                         target = EventTarget.None,
-                        injectCard = new CardDef("KF-10", "Relatório de alunos ativos", "Pedido urgente da reitoria", CardKind.Urgente, 1, 1),
+                        injectCard = new CardDef("KF-10", GameText.Get("cartoes.phase1content.relatorio_de_alunos_ativos"), GameText.Get("cartoes.phase1content.pedido_urgente_da_reitoria"), CardKind.Urgente, 1, 1),
                         options = new[]
                         {
                             new EventOptionDef
                             {
-                                label = "Topo do A Fazer", outcome = OutcomeKind.Correct, scoreDelta = 80, budgetDelta = 0,
+                                label = GameText.Get("cartoes.phase1content.topo_do_a_fazer"), outcome = OutcomeKind.Correct, scoreDelta = 80, budgetDelta = 0,
                                 effect = EventEffect.InjectCard, columnId = Todo,
-                                explanation = "Acerto. O urgente fica no topo da fila e é puxado assim que abrir vaga, sem furar o limite de WIP."
+                                explanation = GameText.Get("cartoes.phase1content.acerto_o_urgente_fica_no")
                             },
                             new EventOptionDef
                             {
-                                label = "Fim do Backlog", outcome = OutcomeKind.Partial, scoreDelta = 10, budgetDelta = 0,
+                                label = GameText.Get("cartoes.phase1content.fim_do_backlog"), outcome = OutcomeKind.Partial, scoreDelta = 10, budgetDelta = 0,
                                 effect = EventEffect.InjectCard, columnId = Backlog,
-                                explanation = "Parcial. O pedido ficou visível, mas sem prioridade: ele espera atrás de tudo e pode não sair a tempo."
+                                explanation = GameText.Get("cartoes.phase1content.parcial_o_pedido_ficou_visivel")
                             },
                             new EventOptionDef
                             {
-                                label = "Parar uma tarefa em andamento", outcome = OutcomeKind.Wrong, scoreDelta = -50, budgetDelta = -500,
+                                label = GameText.Get("cartoes.phase1content.parar_uma_tarefa_em_andamento"), outcome = OutcomeKind.Wrong, scoreDelta = -50, budgetDelta = -500,
                                 effect = EventEffect.InjectCard, columnId = Todo,
-                                explanation = "Erro. Interromper trabalho em andamento desperdiça o que já foi feito. Priorizar é ordenar a fila, não furar o fluxo."
+                                explanation = GameText.Get("cartoes.phase1content.erro_interromper_trabalho_em_andamento")
                             }
                         }
                     }

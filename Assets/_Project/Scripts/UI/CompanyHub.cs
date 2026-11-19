@@ -34,20 +34,20 @@ namespace KanbanFactory.UI
             var d = Company.Data;
             Ui.Label("Name", content, d.name, Theme.Display, 44, Theme.Text).rectTransform.Place(new Vector2(0, 1), Vector2.zero, new Vector2(Left, 52));
             Ui.Label("Tier", content, Company.CurrentTier.Name.ToUpperInvariant() + " · " + Difficulties.Name(d.difficulty).ToUpperInvariant() +
-                                      " · VOCÊ TEM " + Company.Ownership + "% DA EMPRESA", Theme.MonoBold, 14, Theme.Safety)
+                                      (" " + GameText.Get("menu.company_hub.voce_tem") + " ") + Company.Ownership + GameText.Get("menu.company_hub.da_empresa"), Theme.MonoBold, 14, Theme.Safety)
                 .rectTransform.Place(new Vector2(0, 1), new Vector2(0, -56), new Vector2(Left, 20));
 
             int runway = Company.RunwayDays;
-            Tile(0, "CAIXA", Theme.Money(d.cash), Company.TotalDebt > 0 ? "deve " + Theme.Money(Company.TotalDebt) : "sem dívida", d.cash < 0 ? Theme.Error : Theme.Text);
-            Tile(1, "FÔLEGO", runway >= 999 ? "-" : runway + " dias", "de folha no caixa", RunwayColor(runway));
-            Tile(2, "VALOR DE MERCADO", Theme.MoneyShort(Company.MarketValue), Company.ValuePosition + "º em valor", Theme.Text);
-            Tile(3, "REPUTAÇÃO", d.reputation.ToString(), Company.Position + "º no ranking", Theme.Text);
-            Tile(4, "ENTREGAS", d.completed.ToString(), d.failed + " com multa · " + d.onTimeStreak + " seguidas no prazo", Theme.Ok);
-            Tile(5, "EQUIPE", d.team.Count + " de " + Company.Seats, "mesas · folha " + Theme.Money(Company.Payroll) + "/dia", Theme.Text);
+            Tile(0, GameText.Get("menu.company_hub.caixa"), Theme.Money(d.cash), Company.TotalDebt > 0 ? (GameText.Get("menu.company_hub.deve") + " ") + Theme.Money(Company.TotalDebt) : GameText.Get("menu.company_hub.sem_divida"), d.cash < 0 ? Theme.Error : Theme.Text);
+            Tile(1, GameText.Get("menu.company_hub.folego"), runway >= 999 ? "-" : runway + (" " + GameText.Get("menu.company_hub.dias")), GameText.Get("menu.company_hub.de_folha_no_caixa"), RunwayColor(runway));
+            Tile(2, GameText.Get("menu.company_hub.valor_de_mercado"), Theme.MoneyShort(Company.MarketValue), Company.ValuePosition + GameText.Get("menu.company_hub.em_valor"), Theme.Text);
+            Tile(3, GameText.Get("menu.company_hub.reputacao"), d.reputation.ToString(), Company.Position + GameText.Get("menu.company_hub.no_ranking"), Theme.Text);
+            Tile(4, GameText.Get("menu.company_hub.entregas"), d.completed.ToString(), d.failed + (" " + GameText.Get("menu.company_hub.com_multa") + " ") + d.onTimeStreak + (" " + GameText.Get("menu.company_hub.seguidas_no_prazo")), Theme.Ok);
+            Tile(5, GameText.Get("menu.company_hub.equipe"), d.team.Count + (" " + GameText.Get("menu.company_hub.de") + " ") + Company.Seats, (GameText.Get("menu.company_hub.mesas_folha") + " ") + Theme.Money(Company.Payroll) + "/dia", Theme.Text);
 
             int promotable = d.team.FindAll(Hiring.CanPromote).Count;
-            string people = (promotable > 0 ? promotable + (promotable == 1 ? " pessoa pode ser promovida. " : " pessoas podem ser promovidas. ") : "") +
-                            "No escritório, clique em alguém para ver o perfil, promover ou demitir; clique numa mesa vazia para abrir uma vaga.";
+            string people = (promotable > 0 ? promotable + (promotable == 1 ? (" " + GameText.Get("menu.company_hub.pessoa_pode_ser_promovida") + " ") : (" " + GameText.Get("menu.company_hub.pessoas_podem_ser_promovidas") + " ")) : "") +
+                            GameText.Get("menu.company_hub.no_escritorio_clique_em_alguem");
             var team = Ui.Label("People", content, people, Theme.Body, 17, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true);
             team.rectTransform.Place(new Vector2(0, 1), new Vector2(0, -330), new Vector2(Left, 60));
             for (int i = 0; i < d.team.Count; i++)
@@ -57,10 +57,10 @@ namespace KanbanFactory.UI
                 head.rectTransform.Place(new Vector2(0, 1), new Vector2(i * 56, -400), new Vector2(48, 44));
             }
 
-            Section(0, "PORTE", TierText(), 190, HubTier);
-            Section(1, "FINANÇAS", FinanceText(), 140, HubFinance);
-            Section(2, "MELHORIAS", StackText(), 120, HubStack);
-            Section(3, "ÚLTIMO PROJETO", LastText(), 190, -1);
+            Section(0, GameText.Get("menu.company_hub.porte"), TierText(), 190, HubTier);
+            Section(1, GameText.Get("menu.company_hub.financas"), FinanceText(), 140, HubFinance);
+            Section(2, GameText.Get("menu.company_hub.melhorias"), StackText(), 120, HubStack);
+            Section(3, GameText.Get("menu.company_hub.ultimo_projeto"), LastText(), 190, -1);
         }
 
         void Tile(int i, string caption, string value, string detail, Color color)
@@ -88,40 +88,40 @@ namespace KanbanFactory.UI
         string TierText()
         {
             var next = Company.NextTier;
-            if (next == null) return Texts.Get("tier.max");
+            if (next == null) return GameText.Get("tier.max");
 
             var goals = Company.NextTierProgress;
-            var lines = new List<string> { "Para virar " + next.Name + ": " + goals.FindAll(g => g.Done).Count + " de " + goals.Count + " metas" };
-            foreach (var g in goals) lines.Add((g.Done ? "<color=#5FA777>OK</color> " : "· ") + Tiers.Describe(g));
+            var lines = new List<string> { (GameText.Get("menu.company_hub.para_virar") + " ") + next.Name + ": " + goals.FindAll(g => g.Done).Count + (" " + GameText.Get("menu.company_hub.de") + " ") + goals.Count + (" " + GameText.Get("menu.company_hub.metas")) };
+            foreach (var g in goals) lines.Add((g.Done ? (GameText.Get("menu.company_hub.color_5fa777_ok_color") + " ") : "· ") + Tiers.Describe(g));
             return string.Join("\n", lines);
         }
 
         string FinanceText()
         {
             int offers = Company.InvestorOffers.Count;
-            return "Fôlego de " + Company.RunwayDays + " dias · deve " + Theme.Money(Company.TotalDebt) + " · crédito " + Theme.Money(Company.CreditAvailable) + "\n" +
-                   (offers > 0 ? "<color=#F2B705>" + offers + (offers == 1 ? " rodada de investimento disponível" : " rodadas de investimento disponíveis") + "</color>"
-                       : "Nenhuma rodada de investimento aberta no porte atual") +
-                   (Company.Data.equity > 0 ? " · investidores têm " + Company.Data.equity + "%" : "");
+            return (GameText.Get("menu.company_hub.folego_de") + " ") + Company.RunwayDays + (" " + GameText.Get("menu.company_hub.dias_deve") + " ") + Theme.Money(Company.TotalDebt) + (" " + GameText.Get("menu.company_hub.credito") + " ") + Theme.Money(Company.CreditAvailable) + "\n" +
+                   (offers > 0 ? "<color=#F2B705>" + offers + (offers == 1 ? (" " + GameText.Get("menu.company_hub.rodada_de_investimento_disponivel")) : (" " + GameText.Get("menu.company_hub.rodadas_de_investimento_disponiveis"))) + "</color>"
+                       : GameText.Get("menu.company_hub.nenhuma_rodada_de_investimento_aberta")) +
+                   (Company.Data.equity > 0 ? (" " + GameText.Get("menu.company_hub.investidores_tem") + " ") + Company.Data.equity + "%" : "");
         }
 
         string StackText()
         {
             int used = Company.LevelsOwned, open = Company.LevelsAvailable;
-            return used + " níveis de melhoria · " + (open > 0 ? "<color=#F2B705>" + open + " liberados para comprar</color>" : "nada novo liberado") + "\n" +
-                   "IA: " + Tools.Ai(Company.Data.aiPlan).Name + " · tudo compra única";
+            return used + (" " + GameText.Get("menu.company_hub.niveis_de_melhoria") + " ") + (open > 0 ? "<color=#F2B705>" + open + (" " + GameText.Get("menu.company_hub.liberados_para_comprar_color")) : GameText.Get("menu.company_hub.nada_novo_liberado")) + "\n" +
+                   (GameText.Get("menu.company_hub.ia") + " ") + Tools.Ai(Company.Data.aiPlan).Name + (" " + GameText.Get("menu.company_hub.tudo_compra_unica"));
         }
 
         string LastText()
         {
             var s = Company.Last;
-            if (s == null) return "Nenhum projeto fechado ainda. O mural na parede tem as propostas.";
+            if (s == null) return GameText.Get("menu.company_hub.nenhum_projeto_fechado_ainda_o");
 
             return s.client + " · " + (s.completed ? "<color=#5FA777>entregue</color>" : "<color=#E0533D>multa</color>") +
-                   (s.deadline > 0 ? " · " + s.days + " de " + s.deadline + " dias" : "") + "\n" +
-                   "Receita " + Theme.Money(s.Net) + " · custo " + Theme.Money(s.cost) + " · lucro " + Theme.Money(s.Profit) +
-                   (s.investors > 0 ? "\nInvestidores levaram " + Theme.Money(s.investors) : "") +
-                   "\nReputação " + s.reputationBefore + " → " + s.reputationAfter;
+                   (s.deadline > 0 ? " · " + s.days + (" " + GameText.Get("menu.company_hub.de") + " ") + s.deadline + (" " + GameText.Get("menu.company_hub.dias")) : "") + "\n" +
+                   (GameText.Get("menu.company_hub.receita") + " ") + Theme.Money(s.Net) + (" " + GameText.Get("menu.company_hub.custo") + " ") + Theme.Money(s.cost) + (" " + GameText.Get("menu.company_hub.lucro") + " ") + Theme.Money(s.Profit) +
+                   (s.investors > 0 ? (GameText.Get("menu.company_hub.ninvestidores_levaram") + " ") + Theme.Money(s.investors) : "") +
+                   (GameText.Get("menu.company_hub.nreputacao") + " ") + s.reputationBefore + " → " + s.reputationAfter;
         }
 
         public static Color RunwayColor(int days) => days < 10 ? Theme.Error : days < 25 ? Theme.Partial : Theme.Ok;

@@ -12,9 +12,9 @@ namespace KanbanFactory.UI
         public static readonly Seniority[] Ladder = { Seniority.Junior, Seniority.Pleno, Seniority.Senior, Seniority.TechLead };
 
         public static string Level(Seniority s) =>
-            s == Seniority.Junior ? "Júnior" : s == Seniority.Pleno ? "Pleno" : s == Seniority.Senior ? "Sênior" : "Tech Lead";
+            s == Seniority.Junior ? GameText.Get("pessoas.people_panels.junior") : s == Seniority.Pleno ? "Pleno" : s == Seniority.Senior ? GameText.Get("pessoas.people_panels.senior") : GameText.Get("pessoas.people_panels.tech_lead");
 
-        public static string Area(Skill s) => s == Skill.Development ? "Desenvolvimento" : "Testes (QA)";
+        public static string Area(Skill s) => s == Skill.Development ? "Desenvolvimento" : GameText.Get("pessoas.people_panels.testes_qa");
 
         /// <summary>Retrato grande em moldura: o boneco da pessoa em pixel art, sem filtro.</summary>
         public static RectTransform Portrait(Transform parent, int appearance, int scale, Vector2 pos)
@@ -46,7 +46,7 @@ namespace KanbanFactory.UI
     /// </summary>
     public class ProfilePanel : OfficeModal
     {
-        protected override string LockedDuringProject => "promover, demitir e mudar a equipe só entre projetos.";
+        protected override string LockedDuringProject => GameText.Get("pessoas.people_panels.promover_demitir_e_mudar_a");
 
         const float CardW = 400, InfoX = 440, InfoW = 760;
 
@@ -59,7 +59,7 @@ namespace KanbanFactory.UI
         public static ProfilePanel Create(RectTransform root, Company c, Action onChanged)
         {
             var p = new ProfilePanel(c, onChanged);
-            p.BuildFrame(root, "ProfilePanel", "PERFIL", new Vector2(1260, 800), true);
+            p.BuildFrame(root, "ProfilePanel", GameText.Get("pessoas.people_panels.perfil"), new Vector2(1260, 800), true);
             p.content = Ui.Rect("Content", p.Body);
             p.content.Fill();
             return p;
@@ -102,16 +102,16 @@ namespace KanbanFactory.UI
                 TextAnchor.MiddleCenter).rectTransform.HBand(true, 398, 22, 12, 12);
 
             var s = Company.Settings;
-            string money = candidate ? "pede " + Theme.Money(Hiring.SalaryOf(d, s)) + "/dia" : Theme.Money(Hiring.SalaryOf(d, s)) + " por dia";
+            string money = candidate ? (GameText.Get("pessoas.people_panels.pede") + " ") + Theme.Money(Hiring.SalaryOf(d, s)) + "/dia" : Theme.Money(Hiring.SalaryOf(d, s)) + (" " + GameText.Get("pessoas.people_panels.por_dia"));
             Ui.Label("Salary", card, money, Theme.Body, 18, Theme.Ink, TextAnchor.MiddleCenter).rectTransform.HBand(true, 432, 26, 12, 12);
             if (!candidate)
             {
-                Ui.Label("Stats", card, d.projects + (d.projects == 1 ? " projeto" : " projetos") + " na empresa\n" + d.stagesDone + " etapas de cartão terminadas",
+                Ui.Label("Stats", card, d.projects + (d.projects == 1 ? (" " + GameText.Get("pessoas.people_panels.projeto")) : (" " + GameText.Get("pessoas.people_panels.projetos"))) + (" " + GameText.Get("pessoas.people_panels.na_empresa_n")) + d.stagesDone + (" " + GameText.Get("pessoas.people_panels.etapas_de_cartao_terminadas")),
                     Theme.Body, 16, Theme.InkMuted, TextAnchor.UpperCenter, wrap: true).rectTransform.HBand(true, 476, 60, 20, 20);
             }
             else
             {
-                Ui.Label("Ask", card, d.PayPercent < 100 ? "Pede abaixo do mercado." : d.PayPercent > 100 ? "Pede acima do mercado." : "Pede o salário de mercado.",
+                Ui.Label("Ask", card, d.PayPercent < 100 ? GameText.Get("pessoas.people_panels.pede_abaixo_do_mercado") : d.PayPercent > 100 ? GameText.Get("pessoas.people_panels.pede_acima_do_mercado") : GameText.Get("pessoas.people_panels.pede_o_salario_de_mercado"),
                     Theme.Body, 16, Theme.InkMuted, TextAnchor.UpperCenter, wrap: true).rectTransform.HBand(true, 476, 40, 20, 20);
             }
         }
@@ -119,31 +119,31 @@ namespace KanbanFactory.UI
         void BuildAbout(DeveloperDef d)
         {
             var p = Profiles.Of(d);
-            Caption("SOBRE", 0);
+            Caption(GameText.Get("pessoas.people_panels.sobre"), 0);
             PeopleUi.Label(content,
-                "De " + p.Hometown + " · aniversário em " + p.Birthday + "\n" +
-                "Gosta de " + p.Likes + "\n" +
-                "Não larga " + p.Favorite,
+                (GameText.Get("pessoas.people_panels.de") + " ") + p.Hometown + (" " + GameText.Get("pessoas.people_panels.aniversario_em") + " ") + p.Birthday + "\n" +
+                (GameText.Get("pessoas.people_panels.gosta_de") + " ") + p.Likes + "\n" +
+                (GameText.Get("pessoas.people_panels.nao_larga") + " ") + p.Favorite,
                 Theme.Body, 19, Theme.Text, InfoX, 26, InfoW, 90, true).lineSpacing = 1.2f;
             bool known = !candidate || Company.IsInterviewed(d.id);
-            PeopleUi.Label(content, known ? p.Quote : "\"Prazer! Quando começo?\"", Theme.Display, 24, Theme.Safety, InfoX, 124, InfoW, 34);
+            PeopleUi.Label(content, known ? p.Quote : GameText.Get("pessoas.people_panels.prazer_quando_comeco"), Theme.Display, 24, Theme.Safety, InfoX, 124, InfoW, 34);
         }
 
         void BuildTrait(DeveloperDef d)
         {
-            Caption("TRAÇO", 182);
+            Caption(GameText.Get("pessoas.people_panels.traco"), 182);
             var box = Ui.Box("Trait", content, Theme.PanelRaised).rectTransform;
             box.Place(new Vector2(0, 1), new Vector2(InfoX, -208), new Vector2(InfoW, 84));
             Ui.Box("Mark", box, Theme.Safety).rectTransform.VBand(true, 0, 6);
             bool hidden = candidate && !Company.IsInterviewed(d.id);
             var t = Traits.Get(d.trait);
             PeopleUi.Label(box, hidden ? "???" : t.Name.ToUpperInvariant(), Theme.Display, 26, hidden ? Theme.TextMuted : Theme.Text, 22, 10, InfoW - 40, 32);
-            PeopleUi.Label(box, hidden ? "A entrevista técnica revela o traço antes de contratar." : t.Detail, Theme.Body, 16, Theme.TextMuted, 22, 46, InfoW - 40, 30);
+            PeopleUi.Label(box, hidden ? GameText.Get("pessoas.people_panels.a_entrevista_tecnica_revela_o") : t.Detail, Theme.Body, 16, Theme.TextMuted, 22, 46, InfoW - 40, 30);
         }
 
         void BuildCareer(DeveloperDef d)
         {
-            Caption("CARREIRA", 316);
+            Caption(GameText.Get("pessoas.people_panels.carreira"), 316);
             for (int i = 0; i < PeopleUi.Ladder.Length; i++)
             {
                 var level = PeopleUi.Ladder[i];
@@ -162,7 +162,7 @@ namespace KanbanFactory.UI
             track.Place(new Vector2(0, 1), new Vector2(InfoX, -414), new Vector2(InfoW, 14));
             float fill = top ? 1f : Mathf.Clamp01(d.xp / (float)need);
             Ui.Box("Fill", track, fill >= 1f ? Theme.Ok : Theme.Safety).rectTransform.Anchor(0, 0, Mathf.Max(0.02f, fill), 1);
-            PeopleUi.Label(content, top ? "Nível máximo da carreira." : "XP " + Mathf.Min(d.xp, need) + " de " + need + " para " + PeopleUi.Level(Hiring.Next(d.seniority)),
+            PeopleUi.Label(content, top ? GameText.Get("pessoas.people_panels.nivel_maximo_da_carreira") : (GameText.Get("pessoas.people_panels.xp") + " ") + Mathf.Min(d.xp, need) + (" " + GameText.Get("pessoas.people_panels.de_2") + " ") + need + (" " + GameText.Get("pessoas.people_panels.para") + " ") + PeopleUi.Level(Hiring.Next(d.seniority)),
                 Theme.MonoBold, 14, Theme.TextMuted, InfoX, 436, InfoW, 20);
         }
 
@@ -170,11 +170,11 @@ namespace KanbanFactory.UI
         {
             var s = Company.Settings;
             bool top = d.seniority == Seniority.TechLead;
-            var promote = SmallButton("Promote", content, top ? "TECH LEAD" : LockedOr("PROMOVER " + Theme.Money(Hiring.PromoteCost(d, s))), Company.CanPromote(d),
+            var promote = SmallButton("Promote", content, top ? GameText.Get("pessoas.people_panels.tech_lead_2") : LockedOr((GameText.Get("pessoas.people_panels.promover") + " ") + Theme.Money(Hiring.PromoteCost(d, s))), Company.CanPromote(d),
                 () => Act(() => Company.Promote(d.id), Sfx.LevelUp), Ui.ButtonStyle.Primary);
             promote.Rect.Place(new Vector2(0, 1), new Vector2(InfoX, -480), new Vector2(300, 56));
             int fireCost = Hiring.FireCost(d, s);
-            var fire = SmallButton("Fire", content, LockedOr("DEMITIR " + Theme.Money(fireCost)), Company.CanChangeTeam && Company.Cash >= fireCost, FireNow, Ui.ButtonStyle.Ghost);
+            var fire = SmallButton("Fire", content, LockedOr((GameText.Get("pessoas.people_panels.demitir") + " ") + Theme.Money(fireCost)), Company.CanChangeTeam && Company.Cash >= fireCost, FireNow, Ui.ButtonStyle.Ghost);
             fire.Rect.Place(new Vector2(0, 1), new Vector2(InfoX + 316, -480), new Vector2(240, 56));
             PeopleUi.Label(content, MemberNote(d), Theme.Body, 16, Theme.TextMuted, InfoX, 552, InfoW, 110, true);
         }
@@ -190,25 +190,25 @@ namespace KanbanFactory.UI
 
         string MemberNote(DeveloperDef d)
         {
-            if (!Company.CanChangeTeam) return "Durante um contrato a equipe fica como está. Promoções e demissões voltam quando o projeto terminar.";
-            if (d.seniority == Seniority.Senior && !Tiers.TechLeadFor(Company.Tier)) return "Tech Lead só na " + Tiers.Get(Tiers.Large).Name + ".";
-            if (d.seniority == Seniority.Senior && Company.HasTechLead) return "A empresa já tem um Tech Lead.";
-            if (d.seniority != Seniority.TechLead && !Hiring.CanPromote(d)) return "Cada etapa de cartão terminada dá XP. Promover paga um bônus e sobe o salário para o do novo nível.";
-            return "Demitir custa mais quanto mais sênior; precisa sobrar ao menos uma pessoa em cada área.";
+            if (!Company.CanChangeTeam) return GameText.Get("pessoas.people_panels.durante_um_contrato_a_equipe");
+            if (d.seniority == Seniority.Senior && !Tiers.TechLeadFor(Company.Tier)) return (GameText.Get("pessoas.people_panels.tech_lead_so_na") + " ") + Tiers.Get(Tiers.Large).Name + ".";
+            if (d.seniority == Seniority.Senior && Company.HasTechLead) return GameText.Get("pessoas.people_panels.a_empresa_ja_tem_um");
+            if (d.seniority != Seniority.TechLead && !Hiring.CanPromote(d)) return GameText.Get("pessoas.people_panels.cada_etapa_de_cartao_terminada");
+            return GameText.Get("pessoas.people_panels.demitir_custa_mais_quanto_mais");
         }
 
         void BuildCandidateActions(DeveloperDef d)
         {
-            Caption("CONTRATAÇÃO", 316);
+            Caption(GameText.Get("pessoas.people_panels.contratacao"), 316);
             bool interviewed = Company.IsInterviewed(d.id);
-            var interview = SmallButton("Interview", content, interviewed ? "ENTREVISTADO" : "ENTREVISTAR " + Theme.Money(Company.InterviewCost),
+            var interview = SmallButton("Interview", content, interviewed ? GameText.Get("pessoas.people_panels.entrevistado") : (GameText.Get("pessoas.people_panels.entrevistar") + " ") + Theme.Money(Company.InterviewCost),
                 !interviewed && Company.Cash >= Company.InterviewCost && Company.IsRecruiting, () => Act(() => Company.Interview(d.id)), Ui.ButtonStyle.Secondary);
             interview.Rect.Place(new Vector2(0, 1), new Vector2(InfoX, -342), new Vector2(300, 56));
             int cost = Hiring.HireCost(d, Company.Settings);
-            var hire = SmallButton("Hire", content, LockedOr("CONTRATAR " + Theme.Money(cost)), Company.CanChangeTeam && Company.HasFreeSeat && Company.IsRecruiting && Company.Cash >= cost,
+            var hire = SmallButton("Hire", content, LockedOr((GameText.Get("pessoas.people_panels.contratar") + " ") + Theme.Money(cost)), Company.CanChangeTeam && Company.HasFreeSeat && Company.IsRecruiting && Company.Cash >= cost,
                 HireNow, Ui.ButtonStyle.Primary);
             hire.Rect.Place(new Vector2(0, 1), new Vector2(InfoX + 316, -342), new Vector2(300, 56));
-            PeopleUi.Label(content, "Contratar custa uma semana do salário pedido. A pessoa entra no próximo projeto com o traço dela, revelado ou não.",
+            PeopleUi.Label(content, GameText.Get("pessoas.people_panels.contratar_custa_uma_semana_do"),
                 Theme.Body, 16, Theme.TextMuted, InfoX, 414, InfoW, 60, true);
         }
 
@@ -231,7 +231,7 @@ namespace KanbanFactory.UI
     /// </summary>
     public class VacancyPanel : OfficeModal
     {
-        protected override string LockedDuringProject => "abrir vaga e contratar só entre projetos. Entrevistar continua liberado.";
+        protected override string LockedDuringProject => GameText.Get("pessoas.people_panels.abrir_vaga_e_contratar_so");
 
         const float CardW = 440, CardH = 600, CardGap = 22;
 
@@ -243,7 +243,7 @@ namespace KanbanFactory.UI
         public static VacancyPanel Create(RectTransform root, Company c, Action onChanged, ProfilePanel profile)
         {
             var p = new VacancyPanel(c, onChanged) { profile = profile };
-            p.BuildFrame(root, "VacancyPanel", "MESA LIVRE", new Vector2(1500, 800), true);
+            p.BuildFrame(root, "VacancyPanel", GameText.Get("pessoas.people_panels.mesa_livre"), new Vector2(1500, 800), true);
             p.content = Ui.Rect("Content", p.Body);
             p.content.Fill();
             return p;
@@ -261,7 +261,7 @@ namespace KanbanFactory.UI
             var list = Company.Candidates;
             if (list.Count == 0)
             {
-                PeopleUi.Label(content, "Os candidatos desta rodada já foram contratados. Uma rodada nova chega quando o próximo projeto fechar.",
+                PeopleUi.Label(content, GameText.Get("pessoas.people_panels.os_candidatos_desta_rodada_ja"),
                     Theme.Body, 20, Theme.TextMuted, 0, 0, 1300, 60, true);
                 return;
             }
@@ -271,16 +271,16 @@ namespace KanbanFactory.UI
         void BuildClosed()
         {
             PeopleUi.Label(content,
-                "Esta mesa está pronta para alguém novo. Abrir a vaga paga o RH pelo anúncio e pela triagem; os candidatos da rodada aparecem " +
-                "em fichas, e cada um tem um traço que muda o trabalho no quadro. A entrevista técnica revela o traço antes de contratar.",
+                (GameText.Get("pessoas.people_panels.esta_mesa_esta_pronta_para") + " ") +
+                GameText.Get("pessoas.people_panels.em_fichas_e_cada_um"),
                 Theme.Body, 22, Theme.Text, 0, 0, 1300, 120, true).lineSpacing = 1.25f;
             PeopleUi.Label(content,
-                "A vaga vale até alguém ser contratado ou o próximo projeto fechar (aí chega outra rodada de candidatos). " +
-                "Abrir vaga " + Theme.Money(Company.RecruitCost) + " · entrevista " + Theme.Money(Company.InterviewCost) + " por candidato · contratação: uma semana do salário pedido.",
+                (GameText.Get("pessoas.people_panels.a_vaga_vale_ate_alguem") + " ") +
+                (GameText.Get("pessoas.people_panels.abrir_vaga") + " ") + Theme.Money(Company.RecruitCost) + (" " + GameText.Get("pessoas.people_panels.entrevista") + " ") + Theme.Money(Company.InterviewCost) + (" " + GameText.Get("pessoas.people_panels.por_candidato_contratacao_uma_semana")),
                 Theme.Body, 18, Theme.TextMuted, 0, 140, 1300, 80, true);
 
-            string why = !Company.CanChangeTeam ? "Durante um contrato a equipe fica como está." : Company.Cash < Company.RecruitCost ? "Falta caixa para abrir a vaga." : "";
-            var open = SmallButton("OpenVacancy", content, LockedOr("ABRIR VAGA " + Theme.Money(Company.RecruitCost)), Company.CanOpenVacancy, () => Act(Company.OpenVacancy), Ui.ButtonStyle.Primary);
+            string why = !Company.CanChangeTeam ? GameText.Get("pessoas.people_panels.durante_um_contrato_a_equipe_2") : Company.Cash < Company.RecruitCost ? GameText.Get("pessoas.people_panels.falta_caixa_para_abrir_a") : "";
+            var open = SmallButton("OpenVacancy", content, LockedOr((GameText.Get("pessoas.people_panels.abrir_vaga_2") + " ") + Theme.Money(Company.RecruitCost)), Company.CanOpenVacancy, () => Act(Company.OpenVacancy), Ui.ButtonStyle.Primary);
             open.Rect.Place(new Vector2(0, 1), new Vector2(0, -250), new Vector2(340, 64));
             PeopleUi.Label(content, why, Theme.Body, 17, Theme.Error, 360, 268, 900, 30);
         }
@@ -294,24 +294,24 @@ namespace KanbanFactory.UI
             Ui.Label("Name", card, d.name, Theme.Display, 36, Theme.Ink, TextAnchor.MiddleCenter).rectTransform.HBand(true, 226, 44, 12, 12);
             Ui.Label("Role", card, PeopleUi.Area(d.skill).ToUpperInvariant() + " · " + PeopleUi.Level(d.seniority).ToUpperInvariant(), Theme.MonoBold, 14, Theme.InkMuted,
                 TextAnchor.MiddleCenter).rectTransform.HBand(true, 272, 20, 12, 12);
-            Ui.Label("Salary", card, "pede " + Theme.Money(Hiring.SalaryOf(d, Company.Settings)) + "/dia" + (d.PayPercent < 100 ? " (abaixo do mercado)" : d.PayPercent > 100 ? " (acima do mercado)" : ""),
+            Ui.Label("Salary", card, (GameText.Get("pessoas.people_panels.pede") + " ") + Theme.Money(Hiring.SalaryOf(d, Company.Settings)) + "/dia" + (d.PayPercent < 100 ? (" " + GameText.Get("pessoas.people_panels.abaixo_do_mercado")) : d.PayPercent > 100 ? (" " + GameText.Get("pessoas.people_panels.acima_do_mercado")) : ""),
                 Theme.Body, 16, Theme.Ink, TextAnchor.MiddleCenter).rectTransform.HBand(true, 298, 24, 12, 12);
 
             bool known = Company.IsInterviewed(d.id);
             var t = Traits.Get(d.trait);
             var trait = Ui.Box("Trait", card, Theme.Panel).rectTransform;
             trait.HBand(true, 334, 96, 20, 20);
-            Ui.Label("Name", trait, known ? t.Name.ToUpperInvariant() : "TRAÇO: ???", Theme.Display, 22, known ? Theme.Safety : Theme.TextMuted).rectTransform.HBand(true, 10, 28, 16, 12);
-            Ui.Label("Detail", trait, known ? t.Detail : "Entreviste para descobrir.", Theme.Body, 14, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true)
+            Ui.Label("Name", trait, known ? t.Name.ToUpperInvariant() : GameText.Get("pessoas.people_panels.traco_2"), Theme.Display, 22, known ? Theme.Safety : Theme.TextMuted).rectTransform.HBand(true, 10, 28, 16, 12);
+            Ui.Label("Detail", trait, known ? t.Detail : GameText.Get("pessoas.people_panels.entreviste_para_descobrir"), Theme.Body, 14, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true)
                 .rectTransform.HBand(true, 42, 48, 16, 12);
 
-            var interview = SmallButton("Interview" + i, card, known ? "ENTREVISTADO" : "ENTREVISTAR " + Theme.Money(Company.InterviewCost),
+            var interview = SmallButton("Interview" + i, card, known ? GameText.Get("pessoas.people_panels.entrevistado") : (GameText.Get("pessoas.people_panels.entrevistar") + " ") + Theme.Money(Company.InterviewCost),
                 !known && Company.Cash >= Company.InterviewCost, () => Act(() => Company.Interview(d.id)), Ui.ButtonStyle.Secondary);
             interview.Rect.Place(new Vector2(0, 0), new Vector2(20, 82), new Vector2(CardW / 2 - 26, 50));
-            var view = SmallButton("Profile" + i, card, "VER PERFIL", true, () => profile.ShowFor(d, true), Ui.ButtonStyle.Secondary);
+            var view = SmallButton("Profile" + i, card, GameText.Get("pessoas.people_panels.ver_perfil"), true, () => profile.ShowFor(d, true), Ui.ButtonStyle.Secondary);
             view.Rect.Place(new Vector2(1, 0), new Vector2(-20, 82), new Vector2(CardW / 2 - 26, 50));
             int cost = Hiring.HireCost(d, Company.Settings);
-            var hire = SmallButton("Hire" + i, card, LockedOr("CONTRATAR " + Theme.Money(cost)), Company.CanChangeTeam && Company.HasFreeSeat && Company.Cash >= cost, () => HireNow(d.id),
+            var hire = SmallButton("Hire" + i, card, LockedOr((GameText.Get("pessoas.people_panels.contratar") + " ") + Theme.Money(cost)), Company.CanChangeTeam && Company.HasFreeSeat && Company.Cash >= cost, () => HireNow(d.id),
                 Ui.ButtonStyle.Primary);
             hire.Rect.Place(new Vector2(0.5f, 0), new Vector2(0, 18), new Vector2(CardW - 40, 54));
         }

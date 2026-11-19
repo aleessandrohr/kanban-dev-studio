@@ -1,0 +1,100 @@
+# Eventos e imprevistos (ADR-0078). Formato: chave<TAB>texto. \n quebra a linha; {0}, {1}… são preenchidos pelo jogo.
+# Guia de escrita: docs/design/guia-de-textos.md. Contagens: chave.one quando o número é 1.
+
+# ---- event_overlay ----
+eventos.event_overlay.evento	EVENTO
+eventos.event_overlay.pedir_dica	PEDIR DICA
+eventos.event_overlay.como_resolver	COMO RESOLVER
+eventos.event_overlay.obrigatorio	OBRIGATÓRIO
+eventos.event_overlay.dia	· DIA
+eventos.event_overlay.dica	DICA ·
+eventos.event_overlay.opcao	OPÇÃO
+eventos.event_overlay.escolher	ESCOLHER
+
+# ---- event_details ----
+eventos.event_details.o_cartao_afetado_ganha_trabalho	O cartão afetado ganha trabalho a mais.
+eventos.event_details.os_cartoes_de_uma_coluna	Os cartões de uma coluna ganham trabalho a mais.
+eventos.event_details.todos_os_cartoes_em_andamento	Todos os cartões em andamento ganham trabalho a mais.
+eventos.event_details.entra_um_cartao_novo_no	Entra um cartão novo no quadro.
+eventos.event_details.o_limite_de_wip_de	O limite de WIP de uma coluna diminui.
+eventos.event_details.nada_muda_no_quadro_agora	Nada muda no quadro agora.
+
+# ---- nightmare_content ----
+eventos.nightmare_content.boletim_soma_faltas_em_dobro	Boletim soma faltas em dobro
+eventos.nightmare_content.encontrado_por_um_aluno	Encontrado por um aluno
+eventos.nightmare_content.tela_de_turma_trava_no	Tela de turma trava no celular
+eventos.nightmare_content.relatado_pela_secretaria	Relatado pela secretaria
+eventos.nightmare_content.e_mail_de_senha_cai	E-mail de senha cai no spam
+eventos.nightmare_content.relatado_pelo_suporte	Relatado pelo suporte
+eventos.nightmare_content.bug_novo	BUG NOVO
+eventos.nightmare_content.apareceu_um_bug_em_card	Apareceu um bug em "{card}": +1 dia na etapa atual.
+eventos.nightmare_content.teste_reprovado	TESTE REPROVADO
+eventos.nightmare_content.card_reprovou_nos_testes_de	"{card}" reprovou nos testes de regressão: +1 dia em Testes.
+eventos.nightmare_content.desenvolvedor_doente	DESENVOLVEDOR DOENTE
+eventos.nightmare_content.a_equipe_de_desenvolvimento_faltou	A equipe de desenvolvimento faltou: Desenvolvimento não trabalha no próximo dia.
+eventos.nightmare_content.ambiente_fora_do_ar	AMBIENTE FORA DO AR
+eventos.nightmare_content.o_ambiente_de_testes_caiu	O ambiente de testes caiu: Testes não trabalha no próximo dia.
+eventos.nightmare_content.gasto_imprevisto	GASTO IMPREVISTO
+eventos.nightmare_content.a_licenca_de_uma_ferramenta	A licença de uma ferramenta venceu: R$ 300 a menos no orçamento.
+eventos.nightmare_content.defeito_no_backlog	DEFEITO NO BACKLOG
+eventos.nightmare_content.um_defeito_novo_entrou_no	Um defeito novo entrou no Backlog: "{card}".
+eventos.nightmare_content.o_cliente_mudou_o_requisito	O cliente mudou o requisito
+eventos.nightmare_content.a_regra_de_card_mudou	A regra de "{card}" mudou com o trabalho já começado.
+eventos.nightmare_content.renegociar_o_escopo	Renegociar o escopo
+eventos.nightmare_content.acerto_mudanca_entra_no_quadro	Acerto. Mudança entra no quadro com custo visível: +1 dia combinado com o cliente.
+eventos.nightmare_content.aceitar_tudo	Aceitar tudo
+eventos.nightmare_content.erro_aceitar_sem_renegociar_esconde	Erro. Aceitar sem renegociar esconde o custo: +2 dias e R$ 300 de retrabalho.
+eventos.nightmare_content.ignorar_a_mudanca	Ignorar a mudança
+eventos.nightmare_content.erro_entregar_o_que_o	Erro. Entregar o que o cliente já não quer custa R$ 1.200 de refação.
+eventos.nightmare_content.homologacao_caiu	Homologação caiu
+eventos.nightmare_content.o_servidor_de_homologacao_parou	O servidor de homologação parou. Sem ele nada é aprovado: decida como reagir.
+eventos.nightmare_content.pagar_o_conserto	Pagar o conserto
+eventos.nightmare_content.menor_dano_custou_r_700	Menor dano. Custou R$ 700, mas o fluxo não parou.
+eventos.nightmare_content.esperar_o_suporte	Esperar o suporte
+eventos.nightmare_content.parcial_economizou_mas_cada_cartao	Parcial. Economizou, mas cada cartão em Testes ganhou +1 dia.
+eventos.nightmare_content.falha_de_seguranca_em_producao	Falha de segurança em produção
+eventos.nightmare_content.sessoes_de_alunos_estao_vazando	Sessões de alunos estão vazando. Correção crítica: entra agora e tem 4 dias de prazo.
+eventos.nightmare_content.corrigir_vazamento_de_sessoes	Corrigir vazamento de sessões
+eventos.nightmare_content.critico_bloqueia_a_entrada_de	Crítico: bloqueia a entrada de outros cartões até ser puxado
+eventos.nightmare_content.colocar_no_topo_do_a	Colocar no topo do A Fazer
+eventos.nightmare_content.ordem_cumprida_nada_entra_em	Ordem cumprida. Nada entra em Desenvolvimento antes de HF-01. Se perder o prazo, a multa é pesada.
+eventos.nightmare_content.desenvolvedor_saiu_de_ferias	Desenvolvedor saiu de férias
+eventos.nightmare_content.sobraram_menos_pessoas_para_o	Sobraram menos pessoas para o resto do projeto. O que muda no quadro?
+eventos.nightmare_content.reduzir_o_wip_para_2	Reduzir o WIP para 2
+eventos.nightmare_content.acerto_o_limite_acompanha_a	Acerto. O limite acompanha a capacidade real da equipe.
+eventos.nightmare_content.contratar_temporario	Contratar temporário
+eventos.nightmare_content.parcial_mantem_o_ritmo_mas	Parcial. Mantém o ritmo, mas custa R$ 1.500.
+eventos.nightmare_content.fingir_que_nada_mudou	Fingir que nada mudou
+eventos.nightmare_content.erro_o_quadro_mente_sobre	Erro. O quadro mente sobre a capacidade: cada cartão em Desenvolvimento ganhou +1 dia.
+eventos.nightmare_content.diretoria_quer_uma_demo_amanha	Diretoria quer uma demo amanhã
+eventos.nightmare_content.a_demo_nao_estava_no	A demo não estava no plano. Parar para prepará-la atrasa o que está em andamento.
+eventos.nightmare_content.mostrar_o_que_esta_pronto	Mostrar o que está pronto
+eventos.nightmare_content.acerto_quem_esta_no_fluxo	Acerto. Quem está no fluxo não para: a demo mostra o que já chegou em Pronto.
+eventos.nightmare_content.parar_para_preparar	Parar para preparar
+eventos.nightmare_content.parcial_a_demo_ficou_bonita	Parcial. A demo ficou bonita, mas cada cartão em Desenvolvimento ganhou +1 dia.
+eventos.nightmare_content.fazer_tela_falsa	Fazer tela falsa
+eventos.nightmare_content.erro_vendeu_o_que_nao	Erro. Vendeu o que não existe e agora há R$ 600 de trabalho para sustentar a mentira.
+eventos.nightmare_content.auditoria_da_reitoria	Auditoria da reitoria
+eventos.nightmare_content.a_auditoria_e_obrigatoria_e	A auditoria é obrigatória e não pode esperar. Escolha quem paga a conta.
+eventos.nightmare_content.contratar_consultoria	Contratar consultoria
+eventos.nightmare_content.menor_dano_r_800_para	Menor dano. R$ 800 para a equipe seguir trabalhando.
+eventos.nightmare_content.equipe_atende	Equipe atende
+eventos.nightmare_content.parcial_sem_custo_direto_mas	Parcial. Sem custo direto, mas todo cartão em andamento ganhou +1 dia.
+eventos.nightmare_content.notas_erradas_em_producao	Notas erradas em produção
+eventos.nightmare_content.o_fechamento_do_semestre_publicou	O fechamento do semestre publicou notas erradas. Correção crítica com 3 dias de prazo.
+eventos.nightmare_content.republicar_notas_do_semestre	Republicar notas do semestre
+eventos.nightmare_content.ordem_cumprida_hf_02_passa	Ordem cumprida. HF-02 passa na frente de tudo que está na fila.
+eventos.nightmare_content.fornecedor_atrasou_a_api	Fornecedor atrasou a API
+eventos.nightmare_content.card_depende_de_uma_api	"{card}" depende de uma API que não chegou. O que a equipe faz?
+eventos.nightmare_content.escalar_o_impedimento	Escalar o impedimento
+eventos.nightmare_content.acerto_impedimento_visivel_e_cobrado	Acerto. Impedimento visível e cobrado: +1 dia e R$ 300.
+eventos.nightmare_content.esperar_calado	Esperar calado
+eventos.nightmare_content.erro_ninguem_sabia_do_bloqueio	Erro. Ninguém sabia do bloqueio: +3 dias no cartão.
+eventos.nightmare_content.reitoria_pediu_mais_uma_tela	Reitoria pediu mais uma tela
+eventos.nightmare_content.faltando_poucos_dias_pediram_um	Faltando poucos dias, pediram um painel novo "bem simples".
+eventos.nightmare_content.painel_da_reitoria	Painel da reitoria
+eventos.nightmare_content.pedido_fora_do_escopo	Pedido fora do escopo
+eventos.nightmare_content.negociar_para_depois	Negociar para depois
+eventos.nightmare_content.acerto_o_quadro_mostra_que	Acerto. O quadro mostra que não cabe; o pedido vai para a próxima entrega.
+eventos.nightmare_content.aceitar_no_backlog	Aceitar no Backlog
+eventos.nightmare_content.erro_mais_um_cartao_para	Erro. Mais um cartão para entregar no mesmo prazo.

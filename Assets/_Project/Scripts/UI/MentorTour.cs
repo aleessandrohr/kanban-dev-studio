@@ -94,7 +94,7 @@ namespace KanbanFactory.UI
             // Etiqueta que aponta onde clicar, com uma ponta para baixo.
             pointer = Ui.Box("Pointer", root, Theme.Safety).rectTransform;
             pointer.sizeDelta = new Vector2(PointerW, PointerH);
-            Ui.Label("Text", pointer, "CLIQUE AQUI", Theme.MonoBold, 16, Theme.Ink, TextAnchor.MiddleCenter).rectTransform.Fill();
+            Ui.Label("Text", pointer, GameText.Get("mentor.mentor_tour.clique_aqui"), Theme.MonoBold, 16, Theme.Ink, TextAnchor.MiddleCenter).rectTransform.Fill();
             var tip = Ui.Box("Tip", pointer, Theme.Safety).rectTransform;
             tip.Place(new Vector2(0.5f, 0), new Vector2(0, -2), new Vector2(16, 16));
             tip.localRotation = Quaternion.Euler(0, 0, 45);
@@ -103,7 +103,7 @@ namespace KanbanFactory.UI
             dialogue = DialogueBox.Create(root, 0, DialogueH);
             dialogueRect = dialogue.Rect;
             // PULAR fica na própria caixa de diálogo, acima do botão de avançar: não cobre nada da tela.
-            var skip = Ui.Button("TourSkip", dialogueRect, "PULAR TOUR", Ui.ButtonStyle.Ghost, Finish, 15);
+            var skip = Ui.Button("TourSkip", dialogueRect, GameText.Get("mentor.mentor_tour.pular_tour"), Ui.ButtonStyle.Ghost, Finish, 15);
             skip.Rect.Place(new Vector2(1, 1), new Vector2(-Theme.Gutter, -12), new Vector2(150, 34));
 
             StartCoroutine(Begin());

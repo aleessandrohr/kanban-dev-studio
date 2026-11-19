@@ -18,25 +18,25 @@ namespace KanbanFactory.Gameplay
         static TutorialLesson Flow() => new TutorialLesson
         {
             id = "tutorial-1-fluxo",
-            title = "Lição 1 · Fluxo",
+            title = GameText.Get("mentor.tutorial_content.licao_1_fluxo"),
             concept = Concept.Fluxo,
-            create = () => Board("tutorial-1-fluxo", "Lição 1 · Fluxo", null,
-                Card("T1", "Tela de login", 1, 1), Card("T2", "Cadastro de aluno", 1, 1)),
+            create = () => Board("tutorial-1-fluxo", GameText.Get("mentor.tutorial_content.licao_1_fluxo"), null,
+                Card("T1", GameText.Get("mentor.tutorial_content.tela_de_login"), 1, 1), Card("T2", GameText.Get("mentor.tutorial_content.cadastro_de_aluno"), 1, 1)),
             steps = new[]
             {
-                TutorialStep.Say("Oi! Eu sou o Téo, coach de agilidade aqui da fábrica. Vou te mostrar como o trabalho anda num quadro Kanban.",
-                    "Cada coluna é uma etapa. O cartão anda da esquerda para a direita, uma coluna por vez, puxado por quem vai trabalhar nele."),
-                Move("T1", Todo, "Arraste T1 do Backlog para A Fazer.", "Comece escolhendo o que vem a seguir. Arraste o cartão T1 do Backlog para A Fazer (duplo clique também puxa)."),
-                Move("T1", Dev, "Puxe T1 para Desenvolvimento.", "Agora puxe T1 para Desenvolvimento: é aqui que alguém trabalha nele."),
-                Days(1, "Clique em ENCERRAR DIA.", "Trabalho leva tempo. Cada dia que você encerra, a equipe trabalha nos cartões em andamento. Encerre o dia."),
-                Move("T1", Test, "Puxe T1 para Testes.", "Viu a borda verde? A etapa terminou e o cartão pode ser puxado. Leve T1 para Testes."),
-                Days(1, "Encerre mais um dia.", "Testar também leva um dia. Encerre mais um."),
-                Deliver(1, "Puxe T1 para Pronto.", "Testado! Puxe T1 para Pronto: entregue ao cliente."),
-                TutorialStep.Say("Isso é fluxo: você só puxa o próximo passo quando o anterior terminou. Ninguém empurra trabalho para ninguém.",
-                    "Agora leve o T2 até Pronto sozinho. Eu fico olhando."),
-                Deliver(2, "Leve T2 até Pronto.", "Sua vez: T2 do Backlog até Pronto."),
-                TutorialStep.Say("Muito bem! O tempo de ciclo é quantos dias o cartão levou do começo ao fim. Fluxo bom é ciclo curto e previsível.",
-                    "Próxima lição: o limite de WIP.")
+                TutorialStep.Say(GameText.Get("mentor.tutorial_content.oi_eu_sou_o_teo"),
+                    GameText.Get("mentor.tutorial_content.cada_coluna_e_uma_etapa")),
+                Move("T1", Todo, GameText.Get("mentor.tutorial_content.arraste_t1_do_backlog_para"), GameText.Get("mentor.tutorial_content.comece_escolhendo_o_que_vem")),
+                Move("T1", Dev, GameText.Get("mentor.tutorial_content.puxe_t1_para_desenvolvimento"), GameText.Get("mentor.tutorial_content.agora_puxe_t1_para_desenvolvimento")),
+                Days(1, GameText.Get("mentor.tutorial_content.clique_em_encerrar_dia"), GameText.Get("mentor.tutorial_content.trabalho_leva_tempo_cada_dia")),
+                Move("T1", Test, GameText.Get("mentor.tutorial_content.puxe_t1_para_testes"), GameText.Get("mentor.tutorial_content.viu_a_borda_verde_a")),
+                Days(1, GameText.Get("mentor.tutorial_content.encerre_mais_um_dia"), GameText.Get("mentor.tutorial_content.testar_tambem_leva_um_dia")),
+                Deliver(1, GameText.Get("mentor.tutorial_content.puxe_t1_para_pronto"), GameText.Get("mentor.tutorial_content.testado_puxe_t1_para_pronto")),
+                TutorialStep.Say(GameText.Get("mentor.tutorial_content.isso_e_fluxo_voce_so"),
+                    GameText.Get("mentor.tutorial_content.agora_leve_o_t2_ate")),
+                Deliver(2, GameText.Get("mentor.tutorial_content.leve_t2_ate_pronto"), GameText.Get("mentor.tutorial_content.sua_vez_t2_do_backlog")),
+                TutorialStep.Say(GameText.Get("mentor.tutorial_content.muito_bem_o_tempo_de"),
+                    GameText.Get("mentor.tutorial_content.proxima_licao_o_limite_de"))
             }
         };
 
@@ -45,29 +45,29 @@ namespace KanbanFactory.Gameplay
         static TutorialLesson Wip() => new TutorialLesson
         {
             id = "tutorial-2-wip",
-            title = "Lição 2 · Limite de WIP",
+            title = GameText.Get("mentor.tutorial_content.licao_2_limite_de_wip"),
             concept = Concept.LimiteWip,
-            create = () => Board("tutorial-2-wip", "Lição 2 · Limite de WIP", null,
-                Card("W1", "Busca de livros", 2, 1), Card("W2", "Reserva de sala", 2, 1), Card("W3", "Agenda de provas", 2, 1)),
+            create = () => Board("tutorial-2-wip", GameText.Get("mentor.tutorial_content.licao_2_limite_de_wip"), null,
+                Card("W1", GameText.Get("mentor.tutorial_content.busca_de_livros"), 2, 1), Card("W2", GameText.Get("mentor.tutorial_content.reserva_de_sala"), 2, 1), Card("W3", GameText.Get("mentor.tutorial_content.agenda_de_provas"), 2, 1)),
             steps = new[]
             {
-                TutorialStep.Say("WIP é o trabalho em andamento. O limite de WIP diz quantos cartões cabem numa etapa ao mesmo tempo.",
-                    "Neste quadro, Desenvolvimento aceita só 2. Repare no número no alto da coluna."),
+                TutorialStep.Say(GameText.Get("mentor.tutorial_content.wip_e_o_trabalho_em"),
+                    GameText.Get("mentor.tutorial_content.neste_quadro_desenvolvimento_aceita_so")),
                 new TutorialStep
                 {
-                    goal = TutorialGoal.ColumnCount, column = Dev, count = 2, task = "Leve W1 e W2 até Desenvolvimento.",
-                    lines = new[] { "Leve W1 e W2 até Desenvolvimento." }
+                    goal = TutorialGoal.ColumnCount, column = Dev, count = 2, task = GameText.Get("mentor.tutorial_content.leve_w1_e_w2_ate"),
+                    lines = new[] { GameText.Get("mentor.tutorial_content.leve_w1_e_w2_ate") }
                 },
                 new TutorialStep
                 {
-                    goal = TutorialGoal.MoveError, concept = Concept.LimiteWip, task = "Ponha W3 em A Fazer e tente puxar para Desenvolvimento.",
-                    lines = new[] { "Agora ponha W3 em A Fazer e tente puxar para Desenvolvimento. Pode tentar: eu explico o que acontece." }
+                    goal = TutorialGoal.MoveError, concept = Concept.LimiteWip, task = GameText.Get("mentor.tutorial_content.ponha_w3_em_a_fazer"),
+                    lines = new[] { GameText.Get("mentor.tutorial_content.agora_ponha_w3_em_a") }
                 },
-                TutorialStep.Say("Barrou, né? Coluna cheia não recebe cartão. A faixa zebrada avisa que o limite chegou.",
-                    "Começar mais coisa não faz nada andar mais rápido: só espalha a atenção da equipe. Pare de começar e comece a terminar."),
-                Deliver(1, "Encerre os dias e entregue um cartão.", "Encerre os dias até um cartão sair de Desenvolvimento e entregue ele. Quando abrir vaga, aí sim puxe W3."),
-                TutorialStep.Say("Isso! Com WIP baixo, o gargalo aparece e o ciclo fica curto. Na Partida rápida o limite vale para Desenvolvimento e Testes.",
-                    "Próxima lição: a equipe de verdade.")
+                TutorialStep.Say(GameText.Get("mentor.tutorial_content.barrou_ne_coluna_cheia_nao"),
+                    GameText.Get("mentor.tutorial_content.comecar_mais_coisa_nao_faz")),
+                Deliver(1, GameText.Get("mentor.tutorial_content.encerre_os_dias_e_entregue"), GameText.Get("mentor.tutorial_content.encerre_os_dias_ate_um")),
+                TutorialStep.Say(GameText.Get("mentor.tutorial_content.isso_com_wip_baixo_o"),
+                    GameText.Get("mentor.tutorial_content.proxima_licao_a_equipe_de"))
             }
         };
 
@@ -76,34 +76,34 @@ namespace KanbanFactory.Gameplay
         static TutorialLesson Team() => new TutorialLesson
         {
             id = "tutorial-3-equipe",
-            title = "Lição 3 · Equipe e gargalo",
+            title = GameText.Get("mentor.tutorial_content.licao_3_equipe_e_gargalo"),
             concept = Concept.Fluxo,
-            create = () => Board("tutorial-3-equipe", "Lição 3 · Equipe e gargalo", TeamOf3(),
-                Card("E1", "Boletim online", 1, 2), Card("E2", "Aviso de faltas", 1, 2)),
+            create = () => Board("tutorial-3-equipe", GameText.Get("mentor.tutorial_content.licao_3_equipe_e_gargalo"), TeamOf3(),
+                Card("E1", GameText.Get("mentor.tutorial_content.boletim_online"), 1, 2), Card("E2", GameText.Get("mentor.tutorial_content.aviso_de_faltas"), 1, 2)),
             steps = new[]
             {
-                TutorialStep.Say("Agora com equipe de verdade. Você não escolhe quem pega cada cartão: ao encerrar o dia, a equipe se organiza sozinha, e o cartão mais difícil vai para quem tem mais experiência.",
-                    "O limite de cada coluna é o tamanho da equipe daquela área. Ana e Caio desenvolvem: cabem 2 em Desenvolvimento. Só Duda testa: cabe 1 em Testes."),
+                TutorialStep.Say(GameText.Get("mentor.tutorial_content.agora_com_equipe_de_verdade"),
+                    GameText.Get("mentor.tutorial_content.o_limite_de_cada_coluna")),
                 new TutorialStep
                 {
-                    goal = TutorialGoal.ColumnCount, column = Dev, count = 2, task = "Leve E1 e E2 até Desenvolvimento.",
-                    lines = new[] { "Leve E1 e E2 até Desenvolvimento." }
+                    goal = TutorialGoal.ColumnCount, column = Dev, count = 2, task = GameText.Get("mentor.tutorial_content.leve_e1_e_e2_ate"),
+                    lines = new[] { GameText.Get("mentor.tutorial_content.leve_e1_e_e2_ate") }
                 },
-                Days(1, "Encerre o dia.", "Encerre o dia. Os avisos do canto de baixo contam quem trabalhou em quê."),
-                Move("E1", Test, "Puxe E1 para Testes.", "Os dois terminaram o desenvolvimento, mas Testes só cabe um. Puxe E1 para Testes."),
+                Days(1, GameText.Get("mentor.tutorial_content.encerre_o_dia"), GameText.Get("mentor.tutorial_content.encerre_o_dia_os_avisos")),
+                Move("E1", Test, GameText.Get("mentor.tutorial_content.puxe_e1_para_testes"), GameText.Get("mentor.tutorial_content.os_dois_terminaram_o_desenvolvimento")),
                 new TutorialStep
                 {
-                    goal = TutorialGoal.GiveRest, task = "Clique em Ana ou Caio e dê folga.",
+                    goal = TutorialGoal.GiveRest, task = GameText.Get("mentor.tutorial_content.clique_em_ana_ou_caio"),
                     lines = new[]
                     {
-                        "Repare: Ana e Caio ficaram sem trabalho, e E2 espera. Testes é o gargalo, porque só Duda testa.",
-                        "Clique em Ana ou Caio para ver o perfil: stamina, moral e o rendimento que sai dos dois. Quem está parado pode folgar: recupera energia e fica mais feliz, sem atrasar nada."
+                        GameText.Get("mentor.tutorial_content.repare_ana_e_caio_ficaram"),
+                        GameText.Get("mentor.tutorial_content.clique_em_ana_ou_caio_2")
                     }
                 },
-                Days(1, "Encerre o dia.", "A folga vale um dia. Encerre o dia."),
-                Deliver(2, "Leve E1 e E2 até Pronto.", "Agora leve os dois até Pronto."),
-                TutorialStep.Say("É isso: você gerencia o fluxo e cuida das pessoas, não de quem faz cada tarefa. Se um cartão atrasa, quem está nele faz hora extra para terminar, e isso cansa e baixa a moral.",
-                    "No jogo completo ainda tem cartões que dependem de outros, férias, faltas, salário e banco. Você está pronto para a Partida rápida e para a Campanha!")
+                Days(1, GameText.Get("mentor.tutorial_content.encerre_o_dia"), GameText.Get("mentor.tutorial_content.a_folga_vale_um_dia")),
+                Deliver(2, GameText.Get("mentor.tutorial_content.leve_e1_e_e2_ate_2"), GameText.Get("mentor.tutorial_content.agora_leve_os_dois_ate")),
+                TutorialStep.Say(GameText.Get("mentor.tutorial_content.e_isso_voce_gerencia_o"),
+                    GameText.Get("mentor.tutorial_content.no_jogo_completo_ainda_tem"))
             }
         };
 
@@ -114,7 +114,7 @@ namespace KanbanFactory.Gameplay
             var def = Phase1Content.Create();
             def.id = id;
             def.projectName = name;
-            def.briefing = "Lição guiada pelo mentor.";
+            def.briefing = GameText.Get("mentor.tutorial_content.licao_guiada_pelo_mentor");
             def.cards = cards;
             def.events = new EventDef[0];
             def.nightmare = null;
@@ -122,7 +122,7 @@ namespace KanbanFactory.Gameplay
             def.totalDays = 15;
             def.startBudget = 20000;
             def.seed = 1;
-            if (id == "tutorial-2-wip") def.columns[Dev] = new ColumnDef(Phase1Content.Dev, "Desenvolvimento", "DESENV.", ColumnKind.Work, 2);
+            if (id == "tutorial-2-wip") def.columns[Dev] = new ColumnDef(Phase1Content.Dev, "Desenvolvimento", GameText.Get("mentor.tutorial_content.desenv"), ColumnKind.Work, 2);
             def.team = team;
             return def;
         }
@@ -136,9 +136,9 @@ namespace KanbanFactory.Gameplay
             moraleStart = 100,
             members = new[]
             {
-                new DeveloperDef("ana", "ANA", Seniority.Pleno, Skill.Development, 0),
-                new DeveloperDef("caio", "CAIO", Seniority.Senior, Skill.Development, 2),
-                new DeveloperDef("duda", "DUDA", Seniority.Pleno, Skill.Testing, 3)
+                new DeveloperDef("ana", GameText.Get("mentor.tutorial_content.ana"), Seniority.Pleno, Skill.Development, 0),
+                new DeveloperDef("caio", GameText.Get("mentor.tutorial_content.caio"), Seniority.Senior, Skill.Development, 2),
+                new DeveloperDef("duda", GameText.Get("mentor.tutorial_content.duda"), Seniority.Pleno, Skill.Testing, 3)
             }
         };
 

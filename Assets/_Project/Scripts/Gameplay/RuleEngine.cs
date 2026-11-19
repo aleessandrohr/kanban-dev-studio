@@ -44,49 +44,49 @@ namespace KanbanFactory.Gameplay
 
             // Cartão travado por dependência pode voltar uma coluna, para a fila (ADR-0062): libera a vaga sem perder o feito.
             if (to == from - 1 && card.IsBlocked && src.Kind == ColumnKind.Work && dst.Kind == ColumnKind.Queue)
-                return Pass(Concept.Impedimentos, "Impedimento devolvido à fila",
-                    $"\"{card.Title}\" voltou para {dst.Title} sem perder o que já foi feito. A vaga em {src.Title} ficou livre para a dependência entrar.");
+                return Pass(Concept.Impedimentos, GameText.Get("quadro.rule_engine.impedimento_devolvido_a_fila"),
+                    GameText.Format("quadro.rule_engine.n_voltou_para_n_sem", card.Title, dst.Title, src.Title));
 
             if (to < from)
-                return Fail(MoveError.Backward, Concept.Fluxo, "Coluna errada",
-                    $"\"{card.Title}\" já passou por {dst.Title}. No Kanban o trabalho anda da esquerda para a direita; " +
-                    $"voltar o cartão esconde o retrabalho. O próximo passo dele é {board.Columns[from + 1 < board.Columns.Count ? from + 1 : from].Title}.");
+                return Fail(MoveError.Backward, Concept.Fluxo, GameText.Get("quadro.rule_engine.coluna_errada"),
+                    (GameText.Format("quadro.rule_engine.n_ja_passou_por_n", card.Title, dst.Title) + " ") +
+                    GameText.Format("quadro.rule_engine.voltar_o_cartao_esconde_o", board.Columns[from + 1 < board.Columns.Count ? from + 1 : from].Title));
 
             if (to > from + 1)
-                return Fail(MoveError.SkippedStage, Concept.Fluxo, "Etapa pulada",
-                    $"\"{card.Title}\" está em {src.Title} e só pode ir para {board.Columns[from + 1].Title}. " +
-                    $"Cada coluna é uma etapa do processo; pular {SkippedNames(board, from, to)} entrega algo que não passou por ela.");
+                return Fail(MoveError.SkippedStage, Concept.Fluxo, GameText.Get("quadro.rule_engine.etapa_pulada"),
+                    (GameText.Format("quadro.rule_engine.n_esta_em_n_e", card.Title, src.Title, board.Columns[from + 1].Title) + " ") +
+                    GameText.Format("quadro.rule_engine.cada_coluna_e_uma_etapa", SkippedNames(board, from, to)));
 
             if (src.Kind == ColumnKind.Work && card.Remaining[src.WorkStage] > 0)
             {
                 int left = card.Remaining[src.WorkStage];
-                return Fail(MoveError.WorkUnfinished, Concept.DefinicaoDePronto, "Ainda não está pronto",
-                    $"Falta{(left > 1 ? "m" : "")} {left} dia{(left > 1 ? "s" : "")} de trabalho em {src.Title}. " +
-                    "A política da coluna diz que só avança o cartão terminado. Encerre o dia para a equipe trabalhar nele.");
+                return Fail(MoveError.WorkUnfinished, Concept.DefinicaoDePronto, GameText.Get("quadro.rule_engine.ainda_nao_esta_pronto"),
+                    GameText.Plural("quadro.rule_engine.faltam_dias", left, src.Title) + " " +
+                    GameText.Get("quadro.rule_engine.a_politica_da_coluna_diz"));
             }
 
             if (dst.IsFull)
-                return Fail(MoveError.WipExceeded, Concept.LimiteWip, "Limite de WIP estourado",
-                    $"{dst.Title} já tem {dst.Count}/{dst.WipLimit} cartões. Termine e puxe um cartão adiante antes de começar outro: " +
-                    "pare de começar, comece a terminar.");
+                return Fail(MoveError.WipExceeded, Concept.LimiteWip, GameText.Get("quadro.rule_engine.limite_de_wip_estourado"),
+                    (GameText.Format("quadro.rule_engine.n_ja_tem_n_n", dst.Title, dst.Count, dst.WipLimit) + " ") +
+                    GameText.Get("quadro.rule_engine.pare_de_comecar_comece_a"));
 
             if (src.Kind == ColumnKind.Queue && dst.Kind == ColumnKind.Work && !card.IsCritical)
             {
                 var critical = board.CriticalInQueue;
                 if (critical != null)
-                    return Fail(MoveError.CriticalFirst, Concept.Priorizacao, "Prioridade ignorada",
-                        $"\"{critical.Title}\" é crítico e está na fila. Nada entra em {dst.Title} antes dele: " +
-                        "um problema em produção passa na frente de qualquer tarefa planejada.");
+                    return Fail(MoveError.CriticalFirst, Concept.Priorizacao, GameText.Get("quadro.rule_engine.prioridade_ignorada"),
+                        (GameText.Format("quadro.rule_engine.n_e_critico_e_esta", critical.Title, dst.Title) + " ") +
+                        GameText.Get("quadro.rule_engine.um_problema_em_producao_passa"));
             }
 
             // Movimento válido: credita o conceito mais ligado a ele.
             if (dst.Kind == ColumnKind.Done)
-                return Pass(Concept.DefinicaoDePronto, "Entregue", $"\"{card.Title}\" passou por todas as etapas e chegou a {dst.Title}.");
+                return Pass(Concept.DefinicaoDePronto, "Entregue", GameText.Format("quadro.rule_engine.n_passou_por_todas_as", card.Title, dst.Title));
             if (src.Kind == ColumnKind.Work)
-                return Pass(Concept.DefinicaoDePronto, "Pronto para a próxima etapa", $"\"{card.Title}\" terminou {src.Title} e foi puxado para {dst.Title}.");
+                return Pass(Concept.DefinicaoDePronto, GameText.Get("quadro.rule_engine.pronto_para_a_proxima_etapa"), GameText.Format("quadro.rule_engine.n_terminou_n_e_foi", card.Title, src.Title, dst.Title));
             if (dst.HasLimit)
-                return Pass(Concept.LimiteWip, "Dentro do limite", $"{dst.Title} agora tem {dst.Count + 1}/{dst.WipLimit} cartões.");
-            return Pass(Concept.Fluxo, "Fila abastecida", $"\"{card.Title}\" entrou em {dst.Title}, pronto para ser puxado.");
+                return Pass(Concept.LimiteWip, GameText.Get("quadro.rule_engine.dentro_do_limite"), GameText.Format("quadro.rule_engine.n_agora_tem_n_n", dst.Title, dst.Count + 1, dst.WipLimit));
+            return Pass(Concept.Fluxo, GameText.Get("quadro.rule_engine.fila_abastecida"), GameText.Format("quadro.rule_engine.n_entrou_em_n_pronto", card.Title, dst.Title));
         }
 
         static string SkippedNames(Board board, int from, int to)

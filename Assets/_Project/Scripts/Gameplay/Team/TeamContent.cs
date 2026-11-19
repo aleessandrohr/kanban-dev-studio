@@ -31,11 +31,11 @@ namespace KanbanFactory.Gameplay
         {
             members = new[]
             {
-                new DeveloperDef("ana", "ANA", Seniority.Pleno, Skill.Development, 0),
-                new DeveloperDef("beto", "BETO", Seniority.Junior, Skill.Development, 1),
-                new DeveloperDef("caio", "CAIO", Seniority.Senior, Skill.Development, 2),
-                new DeveloperDef("duda", "DUDA", Seniority.Pleno, Skill.Testing, 3),
-                new DeveloperDef("eli", "ELI", Seniority.Junior, Skill.Testing, 4)
+                new DeveloperDef("ana", GameText.Get("pessoas.team_content.ana"), Seniority.Pleno, Skill.Development, 0),
+                new DeveloperDef("beto", GameText.Get("pessoas.team_content.beto"), Seniority.Junior, Skill.Development, 1),
+                new DeveloperDef("caio", GameText.Get("pessoas.team_content.caio"), Seniority.Senior, Skill.Development, 2),
+                new DeveloperDef("duda", GameText.Get("pessoas.team_content.duda"), Seniority.Pleno, Skill.Testing, 3),
+                new DeveloperDef("eli", GameText.Get("pessoas.team_content.eli"), Seniority.Junior, Skill.Testing, 4)
             }
         };
 

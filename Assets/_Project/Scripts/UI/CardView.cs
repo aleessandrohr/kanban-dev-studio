@@ -152,7 +152,7 @@ namespace KanbanFactory.UI
             {
                 if (col.Kind != ColumnKind.Work || s >= n) continue;
 
-                tags[s] = !string.IsNullOrEmpty(col.Def.stageTag) ? col.Def.stageTag : s == 0 ? "DEV" : "TST";
+                tags[s] = !string.IsNullOrEmpty(col.Def.stageTag) ? col.Def.stageTag : s == 0 ? GameText.Get("quadro.card_view.dev") : GameText.Get("quadro.card_view.tst");
                 s++;
             }
             return tags;
@@ -199,65 +199,65 @@ namespace KanbanFactory.UI
             readyEdge.enabled = ready;
             if (delivered)
             {
-                status.text = "ENTREGUE · " + Card.CycleTime + "D";
+                status.text = (GameText.Get("quadro.card_view.entregue") + " ") + Card.CycleTime + "D";
                 status.color = Card.CycleTime <= board.State.Def.targetCycleTime ? Theme.Ok : Theme.Partial;
             }
             else if (Card.DependencyKnown && !Card.IsBlocked && board.State.WaitsForDependency(Card))
             {
                 // Mapa do projeto (ADR-0076): a dependência aparece antes de travar o cartão.
-                status.text = "PRECISA DE " + Card.Def.dependsOn;
+                status.text = (GameText.Get("quadro.card_view.precisa_de") + " ") + Card.Def.dependsOn;
                 status.color = Theme.Error;
             }
             else if (IsUnassigned(col))
             {
                 // Escala manual (ADR-0068): sem ninguém, o cartão não anda ao encerrar o dia.
-                status.text = "SEM RESPONSÁVEL";
+                status.text = GameText.Get("quadro.card_view.sem_responsavel");
                 status.color = Theme.Partial;
             }
             else if (Card.Rejections > 0 && col.Kind == ColumnKind.Queue)
             {
                 // Reprovado no QA (ADR-0064) com o WIP de Desenvolvimento cheio: espera no topo da fila.
-                status.text = "REPROVADO NO QA · RETRABALHO";
+                status.text = GameText.Get("quadro.card_view.reprovado_no_qa_retrabalho");
                 status.color = Theme.Error;
             }
             else if (Card.Rejections > 0 && col.Kind == ColumnKind.Work && Card.Remaining[col.WorkStage] > 0)
             {
                 int left = Card.Remaining[col.WorkStage];
-                status.text = "RETRABALHO · FALTA" + (left > 1 ? "M " : " ") + left + "D";
+                status.text = GameText.Get("quadro.card_view.retrabalho_falta") + (left > 1 ? "M " : " ") + left + "D";
                 status.color = Theme.Partial;
             }
             else if (Card.IsBlocked)
             {
                 // Dependência descoberta (ADR-0062): o cartão espera o outro terminar o desenvolvimento.
-                status.text = "TRAVADO · ESPERA " + Card.BlockedBy;
+                status.text = (GameText.Get("quadro.card_view.travado_espera") + " ") + Card.BlockedBy;
                 status.color = Theme.Error;
             }
             else if (ready && board.State.Def.stalledAlert && Card.WaitingDays >= Tools.StalledDays)
             {
                 // Melhoria do quadro (ADR-0053): pronto e parado há dias, ninguém puxou.
-                status.text = "PARADO HÁ " + Card.WaitingDays + "D";
+                status.text = (GameText.Get("quadro.card_view.parado_ha") + " ") + Card.WaitingDays + "D";
                 status.color = Theme.Error;
             }
             else if (ready)
             {
-                status.text = "PRONTO P/ PUXAR";
+                status.text = GameText.Get("quadro.card_view.pronto_p_puxar");
                 status.color = Theme.Ok;
             }
             else if (Card.MissedDue)
             {
-                status.text = "PRAZO PERDIDO";
+                status.text = GameText.Get("quadro.card_view.prazo_perdido");
                 status.color = Theme.Error;
             }
             else if (Card.DueDay >= 0)
             {
-                status.text = "PRAZO DIA " + Card.DueDay.ToString("00");
+                status.text = (GameText.Get("quadro.card_view.prazo_dia") + " ") + Card.DueDay.ToString("00");
                 status.color = Theme.Error;
             }
             else if (col.Kind == ColumnKind.Work)
             {
                 int left = Card.Remaining[col.WorkStage];
                 // Com equipe, o atraso põe quem estava no cartão em hora extra no dia seguinte (ADR-0063).
-                status.text = Card.Delayed && board.State.HasTeam ? "ATRASOU · HORA EXTRA" : (Card.Delayed ? "ATRASOU · " : "") + "FALTA" + (left > 1 ? "M " : " ") + left + "D";
+                status.text = Card.Delayed && board.State.HasTeam ? GameText.Get("quadro.card_view.atrasou_hora_extra") : (Card.Delayed ? (GameText.Get("quadro.card_view.atrasou") + " ") : "") + GameText.Get("quadro.card_view.falta") + (left > 1 ? "M " : " ") + left + "D";
                 int pct = Mathf.RoundToInt(PartialDay(col.WorkStage) * 100);
                 if (pct > 0 && !Card.Delayed) status.text += " · " + pct + "%";
                 status.color = Card.Delayed ? Theme.Error : Theme.InkMuted;

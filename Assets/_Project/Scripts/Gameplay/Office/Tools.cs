@@ -120,100 +120,100 @@ namespace KanbanFactory.Gameplay
         public static readonly ToolDef[] All =
         {
             // ---- Infraestrutura: tudo compra única por nível (ADR-0073: não há mais assinatura) ----
-            Purchase(Erp, "Gestão financeira (ERP)", "Em Finanças, a projeção do caixa nos próximos projetos e o orçamento de cada proposta.",
-                "Não acelera o quadro: só mostra o caixa.", "Planejamento financeiro", Tiers.Micro, 800, null),
-            Purchase(Backup, "Nobreak e backup", "Queda de energia não derruba o dia: 15% menos etapas travadas.",
-                "Só protege contra a queda de energia; o resto do atraso continua.", "Continuidade", Tiers.Garage, 900, new ToolEffects { delayPercent = 85 }),
-            Purchase(Pipeline, "Pipeline de CI/CD", "Build, testes e publicação automáticos: 40% menos etapas travadas.",
-                "Caro: só se paga quando o projeto tem muitas etapas para travar.", "Entrega contínua", Tiers.Small, 3500, new ToolEffects { delayPercent = 60 }),
-            Purchase(Platform, "Plataforma interna de engenharia", "Deploy, banco e logs em autoatendimento: corta mais 40% das etapas travadas.",
-                "O nível mais caro da infraestrutura, só no topo.", "Engenharia de plataforma", Tiers.Giant, 6000, new ToolEffects { delayPercent = 60 }),
+            Purchase(Erp, GameText.Get("escritorio.tools.gestao_financeira_erp"), GameText.Get("escritorio.tools.em_financas_a_projecao_do"),
+                GameText.Get("escritorio.tools.nao_acelera_o_quadro_so"), GameText.Get("escritorio.tools.planejamento_financeiro"), Tiers.Micro, 800, null),
+            Purchase(Backup, GameText.Get("escritorio.tools.nobreak_e_backup"), GameText.Get("escritorio.tools.queda_de_energia_nao_derruba"),
+                GameText.Get("escritorio.tools.so_protege_contra_a_queda"), "Continuidade", Tiers.Garage, 900, new ToolEffects { delayPercent = 85 }),
+            Purchase(Pipeline, GameText.Get("escritorio.tools.pipeline_de_ci_cd"), GameText.Get("escritorio.tools.build_testes_e_publicacao_automaticos"),
+                GameText.Get("escritorio.tools.caro_so_se_paga_quando"), GameText.Get("escritorio.tools.entrega_continua"), Tiers.Small, 3500, new ToolEffects { delayPercent = 60 }),
+            Purchase(Platform, GameText.Get("escritorio.tools.plataforma_interna_de_engenharia"), GameText.Get("escritorio.tools.deploy_banco_e_logs_em"),
+                GameText.Get("escritorio.tools.o_nivel_mais_caro_da"), GameText.Get("escritorio.tools.engenharia_de_plataforma"), Tiers.Giant, 6000, new ToolEffects { delayPercent = 60 }),
 
             // ---- Equipe ----
-            Purchase(Pantry, "Copa com café e lanche", "A equipe começa cada projeto animada: 20 de moral a mais.",
-                "Vale só no começo: bug e atraso ainda derrubam a moral.", "Clima da equipe", Tiers.Micro, 1500, new ToolEffects { moraleStartBonus = 20 }),
-            Purchase(Ergonomics, "Mesas ergonômicas", "Cadeira boa e monitor extra: a stamina cai 20% mais devagar.",
-                "Não recupera stamina: quem está exausto ainda precisa de folga.", "Ritmo sustentável", Tiers.Small, 2000, new ToolEffects { staminaCostPercent = 80 }),
-            Purchase(RestRoom, "Sala de descanso", "Quem descansa ou fica livre recupera 10 de stamina a mais por dia.",
-                "Só ajuda quem está livre ou de folga, não quem trabalha.", "Ritmo sustentável", Tiers.Medium, 3000, new ToolEffects { restGainBonus = 10 }),
-            Purchase(Hybrid, "Escritório híbrido", "Casa e escritório: +10 de moral no início e stamina 10% mais lenta.",
-                "O nível mais caro da linha, com ganho menor que os anteriores.", "Pessoas no centro", Tiers.Giant, 9000,
+            Purchase(Pantry, GameText.Get("escritorio.tools.copa_com_cafe_e_lanche"), GameText.Get("escritorio.tools.a_equipe_comeca_cada_projeto"),
+                GameText.Get("escritorio.tools.vale_so_no_comeco_bug"), GameText.Get("escritorio.tools.clima_da_equipe"), Tiers.Micro, 1500, new ToolEffects { moraleStartBonus = 20 }),
+            Purchase(Ergonomics, GameText.Get("escritorio.tools.mesas_ergonomicas"), GameText.Get("escritorio.tools.cadeira_boa_e_monitor_extra"),
+                GameText.Get("escritorio.tools.nao_recupera_stamina_quem_esta"), GameText.Get("escritorio.tools.ritmo_sustentavel"), Tiers.Small, 2000, new ToolEffects { staminaCostPercent = 80 }),
+            Purchase(RestRoom, GameText.Get("escritorio.tools.sala_de_descanso"), GameText.Get("escritorio.tools.quem_descansa_ou_fica_livre"),
+                GameText.Get("escritorio.tools.so_ajuda_quem_esta_livre"), GameText.Get("escritorio.tools.ritmo_sustentavel"), Tiers.Medium, 3000, new ToolEffects { restGainBonus = 10 }),
+            Purchase(Hybrid, GameText.Get("escritorio.tools.escritorio_hibrido"), GameText.Get("escritorio.tools.casa_e_escritorio_10_de"),
+                GameText.Get("escritorio.tools.o_nivel_mais_caro_da_2"), GameText.Get("escritorio.tools.pessoas_no_centro"), Tiers.Giant, 9000,
                 new ToolEffects { moraleStartBonus = 10, staminaCostPercent = 90 }),
-            Purchase(Chat, "Chat da equipe", "Dúvida resolvida na hora: trocar de cartão rende 10 pontos a mais.",
-                "Só ajuda quando alguém troca de cartão.", "Comunicação", Tiers.Garage, 800, new ToolEffects { contextSwitchBonus = 10 }),
-            Purchase(Wiki, "Wiki da equipe", "Contexto escrito: trocar de cartão custa menos (mais 25 pontos de rendimento).",
-                "Só ajuda na troca de cartão; não acelera quem continua no mesmo.", "Conhecimento compartilhado", Tiers.Garage, 800,
+            Purchase(Chat, GameText.Get("escritorio.tools.chat_da_equipe"), GameText.Get("escritorio.tools.duvida_resolvida_na_hora_trocar"),
+                GameText.Get("escritorio.tools.so_ajuda_quando_alguem_troca"), GameText.Get("escritorio.tools.comunicacao"), Tiers.Garage, 800, new ToolEffects { contextSwitchBonus = 10 }),
+            Purchase(Wiki, GameText.Get("escritorio.tools.wiki_da_equipe"), GameText.Get("escritorio.tools.contexto_escrito_trocar_de_cartao"),
+                GameText.Get("escritorio.tools.so_ajuda_na_troca_de"), GameText.Get("escritorio.tools.conhecimento_compartilhado"), Tiers.Garage, 800,
                 new ToolEffects { contextSwitchBonus = 25 }),
-            Purchase(DevEnv, "Ambiente de dev na nuvem", "O ambiente sobe pronto: trocar de cartão rende mais 15 pontos.",
-                "O mesmo tipo de ganho do chat e da wiki, mais caro.", "Onboarding rápido", Tiers.Medium, 1200, new ToolEffects { contextSwitchBonus = 15 }),
-            Purchase(Retro, "Retrospectiva", "A equipe ajusta o processo a cada projeto: +5 de moral e 10% menos etapas travadas.",
-                "Efeito pequeno: vale pelo hábito de melhorar.", "Melhoria contínua", Tiers.Small, 1500, new ToolEffects { moraleStartBonus = 5, delayPercent = 90 }),
-            Purchase(Mentoring, "Programa de mentoria", "Quem é mais experiente ensina: a equipe ganha 25% a mais de XP.",
-                "XP não entrega projeto: o retorno vem nas promoções.", "Crescimento da equipe", Tiers.Small, 2000, new ToolEffects { xpPercent = 125 }),
-            Purchase(Dojo, "Dojo de código", "A equipe treina junto toda semana: 10% menos bug e 10% a mais de XP.",
-                "Uma tarde parada por semana: o retorno vem com o tempo.", "Aprendizado contínuo", Tiers.Large, 4000, new ToolEffects { bugPercent = 90, xpPercent = 110 }),
+            Purchase(DevEnv, GameText.Get("escritorio.tools.ambiente_de_dev_na_nuvem"), GameText.Get("escritorio.tools.o_ambiente_sobe_pronto_trocar"),
+                GameText.Get("escritorio.tools.o_mesmo_tipo_de_ganho"), GameText.Get("escritorio.tools.onboarding_rapido"), Tiers.Medium, 1200, new ToolEffects { contextSwitchBonus = 15 }),
+            Purchase(Retro, "Retrospectiva", GameText.Get("escritorio.tools.a_equipe_ajusta_o_processo"),
+                GameText.Get("escritorio.tools.efeito_pequeno_vale_pelo_habito"), GameText.Get("escritorio.tools.melhoria_continua"), Tiers.Small, 1500, new ToolEffects { moraleStartBonus = 5, delayPercent = 90 }),
+            Purchase(Mentoring, GameText.Get("escritorio.tools.programa_de_mentoria"), GameText.Get("escritorio.tools.quem_e_mais_experiente_ensina"),
+                GameText.Get("escritorio.tools.xp_nao_entrega_projeto_o"), GameText.Get("escritorio.tools.crescimento_da_equipe"), Tiers.Small, 2000, new ToolEffects { xpPercent = 125 }),
+            Purchase(Dojo, GameText.Get("escritorio.tools.dojo_de_codigo"), GameText.Get("escritorio.tools.a_equipe_treina_junto_toda"),
+                GameText.Get("escritorio.tools.uma_tarde_parada_por_semana"), GameText.Get("escritorio.tools.aprendizado_continuo"), Tiers.Large, 4000, new ToolEffects { bugPercent = 90, xpPercent = 110 }),
 
             // ---- Qualidade ----
-            Purchase(PullRequest, "Revisão por Pull Request", "Outra pessoa revisa cada mudança antes do teste: 30% menos bugs, e o código feito com IA corre o risco baixo.",
-                "Não acelera: o ganho é menos bug e menos reprovação no QA.", "Code Review", Tiers.Micro, 2000,
+            Purchase(PullRequest, GameText.Get("escritorio.tools.revisao_por_pull_request"), GameText.Get("escritorio.tools.outra_pessoa_revisa_cada_mudanca"),
+                GameText.Get("escritorio.tools.nao_acelera_o_ganho_e"), GameText.Get("escritorio.tools.code_review"), Tiers.Micro, 2000,
                 new ToolEffects { bugPercent = 70, codeReview = true }),
-            Purchase(Lint, "Análise estática de código", "Aponta erro comum antes do teste: corta mais 30% dos bugs.",
-                "Não acelera o quadro: só evita bug.", "Qualidade na origem", Tiers.Small, 800, new ToolEffects { bugPercent = 70 }),
-            Purchase(TestKit, "Testes automatizados", "QA rende 15% a mais e 15% menos bugs escapam.",
-                "Só ajuda nas colunas de Testes.", "Testes de regressão", Tiers.Small, 2500,
+            Purchase(Lint, GameText.Get("escritorio.tools.analise_estatica_de_codigo"), GameText.Get("escritorio.tools.aponta_erro_comum_antes_do"),
+                GameText.Get("escritorio.tools.nao_acelera_o_quadro_so_2"), GameText.Get("escritorio.tools.qualidade_na_origem"), Tiers.Small, 800, new ToolEffects { bugPercent = 70 }),
+            Purchase(TestKit, GameText.Get("escritorio.tools.testes_automatizados"), GameText.Get("escritorio.tools.qa_rende_15_a_mais"),
+                GameText.Get("escritorio.tools.so_ajuda_nas_colunas_de"), GameText.Get("escritorio.tools.testes_de_regressao"), Tiers.Small, 2500,
                 new ToolEffects { testPercent = TestKitPercent, bugPercent = 85 }),
-            Purchase(Staging, "Ambiente de homologação", "O cliente testa antes: 40% menos ajustes e 15% menos bugs.",
-                "Não acelera o quadro: só evita ajuste e bug.", "Validação antes da produção", Tiers.Medium, 2500,
+            Purchase(Staging, GameText.Get("escritorio.tools.ambiente_de_homologacao"), GameText.Get("escritorio.tools.o_cliente_testa_antes_40"),
+                GameText.Get("escritorio.tools.nao_acelera_o_quadro_so_3"), GameText.Get("escritorio.tools.validacao_antes_da_producao"), Tiers.Medium, 2500,
                 new ToolEffects { clientReviewPercent = 60, bugPercent = 85 }),
-            Purchase(Canary, "Deploy canário e feature flags", "A mudança vai para poucos usuários antes: 15% menos bugs e 20% menos ajustes.",
-                "Caro para o efeito; vale em projeto grande.", "Entrega segura", Tiers.Large, 3500,
+            Purchase(Canary, GameText.Get("escritorio.tools.deploy_canario_e_feature_flags"), GameText.Get("escritorio.tools.a_mudanca_vai_para_poucos"),
+                GameText.Get("escritorio.tools.caro_para_o_efeito_vale"), GameText.Get("escritorio.tools.entrega_segura"), Tiers.Large, 3500,
                 new ToolEffects { bugPercent = 85, clientReviewPercent = 80 }),
-            Purchase(Monitoring, "Monitoramento e alertas", "Bug em produção chega diagnosticado: o conserto pula os Testes.",
-                "Não evita o bug: só deixa o conserto menor.", "Observabilidade", Tiers.Large, 4000, new ToolEffects { smallBugs = true }),
-            Purchase(DefinitionOfDone, "Definição de Pronto", "Critério de aceite combinado: o cliente pede 40% menos ajustes.",
-                "Não muda bug nem prazo, só os ajustes do cliente.", "Critério de aceite", Tiers.Micro, 1200, new ToolEffects { clientReviewPercent = 60 }),
-            Purchase(Prototype, "Protótipo de telas", "O cliente aprova o desenho antes do código: corta mais 20% dos ajustes.",
-                "Só ajuda nos ajustes do cliente.", "Validar cedo", Tiers.Micro, 2000, new ToolEffects { clientReviewPercent = 80 }),
-            Purchase(Portfolio, "Kanban de portfólio", "O cliente prioriza com você antes de começar: 30% menos ajustes e 10% menos etapas travadas.",
-                "O nível mais caro da qualidade, só no topo.", "Kanban upstream", Tiers.Giant, 7000,
+            Purchase(Monitoring, GameText.Get("escritorio.tools.monitoramento_e_alertas"), GameText.Get("escritorio.tools.bug_em_producao_chega_diagnosticado"),
+                GameText.Get("escritorio.tools.nao_evita_o_bug_so"), "Observabilidade", Tiers.Large, 4000, new ToolEffects { smallBugs = true }),
+            Purchase(DefinitionOfDone, GameText.Get("escritorio.tools.definicao_de_pronto"), GameText.Get("escritorio.tools.criterio_de_aceite_combinado_o"),
+                GameText.Get("escritorio.tools.nao_muda_bug_nem_prazo"), GameText.Get("escritorio.tools.criterio_de_aceite"), Tiers.Micro, 1200, new ToolEffects { clientReviewPercent = 60 }),
+            Purchase(Prototype, GameText.Get("escritorio.tools.prototipo_de_telas"), GameText.Get("escritorio.tools.o_cliente_aprova_o_desenho"),
+                GameText.Get("escritorio.tools.so_ajuda_nos_ajustes_do"), GameText.Get("escritorio.tools.validar_cedo"), Tiers.Micro, 2000, new ToolEffects { clientReviewPercent = 80 }),
+            Purchase(Portfolio, GameText.Get("escritorio.tools.kanban_de_portfolio"), GameText.Get("escritorio.tools.o_cliente_prioriza_com_voce"),
+                GameText.Get("escritorio.tools.o_nivel_mais_caro_da_3"), GameText.Get("escritorio.tools.kanban_upstream"), Tiers.Giant, 7000,
                 new ToolEffects { clientReviewPercent = 70, delayPercent = 90 }),
 
             // ---- Fluxo e métricas ----
-            Purchase(StalledUpgrade, "Alerta de cartão parado", "Marca no quadro o cartão pronto há 2 dias sem ninguém puxar.",
-                "Só avisa: puxar o cartão continua com você.", "Fluxo e gargalo", Tiers.Micro, 1000, null),
-            Purchase(FlowDiagram, "Diagrama de fluxo (CFD)", "O resultado do projeto mostra o fluxo de cada dia: onde o trabalho acumulou.",
-                "Só aparece no resultado, depois do projeto.", "Métricas de fluxo", Tiers.Medium, 1500, null),
-            Purchase(ForecastUpgrade, "Previsão de entrega (Monte Carlo)", "O mural mostra em quantas tentativas a equipe fecha no prazo e o lucro provável.",
-                "Só informa o mural; não muda o quadro.", "Previsão probabilística", Tiers.Medium, 3000, null),
-            Purchase(AutoDev, "Escala automática de Dev", "O botão da coluna deixa a escala de Dev automática: o jogo põe cada dev livre no cartão assim que ele chega.",
-                "Você deixa de escolher quem pega cada cartão de Dev.", "Automação do processo", Tiers.Micro, 1500, new ToolEffects { autoDev = true }),
-            Purchase(AutoQa, "Escala automática de QA", "A escala dos testes também pode ficar automática.",
-                "Você deixa de escolher quem testa cada cartão.", "Automação do processo", Tiers.Small, 2500, new ToolEffects { autoQa = true }),
-            Purchase(AutoReview, "Escala automática de Code Review", "Nos projetos com coluna de Code Review, a escala dela também pode ficar automática.",
-                "Você deixa de escolher quem revisa cada cartão.", "Automação do processo", Tiers.Medium, 2000, new ToolEffects { autoReview = true }),
+            Purchase(StalledUpgrade, GameText.Get("escritorio.tools.alerta_de_cartao_parado"), GameText.Get("escritorio.tools.marca_no_quadro_o_cartao"),
+                GameText.Get("escritorio.tools.so_avisa_puxar_o_cartao"), GameText.Get("escritorio.tools.fluxo_e_gargalo"), Tiers.Micro, 1000, null),
+            Purchase(FlowDiagram, GameText.Get("escritorio.tools.diagrama_de_fluxo_cfd"), GameText.Get("escritorio.tools.o_resultado_do_projeto_mostra"),
+                GameText.Get("escritorio.tools.so_aparece_no_resultado_depois"), GameText.Get("escritorio.tools.metricas_de_fluxo"), Tiers.Medium, 1500, null),
+            Purchase(ForecastUpgrade, GameText.Get("escritorio.tools.previsao_de_entrega_monte_carlo"), GameText.Get("escritorio.tools.o_mural_mostra_em_quantas"),
+                GameText.Get("escritorio.tools.so_informa_o_mural_nao"), GameText.Get("escritorio.tools.previsao_probabilistica"), Tiers.Medium, 3000, null),
+            Purchase(AutoDev, GameText.Get("escritorio.tools.escala_automatica_de_dev"), GameText.Get("escritorio.tools.o_botao_da_coluna_deixa"),
+                GameText.Get("escritorio.tools.voce_deixa_de_escolher_quem"), GameText.Get("escritorio.tools.automacao_do_processo"), Tiers.Micro, 1500, new ToolEffects { autoDev = true }),
+            Purchase(AutoQa, GameText.Get("escritorio.tools.escala_automatica_de_qa"), GameText.Get("escritorio.tools.a_escala_dos_testes_tambem"),
+                GameText.Get("escritorio.tools.voce_deixa_de_escolher_quem_2"), GameText.Get("escritorio.tools.automacao_do_processo"), Tiers.Small, 2500, new ToolEffects { autoQa = true }),
+            Purchase(AutoReview, GameText.Get("escritorio.tools.escala_automatica_de_code_review"), GameText.Get("escritorio.tools.nos_projetos_com_coluna_de"),
+                GameText.Get("escritorio.tools.voce_deixa_de_escolher_quem_3"), GameText.Get("escritorio.tools.automacao_do_processo"), Tiers.Medium, 2000, new ToolEffects { autoReview = true }),
 
             // ---- IA: o plano se escolhe no cartão "Plano de IA"; aqui, o que reduz o risco dele ----
-            Purchase(AiReview, "Revisão de código por IA", "Uma IA revisa cada mudança: o risco extra do código feito com IA cai 30%.",
-                "Sem plano de IA, não rende nada.", "Code Review", Tiers.Small, 2000, new ToolEffects { aiRiskPercent = 70 }),
-            Purchase(AiCodebase, "IA treinada no código da empresa", "Conhece a base inteira: o risco extra da IA cai mais 40% e trocar de cartão rende 10 a mais.",
-                "Caro; só vale com plano de IA.", "Conhecimento do sistema", Tiers.Large, 5000,
+            Purchase(AiReview, GameText.Get("escritorio.tools.revisao_de_codigo_por_ia"), GameText.Get("escritorio.tools.uma_ia_revisa_cada_mudanca"),
+                GameText.Get("escritorio.tools.sem_plano_de_ia_nao"), GameText.Get("escritorio.tools.code_review"), Tiers.Small, 2000, new ToolEffects { aiRiskPercent = 70 }),
+            Purchase(AiCodebase, GameText.Get("escritorio.tools.ia_treinada_no_codigo_da"), GameText.Get("escritorio.tools.conhece_a_base_inteira_o"),
+                GameText.Get("escritorio.tools.caro_so_vale_com_plano"), GameText.Get("escritorio.tools.conhecimento_do_sistema"), Tiers.Large, 5000,
                 new ToolEffects { aiRiskPercent = 60, contextSwitchBonus = 10 })
         };
 
         /// <summary>As linhas de melhoria, na ordem da tela (ADR-0067, ADR-0071). Toda linha é compra; os níveis somam o efeito.</summary>
         public static readonly ToolLine[] Lines =
         {
-            Line("entrega", ToolTab.Infrastructure, "Entrega contínua", "Menos etapa travada no último dia.", Backup, Pipeline, Platform),
-            Line("financas", ToolTab.Infrastructure, "Gestão financeira", "Ver o caixa antes de aceitar.", Erp),
-            Line("bemestar", ToolTab.Team, "Bem-estar", "Moral e stamina aguentam mais.", Pantry, Ergonomics, RestRoom, Hybrid),
-            Line("comunicacao", ToolTab.Team, "Comunicação", "Trocar de cartão custa menos.", Chat, Wiki, DevEnv),
-            Line("crescimento", ToolTab.Team, "Crescimento da equipe", "A equipe aprende e se ajuda.", Retro, Mentoring, Dojo),
-            Line("revisao", ToolTab.Quality, "Revisão de código", "O defeito é achado antes do teste.", PullRequest, Lint),
-            Line("testes", ToolTab.Quality, "Testes e produção", "Menos bug chega ao cliente.", TestKit, Staging, Canary, Monitoring),
-            Line("cliente", ToolTab.Quality, "Validação com o cliente", "Menos ajuste pedido no Pronto.", DefinitionOfDone, Prototype, Portfolio),
-            Line("visao", ToolTab.Flow, "Visão do fluxo", "Ver o gargalo e prever a entrega.", StalledUpgrade, FlowDiagram, ForecastUpgrade),
-            Line("escala", ToolTab.Flow, "Automação da escala", "Quem pega cada cartão, sem você escolher.", AutoDev, AutoQa, AutoReview),
-            Line("ia", ToolTab.Ai, "Segurança da IA", "O código feito com IA erra menos.", AiReview, AiCodebase)
+            Line("entrega", ToolTab.Infrastructure, GameText.Get("escritorio.tools.entrega_continua"), GameText.Get("escritorio.tools.menos_etapa_travada_no_ultimo"), Backup, Pipeline, Platform),
+            Line("financas", ToolTab.Infrastructure, GameText.Get("escritorio.tools.gestao_financeira"), GameText.Get("escritorio.tools.ver_o_caixa_antes_de"), Erp),
+            Line("bemestar", ToolTab.Team, "Bem-estar", GameText.Get("escritorio.tools.moral_e_stamina_aguentam_mais"), Pantry, Ergonomics, RestRoom, Hybrid),
+            Line("comunicacao", ToolTab.Team, GameText.Get("escritorio.tools.comunicacao"), GameText.Get("escritorio.tools.trocar_de_cartao_custa_menos"), Chat, Wiki, DevEnv),
+            Line("crescimento", ToolTab.Team, GameText.Get("escritorio.tools.crescimento_da_equipe"), GameText.Get("escritorio.tools.a_equipe_aprende_e_se"), Retro, Mentoring, Dojo),
+            Line("revisao", ToolTab.Quality, GameText.Get("escritorio.tools.revisao_de_codigo"), GameText.Get("escritorio.tools.o_defeito_e_achado_antes"), PullRequest, Lint),
+            Line("testes", ToolTab.Quality, GameText.Get("escritorio.tools.testes_e_producao"), GameText.Get("escritorio.tools.menos_bug_chega_ao_cliente"), TestKit, Staging, Canary, Monitoring),
+            Line("cliente", ToolTab.Quality, GameText.Get("escritorio.tools.validacao_com_o_cliente"), GameText.Get("escritorio.tools.menos_ajuste_pedido_no_pronto"), DefinitionOfDone, Prototype, Portfolio),
+            Line("visao", ToolTab.Flow, GameText.Get("escritorio.tools.visao_do_fluxo"), GameText.Get("escritorio.tools.ver_o_gargalo_e_prever"), StalledUpgrade, FlowDiagram, ForecastUpgrade),
+            Line("escala", ToolTab.Flow, GameText.Get("escritorio.tools.automacao_da_escala"), GameText.Get("escritorio.tools.quem_pega_cada_cartao_sem"), AutoDev, AutoQa, AutoReview),
+            Line("ia", ToolTab.Ai, GameText.Get("escritorio.tools.seguranca_da_ia"), GameText.Get("escritorio.tools.o_codigo_feito_com_ia"), AiReview, AiCodebase)
         };
 
         /// <summary>O que já foi licença e saiu (ADR-0071): o chat de IA repetia o efeito do chat da equipe.</summary>
@@ -223,20 +223,20 @@ namespace KanbanFactory.Gameplay
 
         public static readonly AiPlanDef[] AiPlans =
         {
-            new AiPlanDef { Plan = AiPlan.None, Name = "Sem IA", Detail = "Ninguém usa IA. Sem custo e sem risco extra.", Tier = Tiers.Garage, DevPercent = 100, TestPercent = 100, UnreviewedBug = 1, ReviewedBug = 1 },
+            new AiPlanDef { Plan = AiPlan.None, Name = GameText.Get("escritorio.tools.sem_ia"), Detail = GameText.Get("escritorio.tools.ninguem_usa_ia_sem_custo"), Tier = Tiers.Garage, DevPercent = 100, TestPercent = 100, UnreviewedBug = 1, ReviewedBug = 1 },
             new AiPlanDef
             {
-                Plan = AiPlan.Assistant, Name = "Assistente de código", Detail = "Sugere código enquanto a pessoa escreve.", Tier = Tiers.Micro,
+                Plan = AiPlan.Assistant, Name = GameText.Get("escritorio.tools.assistente_de_codigo"), Detail = GameText.Get("escritorio.tools.sugere_codigo_enquanto_a_pessoa"), Tier = Tiers.Micro,
                 Price = 1500, DevPercent = 130, TestPercent = 110, UnreviewedBug = 1.5, ReviewedBug = 1.05
             },
             new AiPlanDef
             {
-                Plan = AiPlan.Agent, Name = "Agente de IA", Detail = "Faz tarefas inteiras sozinho. Sem a Revisão por Pull Request, vira retrabalho.", Tier = Tiers.Medium,
+                Plan = AiPlan.Agent, Name = GameText.Get("escritorio.tools.agente_de_ia"), Detail = GameText.Get("escritorio.tools.faz_tarefas_inteiras_sozinho_sem"), Tier = Tiers.Medium,
                 Price = 3500, DevPercent = 170, TestPercent = 130, UnreviewedBug = 2.2, ReviewedBug = 1.2
             },
             new AiPlanDef
             {
-                Plan = AiPlan.Squad, Name = "Squad de agentes", Detail = "Vários agentes dividem a tarefa e testam entre si. Sem a Revisão por Pull Request, o estrago é grande.", Tier = Tiers.Giant,
+                Plan = AiPlan.Squad, Name = GameText.Get("escritorio.tools.squad_de_agentes"), Detail = GameText.Get("escritorio.tools.varios_agentes_dividem_a_tarefa"), Tier = Tiers.Giant,
                 Price = 7000, DevPercent = 200, TestPercent = 160, UnreviewedBug = 2.6, ReviewedBug = 1.2
             }
         };
@@ -273,7 +273,7 @@ namespace KanbanFactory.Gameplay
         }
 
         /// <summary>Níveis romanos da tela.</summary>
-        public static string Roman(int level) => level == 1 ? "I" : level == 2 ? "II" : level == 3 ? "III" : level == 4 ? "IV" : level.ToString();
+        public static string Roman(int level) => level == 1 ? "I" : level == 2 ? GameText.Get("escritorio.tools.ii") : level == 3 ? GameText.Get("escritorio.tools.iii") : level == 4 ? GameText.Get("escritorio.tools.iv") : level.ToString();
 
         public static AiPlanDef Ai(AiPlan plan) => Array.Find(AiPlans, p => p.Plan == plan) ?? AiPlans[0];
 

@@ -1,0 +1,32 @@
+# Comum: botões e nomes usados em várias telas (ADR-0078). Formato: chave<TAB>texto. \n quebra a linha; {0}, {1}… são preenchidos pelo jogo.
+# Guia de escrita: docs/design/guia-de-textos.md. Contagens: chave.one quando o número é 1.
+
+common.close	FECHAR
+common.menu	MENU
+game.name	KANBAN DEV STUDIO
+
+# ---- theme ----
+comum.theme.defeito	DEFEITO
+comum.theme.urgente	URGENTE
+comum.theme.critico	CRÍTICO
+comum.theme.funcionalidade	FUNCIONALIDADE
+comum.theme.acerto	ACERTO
+comum.theme.parcial	PARCIAL
+comum.theme.erro	ERRO
+comum.theme.mi	mi
+comum.theme.mil	mil
+comum.theme.risco	Risco:
+comum.theme.de_atraso	% de atraso ·
+comum.theme.de_bug	% de bug
+comum.theme.etapa_pode_nao_terminar_no	Etapa pode não terminar no dia (
+comum.theme.entrega_pode_gerar_bug_novo	%). Entrega pode gerar bug novo (
+
+# ---- dialogue_box ----
+comum.dialogue_box.continuar	CONTINUAR
+comum.dialogue_box.proximo	PRÓXIMO
+comum.dialogue_box.faca_agora	FAÇA AGORA:
+
+# ---- bottom_bar ----
+comum.bottom_bar.encerrar_dia	ENCERRAR DIA
+comum.bottom_bar.a_equipe_trabalha_custo	A EQUIPE TRABALHA · CUSTO
+comum.language.name	PORTUGUÊS (BRASIL)

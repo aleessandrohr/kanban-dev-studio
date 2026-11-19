@@ -1,3 +1,4 @@
+using KanbanFactory.Gameplay;
 using System.Collections;
 using KanbanFactory.Core;
 using NUnit.Framework;
@@ -49,7 +50,7 @@ namespace KanbanFactory.Tests
 
             Click("Play");
             yield return null;
-            Assert.IsTrue(IsActive(Texts.Get("newcampaign.title")), "Sem save, JOGAR abre a fundação da empresa.");
+            Assert.IsTrue(IsActive(GameText.Get("newcampaign.title")), "Sem save, JOGAR abre a fundação da empresa.");
 
             Object.FindAnyObjectByType<UI.NewCampaignPanel>().SetName("fluxo software");
             Click("Difficulty2");
@@ -73,7 +74,7 @@ namespace KanbanFactory.Tests
 
             Click("Load");
             yield return null;
-            Assert.IsTrue(IsActive(Texts.Get("load.title")));
+            Assert.IsTrue(IsActive(GameText.Get("load.title")));
             Click("Open1");
             yield return null;
             yield return null;

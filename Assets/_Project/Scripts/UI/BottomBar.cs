@@ -1,3 +1,4 @@
+using KanbanFactory.Gameplay;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -77,7 +78,7 @@ namespace KanbanFactory.UI
             next = Ui.Button("NoticeNext", feedback, ">", Ui.ButtonStyle.Ghost, () => Page(1), 26);
             next.Rect.Place(new Vector2(1, 1), Vector2.zero, new Vector2(48, 40));
 
-            endDay = Ui.Button("EndDay", rt, "ENCERRAR DIA", Ui.ButtonStyle.Primary, onEndDay, 40);
+            endDay = Ui.Button("EndDay", rt, GameText.Get("comum.bottom_bar.encerrar_dia"), Ui.ButtonStyle.Primary, onEndDay, 40);
             endDay.Rect.Place(new Vector2(1, 0.5f), new Vector2(-Theme.Gutter, 0), new Vector2(EndDayWidth, 96));
             endDay.Label.rectTransform.Anchor(0, 0, 1, 1, 0, 26, 0, 0);
             endDayCaption = Ui.Label("Caption", endDay.Background.transform, "", Theme.MonoBold, 14, Theme.Ink, TextAnchor.MiddleCenter);
@@ -87,8 +88,8 @@ namespace KanbanFactory.UI
 
         public void SetDayInfo(int day, int cost, bool enabled)
         {
-            endDay.Label.text = "ENCERRAR DIA " + day.ToString("00");
-            endDayCaption.text = "A EQUIPE TRABALHA · CUSTO " + Theme.Money(cost);
+            endDay.Label.text = (GameText.Get("comum.bottom_bar.encerrar_dia") + " ") + day.ToString("00");
+            endDayCaption.text = (GameText.Get("comum.bottom_bar.a_equipe_trabalha_custo") + " ") + Theme.Money(cost);
             endDay.Button.interactable = enabled;
         }
 

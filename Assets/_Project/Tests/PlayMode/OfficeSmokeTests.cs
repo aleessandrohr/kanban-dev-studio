@@ -34,7 +34,7 @@ namespace KanbanFactory.Tests
             for (int i = 0; i < 5; i++) yield return null;
 
             Assert.AreEqual(GameSession.MenuScene, SceneManager.GetActiveScene().name);
-            Assert.IsTrue(IsActive(Texts.Get("newcampaign.title")), "O menu abre na fundação da empresa.");
+            Assert.IsTrue(IsActive(GameText.Get("newcampaign.title")), "O menu abre na fundação da empresa.");
         }
 
         [UnityTest]
@@ -102,7 +102,7 @@ namespace KanbanFactory.Tests
             Assert.IsNull(GameObject.Find("Prop Server").GetComponent<UI.SceneObject>(), "O servidor é só cenário (ADR-0058).");
             Click("Coffee");
             yield return null;
-            Assert.AreEqual(Texts.Get("office.tip.coffee"), GameObject.Find("Message").GetComponent<Text>().text);
+            Assert.AreEqual(GameText.Get("office.tip.coffee"), GameObject.Find("Message").GetComponent<Text>().text);
             Assert.AreEqual(cash, CompanyStore.Current.Cash);
         }
 

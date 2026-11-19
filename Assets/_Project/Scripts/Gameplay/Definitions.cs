@@ -172,11 +172,11 @@ namespace KanbanFactory.Gameplay
     /// <summary>Quem fala nos eventos, por padrão (ADR-0038): o papel que costuma trazer aquele tipo de problema.</summary>
     public static class Speakers
     {
-        public const string Mentor = "TÉO · COACH DE AGILIDADE";
-        public const string Client = "CLIENTE";
-        public const string Manager = "GESTÃO DO PROJETO";
-        public const string Team = "EQUIPE";
-        public const string Quality = "QUALIDADE";
+        public static string Mentor => GameText.Get("quadro.speakers.teo");
+        public static string Client => GameText.Get("quadro.speakers.cliente");
+        public static string Manager => GameText.Get("quadro.speakers.gestao");
+        public static string Team => GameText.Get("quadro.speakers.equipe");
+        public static string Quality => GameText.Get("quadro.speakers.qualidade");
 
         public static string For(Concept c)
         {

@@ -60,7 +60,7 @@ namespace KanbanFactory.UI
             task = Ui.Label("Task", rt, "", Theme.MonoBold, 15, Theme.Safety);
             task.rectTransform.HBand(false, 14, 22, 160, 220);
 
-            next = Ui.Button("DialogueNext", rt, "CONTINUAR", Ui.ButtonStyle.Primary, Next, 22);
+            next = Ui.Button("DialogueNext", rt, GameText.Get("comum.dialogue_box.continuar"), Ui.ButtonStyle.Primary, Next, 22);
             next.Rect.Place(new Vector2(1, 0.5f), new Vector2(-Theme.Gutter, 0), new Vector2(180, 56));
         }
 
@@ -140,8 +140,8 @@ namespace KanbanFactory.UI
             bool last = line >= lines.Length - 1;
             bool waitsForAction = last && !string.IsNullOrEmpty(pendingTask);
             next.Rect.gameObject.SetActive(!waitsForAction);
-            next.Label.text = last ? "CONTINUAR" : "PRÓXIMO";
-            if (waitsForAction) task.text = "FAÇA AGORA: " + pendingTask.ToUpperInvariant();
+            next.Label.text = last ? GameText.Get("comum.dialogue_box.continuar") : GameText.Get("comum.dialogue_box.proximo");
+            if (waitsForAction) task.text = (GameText.Get("comum.dialogue_box.faca_agora") + " ") + pendingTask.ToUpperInvariant();
         }
 
         void Next()

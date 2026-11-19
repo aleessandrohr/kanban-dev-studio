@@ -1,0 +1,169 @@
+# Menu, opções, créditos e campanhas (ADR-0078). Formato: chave<TAB>texto. \n quebra a linha; {0}, {1}… são preenchidos pelo jogo.
+# Guia de escrita: docs/design/guia-de-textos.md. Contagens: chave.one quando o número é 1.
+
+credits.summary	KANBAN DEV STUDIO {0} · JOGO DIDÁTICO SOBRE KANBAN
+menu.reception	RECEPÇÃO
+menu.caption	JOGO DIDÁTICO · ENGENHARIA DE SOFTWARE
+menu.title	KANBAN\nDEV STUDIO
+menu.credits	CRÉDITOS
+menu.options	OPÇÕES
+menu.quit	SAIR
+menu.subtitle	Você comanda um estúdio de software. Cada contrato vira um quadro Kanban, e o caixa depende das entregas.
+menu.play	JOGAR
+menu.continue	CONTINUAR
+menu.play.continue	{0}
+menu.play.first	FUNDE SUA PRIMEIRA EMPRESA
+menu.new	NOVO JOGO
+menu.load	CARREGAR
+menu.save.caption	ÚLTIMO JOGO SALVO · {0}
+menu.save.none	NENHUM JOGO SALVO
+menu.save.empty.name	Sua empresa
+menu.save.empty.body	Em JOGAR você dá nome à empresa e escolhe a dificuldade. A equipe começa com três júniores, dois devs e um QA. Reputação, só entregando.
+menu.save.count	{0} EMPRESAS SALVAS · TROQUE EM CARREGAR
+menu.save.count.one	1 EMPRESA SALVA · CRIE OUTRA EM NOVO JOGO
+menu.crew.saved	SUA EQUIPE · {0} PESSOAS
+menu.crew.saved.one	SUA EQUIPE · 1 PESSOA
+menu.stat.cash	CAIXA
+menu.stat.debt	dívida {0}
+menu.stat.nodebt	sem dívida
+menu.stat.reputation	REPUTAÇÃO
+menu.stat.ranking	RANKING
+menu.stat.position	{0}º de {1}
+menu.stat.valuepos	{0}º em valor
+menu.stat.contracts	ENTREGAS
+menu.stat.fined	{0} com multa
+menu.stat.fined.one	1 com multa
+menu.crew.start	EQUIPE INICIAL · {0} PESSOAS
+newcampaign.title	NOVO JOGO
+newcampaign.summary	A DIFICULDADE NÃO MUDA DEPOIS · SUAS OUTRAS EMPRESAS CONTINUAM SALVAS
+newcampaign.name	NOME DA EMPRESA
+newcampaign.name.hint	Ex.: FLUXO SOFTWARE
+newcampaign.difficulty	DIFICULDADE
+newcampaign.row	Caixa {0} · juros {1}% ao dia · salários {2}% · {3}
+newcampaign.forecast.on	com previsão no mural
+newcampaign.forecast.off	sem previsão no mural
+newcampaign.intro	As propostas de projeto ficam no mural do escritório. Entregar no prazo paga o contrato e faz a empresa subir no ranking; atrasar custa multa e reputação.
+newcampaign.start	FUNDAR EMPRESA
+load.title	CARREGAR JOGO
+load.summary	{0} EMPRESAS SALVAS NESTE APARELHO · A MAIS RECENTE PRIMEIRO
+load.summary.one	1 EMPRESA SALVA NESTE APARELHO
+load.empty	Nenhuma empresa salva. Comece em NOVO JOGO.
+load.more	+ {0} empresas mais antigas
+load.more.one	+ 1 empresa mais antiga
+load.open	ABRIR
+load.delete	APAGAR
+load.delete.confirm	CLIQUE DE NOVO PARA APAGAR
+save.detail	{1} · {0} CONTRATOS · CAIXA {2} · {3} · SALVO {4}
+save.detail.one	{1} · 1 CONTRATO · CAIXA {2} · {3} · SALVO {4}
+save.state.bankrupt	FALIU
+save.state.active	EM PROJETO ({0})
+save.state.idle	ENTRE PROJETOS
+save.line.bankrupt	Esta empresa faliu. Para jogar de novo, funde outra em NOVO JOGO.
+save.line.active	Em projeto para {0}
+save.line.idle	Entre projetos, com propostas novas no mural
+bankrupt.title	A EMPRESA FALIU
+bankrupt.body	<b>{1}</b> fechou em {4}º no ranking. Entregou {0} projetos ({2} com multa) e pagou {3} de juros. O caixa ficou negativo com o crédito no limite, e falência não tem volta. A empresa continua na lista de jogos salvos; para jogar de novo, funde outra.
+bankrupt.body.one	<b>{1}</b> fechou em {4}º no ranking. Entregou 1 projeto ({2} com multa) e pagou {3} de juros. O caixa ficou negativo com o crédito no limite, e falência não tem volta. A empresa continua na lista de jogos salvos; para jogar de novo, funde outra.
+bankrupt.new	NOVA EMPRESA
+credits.dev.caption	DESENVOLVIDO POR
+credits.dev.role	Código, game design, pixel art e som
+options.title	OPÇÕES
+options.summary	KANBAN DEV STUDIO {0} · AS OPÇÕES FICAM SALVAS NESTE APARELHO
+options.volume	VOLUME
+options.volume.hint	Tudo: efeitos e trilha.
+options.music	TRILHA
+options.music.hint	Música de fundo de cada tela.
+options.speed	TEXTO DO DIÁLOGO
+options.speed.hint	No modo instantâneo a fala aparece inteira.
+options.speed.slow	LENTO
+options.speed.normal	NORMAL
+options.speed.instant	INSTANTÂNEO
+options.motion	REDUZIR MOVIMENTO
+options.motion.hint	Desliga pulos, tremidas e contagens animadas.
+options.fullscreen	TELA CHEIA
+options.fullscreen.hint	Só na versão para Windows.
+options.on	LIGADO
+options.off	DESLIGADO
+options.language	IDIOMA
+options.language.hint	Língua dos textos do jogo.
+privacy.title	PRIVACIDADE
+privacy.title.full	POLÍTICA DE PRIVACIDADE
+privacy.updated	ATUALIZADA EM 14/11/2026 · VALE PARA O JOGO NO NAVEGADOR E NO WINDOWS
+privacy.summary	O jogo não coleta nem envia dados. Progresso, empresas e opções ficam só neste aparelho.
+privacy.read	LER A POLÍTICA DE PRIVACIDADE
+privacy.erase	APAGAR MEUS DADOS
+privacy.erase.confirm	CLIQUE DE NOVO PARA APAGAR TUDO
+privacy.body	<b>O que o jogo coleta:</b> nada. Não há conta, anúncio ou rastreamento, e o jogo não envia dados pela internet.\n\n<b>O que fica no seu aparelho:</b> histórico de partidas e conquistas, as empresas salvas, o progresso do tutorial, estas opções e os 20 registros de partida mais recentes. No navegador, isso fica no armazenamento local do site; no Windows, na pasta de dados do jogo.\n\n<b>Registro de partida:</b> um arquivo com as jogadas, as decisões e o resultado, sem nome nem dado pessoal. Ele só sai do aparelho se você baixar o arquivo e entregá-lo, por exemplo na validação em sala, com o seu consentimento.\n\n<b>Hospedagem:</b> o site que publica o jogo (como GitHub Pages ou itch.io) pode registrar acessos conforme a política dele. O jogo não acrescenta nada a isso.\n\n<b>Como apagar:</b> use APAGAR MEUS DADOS nas Opções ou limpe os dados do site no navegador. Dúvidas: fale com o desenvolvedor pelo site que aparece nos Créditos. Base: LGPD (Lei 13.709/2018).
+
+# ---- company_hub ----
+menu.company_hub.voce_tem	· VOCÊ TEM
+menu.company_hub.da_empresa	% DA EMPRESA
+menu.company_hub.caixa	CAIXA
+menu.company_hub.deve	deve
+menu.company_hub.sem_divida	sem dívida
+menu.company_hub.folego	FÔLEGO
+menu.company_hub.dias	dias
+menu.company_hub.de_folha_no_caixa	de folha no caixa
+menu.company_hub.valor_de_mercado	VALOR DE MERCADO
+menu.company_hub.em_valor	º em valor
+menu.company_hub.reputacao	REPUTAÇÃO
+menu.company_hub.no_ranking	º no ranking
+menu.company_hub.entregas	ENTREGAS
+menu.company_hub.com_multa	com multa ·
+menu.company_hub.seguidas_no_prazo	seguidas no prazo
+menu.company_hub.equipe	EQUIPE
+menu.company_hub.de	de
+menu.company_hub.mesas_folha	mesas · folha
+menu.company_hub.pessoa_pode_ser_promovida	pessoa pode ser promovida.
+menu.company_hub.pessoas_podem_ser_promovidas	pessoas podem ser promovidas.
+menu.company_hub.no_escritorio_clique_em_alguem	No escritório, clique em alguém para ver o perfil, promover ou demitir; clique numa mesa vazia para abrir uma vaga.
+menu.company_hub.porte	PORTE
+menu.company_hub.financas	FINANÇAS
+menu.company_hub.melhorias	MELHORIAS
+menu.company_hub.ultimo_projeto	ÚLTIMO PROJETO
+menu.company_hub.para_virar	Para virar
+menu.company_hub.metas	metas
+menu.company_hub.color_5fa777_ok_color	<color=#5FA777>OK</color>
+menu.company_hub.folego_de	Fôlego de
+menu.company_hub.dias_deve	dias · deve
+menu.company_hub.credito	· crédito
+menu.company_hub.rodada_de_investimento_disponivel	rodada de investimento disponível
+menu.company_hub.rodadas_de_investimento_disponiveis	rodadas de investimento disponíveis
+menu.company_hub.nenhuma_rodada_de_investimento_aberta	Nenhuma rodada de investimento aberta no porte atual
+menu.company_hub.investidores_tem	· investidores têm
+menu.company_hub.niveis_de_melhoria	níveis de melhoria ·
+menu.company_hub.liberados_para_comprar_color	liberados para comprar</color>
+menu.company_hub.nada_novo_liberado	nada novo liberado
+menu.company_hub.ia	IA:
+menu.company_hub.tudo_compra_unica	· tudo compra única
+menu.company_hub.nenhum_projeto_fechado_ainda_o	Nenhum projeto fechado ainda. O mural na parede tem as propostas.
+menu.company_hub.receita	Receita
+menu.company_hub.custo	· custo
+menu.company_hub.lucro	· lucro
+menu.company_hub.ninvestidores_levaram	\nInvestidores levaram
+menu.company_hub.nreputacao	\nReputação
+
+# ---- credits_content ----
+menu.credits_content.projeto	PROJETO
+menu.credits_content.comecou_como_trabalho_de_engenharia	Começou como trabalho de Engenharia de Software (P2/T3, 2026)
+menu.credits_content.feito_por_um_dev_solo	Feito por um dev solo
+menu.credits_content.ferramentas	FERRAMENTAS
+menu.credits_content.unity_6000_6_9f1_urp	Unity 6000.6.9f1 (URP 2D, UGUI, Input System, Test Framework)
+menu.credits_content.c_e_net_versao_para	C# e .NET · versão para navegador em WebGL
+menu.credits_content.fontes_sil_open_font_license	FONTES (SIL OPEN FONT LICENSE 1.1)
+menu.credits_content.big_shoulders_the_big_shoulders	Big Shoulders · The Big Shoulders Project Authors
+menu.credits_content.work_sans_the_work_sans	Work Sans · The Work Sans Project Authors
+menu.credits_content.ibm_plex_mono_ibm_corp	IBM Plex Mono · IBM Corp.
+menu.credits_content.arte_e_som	ARTE E SOM
+menu.credits_content.sprites_personagens_efeitos_sonoros_e	Sprites, personagens, efeitos sonoros e trilha sonora desenhados e gerados em código para este jogo
+menu.credits_content.textos_cartoes_e_eventos_escritos	Textos, cartões e eventos escritos para o jogo, sem asset de outro jogo
+menu.credits_content.referencias	REFERÊNCIAS
+menu.credits_content.gamees_questionario_de_validacao_de	GameES: questionário de validação de jogos educativos (SBIE 2013)
+menu.credits_content.meega_modelo_de_avaliacao_de	MEEGA+: modelo de avaliação de jogos educacionais
+menu.credits_content.uso_de_ia	USO DE IA
+menu.credits_content.ia_ajudou_a_escrever_codigo	IA ajudou a escrever código e documentação.
+menu.credits_content.as_decisoes_e_a_revisao	As decisões e a revisão foram do desenvolvedor (docs/development/uso-de-ia.md)
+
+# ---- difficulties ----
+menu.difficulties.facil	Fácil
+menu.difficulties.dificil	Difícil

@@ -179,12 +179,12 @@ namespace KanbanFactory.UI
             {
                 var card = slotCard[i] != null ? FindCard(slotCard[i]) : null;
                 var w = workers[i];
-                if (onLeave[i]) w.Set(Pose.Absent, "FÉRIAS", Theme.TextMuted);
-                else if (Column.Stopped && stage == 0) w.Set(Pose.Absent, "FALTOU", Theme.Error);
-                else if (Column.Stopped) w.Set(Pose.Stuck, "SEM AMBIENTE", Theme.Error);
-                else if (card == null) w.Set(Pose.Idle, "LIVRE", Theme.TextMuted);
-                else if (card.Delayed) w.Set(Pose.Stuck, card.Id + " TRAVOU", Theme.Error);
-                else if (card.Remaining[stage] == 0) w.Set(Pose.Happy, card.Id + " PRONTO", Theme.Ok);
+                if (onLeave[i]) w.Set(Pose.Absent, GameText.Get("quadro.column_view.ferias"), Theme.TextMuted);
+                else if (Column.Stopped && stage == 0) w.Set(Pose.Absent, GameText.Get("quadro.column_view.faltou"), Theme.Error);
+                else if (Column.Stopped) w.Set(Pose.Stuck, GameText.Get("quadro.column_view.sem_ambiente"), Theme.Error);
+                else if (card == null) w.Set(Pose.Idle, GameText.Get("quadro.column_view.livre"), Theme.TextMuted);
+                else if (card.Delayed) w.Set(Pose.Stuck, card.Id + (" " + GameText.Get("quadro.column_view.travou")), Theme.Error);
+                else if (card.Remaining[stage] == 0) w.Set(Pose.Happy, card.Id + (" " + GameText.Get("quadro.column_view.pronto")), Theme.Ok);
                 else w.Set(Pose.Work, card.Id, Theme.Text);
             }
         }
@@ -214,8 +214,8 @@ namespace KanbanFactory.UI
         {
             switch (c.Kind)
             {
-                case ColumnKind.Done: return "entregue ao cliente";
-                case ColumnKind.Queue: return c.Index == 0 ? "pedidos do cliente" : "fila priorizada";
+                case ColumnKind.Done: return GameText.Get("quadro.column_view.entregue_ao_cliente");
+                case ColumnKind.Queue: return c.Index == 0 ? GameText.Get("quadro.column_view.pedidos_do_cliente") : GameText.Get("quadro.column_view.fila_priorizada");
                 default: return "";
             }
         }
@@ -225,7 +225,7 @@ namespace KanbanFactory.UI
             var c = Column;
             if (c.HasLimit)
             {
-                wip.text = (c.Stopped ? "PARADA · " : "") + "WIP " + c.Count + "/" + c.WipLimit;
+                wip.text = (c.Stopped ? (GameText.Get("quadro.column_view.parada") + " ") : "") + (GameText.Get("quadro.column_view.wip") + " ") + c.Count + "/" + c.WipLimit;
                 bool full = c.IsFull;
                 wip.color = c.Stopped ? Theme.Error : full ? Theme.Safety : Theme.TextMuted;
                 hazard.enabled = full;

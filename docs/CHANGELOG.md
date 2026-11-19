@@ -1,5 +1,12 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-19 — Versão 2.0.0-beta.47: central de textos
+
+- Todo texto de tela saiu do código para a central de textos: um arquivo por área (menu, escritório, pessoas, mentor, quadro, eventos, cartões, resultado e comum), 1.639 textos, prontos para tradução e para a reescrita ([ADR-0078](decisions/ADR-0078-central-de-textos.md)).
+- Opções ganharam a linha IDIOMA. Por enquanto só há português (Brasil); uma língua nova é uma pasta com as mesmas chaves.
+- Um teste novo falha quando alguém escreve texto de tela direto no código.
+- O mural explica que, do portal em diante, cada marco fechado paga a parcela na hora.
+
 ## 2026-11-18 — Versão 2.0.0-beta.46: uma pessoa por cartão, marcos e mapa do projeto
 
 - Uma pessoa por cartão: o par saiu da escala, e no menu do cartão clicar em outra pessoa coloca ela no lugar ([ADR-0077](decisions/ADR-0077-uma-pessoa-por-cartao-e-contratos-sem-compra.md)).

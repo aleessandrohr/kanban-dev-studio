@@ -29,7 +29,7 @@ namespace KanbanFactory.Gameplay
                 if (!m.Earned) continue;
 
                 Score += m.Bonus;
-                Log.Add(new LogEntry { Day = Day, Kind = LogKind.Reward, Title = Rewards.Code(m.Medal), Message = "Medalha: " + m.Name + ".", ScoreDelta = m.Bonus });
+                Log.Add(new LogEntry { Day = Day, Kind = LogKind.Reward, Title = Rewards.Code(m.Medal), Message = (GameText.Get("quadro.game_state_result.medalha") + " ") + m.Name + ".", ScoreDelta = m.Bonus });
             }
 
             // Avisos
@@ -94,10 +94,10 @@ namespace KanbanFactory.Gameplay
 
         static string Verdict(Concept c, ConceptTally t)
         {
-            if (t.Total == 0) return "Não apareceu nesta partida.";
+            if (t.Total == 0) return GameText.Get("quadro.game_state_result.nao_apareceu_nesta_partida");
             if (t.Wrong == 0 && t.Partial == 0) return "Dominado.";
-            if (t.Ratio >= 0.7) return "Bom, com deslizes. " + Concepts.Lesson(c);
-            return "Revise: " + Concepts.Lesson(c);
+            if (t.Ratio >= 0.7) return (GameText.Get("quadro.game_state_result.bom_com_deslizes") + " ") + Concepts.Lesson(c);
+            return (GameText.Get("quadro.game_state_result.revise") + " ") + Concepts.Lesson(c);
         }
     }
 }

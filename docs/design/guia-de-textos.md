@@ -1,6 +1,12 @@
 # Guia de textos do jogo
 
-Vale para todo texto que o jogador lê: botões, legendas, avisos, painéis e falas. Os textos das telas ficam em `Assets/_Project/Resources/Text/pt-BR.txt` (ADR-0029).
+Vale para todo texto que o jogador lê: botões, legendas, avisos, painéis e falas. Os textos ficam na central de textos (ADR-0029, ADR-0078): um arquivo por área em `Assets/_Project/Resources/Text/pt-BR/`.
+
+## Onde fica cada texto
+- As áreas são `comum`, `menu`, `escritorio`, `pessoas`, `mentor`, `quadro`, `eventos`, `cartoes` e `resultado`. A chave começa pela área e pelo arquivo de código que a usa: `quadro.project_map.mapa_do_projeto`.
+- No código, use `GameText.Get("chave")`, `GameText.Format("chave", valor)` ou `GameText.Plural("chave", n)`. Texto de tela escrito direto no código faz o teste `TextTableTests` falhar.
+- Frase com valor no meio usa `{0}` na tabela, e não pedaços somados no código, para a tradução poder mudar a ordem das palavras.
+- Outra língua é outra pasta com as mesmas chaves. O seletor fica em OPÇÕES › IDIOMA.
 
 ## Botões e menus
 - Botão diz o que acontece ao clicar, com verbo ou nome curto, em 1 a 3 palavras: JOGAR, CONTINUAR, NOVO JOGO, CARREGAR, OPÇÕES, CRÉDITOS, SAIR.
@@ -10,7 +16,7 @@ Vale para todo texto que o jogador lê: botões, legendas, avisos, painéis e fa
 
 ## Legendas, avisos e painéis
 - Legenda em caixa alta com `·` separando informações; frase completa em caixa normal.
-- Nada de "(s)" ou "(ões)": use `Texts.Plural` com a chave `.one` para o singular, ou escreva como rótulo e número (ENTREGAS 3).
+- Nada de "(s)" ou "(ões)": use `GameText.Plural` com a chave `.one` para o singular, ou escreva como rótulo e número (ENTREGAS 3).
 - Diga o fato e a consequência para o jogador. Exemplo: "A dívida cobra R$ 120 de juros por dia de projeto. Quando sobrar caixa, pague no banco."
 - Texto de painel cabe em duas ou três frases. Se precisar de mais, o assunto vai para o mentor ou para o tutorial.
 
@@ -31,6 +37,8 @@ Exceção: máximas do próprio Kanban, como "pare de começar, comece a termina
 
 ## Pendências
 As mensagens das regras do quadro (`RuleEngine`), das dicas (`HintAdvisor`) e o conteúdo das fases entram no JSON da partida e no golden master. Para reescrevê-las é preciso regravar o golden master num commit só de texto, conferindo que só as mensagens mudaram.
+
+Frases montadas por concatenação na migração (ADR-0078) ainda estão em pedaços. A reescrita do grupo 6 da [parte 6](../plans/ajustes-parte-6.md) troca essas frases por `{0}`.
 
 ## Referências
 - Humanizer, versão 3.1.0 (licença MIT), baseada em Wikipedia: Signs of AI writing.

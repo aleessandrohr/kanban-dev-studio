@@ -54,12 +54,12 @@ namespace KanbanFactory.UI
             var panel = Ui.Box("MURAL", Rect, Theme.Panel, raycast: true).rectTransform;
             panel.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1480, 720));
             Ui.Box("Rule", panel, Theme.Safety).rectTransform.HBand(true, 0, 4);
-            Ui.Label("Heading", panel, "MURAL DE PROPOSTAS", Theme.Display, 40, Theme.Text).rectTransform.HBand(true, 22, 46, 52, 240);
+            Ui.Label("Heading", panel, GameText.Get("escritorio.offers_panel.mural_de_propostas"), Theme.Display, 40, Theme.Text).rectTransform.HBand(true, 22, 46, 52, 240);
             var sub = Ui.Label("Sub", panel,
-                "Ao aceitar, o cliente paga 30% de sinal e os salários passam a sair do caixa todo dia. No fim você recebe pelos cartões entregues; se o projeto não fechar, a multa é de 30%.",
+                GameText.Get("escritorio.offers_panel.ao_aceitar_o_cliente_paga"),
                 Theme.Body, 18, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true);
             sub.rectTransform.HBand(true, 76, 50, 52, 240);
-            var close = Ui.Button("Close", panel, "FECHAR", Ui.ButtonStyle.Secondary, Hide, 24);
+            var close = Ui.Button("Close", panel, GameText.Get("escritorio.offers_panel.fechar"), Ui.ButtonStyle.Secondary, Hide, 24);
             close.Rect.Place(new Vector2(1, 1), new Vector2(-40, -28), new Vector2(160, 52));
 
             cards = Ui.Rect("Cards", panel);
@@ -93,19 +93,19 @@ namespace KanbanFactory.UI
 
             Ui.Label("Client", card, offer.client, Theme.Display, 34, Theme.Ink, TextAnchor.UpperLeft, wrap: true)
                 .rectTransform.HBand(true, 48, 80, 28, 28);
-            Ui.Label("Scope", card, offer.projectName + " · " + def.cards.Length + " cartões em " + def.totalDays + " dias",
+            Ui.Label("Scope", card, offer.projectName + " · " + def.cards.Length + (" " + GameText.Get("escritorio.offers_panel.cartoes_em") + " ") + def.totalDays + (" " + GameText.Get("escritorio.offers_panel.dias")),
                 Theme.Body, 17, Theme.Ink, TextAnchor.UpperLeft, wrap: true).rectTransform.HBand(true, 128, 26, 28, 28);
 
-            Stat(card, 0, "VALOR", Theme.Money(offer.value), Theme.Ink);
-            Stat(card, 1, "SINAL AO ACEITAR", Theme.Money(offer.Deposit), Theme.Ink);
-            Stat(card, 2, "MULTA SE FALHAR", Theme.Money(offer.Fine), Theme.Error);
+            Stat(card, 0, GameText.Get("escritorio.offers_panel.valor"), Theme.Money(offer.value), Theme.Ink);
+            Stat(card, 1, GameText.Get("escritorio.offers_panel.sinal_ao_aceitar"), Theme.Money(offer.Deposit), Theme.Ink);
+            Stat(card, 2, GameText.Get("escritorio.offers_panel.multa_se_falhar"), Theme.Money(offer.Fine), Theme.Error);
 
             BuildMath(card, offer);
             BuildForecast(card, offer);
             Ui.Label("Risk", card, Theme.RiskShort(def.risk), Theme.Mono, 13, Theme.InkMuted, TextAnchor.MiddleLeft, wrap: true)
                 .rectTransform.HBand(true, 342, 18, 28, 28);
 
-            var accept = Ui.Button("Accept" + index, card, "ACEITAR CONTRATO", Ui.ButtonStyle.Primary, () => onAccept?.Invoke(offer), 26);
+            var accept = Ui.Button("Accept" + index, card, GameText.Get("escritorio.offers_panel.aceitar_contrato"), Ui.ButtonStyle.Primary, () => onAccept?.Invoke(offer), 26);
             accept.Rect.HBand(false, 24, 60, 28, 28);
         }
 
@@ -113,8 +113,8 @@ namespace KanbanFactory.UI
         static void BuildRiskPips(RectTransform card, OfferFit fit)
         {
             int level = fit == OfferFit.Segura ? 1 : fit == OfferFit.NoTamanho ? 2 : 3;
-            string name = level == 1 ? "BAIXO" : level == 2 ? "MÉDIO" : "ALTO";
-            Ui.Label("RiskName", card, "RISCO " + name, Theme.MonoBold, 12, Theme.InkMuted, TextAnchor.MiddleRight)
+            string name = level == 1 ? GameText.Get("escritorio.offers_panel.baixo") : level == 2 ? GameText.Get("escritorio.offers_panel.medio") : GameText.Get("escritorio.offers_panel.alto");
+            Ui.Label("RiskName", card, (GameText.Get("escritorio.offers_panel.risco") + " ") + name, Theme.MonoBold, 12, Theme.InkMuted, TextAnchor.MiddleRight)
                 .rectTransform.Place(new Vector2(1, 1), new Vector2(-28 - 3 * 16, -22), new Vector2(120, 20));
             for (int i = 0; i < 3; i++)
             {
@@ -140,10 +140,10 @@ namespace KanbanFactory.UI
             int profit = offer.value - salaries;
             var box = Ui.Box("Math", card, Theme.PaperDone).rectTransform;
             box.HBand(true, 228, 104, 20, 20);
-            Ui.Label("Caption", box, "SE ENTREGAR NO PRAZO", Theme.MonoBold, 12, Theme.InkMuted).rectTransform.HBand(true, 12, 16, 16, 16);
-            Ui.Label("Salaries", box, "Salários de " + offer.days + " dias: − " + Theme.Money(salaries), Theme.Body, 16, Theme.Ink)
+            Ui.Label("Caption", box, GameText.Get("escritorio.offers_panel.se_entregar_no_prazo"), Theme.MonoBold, 12, Theme.InkMuted).rectTransform.HBand(true, 12, 16, 16, 16);
+            Ui.Label("Salaries", box, (GameText.Get("escritorio.offers_panel.salarios_de") + " ") + offer.days + (" " + GameText.Get("escritorio.offers_panel.dias_2") + " ") + Theme.Money(salaries), Theme.Body, 16, Theme.Ink)
                 .rectTransform.HBand(true, 32, 22, 16, 16);
-            Ui.Label("Profit", box, "LUCRO " + (profit >= 0 ? "" : "− ") + Theme.Money(Mathf.Abs(profit)), Theme.Display, 30, profit > 0 ? Theme.Ok : Theme.Error)
+            Ui.Label("Profit", box, (GameText.Get("escritorio.offers_panel.lucro") + " ") + (profit >= 0 ? "" : "− ") + Theme.Money(Mathf.Abs(profit)), Theme.Display, 30, profit > 0 ? Theme.Ok : Theme.Error)
                 .rectTransform.HBand(true, 56, 38, 16, 16);
         }
 
@@ -152,15 +152,15 @@ namespace KanbanFactory.UI
         {
             string text;
             if (!company.ForecastVisible)
-                text = "Sem previsão: quem estima o prazo é você. A previsão de entrega (Monte Carlo) se compra em Melhorias.";
+                text = GameText.Get("escritorio.offers_panel.sem_previsao_quem_estima_o");
             else
             {
                 var f = ForecastOf(offer);
                 text = f.OnTime == f.Runs
-                    ? "Previsão: termina em ~" + Theme.Number(f.AverageDays) + " de " + f.TotalDays + " dias, lucro ~" + Theme.Money(f.AverageProfit) + "."
+                    ? GameText.Get("escritorio.offers_panel.previsao_termina_em") + Theme.Number(f.AverageDays) + (" " + GameText.Get("escritorio.offers_panel.de") + " ") + f.TotalDays + (" " + GameText.Get("escritorio.offers_panel.dias_lucro")) + Theme.Money(f.AverageProfit) + "."
                     : f.OnTime == 0
-                        ? "Previsão: não cabe no prazo; a equipe entrega ~" + Mathf.RoundToInt((float)f.DeliveredRate * 100) + "% do escopo."
-                        : "Previsão: fecha no prazo em " + f.OnTime + " de " + f.Runs + " tentativas.";
+                        ? GameText.Get("escritorio.offers_panel.previsao_nao_cabe_no_prazo") + Mathf.RoundToInt((float)f.DeliveredRate * 100) + GameText.Get("escritorio.offers_panel.do_escopo")
+                        : (GameText.Get("escritorio.offers_panel.previsao_fecha_no_prazo_em") + " ") + f.OnTime + (" " + GameText.Get("escritorio.offers_panel.de") + " ") + f.Runs + (" " + GameText.Get("escritorio.offers_panel.tentativas"));
             }
             Ui.Label("Forecast", card, text, Theme.Body, 15, company.ForecastVisible ? Theme.Ink : Theme.InkMuted, TextAnchor.UpperLeft, wrap: true)
                 .rectTransform.HBand(true, 366, 44, 28, 28);

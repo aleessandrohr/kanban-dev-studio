@@ -21,11 +21,11 @@ namespace KanbanFactory.Gameplay
         {
             switch (c)
             {
-                case Concept.Fluxo: return "Fluxo puxado";
-                case Concept.LimiteWip: return "Limite de WIP";
-                case Concept.DefinicaoDePronto: return "Definição de pronto";
+                case Concept.Fluxo: return GameText.Get("mentor.concepts.fluxo_puxado");
+                case Concept.LimiteWip: return GameText.Get("mentor.concepts.limite_de_wip");
+                case Concept.DefinicaoDePronto: return GameText.Get("mentor.concepts.definicao_de_pronto");
                 case Concept.Impedimentos: return "Impedimentos";
-                case Concept.Priorizacao: return "Priorização";
+                case Concept.Priorizacao: return GameText.Get("mentor.concepts.priorizacao");
                 default: return c.ToString();
             }
         }
@@ -48,11 +48,11 @@ namespace KanbanFactory.Gameplay
         {
             switch (c)
             {
-                case Concept.Fluxo: return "O trabalho anda da esquerda para a direita, uma etapa por vez.";
-                case Concept.LimiteWip: return "Termine antes de começar: respeite o máximo de cartões por coluna.";
-                case Concept.DefinicaoDePronto: return "Um cartão só sai da coluna quando o trabalho dela terminou.";
-                case Concept.Impedimentos: return "Problema visível no quadro é tratado na causa, não escondido.";
-                case Concept.Priorizacao: return "O urgente entra no topo da fila, sem furar o limite de WIP.";
+                case Concept.Fluxo: return GameText.Get("mentor.concepts.o_trabalho_anda_da_esquerda");
+                case Concept.LimiteWip: return GameText.Get("mentor.concepts.termine_antes_de_comecar_respeite");
+                case Concept.DefinicaoDePronto: return GameText.Get("mentor.concepts.um_cartao_so_sai_da");
+                case Concept.Impedimentos: return GameText.Get("mentor.concepts.problema_visivel_no_quadro_e");
+                case Concept.Priorizacao: return GameText.Get("mentor.concepts.o_urgente_entra_no_topo");
                 default: return "";
             }
         }

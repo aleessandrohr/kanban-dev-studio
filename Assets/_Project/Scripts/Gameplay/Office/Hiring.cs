@@ -8,7 +8,7 @@ namespace KanbanFactory.Gameplay
     /// </summary>
     public static class Hiring
     {
-        static readonly string[] Names = { "FIA", "GUI", "HANA", "IGOR", "JU", "KAI", "LIA", "MAX", "NINA" };
+        static readonly string[] Names = { GameText.Get("escritorio.hiring.fia"), GameText.Get("escritorio.hiring.gui"), GameText.Get("escritorio.hiring.hana"), GameText.Get("escritorio.hiring.igor"), GameText.Get("escritorio.hiring.ju"), GameText.Get("escritorio.hiring.kai"), GameText.Get("escritorio.hiring.lia"), GameText.Get("escritorio.hiring.max"), GameText.Get("escritorio.hiring.nina") };
 
         /// <summary>Primeiro desenho de <c>UI/Crew.cs</c> usado pelos contratados (0 a 4 são a equipe inicial).</summary>
         public const int FirstHireAppearance = 5;
@@ -27,9 +27,9 @@ namespace KanbanFactory.Gameplay
         /// <summary>Equipe inicial da campanha: 2 devs e 1 QA, todos júniores (ADR-0051).</summary>
         public static List<DeveloperDef> StartingTeam() => new List<DeveloperDef>
         {
-            new DeveloperDef("ana", "ANA", Seniority.Junior, Skill.Development, 0) { trait = Trait.Careful },
-            new DeveloperDef("beto", "BETO", Seniority.Junior, Skill.Development, 1) { trait = Trait.Fast },
-            new DeveloperDef("duda", "DUDA", Seniority.Junior, Skill.Testing, 3) { trait = Trait.Tireless }
+            new DeveloperDef("ana", GameText.Get("escritorio.hiring.ana"), Seniority.Junior, Skill.Development, 0) { trait = Trait.Careful },
+            new DeveloperDef("beto", GameText.Get("escritorio.hiring.beto"), Seniority.Junior, Skill.Development, 1) { trait = Trait.Fast },
+            new DeveloperDef("duda", GameText.Get("escritorio.hiring.duda"), Seniority.Junior, Skill.Testing, 3) { trait = Trait.Tireless }
         };
 
         /// <summary>Abrir uma vaga no RH (ADR-0058): anúncio e triagem. Só depois disso os candidatos da rodada aparecem.</summary>

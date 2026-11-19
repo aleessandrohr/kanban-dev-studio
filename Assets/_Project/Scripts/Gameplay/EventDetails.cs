@@ -56,12 +56,12 @@ namespace KanbanFactory.Gameplay
 
             switch (option.effect)
             {
-                case EventEffect.AddWorkToTarget: return "O cartão afetado ganha trabalho a mais.";
-                case EventEffect.AddWorkToColumn: return "Os cartões de uma coluna ganham trabalho a mais.";
-                case EventEffect.AddWorkToAllColumns: return "Todos os cartões em andamento ganham trabalho a mais.";
-                case EventEffect.InjectCard: return "Entra um cartão novo no quadro.";
-                case EventEffect.ReduceWip: return "O limite de WIP de uma coluna diminui.";
-                default: return "Nada muda no quadro agora.";
+                case EventEffect.AddWorkToTarget: return GameText.Get("eventos.event_details.o_cartao_afetado_ganha_trabalho");
+                case EventEffect.AddWorkToColumn: return GameText.Get("eventos.event_details.os_cartoes_de_uma_coluna");
+                case EventEffect.AddWorkToAllColumns: return GameText.Get("eventos.event_details.todos_os_cartoes_em_andamento");
+                case EventEffect.InjectCard: return GameText.Get("eventos.event_details.entra_um_cartao_novo_no");
+                case EventEffect.ReduceWip: return GameText.Get("eventos.event_details.o_limite_de_wip_de");
+                default: return GameText.Get("eventos.event_details.nada_muda_no_quadro_agora");
             }
         }
     }

@@ -12,14 +12,14 @@ namespace KanbanFactory.Gameplay
         /// <summary>Projeto mais avançado liberado depois de <paramref name="contracts"/> contratos (curva antiga, sem porte).</summary>
         public static int UnlockedFor(int contracts) => contracts >= 4 ? App : contracts >= 2 ? Portal : Academic;
 
-        public static string NameOf(int template) => template == App ? "App de matrícula" : template == Portal ? "Portal do aluno" : "Sistema acadêmico";
+        public static string NameOf(int template) => template == App ? GameText.Get("cartoes.project_templates.app_de_matricula") : template == Portal ? GameText.Get("cartoes.project_templates.portal_do_aluno") : GameText.Get("cartoes.project_templates.sistema_academico");
 
         /// <summary>Etiqueta curta para o mural.</summary>
-        public static string TagOf(int template) => template == App ? " · APP" : template == Portal ? " · PORTAL" : "";
+        public static string TagOf(int template) => template == App ? (" " + GameText.Get("cartoes.project_templates.app")) : template == Portal ? (" " + GameText.Get("cartoes.project_templates.portal")) : "";
 
         /// <summary>Conceito novo que o projeto cobra, para o mural e o briefing.</summary>
         public static string ConceptOf(int template) =>
-            template == App ? "Qualidade com aceleração: IA só com revisão por PR" : template == Portal ? "Critério de aceite: o cliente revisa no Pronto" : "Fluxo, WIP e qualidade";
+            template == App ? GameText.Get("cartoes.project_templates.qualidade_com_aceleracao_ia_so") : template == Portal ? GameText.Get("cartoes.project_templates.criterio_de_aceite_o_cliente") : GameText.Get("cartoes.project_templates.fluxo_wip_e_qualidade");
 
         /// <summary>Contratos feitos a partir dos quais o cliente revisa no Pronto (ADR-0049): do 2º projeto em diante.</summary>
         public const int ClientReviewFrom = 1;
@@ -53,46 +53,46 @@ namespace KanbanFactory.Gameplay
         static string BriefingOf(int template, bool clientReview)
         {
             string flow = clientReview
-                ? "Fluxo: Desenvolvimento, Testes com QA e Pronto, onde o cliente revisa cada entrega."
-                : "Fluxo: Desenvolvimento, Testes com QA e Pronto.";
-            return template == App ? flow + " A IA acelera o desenvolvimento, mas sem revisão por Pull Request o código volta como bug." : flow;
+                ? GameText.Get("cartoes.project_templates.fluxo_desenvolvimento_testes_com_qa")
+                : GameText.Get("cartoes.project_templates.fluxo_desenvolvimento_testes_com_qa_2");
+            return template == App ? flow + (" " + GameText.Get("cartoes.project_templates.a_ia_acelera_o_desenvolvimento")) : flow;
         }
 
         static ColumnDef[] Columns(bool clientReview) => new[]
         {
-            new ColumnDef(Phase1Content.Backlog, "Backlog", "BACKLOG", ColumnKind.Queue),
-            new ColumnDef(Phase1Content.Todo, "A Fazer", "A FAZER", ColumnKind.Queue),
-            new ColumnDef(Phase1Content.Dev, "Desenvolvimento", "DESENV.", ColumnKind.Work, 3) { stageTag = "DEV" },
-            new ColumnDef(Phase1Content.Test, "Testes", "TESTES", ColumnKind.Work, 2) { area = ColumnArea.Testing, stageTag = "QA" },
-            new ColumnDef(Phase1Content.Done, "Pronto", "PRONTO", ColumnKind.Done) { clientReview = clientReview }
+            new ColumnDef(Phase1Content.Backlog, "Backlog", GameText.Get("cartoes.project_templates.backlog"), ColumnKind.Queue),
+            new ColumnDef(Phase1Content.Todo, GameText.Get("cartoes.project_templates.a_fazer"), GameText.Get("cartoes.project_templates.a_fazer_2"), ColumnKind.Queue),
+            new ColumnDef(Phase1Content.Dev, "Desenvolvimento", GameText.Get("cartoes.project_templates.desenv"), ColumnKind.Work, 3) { stageTag = GameText.Get("cartoes.project_templates.dev") },
+            new ColumnDef(Phase1Content.Test, "Testes", GameText.Get("cartoes.project_templates.testes"), ColumnKind.Work, 2) { area = ColumnArea.Testing, stageTag = GameText.Get("cartoes.project_templates.qa") },
+            new ColumnDef(Phase1Content.Done, "Pronto", GameText.Get("cartoes.project_templates.pronto"), ColumnKind.Done) { clientReview = clientReview }
         };
 
         // work = { desenvolvimento, testes }
         static CardDef[] PortalCards() => new[]
         {
-            Card("PA-01", "Painel do aluno", "Notas, faltas e avisos numa tela", 2, 1),
-            Card("PA-02", "Rematrícula online", "Confirmar o próximo semestre", 3, 2),
-            Card("PA-03", "Mural de avisos", "Coordenação publica, aluno lê", 1, 1),
-            Card("PA-04", "Boleto e mensalidades", "Segunda via e histórico", 2, 1),
-            Card("PA-05", "Agenda de provas", "Calendário por turma", 1, 1),
-            Card("PA-06", "Requerimentos", "Pedidos à secretaria com protocolo", 2, 2),
-            Card("PA-07", "Corrigir login no celular", "Botão some em telas pequenas", 1, 1, CardKind.Defeito),
-            Card("PA-08", "Biblioteca digital", "Busca e empréstimo de e-books", 2, 1),
-            Card("PA-09", "Avaliação de disciplinas", "Questionário anônimo no fim do semestre", 2, 1)
+            Card("PA-01", GameText.Get("cartoes.project_templates.painel_do_aluno"), GameText.Get("cartoes.project_templates.notas_faltas_e_avisos_numa"), 2, 1),
+            Card("PA-02", GameText.Get("cartoes.project_templates.rematricula_online"), GameText.Get("cartoes.project_templates.confirmar_o_proximo_semestre"), 3, 2),
+            Card("PA-03", GameText.Get("cartoes.project_templates.mural_de_avisos"), GameText.Get("cartoes.project_templates.coordenacao_publica_aluno_le"), 1, 1),
+            Card("PA-04", GameText.Get("cartoes.project_templates.boleto_e_mensalidades"), GameText.Get("cartoes.project_templates.segunda_via_e_historico"), 2, 1),
+            Card("PA-05", GameText.Get("cartoes.project_templates.agenda_de_provas"), GameText.Get("cartoes.project_templates.calendario_por_turma"), 1, 1),
+            Card("PA-06", "Requerimentos", GameText.Get("cartoes.project_templates.pedidos_a_secretaria_com_protocolo"), 2, 2),
+            Card("PA-07", GameText.Get("cartoes.project_templates.corrigir_login_no_celular"), GameText.Get("cartoes.project_templates.botao_some_em_telas_pequenas"), 1, 1, CardKind.Defeito),
+            Card("PA-08", GameText.Get("cartoes.project_templates.biblioteca_digital"), GameText.Get("cartoes.project_templates.busca_e_emprestimo_de_e"), 2, 1),
+            Card("PA-09", GameText.Get("cartoes.project_templates.avaliacao_de_disciplinas"), GameText.Get("cartoes.project_templates.questionario_anonimo_no_fim_do"), 2, 1)
         };
 
         // work = { desenvolvimento, testes }: o app é maior que o portal no desenvolvimento.
         static CardDef[] AppCards() => new[]
         {
-            Card("AP-01", "Login com matrícula", "Entrar pelo app com a conta da faculdade", 3, 1),
-            Card("AP-02", "Grade de horários", "Aulas do dia e da semana", 2, 1),
-            Card("AP-03", "Escolha de turmas", "Matrícula com checagem de vagas", 3, 2),
-            Card("AP-04", "Notificações", "Aviso de nota lançada e prazo", 2, 1),
-            Card("AP-05", "Carteirinha digital", "QR code para entrar no campus", 1, 1),
-            Card("AP-06", "Modo sem internet", "Grade e carteirinha salvas no aparelho", 3, 2),
-            Card("AP-07", "Corrigir fuso das aulas", "Horário aparece uma hora adiantado", 1, 1, CardKind.Defeito),
-            Card("AP-08", "Pagamento por Pix", "Mensalidade direto no app", 2, 2),
-            Card("AP-09", "Acessibilidade", "Leitor de tela e fonte maior", 2, 1)
+            Card("AP-01", GameText.Get("cartoes.project_templates.login_com_matricula"), GameText.Get("cartoes.project_templates.entrar_pelo_app_com_a"), 3, 1),
+            Card("AP-02", GameText.Get("cartoes.project_templates.grade_de_horarios"), GameText.Get("cartoes.project_templates.aulas_do_dia_e_da"), 2, 1),
+            Card("AP-03", GameText.Get("cartoes.project_templates.escolha_de_turmas"), GameText.Get("cartoes.project_templates.matricula_com_checagem_de_vagas"), 3, 2),
+            Card("AP-04", GameText.Get("cartoes.project_templates.notificacoes"), GameText.Get("cartoes.project_templates.aviso_de_nota_lancada_e"), 2, 1),
+            Card("AP-05", GameText.Get("cartoes.project_templates.carteirinha_digital"), GameText.Get("cartoes.project_templates.qr_code_para_entrar_no"), 1, 1),
+            Card("AP-06", GameText.Get("cartoes.project_templates.modo_sem_internet"), GameText.Get("cartoes.project_templates.grade_e_carteirinha_salvas_no"), 3, 2),
+            Card("AP-07", GameText.Get("cartoes.project_templates.corrigir_fuso_das_aulas"), GameText.Get("cartoes.project_templates.horario_aparece_uma_hora_adiantado"), 1, 1, CardKind.Defeito),
+            Card("AP-08", GameText.Get("cartoes.project_templates.pagamento_por_pix"), GameText.Get("cartoes.project_templates.mensalidade_direto_no_app"), 2, 2),
+            Card("AP-09", "Acessibilidade", GameText.Get("cartoes.project_templates.leitor_de_tela_e_fonte"), 2, 1)
         };
 
         /// <summary>

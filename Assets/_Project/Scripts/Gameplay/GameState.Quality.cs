@@ -61,12 +61,12 @@ namespace KanbanFactory.Gameplay
             card.Rejections++;
             card.ReturnPending = true;
             Team.ReleaseAll(card);
-            string text = Names(qas) + (qas.Count > 1 ? " reprovaram" : " reprovou") + " \"" + card.Title + "\" nos testes: o defeito foi achado antes de chegar ao cliente. " +
-                          "O cartão volta para Desenvolvimento com retrabalho (ou para o topo da fila, se o WIP estiver cheio) e passa de novo pelas etapas seguintes.";
+            string text = Names(qas) + (qas.Count > 1 ? (" " + GameText.Get("quadro.game_state_quality.reprovaram")) : (" " + GameText.Get("quadro.game_state_quality.reprovou"))) + " \"" + card.Title + (GameText.Get("quadro.game_state_quality.nos_testes_o_defeito_foi") + " ") +
+                          GameText.Get("quadro.game_state_quality.o_cartao_volta_para_desenvolvimento");
             // Não é erro de quem joga: não entra na nota dos conceitos.
-            Log.Add(new LogEntry { Day = Day, Kind = LogKind.Setback, CardId = card.Id, Title = "Reprovado no QA", Message = text });
+            Log.Add(new LogEntry { Day = Day, Kind = LogKind.Setback, CardId = card.Id, Title = GameText.Get("quadro.game_state_quality.reprovado_no_qa"), Message = text });
             report.Rejected.Add(card);
-            report.Setbacks.Add(new SetbackResult { Title = "REPROVADO NO QA", Text = text, Card = card });
+            report.Setbacks.Add(new SetbackResult { Title = GameText.Get("quadro.game_state_quality.reprovado_no_qa_2"), Text = text, Card = card });
             return true;
         }
 

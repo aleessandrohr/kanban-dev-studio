@@ -24,8 +24,8 @@ namespace KanbanFactory.UI
 
         public static NewCampaignPanel Create(RectTransform root, Action onClose, Action<string, Difficulty> onStart)
         {
-            var rect = MenuPanels.CreateLarge(root, Texts.Get("newcampaign.title"), onClose, out var summary);
-            summary.text = Texts.Get("newcampaign.summary");
+            var rect = MenuPanels.CreateLarge(root, GameText.Get("newcampaign.title"), onClose, out var summary);
+            summary.text = GameText.Get("newcampaign.summary");
             var p = rect.gameObject.AddComponent<NewCampaignPanel>();
             p.Rect = rect;
             p.onStart = onStart;
@@ -35,17 +35,17 @@ namespace KanbanFactory.UI
 
         void Build()
         {
-            Ui.Label("NameCaption", Rect, Texts.Get("newcampaign.name"), Theme.MonoBold, 14, Theme.Safety).rectTransform.HBand(true, 120, 20, Margin, Margin);
-            nameField = Ui.Input("CompanyName", Rect, Texts.Get("newcampaign.name.hint"), Company.MaxNameLength);
+            Ui.Label("NameCaption", Rect, GameText.Get("newcampaign.name"), Theme.MonoBold, 14, Theme.Safety).rectTransform.HBand(true, 120, 20, Margin, Margin);
+            nameField = Ui.Input("CompanyName", Rect, GameText.Get("newcampaign.name.hint"), Company.MaxNameLength);
             nameField.GetComponent<RectTransform>().HBand(true, 146, 64, Margin, 520);
 
-            Ui.Label("DifficultyCaption", Rect, Texts.Get("newcampaign.difficulty"), Theme.MonoBold, 14, Theme.Safety).rectTransform.HBand(true, RowTop - 28, 20, Margin, Margin);
+            Ui.Label("DifficultyCaption", Rect, GameText.Get("newcampaign.difficulty"), Theme.MonoBold, 14, Theme.Safety).rectTransform.HBand(true, RowTop - 28, 20, Margin, Margin);
             for (int i = 0; i < Difficulties.All.Length; i++) DifficultyRow(Difficulties.All[i], i);
 
-            var intro = Ui.Label("Intro", Rect, Texts.Get("newcampaign.intro"), Theme.Body, 18, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true);
+            var intro = Ui.Label("Intro", Rect, GameText.Get("newcampaign.intro"), Theme.Body, 18, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true);
             intro.lineSpacing = 1.2f;
             intro.rectTransform.HBand(false, 40, 80, Margin, 420);
-            var start = Ui.Button("StartCampaign", Rect, Texts.Get("newcampaign.start"), Ui.ButtonStyle.Primary, Submit, 30);
+            var start = Ui.Button("StartCampaign", Rect, GameText.Get("newcampaign.start"), Ui.ButtonStyle.Primary, Submit, 30);
             start.Rect.Place(new Vector2(1, 0), new Vector2(-Margin, 40), new Vector2(340, 80));
             Select(selected);
         }
@@ -59,8 +59,8 @@ namespace KanbanFactory.UI
             marks[index].rectTransform.VBand(true, 0, 8);
             names[index] = Ui.Label("Name", row.Rect, Difficulties.Name(d).ToUpperInvariant(), Theme.Display, 30, Theme.Text);
             names[index].rectTransform.Place(new Vector2(0, 0.5f), new Vector2(28, 0), new Vector2(220, 50));
-            string forecast = Texts.Get(s.forecastVisible ? "newcampaign.forecast.on" : "newcampaign.forecast.off");
-            string text = Texts.Format("newcampaign.row", Theme.Money(s.startCash), Theme.Number(s.dailyInterestPermille / 10.0, "0.0"), s.salaryPercent, forecast);
+            string forecast = GameText.Get(s.forecastVisible ? "newcampaign.forecast.on" : "newcampaign.forecast.off");
+            string text = GameText.Format("newcampaign.row", Theme.Money(s.startCash), Theme.Number(s.dailyInterestPermille / 10.0, "0.0"), s.salaryPercent, forecast);
             Ui.Label("Text", row.Rect, text, Theme.Body, 18, Theme.TextMuted, TextAnchor.MiddleLeft, wrap: true).rectTransform.Anchor(0, 0, 1, 1, 260, 0, 24, 0);
         }
 
@@ -103,7 +103,7 @@ namespace KanbanFactory.UI
 
         public static LoadPanel Create(RectTransform root, Action onClose, Action<string> onOpen, Action onChanged)
         {
-            var rect = MenuPanels.CreateLarge(root, Texts.Get("load.title"), onClose, out var summary);
+            var rect = MenuPanels.CreateLarge(root, GameText.Get("load.title"), onClose, out var summary);
             var p = rect.gameObject.AddComponent<LoadPanel>();
             p.Rect = rect;
             p.summary = summary;
@@ -125,12 +125,12 @@ namespace KanbanFactory.UI
             for (int i = rows.childCount - 1; i >= 0; i--) Destroy(rows.GetChild(i).gameObject);
 
             var saves = CompanyStore.List(Storage.Current);
-            summary.text = Texts.Plural("load.summary", saves.Count);
+            summary.text = GameText.Plural("load.summary", saves.Count);
             if (saves.Count == 0)
-                Ui.Label("Empty", rows, Texts.Get("load.empty"), Theme.Body, 22, Theme.TextMuted).rectTransform.HBand(true, RowTop, 40, Margin, Margin);
+                Ui.Label("Empty", rows, GameText.Get("load.empty"), Theme.Body, 22, Theme.TextMuted).rectTransform.HBand(true, RowTop, 40, Margin, Margin);
             for (int i = 0; i < Mathf.Min(MaxRows, saves.Count); i++) Row(saves[i], i);
             if (saves.Count > MaxRows)
-                Ui.Label("More", rows, Texts.Plural("load.more", saves.Count - MaxRows), Theme.Mono, 14, Theme.TextMuted)
+                Ui.Label("More", rows, GameText.Plural("load.more", saves.Count - MaxRows), Theme.Mono, 14, Theme.TextMuted)
                     .rectTransform.HBand(true, RowTop + MaxRows * RowHeight, 20, Margin, Margin);
         }
 
@@ -144,10 +144,10 @@ namespace KanbanFactory.UI
                 .rectTransform.Place(new Vector2(0, 0), new Vector2(24, 8), new Vector2(760, 22));
 
             string id = d.id;
-            var open = Ui.Button("Open" + index, row, Texts.Get("load.open"), Ui.ButtonStyle.Primary, () => onOpen?.Invoke(id), 22);
+            var open = Ui.Button("Open" + index, row, GameText.Get("load.open"), Ui.ButtonStyle.Primary, () => onOpen?.Invoke(id), 22);
             open.Rect.Place(new Vector2(1, 0.5f), new Vector2(-12, 0), new Vector2(150, 52));
             bool confirming = confirmDelete == id;
-            var delete = Ui.Button("Delete" + index, row, Texts.Get(confirming ? "load.delete.confirm" : "load.delete"), Ui.ButtonStyle.Ghost, () => Delete(id), 18);
+            var delete = Ui.Button("Delete" + index, row, GameText.Get(confirming ? "load.delete.confirm" : "load.delete"), Ui.ButtonStyle.Ghost, () => Delete(id), 18);
             delete.Rect.Place(new Vector2(1, 0.5f), new Vector2(-176, 0), new Vector2(confirming ? 230 : 120, 52));
             if (confirming) delete.Label.color = Theme.Error;
         }
@@ -174,10 +174,10 @@ namespace KanbanFactory.UI
     {
         public static string Detail(CompanyData d)
         {
-            string state = d.bankrupt ? Texts.Get("save.state.bankrupt")
-                : d.hasActive ? Texts.Format("save.state.active", d.active.client)
-                : Texts.Get("save.state.idle");
-            return Texts.Plural("save.detail", d.Contracts, Difficulties.Name(d.difficulty).ToUpperInvariant(), Theme.Money(d.cash), state, d.savedAt);
+            string state = d.bankrupt ? GameText.Get("save.state.bankrupt")
+                : d.hasActive ? GameText.Format("save.state.active", d.active.client)
+                : GameText.Get("save.state.idle");
+            return GameText.Plural("save.detail", d.Contracts, Difficulties.Name(d.difficulty).ToUpperInvariant(), Theme.Money(d.cash), state, d.savedAt);
         }
     }
 }

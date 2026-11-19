@@ -38,9 +38,9 @@ namespace KanbanFactory.UI
             content = Ui.Rect("Content", Panel);
             content.Anchor(0, 0, 1, 1, 0, 120, 0, 60);
 
-            rest = Ui.Button("DevRest", Panel, "DAR FOLGA HOJE", Ui.ButtonStyle.Secondary, ToggleRest, 24);
+            rest = Ui.Button("DevRest", Panel, GameText.Get("pessoas.dev_menu.dar_folga_hoje"), Ui.ButtonStyle.Secondary, ToggleRest, 24);
             rest.Rect.Place(new Vector2(0, 0), new Vector2(InfoX, 36), new Vector2(340, 64));
-            var close = Ui.Button("CloseDevMenu", Panel, "VOLTAR AO QUADRO", Ui.ButtonStyle.Primary, () => onClose?.Invoke(), 26);
+            var close = Ui.Button("CloseDevMenu", Panel, GameText.Get("pessoas.dev_menu.voltar_ao_quadro"), Ui.ButtonStyle.Primary, () => onClose?.Invoke(), 26);
             close.Rect.Place(new Vector2(1, 0), new Vector2(-Side, 36), new Vector2(340, 64));
         }
 
@@ -59,7 +59,7 @@ namespace KanbanFactory.UI
 
         void Refresh()
         {
-            caption.text = "DIA " + state.Day.ToString("00") + " · EQUIPE: MORAL " + state.Team.Morale + " · RENDIMENTO " + state.Team.PerformancePercent + "%";
+            caption.text = (GameText.Get("pessoas.dev_menu.dia") + " ") + state.Day.ToString("00") + (" " + GameText.Get("pessoas.dev_menu.equipe_moral") + " ") + state.Team.Morale + (" " + GameText.Get("pessoas.dev_menu.rendimento") + " ") + state.Team.PerformancePercent + "%";
             for (int i = content.childCount - 1; i >= 0; i--) Destroy(content.GetChild(i).gameObject);
 
             BuildCard();
@@ -83,7 +83,7 @@ namespace KanbanFactory.UI
             Ui.Label("Name", card, d.name, Theme.Display, 44, Theme.Ink, TextAnchor.MiddleCenter).rectTransform.HBand(true, 300, 52, 12, 12);
             Ui.Label("Role", card, PeopleUi.Area(d.skill).ToUpperInvariant() + " · " + PeopleUi.Level(d.seniority).ToUpperInvariant(), Theme.MonoBold, 15, Theme.InkMuted,
                 TextAnchor.MiddleCenter).rectTransform.HBand(true, 354, 22, 12, 12);
-            Ui.Label("Salary", card, Theme.Money(state.Team.SalaryOf(dev)) + " hoje" + (dev.Overtime ? " (hora extra)" : ""), Theme.Body, 18, Theme.Ink, TextAnchor.MiddleCenter)
+            Ui.Label("Salary", card, Theme.Money(state.Team.SalaryOf(dev)) + (" " + GameText.Get("pessoas.dev_menu.hoje")) + (dev.Overtime ? (" " + GameText.Get("pessoas.dev_menu.hora_extra")) : ""), Theme.Body, 18, Theme.Ink, TextAnchor.MiddleCenter)
                 .rectTransform.HBand(true, 388, 26, 12, 12);
             BuildXp(card);
             Ui.Label("Quote", card, Profiles.Of(d).Quote, Theme.Body, 16, Theme.InkMuted, TextAnchor.UpperCenter, wrap: true).rectTransform.HBand(true, 462, 90, 24, 24);
@@ -100,10 +100,10 @@ namespace KanbanFactory.UI
             track.HBand(true, 422, 10, 40, 40);
             float fill = top ? 1f : Mathf.Clamp01(xp / (float)need);
             Ui.Box("Fill", track, fill >= 1f ? Theme.Ok : Theme.Safety).rectTransform.Anchor(0, 0, Mathf.Max(0.02f, fill), 1);
-            string text = top ? "NÍVEL MÁXIMO DA CARREIRA"
-                : fill >= 1f ? "PRONTO P/ PROMOVER NO RH"
-                : "XP " + xp + " DE " + need + " P/ " + PeopleUi.Level(Hiring.Next(d.seniority)).ToUpperInvariant();
-            if (dev.XpEarned > 0) text += " · +" + dev.XpEarned + " NESTE PROJETO";
+            string text = top ? GameText.Get("pessoas.dev_menu.nivel_maximo_da_carreira")
+                : fill >= 1f ? GameText.Get("pessoas.dev_menu.pronto_p_promover_no_rh")
+                : (GameText.Get("pessoas.dev_menu.xp") + " ") + xp + (" " + GameText.Get("pessoas.dev_menu.de") + " ") + need + " P/ " + PeopleUi.Level(Hiring.Next(d.seniority)).ToUpperInvariant();
+            if (dev.XpEarned > 0) text += " · +" + dev.XpEarned + (" " + GameText.Get("pessoas.dev_menu.neste_projeto"));
             Ui.Label("Xp", card, text, Theme.MonoBold, 12, fill >= 1f ? Theme.Ok : Theme.InkMuted, TextAnchor.MiddleCenter).rectTransform.HBand(true, 436, 18, 12, 12);
         }
 
@@ -111,7 +111,7 @@ namespace KanbanFactory.UI
 
         void BuildToday()
         {
-            Label("TodayCaption", "HOJE", Theme.MonoBold, 13, Theme.Safety, 20, 18);
+            Label("TodayCaption", GameText.Get("pessoas.dev_menu.hoje_2"), Theme.MonoBold, 13, Theme.Safety, 20, 18);
             var (text, color) = TodayText();
             Label("Today", text, Theme.Display, 30, color, 42, 40);
             Label("Last", LastDayText(), Theme.Body, 18, Theme.TextMuted, 86, 50, true);
@@ -119,21 +119,21 @@ namespace KanbanFactory.UI
 
         (string, Color) TodayText()
         {
-            if (dev.OnVacation) return ("DE FÉRIAS ATÉ O DIA " + state.VacationEndDay(dev).ToString("00"), Theme.Steel);
-            if (dev.Absent) return ("FALTOU HOJE", Theme.Error);
-            if (dev.Resting) return ("DE FOLGA HOJE", Theme.Ok);
-            if (dev.Overtime) return ("HORA EXTRA HOJE PARA TERMINAR O ATRASO", Theme.Safety);
-            if (dev.VacationStartsIn > 0) return ("TRABALHA · FÉRIAS A PARTIR DO DIA " + state.VacationStartDay(dev).ToString("00"), Theme.Partial);
-            return ("TRABALHA HOJE", Theme.Text);
+            if (dev.OnVacation) return ((GameText.Get("pessoas.dev_menu.de_ferias_ate_o_dia") + " ") + state.VacationEndDay(dev).ToString("00"), Theme.Steel);
+            if (dev.Absent) return (GameText.Get("pessoas.dev_menu.faltou_hoje"), Theme.Error);
+            if (dev.Resting) return (GameText.Get("pessoas.dev_menu.de_folga_hoje"), Theme.Ok);
+            if (dev.Overtime) return (GameText.Get("pessoas.dev_menu.hora_extra_hoje_para_terminar"), Theme.Safety);
+            if (dev.VacationStartsIn > 0) return ((GameText.Get("pessoas.dev_menu.trabalha_ferias_a_partir_do") + " ") + state.VacationStartDay(dev).ToString("00"), Theme.Partial);
+            return (GameText.Get("pessoas.dev_menu.trabalha_hoje"), Theme.Text);
         }
 
         string LastDayText()
         {
-            if (dev.LastCardId == null) return "No último dia não trabalhou em cartão." + (state.Team.IsAuto(state.Team.HomeColumn(dev, state.Board)) ? " Ao encerrar o dia, a equipe decide quem pega cada um." : " Escolha o cartão abaixo.");
+            if (dev.LastCardId == null) return GameText.Get("pessoas.dev_menu.no_ultimo_dia_nao_trabalhou") + (state.Team.IsAuto(state.Team.HomeColumn(dev, state.Board)) ? (" " + GameText.Get("pessoas.dev_menu.ao_encerrar_o_dia_a")) : (" " + GameText.Get("pessoas.dev_menu.escolha_o_cartao_abaixo")));
 
             var card = state.Board.Find(dev.LastCardId);
             string title = card != null ? " · " + card.Title : "";
-            return "No último dia trabalhou em " + dev.LastCardId + title + " e rendeu " + dev.LastPoints + " pontos (um dia de trabalho são " + state.Team.Def.pointsPerDay + ").";
+            return (GameText.Get("pessoas.dev_menu.no_ultimo_dia_trabalhou_em") + " ") + dev.LastCardId + title + (" " + GameText.Get("pessoas.dev_menu.e_rendeu") + " ") + dev.LastPoints + (" " + GameText.Get("pessoas.dev_menu.pontos_um_dia_de_trabalho") + " ") + state.Team.Def.pointsPerDay + ").";
         }
 
         // ---- Stamina, moral e rendimento ------------------------------------------------------------
@@ -141,16 +141,16 @@ namespace KanbanFactory.UI
         void BuildBars()
         {
             var team = state.Team;
-            Label("WellCaption", "ENERGIA E FELICIDADE", Theme.MonoBold, 13, Theme.Safety, 150, 18);
-            Bar("Stamina", "STAMINA", dev.Stamina, WorkerView.StaminaColor(dev.Stamina), 176);
-            Bar("Morale", "MORAL", dev.Morale, WorkerView.MoraleColor(dev.Morale), 214);
-            Label("PerformanceWhy", "Rendimento = média de stamina e moral: (" + dev.Stamina + " + " + dev.Morale + ") ÷ 2.", Theme.Mono, 14, Theme.TextMuted, 240, 20)
+            Label("WellCaption", GameText.Get("pessoas.dev_menu.energia_e_felicidade"), Theme.MonoBold, 13, Theme.Safety, 150, 18);
+            Bar("Stamina", GameText.Get("pessoas.dev_menu.stamina"), dev.Stamina, WorkerView.StaminaColor(dev.Stamina), 176);
+            Bar("Morale", GameText.Get("pessoas.dev_menu.moral"), dev.Morale, WorkerView.MoraleColor(dev.Morale), 214);
+            Label("PerformanceWhy", GameText.Get("pessoas.dev_menu.rendimento_media_de_stamina_e") + dev.Stamina + " + " + dev.Morale + ") ÷ 2.", Theme.Mono, 14, Theme.TextMuted, 240, 20)
                 .rectTransform.sizeDelta = new Vector2(InfoW - 220, 20);
 
             int performance = team.PerformancePercentOf(dev);
             var box = Ui.Box("Performance", content, Theme.PanelRaised).rectTransform;
             box.Place(new Vector2(1, 1), new Vector2(-Side, -170), new Vector2(200, 82));
-            Ui.Label("Caption", box, "RENDIMENTO", Theme.MonoBold, 12, Theme.TextMuted, TextAnchor.MiddleCenter).rectTransform.HBand(true, 8, 16);
+            Ui.Label("Caption", box, GameText.Get("pessoas.dev_menu.rendimento_2"), Theme.MonoBold, 12, Theme.TextMuted, TextAnchor.MiddleCenter).rectTransform.HBand(true, 8, 16);
             Ui.Label("Value", box, performance + "%", Theme.Display, 44, performance >= 80 ? Theme.Ok : performance >= 60 ? Theme.Text : Theme.Partial, TextAnchor.MiddleCenter)
                 .rectTransform.HBand(true, 26, 50);
         }
@@ -169,7 +169,7 @@ namespace KanbanFactory.UI
         void BuildTrait()
         {
             var t = Traits.Get(dev.Def.trait);
-            Label("TraitCaption", "TRAÇO", Theme.MonoBold, 13, Theme.Safety, 262, 18);
+            Label("TraitCaption", GameText.Get("pessoas.dev_menu.traco"), Theme.MonoBold, 13, Theme.Safety, 262, 18);
             var box = Ui.Box("Trait", content, Theme.PanelRaised).rectTransform;
             box.Place(new Vector2(0, 1), new Vector2(InfoX, -286), new Vector2(InfoW, 80));
             Ui.Box("Mark", box, Theme.Safety).rectTransform.VBand(true, 0, 6);
@@ -181,11 +181,11 @@ namespace KanbanFactory.UI
         {
             var team = state.Team;
             var level = team.LevelOf(dev);
-            Label("ProfileCaption", "NO QUADRO", Theme.MonoBold, 13, Theme.Safety, 386, 18);
-            string ai = dev.UsingAi ? " Trabalha com a IA do plano da empresa." : "";
+            Label("ProfileCaption", GameText.Get("pessoas.dev_menu.no_quadro"), Theme.MonoBold, 13, Theme.Safety, 386, 18);
+            string ai = dev.UsingAi ? (" " + GameText.Get("pessoas.dev_menu.trabalha_com_a_ia_do")) : "";
             Label("Numbers",
-                "Rende " + level.output + " pontos por dia no nível " + PeopleUi.Level(dev.Def.seniority).ToLowerInvariant() + ", vezes o rendimento de hoje. " +
-                "Dá conta de cartões até complexidade " + level.maxComplexity + "; acima disso rende metade e erra o dobro. Risco de bug ×" + level.bugModifier.ToString("0.0") + "." + ai,
+                (GameText.Get("pessoas.dev_menu.rende") + " ") + level.output + (" " + GameText.Get("pessoas.dev_menu.pontos_por_dia_no_nivel") + " ") + PeopleUi.Level(dev.Def.seniority).ToLowerInvariant() + (GameText.Get("pessoas.dev_menu.vezes_o_rendimento_de_hoje") + " ") +
+                (GameText.Get("pessoas.dev_menu.da_conta_de_cartoes_ate") + " ") + level.maxComplexity + GameText.Get("pessoas.dev_menu.acima_disso_rende_metade_e") + level.bugModifier.ToString("0.0") + "." + ai,
                 Theme.Body, 18, Theme.Text, 410, 80, true);
             Label("Advice", Advice(), Theme.Body, 18, Theme.Safety, 496, 60, true);
         }
@@ -199,25 +199,25 @@ namespace KanbanFactory.UI
         void BuildAssign()
         {
             var card = state.Board.Find(dev.CardId);
-            string where = card == null ? "Livre agora." : "Em " + card.Id + ", \"" + card.Title + "\", em " + state.Board.Columns[card.ColumnIndex].Title + ".";
-            Label("AssignCaption", "CARTÃO", Theme.MonoBold, 13, Theme.Safety, 566, 18);
+            string where = card == null ? GameText.Get("pessoas.dev_menu.livre_agora") : (GameText.Get("pessoas.dev_menu.em") + " ") + card.Id + ", \"" + card.Title + (GameText.Get("pessoas.dev_menu.em_2") + " ") + state.Board.Columns[card.ColumnIndex].Title + ".";
+            Label("AssignCaption", GameText.Get("pessoas.dev_menu.cartao"), Theme.MonoBold, 13, Theme.Safety, 566, 18);
             Label("AssignWhere", where, Theme.Body, 18, Theme.Text, 590, 26, true);
-            Label("AssignHow", "Para escolher o cartão, clique no avatar do cartão no quadro.", Theme.Body, 16, Theme.TextMuted, 620, 40, true);
+            Label("AssignHow", GameText.Get("pessoas.dev_menu.para_escolher_o_cartao_clique"), Theme.Body, 16, Theme.TextMuted, 620, 40, true);
         }
 
         string Advice()
         {
             if (dev.OnVacation || dev.Absent) return "";
-            if (dev.IsExhausted) return "Exausto: rende pouco e erra mais. Uma folga hoje recupera bastante.";
-            if (dev.IsUnhappy) return "Moral baixa: rende menos, erra mais e pode faltar. Folga e etapas terminadas sem atraso animam.";
-            if (dev.Overtime) return "Hora extra cansa o quádruplo, custa 50% a mais e baixa a moral. Ela acontece quando o cartão atrasa.";
-            if (dev.IsTired) return "Cansado: se não houver cartão urgente, uma folga devolve a energia.";
+            if (dev.IsExhausted) return GameText.Get("pessoas.dev_menu.exausto_rende_pouco_e_erra");
+            if (dev.IsUnhappy) return GameText.Get("pessoas.dev_menu.moral_baixa_rende_menos_erra");
+            if (dev.Overtime) return GameText.Get("pessoas.dev_menu.hora_extra_cansa_o_quadruplo");
+            if (dev.IsTired) return GameText.Get("pessoas.dev_menu.cansado_se_nao_houver_cartao");
             return "";
         }
 
         void RefreshRest()
         {
-            rest.Label.text = dev.Resting ? "CANCELAR FOLGA" : "DAR FOLGA HOJE";
+            rest.Label.text = dev.Resting ? GameText.Get("pessoas.dev_menu.cancelar_folga") : GameText.Get("pessoas.dev_menu.dar_folga_hoje");
             rest.Button.interactable = state.CanAct && !dev.OnVacation && !dev.Absent;
         }
 

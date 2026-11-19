@@ -26,7 +26,7 @@ namespace KanbanFactory.UI
         void Build(Transform parent)
         {
             BuildFrame(parent, new Vector2(1040, 760));
-            Caption("BRIEFING · ORDEM DE PRODUÇÃO", 44);
+            Caption(GameText.Get("quadro.briefing_overlay.briefing_ordem_de_producao"), 44);
             title = Ui.Label("Title", Panel, "", Theme.Display, 76, Theme.Text);
             title.rectTransform.HBand(true, 70, 84, 56, 56);
             intro = Ui.Label("Intro", Panel, "", Theme.Body, 22, Theme.Text, TextAnchor.UpperLeft, wrap: true);
@@ -35,9 +35,9 @@ namespace KanbanFactory.UI
             rules.HBand(true, 246, 330, 56, 56);
             meta = Ui.Label("Meta", Panel, "", Theme.Mono, 15, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true);
             meta.rectTransform.HBand(false, 132, 44, 56, 56);
-            var start = Ui.Button("Start", Panel, "COMEÇAR O DIA 1", Ui.ButtonStyle.Primary, () => onStart?.Invoke(), 32);
+            var start = Ui.Button("Start", Panel, GameText.Get("quadro.briefing_overlay.comecar_o_dia_1"), Ui.ButtonStyle.Primary, () => onStart?.Invoke(), 32);
             start.Rect.Place(new Vector2(0, 0), new Vector2(56, 48), new Vector2(340, 68));
-            var tip = Ui.Label("Tip", Panel, "Se travar, o botão DICA, no alto, mostra o próximo passo.\nCada dica usada aparece no resultado.",
+            var tip = Ui.Label("Tip", Panel, GameText.Get("quadro.briefing_overlay.se_travar_o_botao_dica"),
                 Theme.Body, 17, Theme.TextMuted, TextAnchor.MiddleLeft, wrap: true);
             tip.rectTransform.HBand(false, 48, 68, 420, 56);
         }
@@ -47,7 +47,7 @@ namespace KanbanFactory.UI
         {
             if (Panel.Find("Map") != null) return;
 
-            var map = Ui.Button("Map", Panel, "VER MAPA", Ui.ButtonStyle.Secondary, onMap, 22);
+            var map = Ui.Button("Map", Panel, GameText.Get("quadro.briefing_overlay.ver_mapa"), Ui.ButtonStyle.Secondary, onMap, 22);
             map.Rect.Place(new Vector2(1, 1), new Vector2(-56, -36), new Vector2(200, 52));
         }
 
@@ -60,19 +60,19 @@ namespace KanbanFactory.UI
             foreach (Transform c in rules) Destroy(c.gameObject);
             var items = new List<(string tag, string text)>
             {
-                ("FLUXO", "Arraste cada cartão uma coluna por vez, da esquerda para a direita."),
-                ("WIP", WipText(def)),
-                ("PRONTO", "Só avança o cartão que terminou o trabalho da coluna (blocos verdes)."),
-                ("DIA", def.HasTeam
+                (GameText.Get("quadro.briefing_overlay.fluxo"), GameText.Get("quadro.briefing_overlay.arraste_cada_cartao_uma_coluna")),
+                (GameText.Get("quadro.briefing_overlay.wip"), WipText(def)),
+                (GameText.Get("quadro.briefing_overlay.pronto"), GameText.Get("quadro.briefing_overlay.so_avanca_o_cartao_que")),
+                (GameText.Get("quadro.briefing_overlay.dia"), def.HasTeam
                     ? (def.team.automaticStaffing
-                        ? "Ao encerrar o dia, a equipe decide quem pega cada cartão, paga os salários (" + Theme.Money(new TeamState(def.team).DailyCost()) + ") e cansa quem trabalhou. Clique numa pessoa para dar folga."
-                        : "Clique no avatar do cartão para escolher quem trabalha nele; clique numa pessoa para dar folga. O dia paga os salários (" + Theme.Money(new TeamState(def.team).DailyCost()) + ") e cansa quem trabalhou.")
-                    : "Encerrar o dia faz a equipe trabalhar e custa " + Theme.Money(def.dailyCost) + "."),
-                ("EVENTO", def.difficulty == Difficulty.Pesadelo
-                    ? "Contratempos aparecem sem aviso e algumas decisões não podem ser adiadas. Cartão crítico passa na frente de todos."
-                    : "Quando surge um imprevisto, você escolhe o que fazer e o jogo explica a consequência."),
-                ("RISCO", Theme.RiskText(def.risk)),
-                ("BÔNUS", "Jogadas certas em sequência aumentam o ritmo, e um dia sem erro nem cartão parado vale pontos extras. Entregar tudo rende medalhas.")
+                        ? GameText.Get("quadro.briefing_overlay.ao_encerrar_o_dia_a") + Theme.Money(new TeamState(def.team).DailyCost()) + GameText.Get("quadro.briefing_overlay.e_cansa_quem_trabalhou_clique")
+                        : GameText.Get("quadro.briefing_overlay.clique_no_avatar_do_cartao") + Theme.Money(new TeamState(def.team).DailyCost()) + GameText.Get("quadro.briefing_overlay.e_cansa_quem_trabalhou"))
+                    : (GameText.Get("quadro.briefing_overlay.encerrar_o_dia_faz_a") + " ") + Theme.Money(def.dailyCost) + "."),
+                (GameText.Get("quadro.briefing_overlay.evento"), def.difficulty == Difficulty.Pesadelo
+                    ? GameText.Get("quadro.briefing_overlay.contratempos_aparecem_sem_aviso_e")
+                    : GameText.Get("quadro.briefing_overlay.quando_surge_um_imprevisto_voce")),
+                (GameText.Get("quadro.briefing_overlay.risco"), Theme.RiskText(def.risk)),
+                (GameText.Get("quadro.briefing_overlay.bonus"), GameText.Get("quadro.briefing_overlay.jogadas_certas_em_sequencia_aumentam"))
             };
             for (int i = 0; i < items.Count; i++)
             {
@@ -86,8 +86,8 @@ namespace KanbanFactory.UI
                 text.lineSpacing = 0.95f;
                 text.rectTransform.Anchor(0, 0, 1, 1, 140, 0, 0, 0);
             }
-            meta.text = "DIFICULDADE " + Difficulties.Name(def.difficulty).ToUpperInvariant() + " · " + def.totalDays + " DIAS · ORÇAMENTO " + Theme.Money(def.startBudget) + " · " + def.cards.Length +
-                        " CARTÕES NO BACKLOG · META DE CICLO " + def.targetCycleTime + " DIAS";
+            meta.text = (GameText.Get("quadro.briefing_overlay.dificuldade") + " ") + Difficulties.Name(def.difficulty).ToUpperInvariant() + " · " + def.totalDays + (" " + GameText.Get("quadro.briefing_overlay.dias_orcamento") + " ") + Theme.Money(def.startBudget) + " · " + def.cards.Length +
+                        (" " + GameText.Get("quadro.briefing_overlay.cartoes_no_backlog_meta_de") + " ") + def.targetCycleTime + (" " + GameText.Get("quadro.briefing_overlay.dias"));
         }
 
         static string WipText(PhaseDefinition def)
@@ -97,8 +97,8 @@ namespace KanbanFactory.UI
             var parts = new List<string>();
             foreach (var c in board.Columns)
                 if (c.HasLimit) parts.Add(c.Title + " " + c.WipLimit);
-            string why = def.HasTeam ? " Em Desenvolvimento e Testes, o limite é o número de pessoas da área." : "";
-            return "Limite de WIP: " + string.Join(", ", parts) + ". Coluna cheia não recebe cartão." + why;
+            string why = def.HasTeam ? (" " + GameText.Get("quadro.briefing_overlay.em_desenvolvimento_e_testes_o")) : "";
+            return (GameText.Get("quadro.briefing_overlay.limite_de_wip") + " ") + string.Join(", ", parts) + GameText.Get("quadro.briefing_overlay.coluna_cheia_nao_recebe_cartao") + why;
         }
     }
 }

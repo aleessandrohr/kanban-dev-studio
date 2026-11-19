@@ -21,20 +21,20 @@ namespace KanbanFactory.Gameplay
                 foreach (var c in col.Cards)
                 {
                     if (c.IsBlocked)
-                        return $"\"{c.Title}\" está travado esperando {c.BlockedBy}. Puxe {c.BlockedBy} para o trabalho; se não houver vaga, devolva \"{c.Title}\" para {board.Columns[i - 1].Title}.";
+                        return GameText.Format("quadro.hint_advisor.n_esta_travado_esperando_n", c.Title, c.BlockedBy, c.BlockedBy, c.Title, board.Columns[i - 1].Title);
                     if (c.Remaining[col.WorkStage] > 0) needing++;
                 }
                 int people = team.AvailableIn(col.Area);
                 if (needing > people)
-                    return $"{col.Title} tem {needing} cartões por fazer e só {people} pessoa(s) da área trabalhando hoje: o que sobrar fica parado. Trabalho começado sem gente só vira fila.";
+                    return GameText.Format("quadro.hint_advisor.n_tem_n_cartoes_por", col.Title, needing, people);
             }
 
             var tired = team.Members.Find(d => d.IsExhausted && d.WorksToday);
             if (tired != null)
-                return $"{tired.Name} está exausto e rende menos, com mais bug. Clique em {tired.Name} e dê folga hoje.";
+                return GameText.Format("quadro.hint_advisor.n_esta_exausto_e_rende", tired.Name, tired.Name);
             var unhappy = team.Members.Find(d => d.IsUnhappy && d.WorksToday);
             if (unhappy != null)
-                return $"A moral de {unhappy.Name} está baixa: rende menos, erra mais e pode faltar. Uma folga e etapas terminadas sem atraso animam.";
+                return GameText.Format("quadro.hint_advisor.a_moral_de_n_esta", unhappy.Name);
             return null;
         }
 
@@ -46,10 +46,10 @@ namespace KanbanFactory.Gameplay
             {
                 switch (state.PendingEvent.Def.concept)
                 {
-                    case Concept.Impedimentos: return "Impedimento: no Kanban o problema fica visível e a equipe trata a causa. Esconder custa mais depois.";
-                    case Concept.LimiteWip: return "Limite de WIP: começar mais tarefas não acelera a entrega. Use o quadro para negociar prioridades.";
-                    case Concept.Priorizacao: return "Priorização: o urgente vai para o topo da fila e é puxado quando abrir vaga, sem furar o WIP.";
-                    default: return "Leia as opções pensando em fluxo contínuo e trabalho visível.";
+                    case Concept.Impedimentos: return GameText.Get("quadro.hint_advisor.impedimento_no_kanban_o_problema");
+                    case Concept.LimiteWip: return GameText.Get("quadro.hint_advisor.limite_de_wip_comecar_mais");
+                    case Concept.Priorizacao: return GameText.Get("quadro.hint_advisor.priorizacao_o_urgente_vai_para");
+                    default: return GameText.Get("quadro.hint_advisor.leia_as_opcoes_pensando_em");
                 }
             }
 
@@ -58,8 +58,8 @@ namespace KanbanFactory.Gameplay
             {
                 var work = board.FirstWorkColumn;
                 return work != null && work.IsFull
-                    ? $"\"{critical.Title}\" é crítico e nada entra em {work.Title} antes dele. Libere uma vaga em {work.Title} ainda hoje."
-                    : $"\"{critical.Title}\" é crítico: puxe-o para o trabalho antes de qualquer outro cartão.";
+                    ? GameText.Format("quadro.hint_advisor.n_e_critico_e_nada", critical.Title, work.Title, work.Title)
+                    : GameText.Format("quadro.hint_advisor.n_e_critico_puxe_o", critical.Title);
             }
 
             var staffing = state.HasTeam ? TeamHint(state) : null;
@@ -75,8 +75,8 @@ namespace KanbanFactory.Gameplay
                 {
                     if (c.Remaining[col.WorkStage] > 0) continue;
                     if (next.IsFull)
-                        return $"\"{c.Title}\" terminou {col.Title}, mas {next.Title} está no limite ({next.Count}/{next.WipLimit}). Libere {next.Title} primeiro.";
-                    return $"Puxe \"{c.Title}\" de {col.Title} para {next.Title}: o trabalho dele nesta etapa acabou.";
+                        return GameText.Format("quadro.hint_advisor.n_terminou_n_mas_n", c.Title, col.Title, next.Title, next.Count, next.WipLimit, next.Title);
+                    return GameText.Format("quadro.hint_advisor.puxe_n_de_n_para", c.Title, col.Title, next.Title);
                 }
             }
 
@@ -87,25 +87,25 @@ namespace KanbanFactory.Gameplay
                 var next = board.Columns[i + 1];
                 if (col.Kind != ColumnKind.Queue || col.Count == 0 || next.Kind != ColumnKind.Work) continue;
                 if (!next.IsFull)
-                    return $"{next.Title} tem vaga ({next.Count}/{next.WipLimit}). Puxe o primeiro cartão de {col.Title}.";
+                    return GameText.Format("quadro.hint_advisor.n_tem_vaga_n_n", next.Title, next.Count, next.WipLimit, col.Title);
             }
 
             // 3) Abastecer a fila de A Fazer a partir do Backlog.
             var first = board.Columns[0];
             if (first.Kind == ColumnKind.Queue && first.Count > 0 && board.Columns.Count > 1 && board.Columns[1].Kind == ColumnKind.Queue && board.Columns[1].Count < 2)
-                return $"A fila de {board.Columns[1].Title} está curta. Leve um cartão do {first.Title} para lá; ele não pode pular direto para o trabalho.";
+                return GameText.Format("quadro.hint_advisor.a_fila_de_n_esta", board.Columns[1].Title, first.Title);
 
             // 4) Nada a mover: o tempo precisa passar.
             bool anyWork = false;
             foreach (var col in board.Columns)
                 if (col.Kind == ColumnKind.Work && col.Count > 0) anyWork = true;
             if (anyWork)
-                return "Não há movimento útil agora. Encerre o dia para a equipe avançar nos cartões em andamento.";
+                return GameText.Get("quadro.hint_advisor.nao_ha_movimento_util_agora");
 
             if (first.Count > 0)
-                return $"Leve um cartão do {first.Title} para {board.Columns[1].Title} e depois para o trabalho, uma coluna por vez.";
+                return GameText.Format("quadro.hint_advisor.leve_um_cartao_do_n", first.Title, board.Columns[1].Title);
 
-            return "Acompanhe o tempo de ciclo no painel: quanto menos cartões parados, mais rápido cada um é entregue.";
+            return GameText.Get("quadro.hint_advisor.acompanhe_o_tempo_de_ciclo");
         }
     }
 }

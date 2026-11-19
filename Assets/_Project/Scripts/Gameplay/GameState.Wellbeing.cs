@@ -172,7 +172,7 @@ namespace KanbanFactory.Gameplay
                 d.Overtime = false;
                 Team.Release(d);
                 report.Absent.Add(d);
-                Log.Add(new LogEntry { Day = Day, Kind = LogKind.Setback, Title = "Falta", Message = d.Name + " não vem amanhã." });
+                Log.Add(new LogEntry { Day = Day, Kind = LogKind.Setback, Title = "Falta", Message = d.Name + (" " + GameText.Get("quadro.game_state_wellbeing.nao_vem_amanha")) });
             }
         }
 
@@ -190,7 +190,7 @@ namespace KanbanFactory.Gameplay
             dev.VacationStartsIn = Team.Def.vacationNotice;
             vacationTaken.Add(dev.Id);
             report.VacationBooked.Add(dev);
-            Log.Add(new LogEntry { Day = Day, Kind = LogKind.Setback, Title = "Férias", Message = dev.Name + " sai de férias no dia " + (Day + 1 + dev.VacationStartsIn) + "." });
+            Log.Add(new LogEntry { Day = Day, Kind = LogKind.Setback, Title = GameText.Get("quadro.game_state_wellbeing.ferias"), Message = dev.Name + (" " + GameText.Get("quadro.game_state_wellbeing.sai_de_ferias_no_dia") + " ") + (Day + 1 + dev.VacationStartsIn) + "." });
         }
 
         readonly HashSet<string> vacationTaken = new HashSet<string>();

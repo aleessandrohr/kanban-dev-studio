@@ -1,0 +1,187 @@
+# Pessoas: equipe, contratação e perfis (ADR-0078). Formato: chave<TAB>texto. \n quebra a linha; {0}, {1}… são preenchidos pelo jogo.
+# Guia de escrita: docs/design/guia-de-textos.md. Contagens: chave.one quando o número é 1.
+
+crew.tired	CANSADO
+crew.exhausted	EXAUSTO
+
+# ---- people_panels ----
+pessoas.people_panels.junior	Júnior
+pessoas.people_panels.senior	Sênior
+pessoas.people_panels.tech_lead	Tech Lead
+pessoas.people_panels.testes_qa	Testes (QA)
+pessoas.people_panels.promover_demitir_e_mudar_a	promover, demitir e mudar a equipe só entre projetos.
+pessoas.people_panels.perfil	PERFIL
+pessoas.people_panels.pede	pede
+pessoas.people_panels.por_dia	por dia
+pessoas.people_panels.projeto	projeto
+pessoas.people_panels.projetos	projetos
+pessoas.people_panels.na_empresa_n	na empresa\n
+pessoas.people_panels.etapas_de_cartao_terminadas	etapas de cartão terminadas
+pessoas.people_panels.pede_abaixo_do_mercado	Pede abaixo do mercado.
+pessoas.people_panels.pede_acima_do_mercado	Pede acima do mercado.
+pessoas.people_panels.pede_o_salario_de_mercado	Pede o salário de mercado.
+pessoas.people_panels.sobre	SOBRE
+pessoas.people_panels.de	De
+pessoas.people_panels.aniversario_em	· aniversário em
+pessoas.people_panels.gosta_de	Gosta de
+pessoas.people_panels.nao_larga	Não larga
+pessoas.people_panels.prazer_quando_comeco	"Prazer! Quando começo?"
+pessoas.people_panels.traco	TRAÇO
+pessoas.people_panels.a_entrevista_tecnica_revela_o	A entrevista técnica revela o traço antes de contratar.
+pessoas.people_panels.carreira	CARREIRA
+pessoas.people_panels.nivel_maximo_da_carreira	Nível máximo da carreira.
+pessoas.people_panels.xp	XP
+pessoas.people_panels.de_2	de
+pessoas.people_panels.para	para
+pessoas.people_panels.tech_lead_2	TECH LEAD
+pessoas.people_panels.promover	PROMOVER
+pessoas.people_panels.demitir	DEMITIR
+pessoas.people_panels.durante_um_contrato_a_equipe	Durante um contrato a equipe fica como está. Promoções e demissões voltam quando o projeto terminar.
+pessoas.people_panels.tech_lead_so_na	Tech Lead só na
+pessoas.people_panels.a_empresa_ja_tem_um	A empresa já tem um Tech Lead.
+pessoas.people_panels.cada_etapa_de_cartao_terminada	Cada etapa de cartão terminada dá XP. Promover paga um bônus e sobe o salário para o do novo nível.
+pessoas.people_panels.demitir_custa_mais_quanto_mais	Demitir custa mais quanto mais sênior; precisa sobrar ao menos uma pessoa em cada área.
+pessoas.people_panels.contratacao	CONTRATAÇÃO
+pessoas.people_panels.entrevistado	ENTREVISTADO
+pessoas.people_panels.entrevistar	ENTREVISTAR
+pessoas.people_panels.contratar	CONTRATAR
+pessoas.people_panels.contratar_custa_uma_semana_do	Contratar custa uma semana do salário pedido. A pessoa entra no próximo projeto com o traço dela, revelado ou não.
+pessoas.people_panels.abrir_vaga_e_contratar_so	abrir vaga e contratar só entre projetos. Entrevistar continua liberado.
+pessoas.people_panels.mesa_livre	MESA LIVRE
+pessoas.people_panels.os_candidatos_desta_rodada_ja	Os candidatos desta rodada já foram contratados. Uma rodada nova chega quando o próximo projeto fechar.
+pessoas.people_panels.esta_mesa_esta_pronta_para	Esta mesa está pronta para alguém novo. Abrir a vaga paga o RH pelo anúncio e pela triagem; os candidatos da rodada aparecem
+pessoas.people_panels.em_fichas_e_cada_um	em fichas, e cada um tem um traço que muda o trabalho no quadro. A entrevista técnica revela o traço antes de contratar.
+pessoas.people_panels.a_vaga_vale_ate_alguem	A vaga vale até alguém ser contratado ou o próximo projeto fechar (aí chega outra rodada de candidatos).
+pessoas.people_panels.abrir_vaga	Abrir vaga
+pessoas.people_panels.entrevista	· entrevista
+pessoas.people_panels.por_candidato_contratacao_uma_semana	por candidato · contratação: uma semana do salário pedido.
+pessoas.people_panels.durante_um_contrato_a_equipe_2	Durante um contrato a equipe fica como está.
+pessoas.people_panels.falta_caixa_para_abrir_a	Falta caixa para abrir a vaga.
+pessoas.people_panels.abrir_vaga_2	ABRIR VAGA
+pessoas.people_panels.abaixo_do_mercado	(abaixo do mercado)
+pessoas.people_panels.acima_do_mercado	(acima do mercado)
+pessoas.people_panels.traco_2	TRAÇO: ???
+pessoas.people_panels.entreviste_para_descobrir	Entreviste para descobrir.
+pessoas.people_panels.ver_perfil	VER PERFIL
+
+# ---- dev_menu ----
+pessoas.dev_menu.dar_folga_hoje	DAR FOLGA HOJE
+pessoas.dev_menu.voltar_ao_quadro	VOLTAR AO QUADRO
+pessoas.dev_menu.dia	DIA
+pessoas.dev_menu.equipe_moral	· EQUIPE: MORAL
+pessoas.dev_menu.rendimento	· RENDIMENTO
+pessoas.dev_menu.hoje	hoje
+pessoas.dev_menu.hora_extra	(hora extra)
+pessoas.dev_menu.nivel_maximo_da_carreira	NÍVEL MÁXIMO DA CARREIRA
+pessoas.dev_menu.pronto_p_promover_no_rh	PRONTO P/ PROMOVER NO RH
+pessoas.dev_menu.xp	XP
+pessoas.dev_menu.de	DE
+pessoas.dev_menu.neste_projeto	NESTE PROJETO
+pessoas.dev_menu.hoje_2	HOJE
+pessoas.dev_menu.de_ferias_ate_o_dia	DE FÉRIAS ATÉ O DIA
+pessoas.dev_menu.faltou_hoje	FALTOU HOJE
+pessoas.dev_menu.de_folga_hoje	DE FOLGA HOJE
+pessoas.dev_menu.hora_extra_hoje_para_terminar	HORA EXTRA HOJE PARA TERMINAR O ATRASO
+pessoas.dev_menu.trabalha_ferias_a_partir_do	TRABALHA · FÉRIAS A PARTIR DO DIA
+pessoas.dev_menu.trabalha_hoje	TRABALHA HOJE
+pessoas.dev_menu.no_ultimo_dia_nao_trabalhou	No último dia não trabalhou em cartão.
+pessoas.dev_menu.ao_encerrar_o_dia_a	Ao encerrar o dia, a equipe decide quem pega cada um.
+pessoas.dev_menu.escolha_o_cartao_abaixo	Escolha o cartão abaixo.
+pessoas.dev_menu.no_ultimo_dia_trabalhou_em	No último dia trabalhou em
+pessoas.dev_menu.e_rendeu	e rendeu
+pessoas.dev_menu.pontos_um_dia_de_trabalho	pontos (um dia de trabalho são
+pessoas.dev_menu.energia_e_felicidade	ENERGIA E FELICIDADE
+pessoas.dev_menu.stamina	STAMINA
+pessoas.dev_menu.moral	MORAL
+pessoas.dev_menu.rendimento_media_de_stamina_e	Rendimento = média de stamina e moral: (
+pessoas.dev_menu.rendimento_2	RENDIMENTO
+pessoas.dev_menu.traco	TRAÇO
+pessoas.dev_menu.no_quadro	NO QUADRO
+pessoas.dev_menu.trabalha_com_a_ia_do	Trabalha com a IA do plano da empresa.
+pessoas.dev_menu.rende	Rende
+pessoas.dev_menu.pontos_por_dia_no_nivel	pontos por dia no nível
+pessoas.dev_menu.vezes_o_rendimento_de_hoje	, vezes o rendimento de hoje.
+pessoas.dev_menu.da_conta_de_cartoes_ate	Dá conta de cartões até complexidade
+pessoas.dev_menu.acima_disso_rende_metade_e	; acima disso rende metade e erra o dobro. Risco de bug ×
+pessoas.dev_menu.livre_agora	Livre agora.
+pessoas.dev_menu.em	Em
+pessoas.dev_menu.em_2	", em
+pessoas.dev_menu.cartao	CARTÃO
+pessoas.dev_menu.para_escolher_o_cartao_clique	Para escolher o cartão, clique no avatar do cartão no quadro.
+pessoas.dev_menu.exausto_rende_pouco_e_erra	Exausto: rende pouco e erra mais. Uma folga hoje recupera bastante.
+pessoas.dev_menu.moral_baixa_rende_menos_erra	Moral baixa: rende menos, erra mais e pode faltar. Folga e etapas terminadas sem atraso animam.
+pessoas.dev_menu.hora_extra_cansa_o_quadruplo	Hora extra cansa o quádruplo, custa 50% a mais e baixa a moral. Ela acontece quando o cartão atrasa.
+pessoas.dev_menu.cansado_se_nao_houver_cartao	Cansado: se não houver cartão urgente, uma folga devolve a energia.
+pessoas.dev_menu.cancelar_folga	CANCELAR FOLGA
+
+# ---- crew ----
+pessoas.crew.ana	ANA
+pessoas.crew.beto	BETO
+pessoas.crew.caio	CAIO
+pessoas.crew.duda	DUDA
+pessoas.crew.eli	ELI
+pessoas.crew.dev	DEV
+pessoas.crew.pessoa	PESSOA
+pessoas.crew.teo	TÉO
+
+# ---- profiles ----
+pessoas.profiles.recife_pe	Recife (PE)
+pessoas.profiles.belo_horizonte_mg	Belo Horizonte (MG)
+pessoas.profiles.porto_alegre_rs	Porto Alegre (RS)
+pessoas.profiles.fortaleza_ce	Fortaleza (CE)
+pessoas.profiles.manaus_am	Manaus (AM)
+pessoas.profiles.curitiba_pr	Curitiba (PR)
+pessoas.profiles.salvador_ba	Salvador (BA)
+pessoas.profiles.goiania_go	Goiânia (GO)
+pessoas.profiles.florianopolis_sc	Florianópolis (SC)
+pessoas.profiles.belem_pa	Belém (PA)
+pessoas.profiles.campinas_sp	Campinas (SP)
+pessoas.profiles.natal_rn	Natal (RN)
+pessoas.profiles.cafe_coado_e_teclado_mecanico	café coado e teclado mecânico
+pessoas.profiles.trilha_no_fim_de_semana	trilha no fim de semana
+pessoas.profiles.jogos_de_tabuleiro	jogos de tabuleiro
+pessoas.profiles.cozinhar_para_os_amigos	cozinhar para os amigos
+pessoas.profiles.fotografia_de_rua	fotografia de rua
+pessoas.profiles.maratonar_series_de_ficcao_cientifica	maratonar séries de ficção científica
+pessoas.profiles.skate_no_fim_da_tarde	skate no fim da tarde
+pessoas.profiles.violao_e_karaoke	violão e karaokê
+pessoas.profiles.plantas_na_varanda	plantas na varanda
+pessoas.profiles.corrida_de_rua	corrida de rua
+pessoas.profiles.pao_de_queijo_as_16h	pão de queijo às 16h
+pessoas.profiles.o_terminal	o terminal
+pessoas.profiles.o_quadro_kanban	o quadro Kanban
+pessoas.profiles.testes_automatizados	testes automatizados
+pessoas.profiles.a_wiki_da_equipe	a wiki da equipe
+pessoas.profiles.o_debugger	o debugger
+pessoas.profiles.um_bom_cafe	um bom café
+pessoas.profiles.marco	março
+pessoas.profiles.de	de
+pessoas.profiles.manda_o_proximo_cartao_esse	"Manda o próximo cartão, esse eu já fecho hoje."
+pessoas.profiles.antes_de_mover_para_pronto	"Antes de mover para Pronto, deixa eu olhar mais uma vez."
+pessoas.profiles.prazo_apertado_respira_a_gente	"Prazo apertado? Respira, a gente chega."
+pessoas.profiles.senta_aqui_que_eu_te	"Senta aqui que eu te mostro como eu faria."
+pessoas.profiles.cartao_cabeludo_deixa_comigo_que	"Cartão cabeludo? Deixa comigo que eu me viro."
+pessoas.profiles.me_conta_onde_voce_parou	"Me conta onde você parou que eu continuo dali."
+pessoas.profiles.achei_um_bug_calma_e	"Achei um bug. Calma, é pequeno."
+pessoas.profiles.funciona_na_minha_maquina	"Funciona na minha máquina."
+
+# ---- team_content ----
+pessoas.team_content.ana	ANA
+pessoas.team_content.beto	BETO
+pessoas.team_content.caio	CAIO
+pessoas.team_content.duda	DUDA
+pessoas.team_content.eli	ELI
+
+# ---- traits ----
+pessoas.traits.sem_destaque	Sem destaque
+pessoas.traits.faz_o_trabalho_do_nivel	Faz o trabalho do nível, sem surpresa.
+pessoas.traits.rende_20_a_mais_mas	Rende 20% a mais, mas o código sai com 30% mais chance de bug.
+pessoas.traits.revisa_tudo_30_menos_chance	Revisa tudo: 30% menos chance de bug, rendendo 10% a menos.
+pessoas.traits.incansavel	Incansável
+pessoas.traits.a_stamina_cai_30_mais	A stamina cai 30% mais devagar: aguenta a reta final.
+pessoas.traits.ensina_bem	Ensina bem
+pessoas.traits.ensina_quem_esta_perto_o	Ensina quem está perto: o resto da equipe ganha 20% a mais de XP.
+pessoas.traits.versatil	Versátil
+pessoas.traits.se_vira_no_que_e	Se vira no que é difícil: acima da própria complexidade rende 75% em vez de 50%.
+pessoas.traits.boa_comunicacao	Boa comunicação
+pessoas.traits.pega_o_contexto_rapido_trocar	Pega o contexto rápido: trocar de cartão rende 20 pontos a mais.

@@ -49,7 +49,7 @@ namespace KanbanFactory.UI
             var role = TeamState.RoleOf(Column);
             bool auto = team.IsAuto(role), can = team.CanAutomate(role);
             // Curto para caber na coluna estreita; o clique explica o modo e onde está a melhoria.
-            staffToggle.Label.text = auto ? "AUTO" : "MANUAL";
+            staffToggle.Label.text = auto ? GameText.Get("quadro.column_view_team.auto") : GameText.Get("quadro.column_view_team.manual");
             staffToggle.Label.color = auto ? Theme.Ok : can ? Theme.Safety : Theme.TextMuted;
             staffToggle.Rect.SetAsLastSibling();
         }
@@ -112,11 +112,11 @@ namespace KanbanFactory.UI
                 int xp = 0;
                 foreach (var g in report.Xp)
                     if (g.Developer.Id == shownIds[i]) xp += g.Amount;
-                if (xp > 0) workers[i].FloatText("+" + xp + " XP", Theme.Safety, i * 0.12f);
+                if (xp > 0) workers[i].FloatText("+" + xp + (" " + GameText.Get("quadro.column_view_team.xp")), Theme.Safety, i * 0.12f);
                 // Promover só existe na campanha (RH do escritório).
                 if (GameSession.OfficeRun && report.ReadyToPromote.Exists(d => d.Id == shownIds[i]))
                 {
-                    workers[i].FloatText("PRONTO P/ PROMOVER", Theme.Ok, 1.2f + i * 0.12f, 13);
+                    workers[i].FloatText(GameText.Get("quadro.column_view_team.pronto_p_promover"), Theme.Ok, 1.2f + i * 0.12f, 13);
                     ready = true;
                 }
             }
@@ -140,20 +140,20 @@ namespace KanbanFactory.UI
             w.SetSelected(false);
             w.SetWellbeing(d.Stamina, d.Morale);
 
-            if (d.OnVacation) w.Set(Pose.Absent, "FÉRIAS", Theme.Steel);
-            else if (d.Absent) w.Set(Pose.Absent, "FALTOU", Theme.Error);
-            else if (d.Resting) w.Set(Pose.Idle, "FOLGA", Theme.Ok);
-            else if (Column.Stopped) w.Set(Pose.Stuck, "SEM AMBIENTE", Theme.Error);
-            else if (d.Overtime) w.Set(WorkPose(d), LastWork(d, "HORA EXTRA"), Theme.Safety);
+            if (d.OnVacation) w.Set(Pose.Absent, GameText.Get("quadro.column_view_team.ferias"), Theme.Steel);
+            else if (d.Absent) w.Set(Pose.Absent, GameText.Get("quadro.column_view_team.faltou"), Theme.Error);
+            else if (d.Resting) w.Set(Pose.Idle, GameText.Get("quadro.column_view_team.folga"), Theme.Ok);
+            else if (Column.Stopped) w.Set(Pose.Stuck, GameText.Get("quadro.column_view_team.sem_ambiente"), Theme.Error);
+            else if (d.Overtime) w.Set(WorkPose(d), LastWork(d, GameText.Get("quadro.column_view_team.hora_extra")), Theme.Safety);
             // Exausto (abaixo de 25) troca a pose (ADR-0033); cansado e infeliz só mostram o aviso no texto.
-            else if (d.IsTired) w.Set(d.IsExhausted ? Pose.Tired : WorkPose(d), LastWork(d, Texts.Get(d.IsExhausted ? "crew.exhausted" : "crew.tired")), Theme.Partial);
-            else if (d.IsUnhappy) w.Set(Pose.Stuck, LastWork(d, "DESANIMADO"), Theme.Partial);
-            else if (d.VacationStartsIn > 0) w.Set(WorkPose(d), "FÉRIAS EM " + d.VacationStartsIn + " D", Theme.Partial);
+            else if (d.IsTired) w.Set(d.IsExhausted ? Pose.Tired : WorkPose(d), LastWork(d, GameText.Get(d.IsExhausted ? "crew.exhausted" : "crew.tired")), Theme.Partial);
+            else if (d.IsUnhappy) w.Set(Pose.Stuck, LastWork(d, GameText.Get("quadro.column_view_team.desanimado")), Theme.Partial);
+            else if (d.VacationStartsIn > 0) w.Set(WorkPose(d), (GameText.Get("quadro.column_view_team.ferias_em") + " ") + d.VacationStartsIn + " D", Theme.Partial);
             // Escala manual (ADR-0068): quem está livre fica em destaque, esperando o jogador escolher o cartão.
-            else if (d.IsFree && !team.IsAuto(Column)) w.Set(Pose.Idle, "LIVRE · ATRIBUIR", Theme.Safety);
-            else if (!d.IsFree && !team.IsAuto(Column)) w.Set(WorkPose(d), "EM " + d.CardId + " · " + team.PerformancePercentOf(d) + "%", Theme.Text);
+            else if (d.IsFree && !team.IsAuto(Column)) w.Set(Pose.Idle, GameText.Get("quadro.column_view_team.livre_atribuir"), Theme.Safety);
+            else if (!d.IsFree && !team.IsAuto(Column)) w.Set(WorkPose(d), (GameText.Get("quadro.column_view_team.em") + " ") + d.CardId + " · " + team.PerformancePercentOf(d) + "%", Theme.Text);
             else if (d.LastCardId != null) w.Set(WorkPose(d), LastWork(d, team.PerformancePercentOf(d) + "%"), Theme.Text);
-            else w.Set(Pose.Idle, "SEM CARTÃO · " + team.PerformancePercentOf(d) + "%", Theme.TextMuted);
+            else w.Set(Pose.Idle, (GameText.Get("quadro.column_view_team.sem_cartao") + " ") + team.PerformancePercentOf(d) + "%", Theme.TextMuted);
         }
 
         /// <summary>O que a pessoa fez no último dia (ADR-0063): cartão e pontos, seguido do estado.</summary>
@@ -178,10 +178,10 @@ namespace KanbanFactory.UI
         {
             switch (s)
             {
-                case Seniority.Junior: return "JR";
-                case Seniority.Senior: return "SR";
-                case Seniority.TechLead: return "TL";
-                default: return "PL";
+                case Seniority.Junior: return GameText.Get("quadro.column_view_team.jr");
+                case Seniority.Senior: return GameText.Get("quadro.column_view_team.sr");
+                case Seniority.TechLead: return GameText.Get("quadro.column_view_team.tl");
+                default: return GameText.Get("quadro.column_view_team.pl");
             }
         }
     }

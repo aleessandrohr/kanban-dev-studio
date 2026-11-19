@@ -39,11 +39,11 @@ namespace KanbanFactory.UI
 
             stamp = Ui.Box("Stamp", Panel, Theme.Safety);
             stamp.rectTransform.Place(new Vector2(0, 1), new Vector2(Side, -36), new Vector2(170, 44));
-            stampText = Ui.Label("Text", stamp.transform, "EVENTO", Theme.Display, 26, Theme.Ink, TextAnchor.MiddleCenter);
+            stampText = Ui.Label("Text", stamp.transform, GameText.Get("eventos.event_overlay.evento"), Theme.Display, 26, Theme.Ink, TextAnchor.MiddleCenter);
             stampText.rectTransform.Fill();
             title = Ui.Label("Title", Panel, "", Theme.Display, 44, Theme.Text);
             title.rectTransform.HBand(true, 30, 56, Side + 190, 260);
-            var hintButton = Ui.Button("EventHint", Panel, "PEDIR DICA", Ui.ButtonStyle.Secondary, () => onHint?.Invoke(), 22);
+            var hintButton = Ui.Button("EventHint", Panel, GameText.Get("eventos.event_overlay.pedir_dica"), Ui.ButtonStyle.Secondary, () => onHint?.Invoke(), 22);
             hintButton.Rect.Place(new Vector2(1, 1), new Vector2(-Side, -32), new Vector2(200, 52));
 
             // Quem traz o problema: retrato e fala, como na caixa de diálogo (ADR-0038).
@@ -60,7 +60,7 @@ namespace KanbanFactory.UI
             description.rectTransform.HBand(true, 138, 116, Side + 176, Side);
             description.lineSpacing = 1.15f;
 
-            Ui.Label("ChooseCaption", Panel, "COMO RESOLVER", Theme.MonoBold, 14, Theme.Safety).rectTransform.HBand(true, CardTop - 28, 20, Side, Side);
+            Ui.Label("ChooseCaption", Panel, GameText.Get("eventos.event_overlay.como_resolver"), Theme.MonoBold, 14, Theme.Safety).rectTransform.HBand(true, CardTop - 28, 20, Side, Side);
             cards = Ui.Rect("Options", Panel);
             cards.HBand(true, CardTop, CardHeight, Side, Side);
 
@@ -72,9 +72,9 @@ namespace KanbanFactory.UI
         {
             bool forced = ev.Def.forced;
             stamp.color = forced ? Theme.Error : Theme.Safety;
-            stampText.text = forced ? "OBRIGATÓRIO" : "EVENTO";
+            stampText.text = forced ? GameText.Get("eventos.event_overlay.obrigatorio") : GameText.Get("eventos.event_overlay.evento");
             title.text = ev.Def.title.ToUpperInvariant();
-            speaker.text = ev.Def.Speaker.ToUpperInvariant() + " · DIA " + day.ToString("00");
+            speaker.text = ev.Def.Speaker.ToUpperInvariant() + (" " + GameText.Get("eventos.event_overlay.dia") + " ") + day.ToString("00");
             description.text = ev.Description;
             face.sprite = Crew.SpeakerHead(ev.Def.Speaker);
             hint.text = "";
@@ -85,7 +85,7 @@ namespace KanbanFactory.UI
 
         public void ShowHint(string text)
         {
-            hint.text = "DICA · " + text;
+            hint.text = (GameText.Get("eventos.event_overlay.dica") + " ") + text;
             Tween.Pop(hint.transform, 1.04f, 0.2f);
         }
 
@@ -102,7 +102,7 @@ namespace KanbanFactory.UI
                 var card = Ui.Box("OptionCard" + pos, cards, Theme.Paper).rectTransform;
                 card.Place(new Vector2(0, 1), new Vector2(pos * (w + CardGap), 0), new Vector2(w, CardHeight));
                 Ui.Box("Stripe", card, Theme.Safety).rectTransform.HBand(true, 0, 8);
-                Ui.Label("Letter", card, "OPÇÃO " + (char)('A' + pos), Theme.MonoBold, 14, Theme.InkMuted).rectTransform.HBand(true, 24, 20, 26, 26);
+                Ui.Label("Letter", card, (GameText.Get("eventos.event_overlay.opcao") + " ") + (char)('A' + pos), Theme.MonoBold, 14, Theme.InkMuted).rectTransform.HBand(true, 24, 20, 26, 26);
                 Ui.Label("Label", card, option.label, Theme.Display, w < 380 ? 30 : 34, Theme.Ink, TextAnchor.UpperLeft, wrap: true)
                     .rectTransform.HBand(true, 50, 84, 26, 26);
                 // O que a opção faz, sem dizer se é certa nem quanto custa: isso só aparece depois da escolha.
@@ -110,7 +110,7 @@ namespace KanbanFactory.UI
                 detail.lineSpacing = 1.15f;
                 detail.rectTransform.HBand(true, 142, 120, 26, 26);
 
-                var choose = Ui.Button("EventOption" + pos, card, "ESCOLHER", Ui.ButtonStyle.Primary, () => onOption?.Invoke(index), 26);
+                var choose = Ui.Button("EventOption" + pos, card, GameText.Get("eventos.event_overlay.escolher"), Ui.ButtonStyle.Primary, () => onOption?.Invoke(index), 26);
                 choose.Rect.HBand(false, 24, 60, 26, 26);
                 card.localScale = Vector3.one * 0.9f;
                 Tween.Scale(card, 1f, 0.3f, Ease.OutBack, 0.06f * pos);

@@ -36,8 +36,8 @@ namespace KanbanFactory.Gameplay
         {
             switch (d)
             {
-                case Difficulty.Facil: return "Fácil";
-                case Difficulty.Dificil: return "Difícil";
+                case Difficulty.Facil: return GameText.Get("menu.difficulties.facil");
+                case Difficulty.Dificil: return GameText.Get("menu.difficulties.dificil");
                 case Difficulty.Pesadelo: return "Pesadelo";
                 default: return "Normal";
             }

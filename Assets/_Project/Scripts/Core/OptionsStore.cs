@@ -26,6 +26,8 @@ namespace KanbanFactory.Core
         public bool reduceMotion;
         /// <summary>Pula a daily no início do dia (ADR-0036).</summary>
         public bool skipDaily;
+        /// <summary>Língua dos textos (ADR-0078); só pt-BR por enquanto.</summary>
+        public string language = "pt-BR";
 
         public float Volume01 => Mathf.Clamp(volume, 0, VolumeSteps) / (float)VolumeSteps;
 
@@ -75,6 +77,14 @@ namespace KanbanFactory.Core
 
         /// <summary>Esquece as opções carregadas (testes e "apagar dados").</summary>
         public static void Reset() => current = null;
+
+        /// <summary>Instala a língua salva antes da primeira cena montar as telas (ADR-0078).</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void BootLanguage()
+        {
+            try { Texts.Use(Current.language); }
+            catch (Exception e) { Debug.LogWarning("[KanbanFactory] Língua salva não aplicada: " + e.Message); }
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot() => Apply();

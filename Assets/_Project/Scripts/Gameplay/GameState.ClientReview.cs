@@ -22,7 +22,7 @@ namespace KanbanFactory.Gameplay
             if (prevented > ToolStats.ReviewsPrevented)
             {
                 ToolStats.ReviewsPrevented = prevented;
-                ToolLog(card.Id, $"O cliente aprovou {card.Id} de primeira: o critério de aceite estava claro.");
+                ToolLog(card.Id, GameText.Format("quadro.game_state_client_review.o_cliente_aprovou_n_de", card.Id));
             }
             if (!hit) return false;
 
@@ -50,28 +50,28 @@ namespace KanbanFactory.Gameplay
             return new EventDef
             {
                 id = "revisao-cliente-" + index,
-                title = "Revisão do cliente",
-                description = $"O cliente revisou \"{card.Title}\" no Pronto e pediu um ajuste: um detalhe não bate com o critério de aceite combinado.",
+                title = GameText.Get("quadro.game_state_client_review.revisao_do_cliente"),
+                description = GameText.Format("quadro.game_state_client_review.o_cliente_revisou_n_no", card.Title),
                 concept = Concept.DefinicaoDePronto,
                 target = EventTarget.None,
-                injectCard = new CardDef(id, "Ajuste em " + card.Title, "Pedido do cliente na revisão de " + card.Id, CardKind.Funcionalidade, work) { rework = true },
+                injectCard = new CardDef(id, (GameText.Get("quadro.game_state_client_review.ajuste_em") + " ") + card.Title, (GameText.Get("quadro.game_state_client_review.pedido_do_cliente_na_revisao") + " ") + card.Id, CardKind.Funcionalidade, work) { rework = true },
                 options = new[]
                 {
                     new EventOptionDef
                     {
-                        label = "Ajuste no topo do Backlog", outcome = OutcomeKind.Correct, scoreDelta = 20,
+                        label = GameText.Get("quadro.game_state_client_review.ajuste_no_topo_do_backlog"), outcome = OutcomeKind.Correct, scoreDelta = 20,
                         effect = EventEffect.InjectCard, columnId = backlogId,
-                        explanation = "O pedido vira um cartão visível de retrabalho e é puxado quando abrir vaga, sem furar o WIP. O critério de aceite fica claro para a próxima vez."
+                        explanation = GameText.Get("quadro.game_state_client_review.o_pedido_vira_um_cartao")
                     },
                     new EventOptionDef
                     {
-                        label = "Corrigir por fora, sem cartão", outcome = OutcomeKind.Wrong, scoreDelta = -25, budgetDelta = RushBudget,
-                        explanation = "O conserto saiu em hora extra que não aparece no quadro. O fluxo parece melhor do que é, e o custo escondido sai do caixa."
+                        label = GameText.Get("quadro.game_state_client_review.corrigir_por_fora_sem_cartao"), outcome = OutcomeKind.Wrong, scoreDelta = -25, budgetDelta = RushBudget,
+                        explanation = GameText.Get("quadro.game_state_client_review.o_conserto_saiu_em_hora")
                     },
                     new EventOptionDef
                     {
-                        label = "Recusar o ajuste", outcome = OutcomeKind.Wrong, scoreDelta = -25, budgetDelta = RefuseBudget,
-                        explanation = "Entregue não é aceito: o cliente desconta do pagamento o que não cumpre o critério de aceite."
+                        label = GameText.Get("quadro.game_state_client_review.recusar_o_ajuste"), outcome = OutcomeKind.Wrong, scoreDelta = -25, budgetDelta = RefuseBudget,
+                        explanation = GameText.Get("quadro.game_state_client_review.entregue_nao_e_aceito_o")
                     }
                 }
             };

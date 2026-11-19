@@ -27,7 +27,7 @@ namespace KanbanFactory.Gameplay
             Budget -= interest;
             Credit.InterestPaid += interest;
             report.Interest = interest;
-            Log.Add(new LogEntry { Day = Day, Kind = LogKind.Day, Title = "Juros", Message = $"Juros do dia sobre a dívida de R$ {Credit.Debt}.", BudgetDelta = -interest });
+            Log.Add(new LogEntry { Day = Day, Kind = LogKind.Day, Title = "Juros", Message = GameText.Format("quadro.game_state_credit.juros_do_dia_sobre_a", Credit.Debt), BudgetDelta = -interest });
         }
 
         /// <summary>
@@ -44,8 +44,8 @@ namespace KanbanFactory.Gameplay
             Budget += lent;
             Log.Add(new LogEntry
             {
-                Day = Day, Kind = LogKind.Setback, Title = "Empréstimo de emergência", BudgetDelta = lent,
-                Message = $"O caixa zerou e o banco emprestou R$ {lent}. A dívida passa a R$ {Credit.Debt} e rende juros todo dia."
+                Day = Day, Kind = LogKind.Setback, Title = GameText.Get("quadro.game_state_credit.emprestimo_de_emergencia"), BudgetDelta = lent,
+                Message = GameText.Format("quadro.game_state_credit.o_caixa_zerou_e_o", lent, Credit.Debt)
             });
             LoanGranted?.Invoke(lent);
             return Budget <= 0;

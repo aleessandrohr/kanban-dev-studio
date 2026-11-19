@@ -119,7 +119,7 @@ namespace KanbanFactory.Gameplay
             d.traitsReady = true;
         }
 
-        public const string DefaultName = "MINHA EMPRESA";
+        public static string DefaultName => GameText.Get("escritorio.company.minha_empresa");
         public const int MaxNameLength = 22;
         /// <summary>Quantos projetos o banco guarda no histórico.</summary>
         public const int HistorySize = 8;

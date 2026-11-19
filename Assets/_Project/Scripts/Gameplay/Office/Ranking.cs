@@ -52,12 +52,12 @@ namespace KanbanFactory.Gameplay
 
         public static List<Competitor> Start() => new List<Competitor>
         {
-            new Competitor("GOOGLY", 70, 420000),
-            new Competitor("MACROSOFT", 62, 360000),
-            new Competitor("AMAZOM", 55, 260000),
-            new Competitor("ORACLO", 46, 160000),
-            new Competitor("SOMY", 36, 90000),
-            new Competitor("TOTVZ", 24, 40000)
+            new Competitor(GameText.Get("escritorio.ranking.googly"), 70, 420000),
+            new Competitor(GameText.Get("escritorio.ranking.macrosoft"), 62, 360000),
+            new Competitor(GameText.Get("escritorio.ranking.amazom"), 55, 260000),
+            new Competitor(GameText.Get("escritorio.ranking.oraclo"), 46, 160000),
+            new Competitor(GameText.Get("escritorio.ranking.somy"), 36, 90000),
+            new Competitor(GameText.Get("escritorio.ranking.totvz"), 24, 40000)
         };
 
         /// <summary>Valor de mercado da empresa: caixa menos dívida, mais a reputação.</summary>

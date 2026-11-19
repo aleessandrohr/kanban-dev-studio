@@ -16,7 +16,7 @@ namespace KanbanFactory.Tests
             Assert.AreEqual(Tiers.Giant, last.Level);
             Assert.AreEqual("Gigante do software", last.Name, "ADR-0066: empresa de software, não Big Tech.");
             Assert.AreEqual("Gigante", last.Short);
-            StringAssert.Contains("GIGANTE DO SOFTWARE", KanbanFactory.Core.Texts.Get("tier.ladder"));
+            StringAssert.Contains("GIGANTE DO SOFTWARE", KanbanFactory.Gameplay.GameText.Get("tier.ladder"));
         }
 
         [Test]

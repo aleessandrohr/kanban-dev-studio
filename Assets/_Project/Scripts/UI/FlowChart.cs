@@ -1,3 +1,4 @@
+using KanbanFactory.Gameplay;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -16,13 +17,13 @@ namespace KanbanFactory.UI
         {
             var root = Ui.Rect("FlowChart", parent);
             root.Place(new Vector2(0, 1), pos, size);
-            Ui.Label("Title", root, "DIAGRAMA DE FLUXO CUMULATIVO (CFD)", Theme.MonoBold, 13, Theme.Safety).rectTransform.HBand(true, 0, TitleHeight);
+            Ui.Label("Title", root, GameText.Get("quadro.flow_chart.diagrama_de_fluxo_cumulativo_cfd"), Theme.MonoBold, 13, Theme.Safety).rectTransform.HBand(true, 0, TitleHeight);
 
             var plot = Ui.Box("Plot", root, Theme.Floor).rectTransform;
             plot.Anchor(0, 0, 1, 1, 0, LegendHeight + 6, 0, TitleHeight + 4);
             if (flow == null || flow.Count == 0 || columns.Count == 0)
             {
-                Ui.Label("Empty", plot, "Sem dias jogados.", Theme.Body, 15, Theme.TextMuted, TextAnchor.MiddleCenter).rectTransform.Fill();
+                Ui.Label("Empty", plot, GameText.Get("quadro.flow_chart.sem_dias_jogados"), Theme.Body, 15, Theme.TextMuted, TextAnchor.MiddleCenter).rectTransform.Fill();
                 return root;
             }
 

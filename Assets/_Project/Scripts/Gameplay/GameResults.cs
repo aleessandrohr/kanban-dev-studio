@@ -176,9 +176,9 @@ namespace KanbanFactory.Gameplay
             {
                 switch (Reason)
                 {
-                    case EndReason.AllDelivered: return "Todos os cartões entregues";
-                    case EndReason.OutOfDays: return "Prazo encerrado";
-                    case EndReason.OutOfBudget: return "Orçamento esgotado";
+                    case EndReason.AllDelivered: return GameText.Get("resultado.game_results.todos_os_cartoes_entregues");
+                    case EndReason.OutOfDays: return GameText.Get("resultado.game_results.prazo_encerrado");
+                    case EndReason.OutOfBudget: return GameText.Get("resultado.game_results.orcamento_esgotado");
                     default: return "";
                 }
             }

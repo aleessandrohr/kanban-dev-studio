@@ -31,27 +31,27 @@ namespace KanbanFactory.Gameplay
 
         public static readonly AchievementDef[] All =
         {
-            new AchievementDef("primeira_partida", "Primeiro projeto", "Termine uma partida.",
+            new AchievementDef("primeira_partida", GameText.Get("resultado.achievements.primeiro_projeto"), GameText.Get("resultado.achievements.termine_uma_partida"),
                 (m, h) => true),
-            new AchievementDef("tudo_entregue", "Entrega completa", "Entregue todos os cartões de um projeto.",
+            new AchievementDef("tudo_entregue", GameText.Get("resultado.achievements.entrega_completa"), GameText.Get("resultado.achievements.entregue_todos_os_cartoes_de"),
                 (m, h) => m.AllDelivered),
-            new AchievementDef("fluxo_limpo", "Sem tropeço", "Entregue tudo sem nenhum erro de movimento.",
+            new AchievementDef("fluxo_limpo", GameText.Get("resultado.achievements.sem_tropeco"), GameText.Get("resultado.achievements.entregue_tudo_sem_nenhum_erro"),
                 (m, h) => m.AllDelivered && m.errors == 0),
-            new AchievementDef("tres_estrelas", "Três estrelas", "Faça 3 estrelas em qualquer dificuldade.",
+            new AchievementDef("tres_estrelas", GameText.Get("resultado.achievements.tres_estrelas"), GameText.Get("resultado.achievements.faca_3_estrelas_em_qualquer"),
                 (m, h) => m.stars >= 3),
-            new AchievementDef("sem_dica", "Por conta própria", "Faça 3 estrelas sem usar dica.",
+            new AchievementDef("sem_dica", GameText.Get("resultado.achievements.por_conta_propria"), GameText.Get("resultado.achievements.faca_3_estrelas_sem_usar"),
                 (m, h) => m.stars >= 3 && m.hintsUsed == 0),
-            new AchievementDef("todas_medalhas", "Quadro exemplar", "Ganhe as 6 medalhas numa partida.",
+            new AchievementDef("todas_medalhas", GameText.Get("resultado.achievements.quadro_exemplar"), GameText.Get("resultado.achievements.ganhe_as_6_medalhas_numa"),
                 (m, h) => m.medals >= MedalCount),
-            new AchievementDef("dominio", "Domínio do Kanban", "Termine uma partida com os 5 conceitos dominados.",
+            new AchievementDef("dominio", GameText.Get("resultado.achievements.dominio_do_kanban"), GameText.Get("resultado.achievements.termine_uma_partida_com_os"),
                 (m, h) => IsEveryConceptMastered(m)),
-            new AchievementDef("dificil", "Prazo apertado", "Faça 3 estrelas no Difícil.",
+            new AchievementDef("dificil", GameText.Get("resultado.achievements.prazo_apertado"), GameText.Get("resultado.achievements.faca_3_estrelas_no_dificil"),
                 (m, h) => m.stars >= 3 && m.difficulty == Difficulties.Code(Difficulty.Dificil)),
-            new AchievementDef("pesadelo", "Sobrevivente", "Entregue tudo no Pesadelo.",
+            new AchievementDef("pesadelo", "Sobrevivente", GameText.Get("resultado.achievements.entregue_tudo_no_pesadelo"),
                 (m, h) => m.AllDelivered && m.difficulty == Difficulties.Code(Difficulty.Pesadelo)),
-            new AchievementDef("recomecar_melhor", "Recomeçar melhor", "Jogue de novo na mesma dificuldade e faça mais pontos que da última vez.",
+            new AchievementDef("recomecar_melhor", GameText.Get("resultado.achievements.recomecar_melhor"), GameText.Get("resultado.achievements.jogue_de_novo_na_mesma"),
                 (m, h) => HasImprovedOnPrevious(m, h)),
-            new AchievementDef("persistente", "Persistência", "Jogue 10 partidas.",
+            new AchievementDef("persistente", GameText.Get("resultado.achievements.persistencia"), GameText.Get("resultado.achievements.jogue_10_partidas"),
                 (m, h) => h.Matches.Count >= PersistentMatches)
         };
 

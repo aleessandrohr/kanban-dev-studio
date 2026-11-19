@@ -240,10 +240,10 @@ namespace KanbanFactory.Gameplay
             card.DependencyKnown = true;
             report.Blocked.Add(card);
             report.Progressed++;
-            string text = Names(devs) + (devs.Count > 1 ? " não conseguiram" : " não conseguiu") + " concluir \"" + card.Title + "\": precisa que \"" + dep.Title + "\" (" + dep.Id +
-                          ") esteja desenvolvido antes. O cartão fica travado ocupando a vaga de " + col.Title + " até lá.";
-            Log.Add(new LogEntry { Day = Day, Kind = LogKind.Delay, CardId = card.Id, Title = "Dependência", Message = text });
-            report.Setbacks.Add(new SetbackResult { Title = "DEPENDÊNCIA", Text = text, Card = card });
+            string text = Names(devs) + (devs.Count > 1 ? (" " + GameText.Get("quadro.game_state_team.nao_conseguiram")) : (" " + GameText.Get("quadro.game_state_team.nao_conseguiu"))) + (" " + GameText.Get("quadro.game_state_team.concluir")) + card.Title + GameText.Get("quadro.game_state_team.precisa_que") + dep.Title + "\" (" + dep.Id +
+                          (GameText.Get("quadro.game_state_team.esteja_desenvolvido_antes_o_cartao") + " ") + col.Title + (" " + GameText.Get("quadro.game_state_team.ate_la"));
+            Log.Add(new LogEntry { Day = Day, Kind = LogKind.Delay, CardId = card.Id, Title = GameText.Get("quadro.game_state_team.dependencia"), Message = text });
+            report.Setbacks.Add(new SetbackResult { Title = GameText.Get("quadro.game_state_team.dependencia_2"), Text = text, Card = card });
             foreach (var d in devs)
             {
                 TeamState.ChangeMorale(d, MoraleDeltas.Blocked);

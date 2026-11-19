@@ -27,28 +27,28 @@ namespace KanbanFactory.Gameplay
         {
             new InvestorRound
             {
-                Id = "anjo", Name = "Investimento-anjo", Investor = "Uma ex-CTO que acredita na equipe", Tier = Tiers.Garage, Cash = 5000, Percent = 10,
-                Detail = "Dinheiro para sair da garagem. Ela pede uma parte pequena e paciência."
+                Id = "anjo", Name = "Investimento-anjo", Investor = GameText.Get("escritorio.investors.uma_ex_cto_que_acredita"), Tier = Tiers.Garage, Cash = 5000, Percent = 10,
+                Detail = GameText.Get("escritorio.investors.dinheiro_para_sair_da_garagem")
             },
             new InvestorRound
             {
-                Id = "seed", Name = "Rodada seed", Investor = "Aceleradora de startups", Tier = Tiers.Small, Cash = 15000, Percent = 10,
-                Detail = "Para contratar e assinar ferramentas antes de os contratos grandes chegarem."
+                Id = "seed", Name = GameText.Get("escritorio.investors.rodada_seed"), Investor = GameText.Get("escritorio.investors.aceleradora_de_startups"), Tier = Tiers.Small, Cash = 15000, Percent = 10,
+                Detail = GameText.Get("escritorio.investors.para_contratar_e_assinar_ferramentas")
             },
             new InvestorRound
             {
-                Id = "seriea", Name = "Série A", Investor = "Fundo de venture capital", Tier = Tiers.Medium, Cash = 40000, Percent = 15,
-                Detail = "Crescer rápido: o fundo quer escala e cobra uma fatia maior."
+                Id = "seriea", Name = GameText.Get("escritorio.investors.serie_a"), Investor = GameText.Get("escritorio.investors.fundo_de_venture_capital"), Tier = Tiers.Medium, Cash = 40000, Percent = 15,
+                Detail = GameText.Get("escritorio.investors.crescer_rapido_o_fundo_quer")
             },
             new InvestorRound
             {
-                Id = "serieb", Name = "Série B", Investor = "Fundo internacional", Tier = Tiers.Large, Cash = 80000, Percent = 15,
-                Detail = "Dinheiro para disputar o topo do ranking com as grandes."
+                Id = "serieb", Name = GameText.Get("escritorio.investors.serie_b"), Investor = GameText.Get("escritorio.investors.fundo_internacional"), Tier = Tiers.Large, Cash = 80000, Percent = 15,
+                Detail = GameText.Get("escritorio.investors.dinheiro_para_disputar_o_topo")
             },
             new InvestorRound
             {
-                Id = "ipo", Name = "Abertura de capital (IPO)", Investor = "Bolsa de valores", Tier = Tiers.Giant, Cash = 200000, Percent = 20,
-                Detail = "A empresa vira de capital aberto: muito caixa, e os acionistas levam parte de cada lucro."
+                Id = "ipo", Name = GameText.Get("escritorio.investors.abertura_de_capital_ipo"), Investor = GameText.Get("escritorio.investors.bolsa_de_valores"), Tier = Tiers.Giant, Cash = 200000, Percent = 20,
+                Detail = GameText.Get("escritorio.investors.a_empresa_vira_de_capital")
             }
         };
 

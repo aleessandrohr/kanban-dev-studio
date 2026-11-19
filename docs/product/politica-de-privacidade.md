@@ -1,6 +1,6 @@
 # Política de privacidade — Kanban Dev Studio
 
-Atualizada em 14/11/2026. Vale para o jogo no navegador (WebGL) e no Windows. O mesmo texto, resumido, está no jogo em **Opções → Ler a política de privacidade** (chave `privacy.body` em `Assets/_Project/Resources/Text/pt-BR.txt`). Ao mudar uma, mude a outra.
+Atualizada em 14/11/2026. Vale para o jogo no navegador (WebGL) e no Windows. O mesmo texto, resumido, está no jogo em **Opções → Ler a política de privacidade** (chave `privacy.body` em `Assets/_Project/Resources/Text/pt-BR/menu.txt`). Ao mudar uma, mude a outra.
 
 ## O que o jogo coleta
 Nada. Não há conta, anúncio, rastreamento nem análise de uso, e o jogo não envia dados pela internet. O código não faz nenhuma requisição de rede além de carregar os próprios arquivos do site.

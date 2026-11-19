@@ -17,48 +17,48 @@ namespace KanbanFactory.UI
             foreach (var s in r.Setbacks)
             {
                 // Com equipe, o atraso ganha o aviso próprio, com quem faz hora extra.
-                if (state.HasTeam && s.Title == "ATRASO") continue;
-                list.Add(new Notice(s.Title == "DEPENDÊNCIA" ? "TRAVOU" : "IMPREVISTO", Theme.Error, s.Title, s.Text));
+                if (state.HasTeam && s.Title == GameText.Get("quadro.game_state_day.atraso")) continue;
+                list.Add(new Notice(s.Title == GameText.Get("quadro.game_state_team.dependencia_2") ? GameText.Get("quadro.day_notices.travou") : GameText.Get("quadro.day_notices.imprevisto"), Theme.Error, s.Title, s.Text));
             }
             if (!state.HasTeam) return list;
 
             if (r.Xp.Count > 0) list.Add(XpNotice(state, r));
             if (Core.GameSession.OfficeRun)
                 foreach (var d in r.ReadyToPromote)
-                    list.Add(new Notice("CARREIRA", Theme.Ok, d.Name + " PODE SER PROMOVIDO",
-                        d.Name + " juntou XP para o próximo nível. A promoção é no RH do escritório, entre projetos: sobe o salário e o rendimento."));
+                    list.Add(new Notice(GameText.Get("quadro.day_notices.carreira"), Theme.Ok, d.Name + (" " + GameText.Get("quadro.day_notices.pode_ser_promovido")),
+                        d.Name + (" " + GameText.Get("quadro.day_notices.juntou_xp_para_o_proximo"))));
             foreach (var card in r.Delayed) list.Add(DelayNotice(state, card, r));
             foreach (var c in r.Unblocked)
-                list.Add(new Notice("DESTRAVOU", Theme.Ok, "DEPENDÊNCIA PRONTA · " + c.Id, "\"" + c.Title + "\" já pode terminar: " + c.Def.dependsOn + " ficou desenvolvido."));
+                list.Add(new Notice(GameText.Get("quadro.day_notices.destravou"), Theme.Ok, (GameText.Get("quadro.day_notices.dependencia_pronta") + " ") + c.Id, "\"" + c.Title + (GameText.Get("quadro.day_notices.ja_pode_terminar") + " ") + c.Def.dependsOn + (" " + GameText.Get("quadro.day_notices.ficou_desenvolvido"))));
             if (r.Unstaffed.Count > 0 && r.Unstaffed.Exists(c => !state.Team.IsAuto(state.Board.Columns[c.ColumnIndex])))
-                list.Add(new Notice("SEM GENTE", Theme.Partial, "SEM RESPONSÁVEL · " + Ids(r.Unstaffed),
-                    Ids(r.Unstaffed) + " ficou sem ninguém hoje e não andou. Na escala manual, clique numa pessoa livre e escolha o cartão dela. Trabalho começado sem gente só vira fila."));
+                list.Add(new Notice(GameText.Get("quadro.day_notices.sem_gente"), Theme.Partial, (GameText.Get("quadro.day_notices.sem_responsavel") + " ") + Ids(r.Unstaffed),
+                    Ids(r.Unstaffed) + (" " + GameText.Get("quadro.day_notices.ficou_sem_ninguem_hoje_e"))));
             else if (r.Unstaffed.Count > 0)
-                list.Add(new Notice("SEM GENTE", Theme.Partial, "CARTÃO PARADO · " + Ids(r.Unstaffed),
-                    Ids(r.Unstaffed) + " ficou sem ninguém da área hoje. Trabalho começado sem gente só vira fila."));
+                list.Add(new Notice(GameText.Get("quadro.day_notices.sem_gente"), Theme.Partial, (GameText.Get("quadro.day_notices.cartao_parado") + " ") + Ids(r.Unstaffed),
+                    Ids(r.Unstaffed) + (" " + GameText.Get("quadro.day_notices.ficou_sem_ninguem_da_area"))));
             foreach (var d in r.Exhausted)
-                list.Add(new Notice("EXAUSTÃO", Theme.Partial, d.Name + " ESTÁ EXAUSTO", d.Name + " rende bem menos e erra mais. Clique em " + d.Name + " e dê folga."));
+                list.Add(new Notice(GameText.Get("quadro.day_notices.exaustao"), Theme.Partial, d.Name + (" " + GameText.Get("quadro.day_notices.esta_exausto")), d.Name + (" " + GameText.Get("quadro.day_notices.rende_bem_menos_e_erra") + " ") + d.Name + (" " + GameText.Get("quadro.day_notices.e_de_folga"))));
             foreach (var d in r.Absent)
-                list.Add(new Notice("FALTA", Theme.Error, d.Name + " FALTOU",
-                    d.Name + " não vem no dia " + state.Day.ToString("00") + ", sem aviso." + (d.IsUnhappy ? " Com a moral baixa, faltar fica mais provável." : "")));
+                list.Add(new Notice(GameText.Get("quadro.day_notices.falta"), Theme.Error, d.Name + (" " + GameText.Get("quadro.day_notices.faltou")),
+                    d.Name + (" " + GameText.Get("quadro.day_notices.nao_vem_no_dia") + " ") + state.Day.ToString("00") + GameText.Get("quadro.day_notices.sem_aviso") + (d.IsUnhappy ? (" " + GameText.Get("quadro.day_notices.com_a_moral_baixa_faltar")) : "")));
             foreach (var d in r.VacationBooked)
-                list.Add(new Notice("FÉRIAS", Theme.Steel, d.Name + " MARCOU FÉRIAS",
-                    d.Name + " sai de férias no dia " + state.VacationStartDay(d).ToString("00") + " por " + state.Team.Def.vacationDays +
-                    " dias. Planeje: a área dele fica com uma pessoa a menos nesses dias."));
+                list.Add(new Notice(GameText.Get("quadro.day_notices.ferias"), Theme.Steel, d.Name + (" " + GameText.Get("quadro.day_notices.marcou_ferias")),
+                    d.Name + (" " + GameText.Get("quadro.day_notices.sai_de_ferias_no_dia") + " ") + state.VacationStartDay(d).ToString("00") + (" " + GameText.Get("quadro.day_notices.por") + " ") + state.Team.Def.vacationDays +
+                    (" " + GameText.Get("quadro.day_notices.dias_planeje_a_area_dele"))));
             foreach (var d in r.VacationStarts)
-                list.Add(new Notice("FÉRIAS", Theme.Steel, d.Name + " SAIU DE FÉRIAS",
-                    d.Name + " está de férias até o dia " + state.VacationEndDay(d).ToString("00") + ". O salário continua sendo pago."));
+                list.Add(new Notice(GameText.Get("quadro.day_notices.ferias"), Theme.Steel, d.Name + (" " + GameText.Get("quadro.day_notices.saiu_de_ferias")),
+                    d.Name + (" " + GameText.Get("quadro.day_notices.esta_de_ferias_ate_o") + " ") + state.VacationEndDay(d).ToString("00") + GameText.Get("quadro.day_notices.o_salario_continua_sendo_pago")));
             foreach (var d in r.VacationEnded)
-                list.Add(new Notice("VOLTOU", Theme.Ok, d.Name + " VOLTOU DAS FÉRIAS", d.Name + " volta descansado e mais animado."));
+                list.Add(new Notice(GameText.Get("quadro.day_notices.voltou"), Theme.Ok, d.Name + (" " + GameText.Get("quadro.day_notices.voltou_das_ferias")), d.Name + (" " + GameText.Get("quadro.day_notices.volta_descansado_e_mais_animado"))));
             return list;
         }
 
         static Notice DelayNotice(GameState state, Card card, DayReport r)
         {
             var devs = r.Overtime.FindAll(d => d.LastCardId == card.Id);
-            string who = devs.Count == 0 ? "" : " " + GameStateNames(devs) + (devs.Count > 1 ? " fazem" : " faz") +
-                         " hora extra amanhã para terminar: rende 150%, cansa o quádruplo, custa 50% a mais e baixa a moral. A moral caiu " + -MoraleDeltas.Delayed + " com o atraso.";
-            return new Notice("ATRASO", Theme.Error, "ATRASO · " + card.Id, "\"" + card.Title + "\" não terminou hoje: falta 1 dia na etapa." + who);
+            string who = devs.Count == 0 ? "" : " " + GameStateNames(devs) + (devs.Count > 1 ? (" " + GameText.Get("quadro.day_notices.fazem")) : (" " + GameText.Get("quadro.day_notices.faz"))) +
+                         (" " + GameText.Get("quadro.day_notices.hora_extra_amanha_para_terminar") + " ") + -MoraleDeltas.Delayed + (" " + GameText.Get("quadro.day_notices.com_o_atraso"));
+            return new Notice(GameText.Get("quadro.day_notices.atraso"), Theme.Error, (GameText.Get("quadro.day_notices.atraso_2") + " ") + card.Id, "\"" + card.Title + GameText.Get("quadro.day_notices.nao_terminou_hoje_falta_1") + who);
         }
 
         /// <summary>Quem trabalhou em quê e quanto rendeu (o cartão não mostra quem está nele).</summary>
@@ -67,10 +67,10 @@ namespace KanbanFactory.UI
             var parts = new List<string>();
             foreach (var d in state.Team.Members)
                 parts.Add(d.LastCardId != null
-                    ? d.Name + " em " + d.LastCardId + ": +" + d.LastPoints
-                    : d.Name + ": sem cartão");
-            string text = string.Join(" · ", parts) + ". Um dia de trabalho são " + state.Team.Def.pointsPerDay + " pontos; o rendimento de amanhã está sob cada pessoa.";
-            return new Notice("EQUIPE", Theme.Steel, "QUEM FEZ O QUÊ · MORAL " + r.MoraleBefore + " → " + r.MoraleAfter + " · RENDIMENTO " + state.Team.PerformancePercent + "%", text);
+                    ? d.Name + (" " + GameText.Get("quadro.day_notices.em") + " ") + d.LastCardId + ": +" + d.LastPoints
+                    : d.Name + GameText.Get("quadro.day_notices.sem_cartao"));
+            string text = string.Join(" · ", parts) + (GameText.Get("quadro.day_notices.um_dia_de_trabalho_sao") + " ") + state.Team.Def.pointsPerDay + (" " + GameText.Get("quadro.day_notices.pontos_o_rendimento_de_amanha"));
+            return new Notice(GameText.Get("quadro.day_notices.equipe"), Theme.Steel, (GameText.Get("quadro.day_notices.quem_fez_o_que_moral") + " ") + r.MoraleBefore + " → " + r.MoraleAfter + (" " + GameText.Get("quadro.day_notices.rendimento") + " ") + state.Team.PerformancePercent + "%", text);
         }
 
         /// <summary>XP do dia por pessoa (ADR-0065): cada etapa concluída vale XP na hora.</summary>
@@ -84,9 +84,9 @@ namespace KanbanFactory.UI
                     if (g.Developer == d) xp += g.Amount;
                 if (xp > 0) parts.Add(d.Name + " +" + xp);
             }
-            string text = string.Join(" · ", parts) + ". Cada etapa concluída dá " + Hiring.XpPerStage + " XP, e " + (Hiring.XpPerStage + Hiring.XpBigCardBonus) +
-                          " em cartão grande ou crítico. O XP sobe a carreira no fim do projeto.";
-            return new Notice("XP", Theme.Safety, "XP DO DIA", text);
+            string text = string.Join(" · ", parts) + (GameText.Get("quadro.day_notices.cada_etapa_concluida_da") + " ") + Hiring.XpPerStage + (" " + GameText.Get("quadro.day_notices.xp_e") + " ") + (Hiring.XpPerStage + Hiring.XpBigCardBonus) +
+                          (" " + GameText.Get("quadro.day_notices.em_cartao_grande_ou_critico"));
+            return new Notice(GameText.Get("quadro.day_notices.xp"), Theme.Safety, GameText.Get("quadro.day_notices.xp_do_dia"), text);
         }
 
         static string GameStateNames(List<Developer> devs)

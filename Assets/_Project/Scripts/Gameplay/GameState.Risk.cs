@@ -24,7 +24,7 @@ namespace KanbanFactory.Gameplay
             if (prevented > ToolStats.BugsPrevented)
             {
                 ToolStats.BugsPrevented = prevented;
-                ToolLog(origin.Id, $"As ferramentas de qualidade seguraram um bug na entrega de {origin.Id}.");
+                ToolLog(origin.Id, GameText.Format("quadro.game_state_risk.as_ferramentas_de_qualidade_seguraram", origin.Id));
             }
             if (!hit) return null;
 
@@ -32,9 +32,9 @@ namespace KanbanFactory.Gameplay
             // Com monitoramento, o bug chega diagnosticado: o conserto é só desenvolvimento (ADR-0056).
             int test = tools.smallBugs ? 0 : 1;
             if (tools.smallBugs) ToolStats.DiagnosedBugs++;
-            var def = new CardDef("BG-" + newBugs.ToString("00"), "Bug em " + origin.Title, "Apareceu depois da entrega de " + origin.Id, CardKind.Defeito, 1, test) { rework = true };
+            var def = new CardDef("BG-" + newBugs.ToString("00"), (GameText.Get("quadro.game_state_risk.bug_em") + " ") + origin.Title, (GameText.Get("quadro.game_state_risk.apareceu_depois_da_entrega_de") + " ") + origin.Id, CardKind.Defeito, 1, test) { rework = true };
             var bug = Board.Add(def, 0, atTop: true);
-            Log.Add(new LogEntry { Day = Day, Kind = LogKind.NewBug, CardId = bug.Id, Title = "Bug novo", Message = $"A entrega de {origin.Id} gerou {bug.Id}." });
+            Log.Add(new LogEntry { Day = Day, Kind = LogKind.NewBug, CardId = bug.Id, Title = GameText.Get("quadro.game_state_risk.bug_novo"), Message = GameText.Format("quadro.game_state_risk.a_entrega_de_n_gerou", origin.Id, bug.Id) });
             return bug;
         }
 
@@ -50,14 +50,14 @@ namespace KanbanFactory.Gameplay
                 ChangeMorale(MoraleDeltas.CriticalMissed);
                 Score += s.criticalMissed;
                 Budget += s.criticalMissedBudget;
-                var text = $"\"{card.Title}\" passou do prazo em produção: {Math.Abs(s.criticalMissed)} pontos e multa de R$ {Math.Abs(s.criticalMissedBudget)}. Ele continua obrigatório.";
+                var text = GameText.Format("quadro.game_state_risk.n_passou_do_prazo_em", card.Title, Math.Abs(s.criticalMissed), Math.Abs(s.criticalMissedBudget));
                 Log.Add(new LogEntry
                 {
                     Day = Day, Kind = LogKind.Setback, HasConcept = true, Concept = Concept.Priorizacao, Outcome = OutcomeKind.Wrong,
-                    CardId = card.Id, Title = "Prazo crítico perdido", Message = text,
+                    CardId = card.Id, Title = GameText.Get("quadro.game_state_risk.prazo_critico_perdido"), Message = text,
                     ScoreDelta = s.criticalMissed, BudgetDelta = s.criticalMissedBudget
                 });
-                report.Setbacks.Add(new SetbackResult { Title = "PRAZO CRÍTICO PERDIDO", Text = text, Card = card });
+                report.Setbacks.Add(new SetbackResult { Title = GameText.Get("quadro.game_state_risk.prazo_critico_perdido_2"), Text = text, Card = card });
             }
         }
 

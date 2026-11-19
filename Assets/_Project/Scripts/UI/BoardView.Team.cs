@@ -30,16 +30,16 @@ namespace KanbanFactory.UI
             if (State.SetAutoStaffing(col.Index, on))
             {
                 audioService.Play(Sfx.Click);
-                Feedback?.Invoke("ESCALA", Theme.Steel, col.Title.ToUpperInvariant() + ": ESCALA " + (on ? "AUTOMÁTICA" : "MANUAL"),
-                    on ? "Ao encerrar o dia, o jogo põe cada pessoa livre no cartão que mais precisa, como antes."
-                       : "Você escolhe quem pega cada cartão: clique na pessoa e escolha o cartão. Cartão sem ninguém não anda.");
+                Feedback?.Invoke(GameText.Get("quadro.board_view_team.escala"), Theme.Steel, col.Title.ToUpperInvariant() + (GameText.Get("quadro.board_view_team.escala_2") + " ") + (on ? GameText.Get("quadro.board_view_team.automatica") : GameText.Get("quadro.board_view_team.manual")),
+                    on ? GameText.Get("quadro.board_view_team.ao_encerrar_o_dia_o")
+                       : GameText.Get("quadro.board_view_team.voce_escolhe_quem_pega_cada"));
                 return;
             }
             audioService.Play(Sfx.Error);
-            Feedback?.Invoke("ESCALA", Theme.Partial, "ESCALA AUTOMÁTICA BLOQUEADA",
-                "A escala automática de " + RoleName(role) + " é uma melhoria da empresa: Melhorias → Fluxo e métricas → Automação da escala.");
+            Feedback?.Invoke(GameText.Get("quadro.board_view_team.escala"), Theme.Partial, GameText.Get("quadro.board_view_team.escala_automatica_bloqueada"),
+                (GameText.Get("quadro.board_view_team.a_escala_automatica_de") + " ") + RoleName(role) + (" " + GameText.Get("quadro.board_view_team.e_uma_melhoria_da_empresa")));
         }
 
-        static string RoleName(StaffRole r) => r == StaffRole.Dev ? "Dev" : r == StaffRole.Qa ? "QA" : "Code Review";
+        static string RoleName(StaffRole r) => r == StaffRole.Dev ? "Dev" : r == StaffRole.Qa ? GameText.Get("quadro.board_view_team.qa") : GameText.Get("quadro.board_view_team.code_review");
     }
 }

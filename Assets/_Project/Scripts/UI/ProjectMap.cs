@@ -29,10 +29,10 @@ namespace KanbanFactory.UI
         void Build(Transform parent)
         {
             BuildFrame(parent, new Vector2(Width, Height));
-            Caption("MAPA DO PROJETO · DEPENDÊNCIAS E MARCOS", 44);
-            Ui.Label("Sub", Panel, "A seta mostra o que precisa estar desenvolvido antes. Puxar fora de ordem trava o cartão ocupando WIP. Cada camada é um marco: fechou, o cliente paga a parcela.",
+            Caption(GameText.Get("quadro.project_map.mapa_do_projeto_dependencias_e"), 44);
+            Ui.Label("Sub", Panel, GameText.Get("quadro.project_map.a_seta_mostra_o_que"),
                 Theme.Body, 18, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true).rectTransform.HBand(true, 78, 52, 56, 240);
-            var close = Ui.Button("Close", Panel, "FECHAR", Ui.ButtonStyle.Secondary, Hide, 24);
+            var close = Ui.Button("Close", Panel, GameText.Get("quadro.project_map.fechar"), Ui.ButtonStyle.Secondary, Hide, 24);
             close.Rect.Place(new Vector2(1, 1), new Vector2(-40, -28), new Vector2(160, 52));
             content = Ui.Rect("Content", Panel);
             content.Anchor(0, 0, 1, 1, 56, 40, 56, Top);
@@ -88,18 +88,18 @@ namespace KanbanFactory.UI
             var head = Ui.Box("Layer" + layer, content, Theme.PanelRaised).rectTransform;
             head.Place(new Vector2(0, 1), new Vector2(x, 0), new Vector2(w, 62));
             Ui.Box("Mark", head, Theme.Safety).rectTransform.VBand(true, 0, 5);
-            Ui.Label("Name", head, "CAMADA " + layer + " · " + MilestoneRules.NameOf(layer).ToUpperInvariant(), Theme.MonoBold, 15, Theme.Safety)
+            Ui.Label("Name", head, (GameText.Get("quadro.project_map.camada") + " ") + layer + " · " + MilestoneRules.NameOf(layer).ToUpperInvariant(), Theme.MonoBold, 15, Theme.Safety)
                 .rectTransform.HBand(true, 8, 20, 18, 12);
-            var (text, color) = m == null ? ("SEM CARTÕES NESTE CONTRATO", Theme.TextMuted) : StatusOf(m);
+            var (text, color) = m == null ? (GameText.Get("quadro.project_map.sem_cartoes_neste_contrato"), Theme.TextMuted) : StatusOf(m);
             Ui.Label("Status", head, text, Theme.Mono, 13, color).rectTransform.HBand(true, 32, 20, 18, 12);
         }
 
         (string, Color) StatusOf(MilestoneState m)
         {
             string money = Theme.Money(m.Def.value);
-            if (m.Closed) return ("MARCO " + m.Def.index + " PAGO · " + Theme.Money(m.Earned) + (m.Late ? " (ATRASADO, 80%)" : " · NO PRAZO"), m.Late ? Theme.Partial : Theme.Ok);
-            if (state.Day > m.Def.dueDay) return ("MARCO " + m.Def.index + " · " + money + " · ATRASADO DESDE O DIA " + m.Def.dueDay.ToString("00"), Theme.Error);
-            return ("MARCO " + m.Def.index + " · " + money + " · ATÉ O DIA " + m.Def.dueDay.ToString("00"), Theme.Text);
+            if (m.Closed) return ((GameText.Get("quadro.project_map.marco") + " ") + m.Def.index + (" " + GameText.Get("quadro.project_map.pago") + " ") + Theme.Money(m.Earned) + (m.Late ? (" " + GameText.Get("quadro.project_map.atrasado_80")) : (" " + GameText.Get("quadro.project_map.no_prazo"))), m.Late ? Theme.Partial : Theme.Ok);
+            if (state.Day > m.Def.dueDay) return ((GameText.Get("quadro.project_map.marco") + " ") + m.Def.index + " · " + money + (" " + GameText.Get("quadro.project_map.atrasado_desde_o_dia") + " ") + m.Def.dueDay.ToString("00"), Theme.Error);
+            return ((GameText.Get("quadro.project_map.marco") + " ") + m.Def.index + " · " + money + (" " + GameText.Get("quadro.project_map.ate_o_dia") + " ") + m.Def.dueDay.ToString("00"), Theme.Text);
         }
 
         RectTransform Box(Card card, float x, float y, float w)
@@ -111,14 +111,14 @@ namespace KanbanFactory.UI
             var box = Ui.Box("Card " + card.Id, content, done ? Theme.PaperDone : Theme.Paper).rectTransform;
             box.Place(new Vector2(0, 1), new Vector2(x, -y), new Vector2(w, BoxH));
             Ui.Box("Stripe", box, stripe).rectTransform.VBand(true, 0, 8);
-            Ui.Label("Id", box, card.Id + " · " + (done ? "ENTREGUE" : col.Def.shortTitle.ToUpperInvariant()), Theme.MonoBold, 12, Theme.InkMuted)
+            Ui.Label("Id", box, card.Id + " · " + (done ? GameText.Get("quadro.project_map.entregue") : col.Def.shortTitle.ToUpperInvariant()), Theme.MonoBold, 12, Theme.InkMuted)
                 .rectTransform.HBand(true, 8, 16, 20, 12);
             var title = Ui.Label("Title", box, card.Title, Theme.BodyBold, 17, Theme.Ink, TextAnchor.UpperLeft);
             title.rectTransform.HBand(true, 26, 22, 20, 12);
             title.horizontalOverflow = HorizontalWrapMode.Wrap;
             title.verticalOverflow = VerticalWrapMode.Truncate;
             if (card.DependencyKnown && state.WaitsForDependency(card))
-                Ui.Label("Needs", box, "PRECISA DE " + card.Def.dependsOn, Theme.MonoBold, 11, Theme.Error).rectTransform.HBand(false, 6, 14, 20, 12);
+                Ui.Label("Needs", box, (GameText.Get("quadro.project_map.precisa_de") + " ") + card.Def.dependsOn, Theme.MonoBold, 11, Theme.Error).rectTransform.HBand(false, 6, 14, 20, 12);
             return box;
         }
 

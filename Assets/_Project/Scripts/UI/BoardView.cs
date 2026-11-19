@@ -277,9 +277,9 @@ namespace KanbanFactory.UI
             if (tooltip == null) return;
             if (view == null) { tooltip.gameObject.SetActive(false); return; }
             var card = view.Card;
-            string work = "DEV " + card.TotalWork(0) + "d · TESTES " + card.TotalWork(1) + "d";
-            if (card.DueDay >= 0) work += " · PRAZO DIA " + card.DueDay;
-            if (card.DependencyKnown) work += "\nDEPENDE DE " + card.Def.dependsOn + (card.IsBlocked ? " · TRAVADO" : " · LIBERADO");
+            string work = (GameText.Get("quadro.board_view.dev") + " ") + card.TotalWork(0) + (GameText.Get("quadro.board_view.d_testes") + " ") + card.TotalWork(1) + "d";
+            if (card.DueDay >= 0) work += (" " + GameText.Get("quadro.board_view.prazo_dia") + " ") + card.DueDay;
+            if (card.DependencyKnown) work += (GameText.Get("quadro.board_view.ndepende_de") + " ") + card.Def.dependsOn + (card.IsBlocked ? (" " + GameText.Get("quadro.board_view.travado")) : (" " + GameText.Get("quadro.board_view.liberado")));
             tooltipText.text = "<b>" + card.Title + "</b>\n" + card.Def.detail + "\n<color=#959CA6>" + work + "</color>";
             tooltip.gameObject.SetActive(true);
             tooltip.SetAsLastSibling();
