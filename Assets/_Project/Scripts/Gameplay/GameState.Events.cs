@@ -28,6 +28,7 @@ namespace KanbanFactory.Gameplay
             PendingEvent = null;
             Phase = GamePhase.Playing;
             var res = new EventResolution { Event = ev, Option = opt };
+            CheckMilestones();
 
             // Avisos
             EventResolved?.Invoke(res);

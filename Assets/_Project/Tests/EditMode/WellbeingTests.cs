@@ -86,7 +86,7 @@ namespace KanbanFactory.Tests
             var s = WithAnaOnBigCard(NoDelays);
             var team = s.Team;
             Assert.AreEqual(90, team.PerformancePercentOf(Ana(s)), "Stamina 100 e moral 80: rende a média, 90%.");
-            Assert.AreEqual(9, team.GetOutput(Ana(s), s.Board.Find("A"), s.Board, false), "Pleno: 10 pontos × 90%.");
+            Assert.AreEqual(14, team.GetOutput(Ana(s), s.Board.Find("A"), s.Board, false), "Pleno: 16 pontos × 90%.");
 
             for (int i = 0; i < 11; i++) s.EndDay();
 
@@ -110,7 +110,7 @@ namespace KanbanFactory.Tests
             Assert.Less(Ana(s).Morale, s.Team.Find("duda").Morale, "O atraso pesa na moral de quem estava no cartão.");
             Assert.AreEqual(moraleOfDuda + MoraleDeltas.OrganizedDay, s.Team.Find("duda").Morale);
             Assert.AreEqual(150, s.Team.SalaryOf(Ana(s)), "Hora extra paga 50% a mais.");
-            int normal = 10 * s.Team.PerformancePercentOf(Ana(s)) / 100;
+            int normal = 16 * s.Team.PerformancePercentOf(Ana(s)) / 100;
             Assert.AreEqual(normal * 150 / 100, s.Team.GetOutput(Ana(s), s.Board.Find("A"), s.Board, false), "Hora extra rende 150%.");
 
             s.EndDay();
@@ -196,14 +196,22 @@ namespace KanbanFactory.Tests
         [Test]
         public void BugOnDelivery_LowersTheMoraleOfWhoWorkedOnTheCard()
         {
-            var s = Team(def => def.risk = new RiskDef(0, 1.0, 5), Card("A", 1, 1));
-            Pull(s, "A", Dev);
-            s.EndDay();
-            Pull(s, "A", Test);
-            s.EndDay();
-            int ana = Ana(s).Morale, beto = s.Team.Find("beto").Morale;
-
-            var outcome = s.TryMove("A", Done);
+            // O QA acha parte dos defeitos (ADR-0064): procura a primeira semente em que o bug escapa na entrega.
+            GameState s = null;
+            MoveOutcome outcome = null;
+            int ana = 0, beto = 0;
+            for (int seed = 1; seed <= 30 && (outcome == null || outcome.NewBug == null); seed++)
+            {
+                s = Team(def => { def.risk = new RiskDef(0, 1.0, 5); def.seed = seed; }, Card("A", 1, 1));
+                s.Board.Find("A").Rejections = GameState.MaxRejections;
+                Pull(s, "A", Dev);
+                s.EndDay();
+                Pull(s, "A", Test);
+                s.EndDay();
+                ana = Ana(s).Morale;
+                beto = s.Team.Find("beto").Morale;
+                outcome = s.TryMove("A", Done);
+            }
 
             Assert.IsNotNull(outcome.NewBug);
             Assert.Contains("beto", s.Board.Find("A").WorkedBy);

@@ -102,8 +102,6 @@ namespace KanbanFactory.Gameplay
         public bool codeReview;
         /// <summary>Bug que escapa chega diagnosticado: o conserto não passa por Testes.</summary>
         public bool smallBugs;
-        /// <summary>Pontos percentuais somados ao rendimento da segunda pessoa no cartão.</summary>
-        public int pairBonus;
         /// <summary>Moral a mais no início do projeto.</summary>
         public int moraleStartBonus;
         /// <summary>Stamina a mais por dia sem trabalho (descanso ou folga).</summary>
@@ -119,7 +117,6 @@ namespace KanbanFactory.Gameplay
         {
             if (o == null) return;
 
-            pairBonus += o.pairBonus;
             moraleStartBonus += o.moraleStartBonus;
             restGainBonus += o.restGainBonus;
             aiRiskPercent = aiRiskPercent * o.aiRiskPercent / 100;
@@ -221,10 +218,11 @@ namespace KanbanFactory.Gameplay
         /// </summary>
         public static SeniorityDef[] DefaultLevels() => new[]
         {
-            new SeniorityDef(Seniority.Junior, 7, 2, 1.5, 80),
-            new SeniorityDef(Seniority.Pleno, 10, 3, 1.0, 100),
-            new SeniorityDef(Seniority.Senior, 13, 3, 0.6, 140),
-            new SeniorityDef(Seniority.TechLead, 13, 3, 0.5, 180)
+            // Parte 6, uma pessoa por cartão: 1 dia de cartão é 1 dia de um júnior em ritmo normal (12 × 90% = 10 pontos).
+            new SeniorityDef(Seniority.Junior, 12, 2, 1.5, 80),
+            new SeniorityDef(Seniority.Pleno, 16, 3, 1.0, 100),
+            new SeniorityDef(Seniority.Senior, 20, 3, 0.6, 140),
+            new SeniorityDef(Seniority.TechLead, 20, 3, 0.5, 180)
         };
 
         public SeniorityDef Level(Seniority s)

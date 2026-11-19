@@ -38,21 +38,20 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void Pulling_StaffsTheCardRightAway_AndAnIdlePersonOfTheAreaPairs()
+        public void Pulling_StaffsTheCardRightAway_WithOnePerson()
         {
             var s = Team(Card("A", 3, 1));
             Pull(s, "A", Dev);
 
             // ADR-0069: a escala automática põe gente no cartão assim que ele chega à coluna.
             var devs = s.Team.On(s.Board.Find("A"));
-            Assert.AreEqual(TeamState.MaxPerCard, devs.Count, "Quem sobra ajuda em par, até duas pessoas por cartão.");
+            Assert.AreEqual(1, devs.Count, "Parte 6: uma pessoa por cartão; quem sobra fica livre.");
             Assert.IsTrue(devs.All(d => d.Def.skill == Skill.Development));
-            Assert.AreEqual(1, devs.Count(d => d.Helping));
 
             s.EndDay();
 
             Assert.IsTrue(s.Team.Members.Where(d => d.LastCardId == "A").All(d => d.LastPoints > 0), "O perfil guarda o que cada um fez no dia.");
-            Assert.AreEqual(2, s.Team.Members.Count(d => d.LastCardId == "A"));
+            Assert.AreEqual(1, s.Team.Members.Count(d => d.LastCardId == "A"));
         }
 
         [Test]
@@ -73,11 +72,10 @@ namespace KanbanFactory.Tests
             s.EndDay();
 
             Assert.AreEqual("A", s.Team.Find("beto").CardId);
-            Assert.IsFalse(s.Team.Find("beto").Helping);
         }
 
         [Test]
-        public void ComplexCard_SkipsTheJunior_AndTheSeniorPairs()
+        public void ComplexCard_SkipsTheJunior()
         {
             var s = Team(Card("A", 3, 1, complexity: 3));
 
@@ -86,8 +84,7 @@ namespace KanbanFactory.Tests
 
             var ana = s.Team.Find("ana");
             Assert.AreEqual("A", ana.CardId, "Júnior vai até complexidade 2: a pleno assume.");
-            Assert.IsFalse(ana.Helping);
-            Assert.IsTrue(s.Team.Find("caio").Helping, "Quem sobra e é mais sênior ajuda em par.");
+            Assert.IsNull(s.Team.Find("caio").CardId, "Sem par: quem sobra fica livre.");
             Assert.IsNull(s.Team.Find("beto").CardId);
         }
 
@@ -126,9 +123,9 @@ namespace KanbanFactory.Tests
             int pleno = s.Team.GetOutput(s.Team.Find("ana"), card, board, false);
             int senior = s.Team.GetOutput(s.Team.Find("caio"), card, board, false);
 
-            Assert.AreEqual(6, junior, "7 × rendimento 90% (stamina 100, moral 80).");
-            Assert.AreEqual(9, pleno);
-            Assert.AreEqual(11, senior);
+            Assert.AreEqual(10, junior, "12 × rendimento 90% (stamina 100, moral 80): um dia de cartão.");
+            Assert.AreEqual(14, pleno);
+            Assert.AreEqual(18, senior, "20 × 90%.");
         }
 
         [Test]
@@ -153,7 +150,7 @@ namespace KanbanFactory.Tests
             var card = s.Board.Find("A");
             var junior = s.Team.Find("beto");
 
-            Assert.AreEqual(2, s.Team.GetOutput(junior, card, s.Board, false), "7 × 50% × 90%, arredondado para baixo.");
+            Assert.AreEqual(5, s.Team.GetOutput(junior, card, s.Board, false), "12 × 50% × 90%, arredondado para baixo.");
             Assert.AreEqual(3.0, s.Team.GetBugModifier(new System.Collections.Generic.List<Developer> { junior }, card), 1e-9, "1,5 × 2.");
         }
 
@@ -168,21 +165,12 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void SecondPersonOnACard_YieldsHalf()
-        {
-            var s = Team(Card("A", 3, 1));
-            Pull(s, "A", Dev);
-
-            Assert.AreEqual(4, s.Team.GetOutput(s.Team.Find("ana"), s.Board.Find("A"), s.Board, true), "10 × 50% × 90%.");
-        }
-
-        [Test]
         public void NewCard_TakesTheHelper_NotSomeoneMidStage()
         {
             var s = Team(Card("A", 3, 1), Card("B", 3, 1));
             Pull(s, "A", Dev);
             s.EndDay();
-            var owner = s.Team.On(s.Board.Find("A")).First(d => !d.Helping);
+            var owner = s.Team.On(s.Board.Find("A")).First();
 
             Pull(s, "B", Dev);
             s.EndDay();
@@ -309,7 +297,7 @@ namespace KanbanFactory.Tests
         {
             var def = TeamContent.Create();
             def.events = new EventDef[0];
-            def.cards = new[] { Card("A", 1, 1) };
+            def.cards = new[] { Card("A", 1, 1, complexity: 3) };
             def.team.members = def.team.members.Where(m => m.id == "beto" || m.id == "duda").ToArray();
             var s = new GameState(def);
             s.Begin();
@@ -318,8 +306,8 @@ namespace KanbanFactory.Tests
 
             s.EndDay();
 
-            Assert.AreEqual(1, card.Remaining[0], "Júnior sozinho faz 6 de 10 pontos no primeiro dia (7 × 90%).");
-            Assert.AreEqual(6, card.Points[0]);
+            Assert.AreEqual(1, card.Remaining[0], "Júnior acima da complexidade faz 5 de 10 pontos no primeiro dia (12 × 50% × 90%).");
+            Assert.AreEqual(5, card.Points[0]);
 
             s.EndDay();
 

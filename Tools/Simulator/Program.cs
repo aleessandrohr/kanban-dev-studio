@@ -99,7 +99,7 @@ namespace KanbanFactory.Simulator
                     {
                         Prepare(c);
                         var offers = c.Offers;
-                        var pick = c.MissingFor(offers[1]).Count == 0 ? offers[1] : offers[0];
+                        var pick = offers[1];
                         if (!c.Accept(pick.id)) break;
                         var def = c.CreateProject();
                         def.seed = 5000 + seed * 100 + k;
@@ -144,11 +144,11 @@ namespace KanbanFactory.Simulator
                     if (bigTeam) c.Data.team = new System.Collections.Generic.List<Gameplay.DeveloperDef>(Gameplay.TeamContent.CreateTeam().members);
                     c.Data.aiPlan = ai;
                     var offer = c.Offers[1];
-                    var required = Gameplay.Tools.RequiredFor(offer);
+                    var required = new System.Collections.Generic.List<string>();
                     Console.WriteLine($"-- {d} · {Gameplay.Tiers.Get(tier).Short} · {c.Data.team.Count} pessoas · IA {ai} · {offer.projectName} · {offer.cards} cartões/{offer.days} dias · R$ {offer.value}");
 
                     var baseline = Run(c, offer, required, new string[0], runs);
-                    Print("só obrigatórias", baseline, baseline, 0);
+                    Print("sem melhorias", baseline, baseline, 0);
                     foreach (var tool in Gameplay.Tools.All)
                     {
                         if (required.Contains(tool.Id) || tool.Effects == null) continue;
@@ -182,7 +182,7 @@ namespace KanbanFactory.Simulator
 
         static void Prepare(Gameplay.Company c)
         {
-            foreach (var id in new[] { Gameplay.Tools.Repo, Gameplay.Tools.Cloud, Gameplay.Tools.TestKit }) c.BuyUpgrade(id);
+            c.BuyUpgrade(Gameplay.Tools.TestKit);
             c.BuyAiPlan(Gameplay.AiPlan.Assistant);
             for (int i = c.Data.loans.Count - 1; i >= 0; i--) c.PayOffLoan(i);
             if (c.Data.debt > 0) c.Repay(c.Data.debt);

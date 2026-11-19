@@ -406,28 +406,6 @@ namespace KanbanFactory.Gameplay
 
         public bool IsUpgradeUnlocked(string id) => Tiers.UpgradeLevel(id) <= Data.tier;
 
-        // ---- Compras que o contrato pede (ADR-0073: não há assinatura) ----------------------
-
-        /// <summary>Compras que o projeto pede e a empresa ainda não fez: aceitar o contrato compra.</summary>
-        public List<string> MissingFor(ProjectOffer offer) => Tools.RequiredFor(offer).FindAll(id => !HasUpgrade(id));
-
-        /// <summary>Quanto custam as compras que faltam para o projeto.</summary>
-        public int MissingCost(ProjectOffer offer)
-        {
-            int total = 0;
-            foreach (var id in MissingFor(offer)) total += Tools.UpgradePrice(Tools.Upgrade(id), Settings);
-            return total;
-        }
-
-        /// <summary>O que falta e não dá para comprar agora (porte, ou caixa mais o sinal): sem isso, não dá para aceitar.</summary>
-        public List<string> BlockedFor(ProjectOffer offer)
-        {
-            var missing = MissingFor(offer);
-            if (missing.Count == 0) return missing;
-            if (Data.cash + offer.Deposit < MissingCost(offer)) return missing;
-            return missing.FindAll(id => Tools.Upgrade(id).Tier > Data.tier);
-        }
-
         // ---- Plano de IA: comprado por estágio, escolhido entre os comprados (ADR-0073) ---------
 
         /// <summary>A empresa já comprou o plano (Sem IA é sempre dela).</summary>
@@ -550,7 +528,7 @@ namespace KanbanFactory.Gameplay
 
             if (d.licenses == null) d.licenses = new List<string>();
             if (d.upgrades == null) d.upgrades = new List<string>();
-            if (!d.licenses.Contains(Tools.Repo)) d.licenses.Add(Tools.Repo);
+
             if (d.Contracts >= 2) d.aiPlan = AiPlan.Assistant;
             d.toolsReady = true;
         }
@@ -562,11 +540,18 @@ namespace KanbanFactory.Gameplay
         /// </summary>
         static void UpgradeToPurchases(CompanyData d)
         {
+            // Save que já tinha passado por aqui (beta.42 em diante) pagou o repositório e a nuvem que tem.
+            bool paid = d.purchasesReady;
             if (d.licenses == null) d.licenses = new List<string>();
             if (d.aiPlansOwned == null) d.aiPlansOwned = new List<AiPlan>();
             foreach (var id in d.licenses)
                 if (Tools.Upgrade(id) != null && !d.upgrades.Contains(id)) d.upgrades.Add(id);
             d.licenses.Clear();
+            // Parte 6: a programação em par saiu com o trabalho em par; quem tinha fica com o dojo de código.
+            if (d.upgrades.Remove(Tools.RetiredPairing) && !d.upgrades.Contains(Tools.Dojo)) d.upgrades.Add(Tools.Dojo);
+            // Parte 6: repositório e nuvem saíram; quem comprou recebe o valor de volta, e a licença antiga sai sem devolução.
+            if (d.upgrades.Remove(Tools.RetiredRepo) && paid) d.cash += Tools.RetiredRepoPrice;
+            if (d.upgrades.Remove(Tools.RetiredCloud) && paid) d.cash += Tools.RetiredCloudPrice;
             for (var p = AiPlan.Assistant; p <= d.aiPlan; p++)
                 if (!d.aiPlansOwned.Contains(p)) d.aiPlansOwned.Add(p);
             d.purchasesReady = true;
@@ -688,11 +673,10 @@ namespace KanbanFactory.Gameplay
             if (HasActive || IsBankrupt) return false;
 
             var offer = Offers.Find(o => o.id == offerId);
-            if (offer == null || BlockedFor(offer).Count > 0) return false;
+            if (offer == null) return false;
 
-            // O sinal entra primeiro e paga o que o projeto pede: aceitar compra, na ordem da linha (ADR-0073).
+            // Nenhum contrato exige compra (parte 6): aceitar só recebe o sinal.
             Data.cash += offer.Deposit;
-            foreach (var id in MissingFor(offer)) BuyUpgrade(id);
 
             Data.active = offer;
             Data.hasActive = true;

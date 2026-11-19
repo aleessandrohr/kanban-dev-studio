@@ -65,7 +65,11 @@ namespace KanbanFactory.Gameplay
             var card = Board.Find(cardId);
             if (d == null || !CanStaffCard(card)) return false;
 
-            return d.CardId == card.Id ? Unassign(developerId) : Assign(developerId, cardId);
+            if (d.CardId == card.Id) return Unassign(developerId);
+            // Uma pessoa por cartão: quem estava sai e fica livre.
+            if (d.WorksToday && Team.CanWorkOn(d, card, Board))
+                foreach (var other in Team.On(card)) Team.Release(other);
+            return Assign(developerId, cardId);
         }
 
         /// <summary>Liga ou desliga a escala automática do papel da coluna; ligar pede a melhoria "Automação da escala".</summary>

@@ -21,15 +21,15 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void AcceptingTheFirstContract_BuysTheRepository()
+        public void Accept_NeedsNoPurchase_AndOnlyTakesTheDeposit()
         {
             var c = Company.New(Difficulty.Normal);
+            c.Data.cash = 0;
+            var offer = c.Offers[0];
 
-            Assert.Contains(Tools.Repo, c.MissingFor(c.Offers[0]));
-            Assert.IsEmpty(c.BlockedFor(c.Offers[0]), "O porte libera o repositório: dá para aceitar.");
-            Assert.IsTrue(c.Accept(c.Offers[0].id));
-
-            Assert.IsTrue(c.HasUpgrade(Tools.Repo));
+            Assert.IsTrue(c.Accept(offer.id), "Parte 6: nenhum contrato exige compra, nem com caixa zero.");
+            Assert.AreEqual(offer.Deposit, c.Cash);
+            Assert.IsEmpty(c.Data.upgrades);
         }
 
         [Test]
@@ -87,8 +87,8 @@ namespace KanbanFactory.Tests
         public void Everything_IsAOneTimePurchase_InALine()
         {
             Assert.AreSame(Tools.All, Tools.Upgrades, "ADR-0073: não há assinatura, todo item é compra.");
-            Assert.IsNotNull(Tools.LineOf(Tools.Upgrade(Tools.Repo)));
-            Assert.IsNotNull(Tools.LineOf(Tools.Upgrade(Tools.Cloud)));
+            Assert.IsNull(Tools.Upgrade(Tools.RetiredRepo), "Parte 6: o repositório saiu.");
+            Assert.IsNull(Tools.Upgrade(Tools.RetiredCloud), "Parte 6: a nuvem saiu.");
             foreach (var t in Tools.All) Assert.Greater(t.Price, 0, t.Id);
         }
 
@@ -96,14 +96,15 @@ namespace KanbanFactory.Tests
         public void OldSave_Subscriptions_BecomePurchases_WithoutCharging()
         {
             var data = Company.New(Difficulty.Normal).Data;
-            data.licenses.AddRange(new[] { Tools.Repo, Tools.Cloud, Tools.Chat, Tools.Lint, Tools.RetiredAiChat });
+            data.purchasesReady = false;
+            data.licenses.AddRange(new[] { Tools.RetiredRepo, Tools.RetiredCloud, Tools.Chat, Tools.Lint, Tools.RetiredAiChat });
             data.aiPlan = AiPlan.Agent;
             int cash = data.cash;
 
             var c = new Company(data);
 
             Assert.IsEmpty(c.Data.licenses, "ADR-0073: nada continua assinado.");
-            Assert.IsTrue(c.HasUpgrade(Tools.Repo) && c.HasUpgrade(Tools.Cloud), "A licença do projeto vira compra feita.");
+            Assert.IsFalse(c.HasUpgrade(Tools.RetiredRepo) || c.HasUpgrade(Tools.RetiredCloud), "Parte 6: repositório e nuvem saíram, sem devolução para quem só assinava.");
             Assert.IsTrue(c.HasUpgrade(Tools.Chat) && c.HasUpgrade(Tools.Lint));
             Assert.IsFalse(c.Data.upgrades.Contains(Tools.RetiredAiChat), "O chat de IA saiu.");
             Assert.IsTrue(c.OwnsAiPlan(AiPlan.Assistant) && c.OwnsAiPlan(AiPlan.Agent), "O plano em uso e os de baixo contam como comprados.");
@@ -181,18 +182,24 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void Pairing_MakesTheSecondPersonProduceMore()
+        public void Dojo_CutsBugsAndRaisesXp()
         {
-            var def = ProjectTemplates.Create(ProjectTemplates.Academic, 0);
-            var board = new Board(def.columns);
-            var card = board.Add(new CardDef("T", "T", "", CardKind.Funcionalidade, 1, 9, 2), 0);
-            board.Move(card, board.IndexOf(Phase1Content.Dev));
-            var plain = new TeamState(def.team);
-            int second = plain.GetOutput(plain.Members[0], card, board, true);
-            def.team.tools = Tools.Find(Tools.Pairing).Effects;
-            var paired = new TeamState(def.team);
+            var dojo = Tools.Find(Tools.Dojo).Effects;
 
-            Assert.Greater(paired.GetOutput(paired.Members[0], card, board, true), second);
+            Assert.Less(dojo.bugPercent, 100);
+            Assert.Greater(dojo.xpPercent, 100);
+        }
+
+        [Test]
+        public void OldSave_WithPairProgramming_GetsTheDojo()
+        {
+            var data = Company.New(Difficulty.Normal).Data;
+            data.upgrades.Add(Tools.RetiredPairing);
+
+            var c = new Company(data);
+
+            Assert.IsTrue(c.HasUpgrade(Tools.Dojo));
+            Assert.IsFalse(c.Data.upgrades.Contains(Tools.RetiredPairing));
         }
 
         [Test]
@@ -239,7 +246,7 @@ namespace KanbanFactory.Tests
             c.Data.cash = 100000;
             int payroll = c.Payroll;
 
-            Assert.IsTrue(c.BuyUpgrade(Tools.Repo) && c.BuyUpgrade(Tools.Cloud));
+            Assert.IsTrue(c.BuyUpgrade(Tools.Chat));
             Assert.IsTrue(c.BuyAiPlan(AiPlan.Assistant));
 
             Assert.AreEqual(payroll, c.Payroll, "ADR-0073: a despesa do dia é só a folha.");
@@ -248,39 +255,16 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void Accept_TheDepositPaysThePurchases_WhenTheCashIsShort()
+        public void OldSave_WithBoughtRepositoryAndCloud_GetsTheMoneyBack()
         {
-            var c = Company.New(Difficulty.Normal);
-            var offer = c.Offers[0];
-            int price = Tools.UpgradePrice(Tools.Upgrade(Tools.Repo), c.Settings);
-            c.Data.cash = 0;
+            var data = Company.New(Difficulty.Normal).Data;
+            data.upgrades.AddRange(new[] { Tools.RetiredRepo, Tools.RetiredCloud });
+            int cash = data.cash;
 
-            Assert.IsEmpty(c.BlockedFor(offer), "Sem caixa, o sinal paga o repositório: o primeiro contrato nunca trava.");
-            Assert.IsTrue(c.Accept(offer.id));
-            Assert.AreEqual(offer.Deposit - price, c.Cash);
+            var c = new Company(data);
 
-            var poor = Company.New(Difficulty.Normal);
-            poor.Data.cash = price - poor.Offers[0].Deposit - 1;
-            CollectionAssert.AreEqual(new[] { Tools.Repo }, poor.BlockedFor(poor.Offers[0]), "Nem com o sinal dá: falta caixa.");
-            Assert.IsFalse(poor.Accept(poor.Offers[0].id));
-        }
-
-        [Test]
-        public void Accept_BuysWhatTheProjectAsks()
-        {
-            var c = Company.New(Difficulty.Normal);
-            c.Data.completed = 2;
-            c.Data.tier = Tiers.Micro;
-            var offer = c.Offers[1];
-
-            Assert.AreEqual(ProjectTemplates.Portal, offer.template);
-            CollectionAssert.Contains(c.MissingFor(offer), Tools.Cloud);
-            Assert.IsEmpty(c.BlockedFor(offer), "A nuvem é liberada desde a garagem.");
-            Assert.AreEqual(1, c.MissingFor(c.Offers[0]).Count, "O sistema acadêmico só pede o repositório.");
-
-            Assert.IsTrue(c.Accept(offer.id), "ADR-0073: aceitar compra o que o projeto pede.");
-            Assert.IsTrue(c.HasUpgrade(Tools.Cloud));
-            Assert.IsTrue(c.HasUpgrade(Tools.Repo));
+            Assert.IsEmpty(c.Data.upgrades);
+            Assert.AreEqual(cash + Tools.RetiredRepoPrice + Tools.RetiredCloudPrice, c.Cash, "Quem comprou na beta.42 a .45 recebe de volta.");
         }
 
         [Test]
@@ -291,7 +275,6 @@ namespace KanbanFactory.Tests
             c.Data.tier = Tiers.Small;
             var app = c.Offers[1];
             Assert.AreEqual(ProjectTemplates.App, app.template);
-            CollectionAssert.DoesNotContain(Tools.RequiredFor(app), Tools.TestKit, "ADR-0071: o app não exige mais os testes automatizados.");
             c.Data.cash = 100000;
 
             Assert.AreEqual(100, c.BuildTeamDef().tools.testPercent);
@@ -367,7 +350,7 @@ namespace KanbanFactory.Tests
             c.Data.cash = 100000;
             c.Accept(c.Offers[0].id);
 
-            Assert.IsFalse(c.BuyUpgrade(Tools.Cloud));
+            Assert.IsFalse(c.BuyUpgrade(Tools.Chat));
             Assert.IsFalse(c.BuyAiPlan(AiPlan.Assistant));
             Assert.IsFalse(c.BuyUpgrade(Tools.StalledUpgrade));
         }
@@ -438,11 +421,17 @@ namespace KanbanFactory.Tests
             def.team.tools = Tools.Find(Tools.Monitoring).Effects;
             def.risk = new RiskDef(0, 1.0, 1);
             def.events = new EventDef[0];
-            def.seed = 4;
-            var s = new GameState(def);
-            var r = AutoPlayer.PlayToEnd(s, true);
-
-            var bug = s.Board.Find("BG-01");
+            // Primeira semente em que um bug escapa do QA (depende de quem testa e do sorteio).
+            GameState s = null;
+            GameResult r = null;
+            Card bug = null;
+            for (int seed = 1; seed <= 30 && bug == null; seed++)
+            {
+                def.seed = seed;
+                s = new GameState(def);
+                r = AutoPlayer.PlayToEnd(s, true);
+                bug = s.Board.Find("BG-01");
+            }
             Assert.IsNotNull(bug);
             Assert.AreEqual(0, bug.Def.work[1], "Bug diagnosticado não passa por Testes.");
             Assert.AreEqual(1, r.Tools.DiagnosedBugs);
@@ -495,7 +484,7 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void OldSaves_GetSeatsRepositoryAndTheOldAi()
+        public void OldSaves_GetSeatsAndTheOldAi()
         {
             var data = new CompanyData { completed = 3 };
             data.team.AddRange(TeamContent.CreateTeam().members);
@@ -503,7 +492,6 @@ namespace KanbanFactory.Tests
             var c = new Company(data);
 
             Assert.AreEqual(5, c.Seats);
-            Assert.IsTrue(c.HasUpgrade(Tools.Repo));
             Assert.AreEqual(AiPlan.Assistant, c.Data.aiPlan);
         }
 

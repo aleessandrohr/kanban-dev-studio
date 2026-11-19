@@ -21,7 +21,7 @@ namespace KanbanFactory.UI
         public bool Dragging { get; private set; }
 
         BoardView board;
-        Image shadow, body, stripe, readyEdge, face, ghost, plus, pairFace, slot;
+        Image shadow, body, stripe, readyEdge, face, ghost, plus, slot;
         Text idLabel, kindLabel, title, status;
         List<Image>[] blocks;
         Text[] stageLabels, stageCounts;
@@ -99,9 +99,6 @@ namespace KanbanFactory.UI
             plus = Ui.Box("Plus", ghost.transform, Theme.Safety);
             plus.rectTransform.Place(new Vector2(1, 0), new Vector2(4, -4), new Vector2(16, 16));
             Ui.Label("Sign", plus.transform, "+", Theme.MonoBold, 15, Theme.Ink, TextAnchor.MiddleCenter).rectTransform.Fill();
-            pairFace = Ui.Rect("PairFace", body.transform).gameObject.AddComponent<Image>();
-            pairFace.raycastTarget = false;
-            pairFace.rectTransform.Place(new Vector2(1, 1), new Vector2(-4, -58), new Vector2(24, 22));
             slot = Ui.Box("Assignee", body.transform, new Color(0, 0, 0, 0.001f), raycast: true);
             slot.rectTransform.Place(new Vector2(1, 1), new Vector2(-4, -26), new Vector2(50, 56));
             var pick = slot.gameObject.AddComponent<Button>();
@@ -136,6 +133,8 @@ namespace KanbanFactory.UI
                 {
                     var blk = Ui.Box("B" + b, cell, Theme.Ink);
                     blk.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(x + b * 13, 0), new Vector2(10, 10));
+                    // Parte do dia já trabalhada: quem rende menos de um dia cheio enche o bloco aos poucos.
+                    Ui.Box("Part", blk.transform, Theme.Ok).rectTransform.Anchor(0, 0, 0, 1);
                     blocks[s].Add(blk);
                 }
                 // Trabalho maior que os blocos disponíveis vira número, para nunca mostrar conta errada.
@@ -186,6 +185,10 @@ namespace KanbanFactory.UI
                     blk.gameObject.SetActive(!numeric && b < total);
                     // Preenchido = trabalho feito; claro = falta fazer.
                     blk.color = b < done ? (active ? Theme.Ok : Theme.Ink) : new Color(Theme.Ink.r, Theme.Ink.g, Theme.Ink.b, 0.28f);
+                    var part = (RectTransform)blk.transform.Find("Part");
+                    float frac = b == done && active ? PartialDay(s) : 0;
+                    part.anchorMax = new Vector2(frac, 1);
+                    part.gameObject.SetActive(frac > 0);
                 }
                 stageCounts[s].text = !numeric ? "" : compactStages ? done + "/" + total : done + "/" + total + "D";
                 stageCounts[s].color = active ? Theme.Ok : Theme.Ink;
@@ -198,6 +201,12 @@ namespace KanbanFactory.UI
             {
                 status.text = "ENTREGUE · " + Card.CycleTime + "D";
                 status.color = Card.CycleTime <= board.State.Def.targetCycleTime ? Theme.Ok : Theme.Partial;
+            }
+            else if (Card.DependencyKnown && !Card.IsBlocked && board.State.WaitsForDependency(Card))
+            {
+                // Mapa do projeto (ADR-0076): a dependência aparece antes de travar o cartão.
+                status.text = "PRECISA DE " + Card.Def.dependsOn;
+                status.color = Theme.Error;
             }
             else if (IsUnassigned(col))
             {
@@ -249,6 +258,8 @@ namespace KanbanFactory.UI
                 int left = Card.Remaining[col.WorkStage];
                 // Com equipe, o atraso põe quem estava no cartão em hora extra no dia seguinte (ADR-0063).
                 status.text = Card.Delayed && board.State.HasTeam ? "ATRASOU · HORA EXTRA" : (Card.Delayed ? "ATRASOU · " : "") + "FALTA" + (left > 1 ? "M " : " ") + left + "D";
+                int pct = Mathf.RoundToInt(PartialDay(col.WorkStage) * 100);
+                if (pct > 0 && !Card.Delayed) status.text += " · " + pct + "%";
                 status.color = Card.Delayed ? Theme.Error : Theme.InkMuted;
             }
             else
@@ -261,7 +272,7 @@ namespace KanbanFactory.UI
         }
 
 
-        /// <summary>Avatar fantasma, segundo rosto (par) e o clique do menu de responsável (ADR-0074).</summary>
+        /// <summary>Avatar fantasma e o clique do menu de responsável (ADR-0074).</summary>
         void RefreshAssignee()
         {
             var s = board.State;
@@ -271,10 +282,6 @@ namespace KanbanFactory.UI
             ghost.enabled = plus.enabled = canStaff && empty;
             plus.GetComponentInChildren<Text>().enabled = ghost.enabled;
 
-            var main = empty ? null : people.Find(d => !d.Helping) ?? people[0];
-            var second = empty ? null : people.Find(d => d != main);
-            pairFace.enabled = second != null;
-            if (second != null) pairFace.sprite = Crew.Head(second.Def.appearance);
             slot.raycastTarget = canStaff;
 
             var r = title.rectTransform;
@@ -289,6 +296,14 @@ namespace KanbanFactory.UI
             board.ShowCardDetail(null);
             AssignMenu.Open(board.State, Card, Rect);
         }
+        /// <summary>Quanto do dia de trabalho atual da etapa já foi feito (0 a 1), pelos pontos acumulados.</summary>
+        float PartialDay(int stage)
+        {
+            var s = board.State;
+            int perDay = s.HasTeam ? s.Team.Def.pointsPerDay : 0;
+            return perDay > 0 && stage < Card.Points.Length ? Mathf.Clamp01(Card.Points[stage] / (float)perDay) : 0;
+        }
+
         public void SetWidth(float width) => Rect.sizeDelta = new Vector2(width, Height);
 
         /// <summary>Mostra (ou esconde, com -1) o rosto do integrante que está com o cartão.</summary>

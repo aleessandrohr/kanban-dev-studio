@@ -57,11 +57,11 @@ namespace KanbanFactory.Tests
             Assert.AreEqual("beto", people[0].Id);
             Assert.IsTrue(people.All(d => d.Def.skill == Skill.Development), "Só quem é da área da coluna.");
             Assert.AreEqual(AssignOption.OnCard, s.Team.OptionFor(people[0], card, s.Board));
-            Assert.AreEqual(AssignOption.Free, s.Team.OptionFor(people[1], card, s.Board));
+            Assert.AreEqual(AssignOption.Replace, s.Team.OptionFor(people[1], card, s.Board), "Uma pessoa por cartão: o outro entra no lugar.");
         }
 
         [Test]
-        public void Toggle_PutsThenRemoves_AndPairsUpToTwo()
+        public void Toggle_PutsReplacesAndRemoves_OnePersonPerCard()
         {
             var s = Manual(Card("A"), Card("B"));
             Pull(s, "A", Dev);
@@ -69,18 +69,16 @@ namespace KanbanFactory.Tests
             var a = s.Board.Find("A");
 
             Assert.IsTrue(s.ToggleAssignee("ana", "A"));
-            Assert.AreEqual("A", s.Team.Find("ana").CardId);
+            Assert.AreEqual(AssignOption.Replace, s.Team.OptionFor(s.Team.Find("beto"), a, s.Board), "Já tem gente: o outro entra no lugar.");
             Assert.IsTrue(s.ToggleAssignee("beto", "A"));
-            Assert.IsTrue(s.Team.Find("beto").Helping, "O segundo entra em par.");
+            Assert.AreEqual("A", s.Team.Find("beto").CardId);
+            Assert.IsTrue(s.Team.Find("ana").IsFree, "Quem estava fica livre.");
+            Assert.AreEqual(1, s.Team.On(a).Count);
 
-            var caio = s.Team.Find("caio");
-            Assert.AreEqual(AssignOption.Full, s.Team.OptionFor(caio, a, s.Board));
-            Assert.IsFalse(s.ToggleAssignee("caio", "A"), "No máximo 2 por cartão.");
-
-            Assert.IsTrue(s.ToggleAssignee("ana", "A"), "Clicar em quem está tira.");
-            Assert.IsTrue(s.Team.Find("ana").IsFree);
-            Assert.IsTrue(s.ToggleAssignee("beto", "B"));
-            Assert.AreEqual(AssignOption.Switch, s.Team.OptionFor(s.Team.Find("beto"), a, s.Board), "Está em outro cartão: clicar troca.");
+            Assert.IsTrue(s.ToggleAssignee("beto", "A"), "Clicar em quem está tira.");
+            Assert.IsTrue(s.Team.Find("beto").IsFree);
+            Assert.IsTrue(s.ToggleAssignee("caio", "B"));
+            Assert.AreEqual(AssignOption.Switch, s.Team.OptionFor(s.Team.Find("caio"), a, s.Board), "Está em outro cartão: clicar traz.");
         }
 
         [Test]

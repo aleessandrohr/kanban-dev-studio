@@ -44,6 +44,7 @@ namespace KanbanFactory.Gameplay
             def.columns = Columns(clientReview);
             foreach (var c in def.cards) c.complexity = TeamContent.ComplexityOf(c);
             AddDependencies(template, def.cards);
+            def.dependencyMap = template != Academic;
             def.clientReviewChance = clientReview ? ClientReviewChance : 0;
             def.briefing = BriefingOf(template, clientReview) + "\n" + def.briefing;
             return def;
@@ -95,22 +96,42 @@ namespace KanbanFactory.Gameplay
         };
 
         /// <summary>
-        /// Dependências escondidas (ADR-0062), como na vida real: não aparecem no cartão; quem puxa fora de ordem
-        /// descobre quando o desenvolvimento trava. O acadêmico já vem com as dele de <see cref="TeamContent"/>.
+        /// Dependências e camadas. No sistema acadêmico elas ficam escondidas (ADR-0062): quem puxa fora de ordem descobre
+        /// quando o desenvolvimento trava. Do portal em diante, o mapa do projeto (ADR-0076) mostra tudo desde o começo, em
+        /// três camadas como um diagrama de classes: base (1), funcionalidades (2) e integrações (3). No máximo uma
+        /// dependência por cartão, sempre numa camada de baixo.
         /// </summary>
         static void AddDependencies(int template, CardDef[] cards)
         {
             if (template == Portal)
             {
+                Layer(cards, 1, "PA-01", "PA-03", "PA-07");
+                Layer(cards, 2, "PA-02", "PA-04", "PA-05", "PA-08");
+                Layer(cards, 3, "PA-06", "PA-09");
                 TeamContent.Depend(cards, "PA-02", "PA-01");
                 TeamContent.Depend(cards, "PA-04", "PA-01");
+                TeamContent.Depend(cards, "PA-05", "PA-03");
+                TeamContent.Depend(cards, "PA-08", "PA-01");
+                TeamContent.Depend(cards, "PA-06", "PA-02");
+                TeamContent.Depend(cards, "PA-09", "PA-05");
             }
             else if (template == App)
             {
+                Layer(cards, 1, "AP-01", "AP-02", "AP-05", "AP-07");
+                Layer(cards, 2, "AP-03", "AP-06", "AP-08", "AP-09");
+                Layer(cards, 3, "AP-04");
                 TeamContent.Depend(cards, "AP-03", "AP-02");
                 TeamContent.Depend(cards, "AP-08", "AP-01");
                 TeamContent.Depend(cards, "AP-06", "AP-05");
+                TeamContent.Depend(cards, "AP-09", "AP-02");
+                TeamContent.Depend(cards, "AP-04", "AP-03");
             }
+        }
+
+        static void Layer(CardDef[] cards, int milestone, params string[] ids)
+        {
+            foreach (var c in cards)
+                if (System.Array.IndexOf(ids, c.id) >= 0) c.milestone = milestone;
         }
 
         static CardDef Card(string id, string title, string detail, int dev, int test, CardKind kind = CardKind.Funcionalidade) =>

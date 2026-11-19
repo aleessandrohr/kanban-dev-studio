@@ -89,7 +89,7 @@ namespace KanbanFactory.Gameplay
             {
                 Level = Large, Name = "Grande empresa", Short = "Grande", Bonus = 5000,
                 Goals = new[] { new GoalDef(GoalKind.Delivered, 14), new GoalDef(GoalKind.Reputation, 70), new GoalDef(GoalKind.RankingTop, 3) },
-                Unlocks = new[] { "Promoção a Tech Lead", "8 estações", "Monitoramento e IA treinada no código da empresa", "Deploy canário e programação em par" }
+                Unlocks = new[] { "Promoção a Tech Lead", "8 estações", "Monitoramento e IA treinada no código da empresa", "Deploy canário e dojo de código" }
             },
             new TierDef
             {

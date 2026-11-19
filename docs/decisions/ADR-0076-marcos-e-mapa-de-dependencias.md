@@ -1,6 +1,6 @@
 # ADR-0076: Marcos de entrega e mapa de dependências do projeto
 
-- **Status:** Proposto (18/11/2026). Aguarda a validação do usuário antes da implementação.
+- **Status:** Aceito pelo usuário em 18/11/2026; implementado na beta.46. Marco atrasado paga 80%; o botão do mapa fica na faixa de métricas e no briefing.
 - **Data:** 2026-11-18
 - **Origem:** usuário ([ajustes, parte 5](../plans/ajustes-parte-5.md), parte D). Perguntou sobre "tasks que devem ser feitas por fases", explicando: "como se eu fosse implementar classes, por exemplo, então teria as implementações como se fosse um diagrama".
 - **Relacionado a:** ADR-0062 (dependências escondidas), ADR-0064 (reprovação no QA), D4/D5 (pagamento parcial)

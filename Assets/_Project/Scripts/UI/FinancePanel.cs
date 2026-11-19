@@ -180,9 +180,11 @@ namespace KanbanFactory.UI
 
             var rows = new List<(string, int, bool)>
             {
-                ("Valor do contrato (" + s.client + ")", s.completed ? s.value : s.earned, false),
+                ("Valor do contrato (" + s.client + ")", s.completed && s.milestonePaid == 0 ? s.value : s.earned, false),
+                // Marcos (ADR-0076): parte do valor já entrou no caixa durante o projeto.
+                ("  dos quais recebidos nos marcos, durante o projeto", s.milestonePaid, false),
                 ("Multa por não concluir", -s.fine, false),
-                ("Custo do projeto: salários, licenças, IA e imprevistos", -s.cost, false),
+                ("Custo do projeto: salários e imprevistos", -s.cost, false),
                 ("Lucro do projeto", s.Profit, true),
                 ("Parte dos investidores", -s.investors, false),
                 ("Parcelas de empréstimo", -s.loanPaid, false),

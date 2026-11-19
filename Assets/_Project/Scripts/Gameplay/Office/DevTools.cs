@@ -72,9 +72,6 @@ namespace KanbanFactory.Gameplay
             {
                 var offers = c.Offers;
                 var pick = offers[Math.Max(0, Math.Min(offers.Count - 1, offerIndex))];
-                foreach (var id in c.MissingFor(pick)) c.BuyUpgrade(id);
-                if (c.MissingFor(pick).Count > 0) pick = offers[0];
-                foreach (var id in c.MissingFor(pick)) c.BuyUpgrade(id);
                 if (!c.Accept(pick.id)) return null;
             }
 

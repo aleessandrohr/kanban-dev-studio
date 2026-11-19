@@ -85,12 +85,12 @@ namespace KanbanFactory.Gameplay
     {
         /// <summary>Já está no cartão: clicar tira.</summary>
         OnCard,
-        /// <summary>Livre: clicar põe no cartão.</summary>
+        /// <summary>Livre, e o cartão está vazio: clicar põe no cartão.</summary>
         Free,
-        /// <summary>Está em outro cartão: clicar troca (pode custar a troca de contexto).</summary>
+        /// <summary>Livre, e o cartão já tem alguém: clicar põe esta pessoa no lugar (a outra fica livre).</summary>
+        Replace,
+        /// <summary>Está em outro cartão: clicar traz para cá (pode custar a troca de contexto).</summary>
         Switch,
-        /// <summary>O cartão já tem o máximo de pessoas.</summary>
-        Full,
         /// <summary>De folga, de férias ou faltou: não trabalha hoje.</summary>
         Away,
     }
@@ -102,7 +102,8 @@ namespace KanbanFactory.Gameplay
     /// </summary>
     public class TeamState
     {
-        public const int MaxPerCard = 2;
+        /// <summary>Uma pessoa por cartão (ajustes, parte 6): trabalho em par saiu.</summary>
+        public const int MaxPerCard = 1;
         public const int TiredBelow = 50, ExhaustedBelow = 25;
         public const int HighMoraleAbove = 75, LowMoraleBelow = 40, CrisisMoraleBelow = 20;
 
@@ -205,7 +206,7 @@ namespace KanbanFactory.Gameplay
         /// 1. quem não trabalha hoje, quem ajudava e quem está em cartão travado ou terminado sai;
         /// 2. cada cartão sem ninguém, do mais perto de Pronto para a fila, recebe a pessoa livre da área que
         ///    dá conta da complexidade com a menor senioridade (cartão difícil vai para quem é mais sênior);
-        /// 3. quem sobrou ajuda em par um cartão da área, primeiro o de quem está acima da própria complexidade.
+        /// 3. quem sobrou fica livre: uma pessoa por cartão (parte 6).
         /// Ninguém trabalha fora da própria área. Quem continua no mesmo cartão não perde rendimento.
         /// </summary>
         internal void Staff(Board board)
@@ -215,7 +216,6 @@ namespace KanbanFactory.Gameplay
             var cards = CardsNeedingWork(board).FindAll(c => IsAuto(board.Columns[c.ColumnIndex]));
             foreach (var card in cards)
                 if (On(card).Count == 0) Put(BestFor(card, board), card);
-            PairTheRest(board, cards);
         }
 
         void ReleaseIdle(Board board)
@@ -292,15 +292,6 @@ namespace KanbanFactory.Gameplay
             return d.WorksToday && IsHome(d, col) && !IsAuto(col) && !card.IsBlocked && !card.IsDelivered && card.Remaining[col.WorkStage] > 0;
         }
 
-        /// <summary>Cartões em que a pessoa pode entrar agora, da direita para a esquerda (o mais perto de Pronto primeiro).</summary>
-        public List<Card> AssignableFor(Developer d, Board board)
-        {
-            var list = new List<Card>();
-            foreach (var card in CardsNeedingWork(board))
-                if (CanWorkOn(d, card, board) && (d.CardId == card.Id || On(card).Count < MaxPerCard)) list.Add(card);
-            return list;
-        }
-
         /// <summary>Cartões das colunas de trabalho com etapa por fazer e sem trava, da direita para a esquerda.</summary>
         static List<Card> CardsNeedingWork(Board board)
         {
@@ -337,29 +328,6 @@ namespace KanbanFactory.Gameplay
             return candidateFits ? candidate.Def.seniority < best.Def.seniority : candidate.Def.seniority > best.Def.seniority;
         }
 
-        void PairTheRest(Board board, List<Card> cards)
-        {
-            var solo = cards.FindAll(c => On(c).Count == 1);
-            // Primeiro o cartão de quem está acima da própria complexidade: o par baixa o risco de bug.
-            solo.Sort((a, b) => NeedsHelp(b).CompareTo(NeedsHelp(a)));
-            foreach (var card in solo)
-            {
-                var col = board.Columns[card.ColumnIndex];
-                Developer helper = null;
-                foreach (var d in Members)
-                    if (d.IsFree && d.WorksToday && IsHome(d, col) && (helper == null || d.Def.seniority > helper.Def.seniority)) helper = d;
-                if (helper == null) continue;
-
-                Put(helper, card);
-                helper.Helping = true;
-            }
-        }
-
-        bool NeedsHelp(Card card)
-        {
-            var devs = On(card);
-            return devs.Count == 1 && LevelOf(devs[0]).maxComplexity < card.Def.Complexity;
-        }
 
         void Put(Developer dev, Card card)
         {
@@ -413,8 +381,8 @@ namespace KanbanFactory.Gameplay
         {
             if (d.CardId == card.Id) return AssignOption.OnCard;
             if (!d.WorksToday) return AssignOption.Away;
-            if (On(card).Count >= MaxPerCard) return AssignOption.Full;
-            return d.IsFree ? AssignOption.Free : AssignOption.Switch;
+            if (!d.IsFree) return AssignOption.Switch;
+            return On(card).Count >= MaxPerCard ? AssignOption.Replace : AssignOption.Free;
         }
 
         /// <summary>
@@ -437,7 +405,7 @@ namespace KanbanFactory.Gameplay
             if (col.Area == Skill.Testing && Def.testToolPercent != 100) output = output * Def.testToolPercent / 100;
             int tool = ToolPercent(col);
             if (tool != 100) output = output * tool / 100;
-            if (isSecondOnCard) output = output * (Def.pairPercent + Tools.pairBonus) / 100;
+            if (isSecondOnCard) output = output * Def.pairPercent / 100;
             output = output * PerformancePercentOf(dev) / 100;
             if (dev.Overtime) output = output * Def.overtimePercent / 100;
             if (dev.UsingAi) output = output * (col.Area == Skill.Development ? Def.aiDevPercent : Def.aiTestPercent) / 100;

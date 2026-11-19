@@ -170,7 +170,7 @@ namespace KanbanFactory.UI
         /// </summary>
         int TeamMemberOf(Card card)
         {
-            var dev = team.Members.Find(d => d.CardId == card.Id && !d.Helping) ?? team.Members.Find(d => d.CardId == card.Id);
+            var dev = team.Members.Find(d => d.CardId == card.Id);
             return dev != null ? dev.Def.appearance : -1;
         }
 

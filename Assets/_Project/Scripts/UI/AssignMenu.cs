@@ -6,12 +6,12 @@ namespace KanbanFactory.UI
 {
     /// <summary>
     /// Menu de responsável do cartão (ADR-0074), no estilo de Trello, Linear e Notion: clicar no avatar do cartão abre ao
-    /// lado dele a lista das pessoas da área. Quem está no cartão vem primeiro, marcado. Clicar põe, troca ou tira, e o menu
-    /// continua aberto para formar par. Fecha com clique fora ou Esc.
+    /// lado dele a lista das pessoas da área, com o resumo de cada uma (rendimento no cartão, energia, moral, traço e XP).
+    /// Uma pessoa por cartão: clicar põe, troca ou tira. Fecha com clique fora ou Esc.
     /// </summary>
     public class AssignMenu : MonoBehaviour
     {
-        const float Width = 380, RowH = 58, HeaderH = 52, FooterH = 46, Gap = 10;
+        const float Width = 460, RowH = 86, HeaderH = 52, FooterH = 46, Gap = 10, StatsW = 150;
 
         static AssignMenu open;
 
@@ -100,7 +100,7 @@ namespace KanbanFactory.UI
             var col = state.Board.Columns[card.ColumnIndex];
             Ui.Label("Title", body, "RESPONSÁVEL · " + card.Id + " · " + col.Def.shortTitle.ToUpperInvariant(), Theme.MonoBold, 13, Theme.Safety)
                 .rectTransform.HBand(true, 12, 18, 16, 16);
-            Ui.Label("Hint", body, "Clique para pôr ou tirar. Até " + TeamState.MaxPerCard + " por cartão.", Theme.Body, 14, Theme.TextMuted)
+            Ui.Label("Hint", body, "Uma pessoa por cartão. Clique para pôr, trocar ou tirar.", Theme.Body, 14, Theme.TextMuted)
                 .rectTransform.HBand(true, 30, 18, 16, 16);
 
             for (int i = 0; i < people.Count; i++) Row(body, people[i], HeaderH + i * RowH);
@@ -125,11 +125,15 @@ namespace KanbanFactory.UI
             return new Vector2(x, y);
         }
 
+        /// <summary>
+        /// Uma pessoa no menu: rosto, nome, nível e traço; onde está; quanto rende neste cartão; XP; e, à direita, o que o
+        /// clique faz e as barras de energia (stamina) e moral. É o resumo para escolher sem abrir o perfil.
+        /// </summary>
         void Row(Transform body, Developer d, float y)
         {
             var team = state.Team;
             var option = team.OptionFor(d, card, state.Board);
-            bool enabled = option == AssignOption.OnCard || option == AssignOption.Free || option == AssignOption.Switch;
+            bool enabled = option != AssignOption.Away;
             bool on = option == AssignOption.OnCard;
 
             var row = Ui.Button("Person " + d.Id, body, "", on ? Ui.ButtonStyle.Option : Ui.ButtonStyle.Secondary, () => Pick(d), 14);
@@ -142,16 +146,52 @@ namespace KanbanFactory.UI
             head.sprite = Crew.Head(d.Def.appearance);
             head.raycastTarget = false;
             head.preserveAspect = true;
-            head.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(10, 0), new Vector2(40, 37));
+            head.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(10, 0), new Vector2(44, 41));
             if (!enabled) head.color = new Color(1, 1, 1, 0.4f);
 
-            Ui.Label("Name", row.Rect, d.Name + "  <size=12>" + ColumnView.SeniorityTag(d.Def.seniority) + "</size>", Theme.BodyBold, 17, ink)
-                .rectTransform.HBand(true, 6, 22, 60, 120);
-            Ui.Label("State", row.Rect, StateOf(d), Theme.Mono, 12, muted).rectTransform.HBand(true, 28, 18, 60, 120);
+            string trait = Traits.Get(d.Def.trait).Name.ToUpperInvariant();
+            Ui.Label("Name", row.Rect, d.Name + "  <size=12>" + ColumnView.SeniorityTag(d.Def.seniority) + " · " + trait + "</size>", Theme.BodyBold, 17, ink)
+                .rectTransform.HBand(true, 6, 22, 64, StatsW + 16);
+            Ui.Label("State", row.Rect, StateOf(d), Theme.Mono, 12, muted).rectTransform.HBand(true, 28, 16, 64, StatsW + 16);
+            Ui.Label("Output", row.Rect, OutputOf(d), Theme.Mono, 12, on ? Theme.Ink : Theme.Text).rectTransform.HBand(true, 45, 16, 64, StatsW + 16);
+            Ui.Label("Xp", row.Rect, XpOf(d), Theme.Mono, 12, muted).rectTransform.HBand(true, 61, 16, 64, StatsW + 16);
 
             var (tag, color) = TagOf(option);
-            Ui.Label("Tag", row.Rect, tag, Theme.MonoBold, 12, on ? Theme.Ink : color, TextAnchor.MiddleRight).rectTransform.Anchor(1, 0, 1, 1, -118, 0, 12, 0);
+            Ui.Label("Tag", row.Rect, tag, Theme.MonoBold, 12, on ? Theme.Ink : color, TextAnchor.MiddleRight)
+                .rectTransform.Place(new Vector2(1, 1), new Vector2(-12, -8), new Vector2(StatsW, 16));
+            Bar(row.Rect, "Stamina", "ENERGIA", d.Stamina, 30, on);
+            Bar(row.Rect, "Morale", "MORAL", d.Morale, 52, on);
             if (on) Ui.Box("Check", row.Rect, Theme.Ok).rectTransform.VBand(true, 0, 5);
+        }
+
+        /// <summary>Barrinha de 0 a 100, verde, amarela ou vermelha pelos limites de cansaço e moral do jogo.</summary>
+        static void Bar(RectTransform row, string name, string caption, int value, float y, bool onPaper)
+        {
+            var label = Ui.Label(name + "Caption", row, caption, Theme.Mono, 10, onPaper ? Theme.InkMuted : Theme.TextMuted);
+            label.rectTransform.Place(new Vector2(1, 1), new Vector2(-12 - StatsW + 58, -y), new Vector2(58, 14));
+            var track = Ui.Box(name, row, new Color(0, 0, 0, onPaper ? 0.15f : 0.35f)).rectTransform;
+            track.Place(new Vector2(1, 1), new Vector2(-12, -y - 3), new Vector2(StatsW - 64, 8));
+            var color = value < TeamState.ExhaustedBelow ? Theme.Error : value < TeamState.TiredBelow ? Theme.Partial : Theme.Ok;
+            Ui.Box("Fill", track, color).rectTransform.Anchor(0, 0, Mathf.Clamp01(value / 100f), 1);
+        }
+
+        /// <summary>Quanto a pessoa rende neste cartão hoje, em pontos e em parte de um dia de cartão.</summary>
+        string OutputOf(Developer d)
+        {
+            if (!d.WorksToday) return "NÃO RENDE HOJE";
+
+            var team = state.Team;
+            int points = team.GetOutput(d, card, state.Board, false);
+            int perDay = Mathf.Max(1, team.Def.pointsPerDay);
+            return "RENDE " + points + "/" + perDay + " PTS · " + Mathf.RoundToInt(points * 100f / perDay) + "% DO DIA";
+        }
+
+        static string XpOf(Developer d)
+        {
+            if (d.Def.seniority == Seniority.TechLead) return "XP · NÍVEL MÁXIMO";
+
+            int need = Hiring.XpToPromote(d.Def.seniority);
+            return "XP " + (d.Def.xp + d.XpEarned) + "/" + need + " P/ " + ColumnView.SeniorityTag(Hiring.Next(d.Def.seniority));
         }
 
         string StateOf(Developer d)
@@ -168,13 +208,12 @@ namespace KanbanFactory.UI
 
         (string, Color) TagOf(AssignOption option)
         {
-            bool pair = state.Team.On(card).Count > 0;
             switch (option)
             {
                 case AssignOption.OnCard: return ("NO CARTÃO · TIRAR", Theme.Ok);
-                case AssignOption.Free: return (pair ? "ENTRAR EM PAR" : "ATRIBUIR", Theme.Safety);
-                case AssignOption.Switch: return (pair ? "TROCAR P/ PAR" : "TROCAR P/ CÁ", Theme.Partial);
-                case AssignOption.Full: return ("CARTÃO CHEIO", Theme.TextMuted);
+                case AssignOption.Free: return ("ATRIBUIR", Theme.Safety);
+                case AssignOption.Replace: return ("COLOCAR NO LUGAR", Theme.Safety);
+                case AssignOption.Switch: return ("TRAZER P/ CÁ", Theme.Partial);
                 default: return ("NÃO TRABALHA HOJE", Theme.TextMuted);
             }
         }

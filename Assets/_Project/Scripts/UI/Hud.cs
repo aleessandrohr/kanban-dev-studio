@@ -143,7 +143,7 @@ namespace KanbanFactory.UI
             hint.Label.text = "DICA · " + state.HintsUsed;
 
             int tier = state.StreakTier;
-            streak.text = M("RITMO", state.Streak.ToString(), tier > 0 ? "#F2B705" : "#E9E6DF");
+            streak.text = state.HasMilestones ? MilestoneText() : M("RITMO", state.Streak.ToString(), tier > 0 ? "#F2B705" : "#E9E6DF");
             if (tier > shownTier) Tween.Pop(streak.transform, 1.3f, 0.3f);
             shownTier = tier;
         }
@@ -158,6 +158,33 @@ namespace KanbanFactory.UI
             string performanceColor = performance < 60 ? "#E0533D" : performance >= 80 ? "#5FA777" : "#E9E6DF";
             return M("MORAL", morale.ToString(), moraleColor) + "    " + M("RENDIMENTO", performance + "%", performanceColor) + "    " +
                    M("CUSTO/DIA", Theme.Money(state.DailyCost));
+        }
+
+        /// <summary>Com marcos (ADR-0076), a faixa troca o ritmo pelo próximo marco: quantos cartões da camada já foram entregues e até que dia.</summary>
+        string MilestoneText()
+        {
+            var m = state.NextMilestone;
+            if (m == null) return M("MARCOS", "TODOS PAGOS", "#5FA777");
+
+            var cards = state.CardsOf(m);
+            int done = cards.FindAll(c => c.IsDelivered).Count;
+            bool late = state.Day > m.Def.dueDay;
+            return M("MARCO " + m.Def.index, done + "/" + cards.Count + " · DIA " + m.Def.dueDay.ToString("00"), late ? "#E0533D" : "#F2B705");
+        }
+
+        /// <summary>
+        /// Botão MAPA na ponta direita da faixa de métricas, quando o projeto tem mapa de dependências (ADR-0076). Fica na
+        /// faixa, e não no topo, para caber também em 4:3.
+        /// </summary>
+        public void EnableMap(System.Action onMap)
+        {
+            var strip = transform.Find("Metrics");
+            if (strip == null || strip.Find("Map") != null) return;
+
+            var map = Ui.Button("Map", strip, "MAPA DO PROJETO", Ui.ButtonStyle.Secondary, onMap, 16);
+            map.Rect.Place(new Vector2(1, 0.5f), Vector2.zero, new Vector2(190, 36));
+            Ui.Box("Mark", map.Background.transform, Theme.Safety).rectTransform.VBand(true, 0, 4);
+            help.rectTransform.offsetMax = new Vector2(-206, help.rectTransform.offsetMax.y);
         }
 
         public void PulseDay() => Tween.Pop(day.transform, 1.15f, 0.3f);

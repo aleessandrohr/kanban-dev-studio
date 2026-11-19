@@ -23,6 +23,7 @@ namespace KanbanFactory.UI
         BoardView board;
         BottomBar bottom;
         BriefingOverlay briefing;
+        ProjectMap map;
         DevMenu devMenu;
         EventOverlay eventOverlay;
         DialogueBox dialogue;
@@ -46,6 +47,11 @@ namespace KanbanFactory.UI
             board.Bind(state);
             hud.Bind(state);
             briefing.Bind(def);
+            if (def.dependencyMap)
+            {
+                hud.EnableMap(() => map.Open(state));
+                briefing.EnableMap(() => map.Open(state));
+            }
             briefing.Show();
             RefreshChrome();
             if (Lesson != null)
@@ -55,9 +61,9 @@ namespace KanbanFactory.UI
             }
             if (IsOfficeRun)
                 bottom.ShowFeedback("CONTRATO", Theme.Rule, "CONTRATO · " + CompanyStore.Current.Active.client,
-                    "Entregue tudo no prazo para receber o valor cheio. A escala é sua: clique numa pessoa e escolha o cartão dela. Cartão sem ninguém não anda; a escala automática é uma melhoria.");
+                    "Entregue tudo no prazo para receber o valor cheio. A escala é sua: clique no avatar do cartão e escolha quem trabalha nele. Cartão sem ninguém não anda; a escala automática é uma melhoria.");
             else if (state.HasTeam)
-                bottom.ShowFeedback("EQUIPE", Theme.Rule, "COMO JOGAR COM EQUIPE", "Cada coluna cabe tantos cartões quanto as pessoas da área. Clique numa pessoa para escolher o cartão dela, ver stamina, moral e rendimento e dar folga. Cartão sem ninguém não anda.");
+                bottom.ShowFeedback("EQUIPE", Theme.Rule, "COMO JOGAR COM EQUIPE", "Cada coluna cabe tantos cartões quanto as pessoas da área. Clique no avatar do cartão para escolher quem trabalha nele; clique numa pessoa para ver stamina e moral e dar folga. Cartão sem ninguém não anda.");
             else
                 bottom.ShowFeedback("PRONTO", Theme.Rule, "COMO JOGAR", "Arraste um cartão do Backlog para A Fazer. Depois puxe-o para Desenvolvimento.");
 
@@ -141,6 +147,7 @@ namespace KanbanFactory.UI
             bottom = BottomBar.Create(root, OnEndDay);
 
             briefing = BriefingOverlay.Create(root, OnBegin);
+            map = ProjectMap.Create(root);
             devMenu = DevMenu.Create(root, CloseDevMenu);
             devMenu.Hide();
             eventOverlay = EventOverlay.Create(root, OnOption, OnHint);
@@ -171,6 +178,19 @@ namespace KanbanFactory.UI
             state.HintShown += OnHintShown;
             state.Ended += OnEnded;
             state.LoanGranted += OnLoanGranted;
+            state.MilestoneClosed += OnMilestoneClosed;
+        }
+
+        /// <summary>Marco fechado (ADR-0076): o aviso diz quanto o cliente pagou e se foi no prazo.</summary>
+        void OnMilestoneClosed(MilestoneState m)
+        {
+            audioService.Play(Sfx.Purchase);
+            string head = "MARCO " + m.Def.index + " · " + m.Def.name.ToUpperInvariant() + " ENTREGUE";
+            string body = m.Late
+                ? "Fechou depois do dia " + m.Def.dueDay.ToString("00") + ": o cliente pagou " + MilestoneRules.LatePercent + "% da parcela, " + Theme.Money(m.Paid) + " no caixa agora."
+                : "No prazo: o cliente pagou a parcela, " + Theme.Money(m.Paid) + " no caixa agora (o sinal já cobria o resto).";
+            bottom.ShowBatch(new System.Collections.Generic.List<Notice> { new Notice("MARCO", m.Late ? Theme.Partial : Theme.Ok, head, body) });
+            hud.Refresh();
         }
 
         void OnLoanGranted(int amount)
@@ -225,6 +245,7 @@ namespace KanbanFactory.UI
             {
                 company.MarkMentorSeen(topic.Id);
                 CompanyStore.Save();
+                ShowBoardMentor();
             });
         }
 

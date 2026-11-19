@@ -77,7 +77,7 @@ namespace KanbanFactory.Gameplay
                 Say("Oi! Eu sou o Téo, coach de agilidade. Vou te mostrar a empresa, do primeiro contrato ao topo do mercado. Olhe para onde eu apontar."),
                 Click("O mural na parede tem as propostas dos clientes. Clique nele.", "Mural", "clique no mural", "Offers/MURAL", "Offers/MURAL/Close",
                     "São três por vez: a segura paga menos e arrisca menos; a ambiciosa paga mais e arrisca mais.",
-                    "Aceitar paga um sinal de 30%, e o sinal ajuda a comprar o que o projeto pede. Não entregar tudo no prazo custa multa.",
+                    "Aceitar paga um sinal de 30% na hora. Não entregar tudo no prazo custa multa.",
                     "Vamos ver o resto da empresa primeiro. Eu fecho o mural; você volta nele quando quiser."),
                 Click("O caixa paga a folha todo dia de projeto. Clique na placa de Finanças.", "TileFinance", "clique em finanças", "Bank/Panel", "Bank/Panel/Close",
                     "Aqui você vê quantos dias de fôlego o caixa tem, o banco e os investidores.",
@@ -95,6 +95,11 @@ namespace KanbanFactory.Gameplay
                 Say("A escala é sua: no cartão em Desenvolvimento, clique no avatar fantasma e escolha quem trabalha nele. Cartão sem ninguém não anda.", "Column dev"),
                 Say("O QA pode reprovar o cartão com defeito: ele volta para Desenvolvimento com retrabalho. Cada etapa concluída dá XP para quem trabalhou.", "Column test"),
                 Say("ENCERRAR DIA faz a equipe trabalhar e paga a folha. A borda verde mostra a etapa pronta para puxar adiante. Entregue tudo antes do prazo!", "EndDay")),
+
+            Board("mapa", c => c.HasActive && c.Active.template != ProjectTemplates.Academic,
+                Say("Este projeto tem mapa: os cartões vêm em camadas, como um diagrama de classes. Primeiro a base, depois o que usa a base.", "Map"),
+                Say("Cartão com PRECISA DE só termina o desenvolvimento depois do outro. Puxar fora de ordem trava o cartão ocupando WIP.", "Column backlog"),
+                Say("Cada camada é um marco. Fechou todos os cartões da camada, o cliente paga a parcela na hora. Atrasou o marco, paga 80%.", "Metrics")),
 
             Office("escala-dev", c => c.HasUpgrade(Tools.AutoDev),
                 Say("Agora a escala de Dev pode ser automática. No quadro, o botão MANUAL no canto da coluna vira AUTO: quem está livre entra no cartão assim que ele chega."),

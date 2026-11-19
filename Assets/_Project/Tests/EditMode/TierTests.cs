@@ -109,7 +109,7 @@ namespace KanbanFactory.Tests
 
             Assert.IsFalse(c.BuyUpgrade(Tools.TestKit), "Testes automatizados chegam na pequena empresa.");
             Assert.IsFalse(c.BuyUpgrade(Tools.ForecastUpgrade));
-            Assert.IsTrue(c.BuyUpgrade(Tools.Repo) && c.BuyUpgrade(Tools.Cloud), "A nuvem é liberada desde a garagem, depois do repositório.");
+            Assert.IsTrue(c.BuyUpgrade(Tools.Chat), "O chat da equipe é liberado desde a garagem.");
 
             c.Data.tier = Tiers.Medium;
             Assert.IsTrue(c.BuyUpgrade(Tools.TestKit));

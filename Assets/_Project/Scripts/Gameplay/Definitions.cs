@@ -83,6 +83,9 @@ namespace KanbanFactory.Gameplay
         /// </summary>
         public string dependsOn;
 
+        /// <summary>Marco de entrega e camada do mapa do projeto (ADR-0076): 1 base, 2 funcionalidades, 3 integrações; 0 = sem marco.</summary>
+        public int milestone;
+
         public int Complexity => Math.Max(1, complexity);
 
         public CardDef() { }
@@ -303,6 +306,10 @@ namespace KanbanFactory.Gameplay
         public bool stalledAlert;
         /// <summary>Ferramenta (ADR-0056): o resultado mostra o diagrama de fluxo cumulativo do projeto.</summary>
         public bool flowDiagram;
+        /// <summary>Mapa do projeto (ADR-0076): as dependências aparecem desde o começo, no cartão e no MAPA.</summary>
+        public bool dependencyMap;
+        /// <summary>Marcos de entrega (ADR-0076): cada um paga a parcela dele quando todos os cartões chegam em Pronto.</summary>
+        public MilestoneDef[] milestones = new MilestoneDef[0];
         public int dailyCost = 500;
         public int targetCycleTime = 5;
         public int star2Score = 1900;

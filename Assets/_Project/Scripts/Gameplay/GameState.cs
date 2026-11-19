@@ -87,6 +87,7 @@ namespace KanbanFactory.Gameplay
             AiBugs = 0;
             firedEvents.Clear();
             CreateTeam();
+            ResetMilestones();
 
             Changed?.Invoke();
         }
@@ -194,6 +195,7 @@ namespace KanbanFactory.Gameplay
             MoveResolved?.Invoke(outcome);
             // Com a revisão aberta, a partida só pode fechar depois da decisão (ChooseOption).
             if (TryClientReview(card, dst)) return;
+            CheckMilestones();
             if (Board.AllDelivered) Finish(EndReason.AllDelivered);
         }
 

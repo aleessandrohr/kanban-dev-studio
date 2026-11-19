@@ -1,5 +1,15 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-18 — Versão 2.0.0-beta.46: uma pessoa por cartão, marcos e mapa do projeto
+
+- Uma pessoa por cartão: o par saiu da escala, e no menu do cartão clicar em outra pessoa coloca ela no lugar ([ADR-0077](decisions/ADR-0077-uma-pessoa-por-cartao-e-contratos-sem-compra.md)).
+- O menu do cartão mostra, de cada pessoa, o rendimento naquele cartão, energia, moral, traço e XP. O perfil não atribui mais cartão.
+- O dia de trabalho aparece mesmo quando não fecha um bloco: o bloco se enche aos poucos e o status diz "FALTA 1D · 70%". Um dia de cartão agora é o dia de um júnior em ritmo normal.
+- Nenhum contrato exige compra: saíram o repositório e a nuvem, e quem comprou recebeu o valor de volta.
+- Do portal em diante, o projeto tem mapa: cartões em camadas (base, funcionalidades, integrações) com setas de dependência e o selo "PRECISA DE" ([ADR-0076](decisions/ADR-0076-marcos-e-mapa-de-dependencias.md)).
+- Cada camada é um marco com prazo: fechou, o cliente paga a parcela na hora (80% se atrasou). O próximo marco aparece na faixa do quadro, e o botão MAPA DO PROJETO abre o mapa.
+- A "Programação em par" virou o "Dojo de código".
+
 ## 2026-11-18 — Versão 2.0.0-beta.45: tour do mentor sem desfoque
 
 - O tour do Téo não desfoca mais a tela: o resto escurece, o jogo continua legível e a parte citada fica acesa, com moldura pulsando ([ADR-0075](decisions/ADR-0075-tour-guiado-do-mentor.md), revisão).

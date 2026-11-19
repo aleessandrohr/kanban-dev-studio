@@ -775,22 +775,22 @@ MonoBehaviour:
       members: []
       levels:
       - seniority: 0
-        output: 7
+        output: 12
         maxComplexity: 2
         bugModifier: 1.5
         salaryPerDay: 80
       - seniority: 1
-        output: 10
+        output: 16
         maxComplexity: 3
         bugModifier: 1
         salaryPerDay: 100
       - seniority: 2
-        output: 13
+        output: 20
         maxComplexity: 3
         bugModifier: 0.6
         salaryPerDay: 140
       - seniority: 3
-        output: 13
+        output: 20
         maxComplexity: 3
         bugModifier: 0.5
         salaryPerDay: 180

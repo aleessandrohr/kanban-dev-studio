@@ -41,7 +41,7 @@ namespace KanbanFactory.Tests
             var ana = s.Team.Find("ana");
 
             Assert.IsTrue(s.Team.Members.TrueForAll(d => d.UsingAi), "Com o plano da empresa, todo mundo usa IA (ADR-0063).");
-            Assert.AreEqual(12, s.Team.GetOutput(ana, s.Board.Find("A"), s.Board, false), "Pleno com IA em Desenvolvimento: 10 × 90% × 1,4.");
+            Assert.AreEqual(19, s.Team.GetOutput(ana, s.Board.Find("A"), s.Board, false), "Pleno com IA em Desenvolvimento: 16 × 90% × 1,4.");
             Assert.AreEqual(500 + 5 * s.Team.Def.aiLicensePerDay, s.DailyCost);
             s.EndDay();
             Assert.IsTrue(ana.UsingAi, "A IA continua no dia seguinte.");

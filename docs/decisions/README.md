@@ -89,4 +89,5 @@ Cada decisão estrutural vira um arquivo `ADR-NNNN-<titulo>.md` com o [template]
 | [0073](ADR-0073-sem-assinaturas.md) | Sem assinaturas, só compra única | usuário | Ajustes 5 |
 | [0074](ADR-0074-atribuir-pelo-cartao.md) | Atribuir pelo próprio cartão | usuário | Ajustes 5 |
 | [0075](ADR-0075-tour-guiado-do-mentor.md) | Tour guiado do mentor | usuário | Ajustes 5 |
-| [0076](ADR-0076-marcos-e-mapa-de-dependencias.md) | Marcos de entrega e mapa de dependências (proposto) | usuário | Ajustes 5 |
+| [0076](ADR-0076-marcos-e-mapa-de-dependencias.md) | Marcos de entrega e mapa de dependências | usuário | Ajustes 5 e 6 |
+| [0077](ADR-0077-uma-pessoa-por-cartao-e-contratos-sem-compra.md) | Uma pessoa por cartão, atribuição pelo cartão e contratos sem compra obrigatória | usuário | Ajustes 6 |

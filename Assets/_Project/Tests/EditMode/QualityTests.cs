@@ -118,7 +118,7 @@ namespace KanbanFactory.Tests
 
             var a = s.Board.Find("A");
             Assert.Contains(a, report.Finished);
-            Assert.AreEqual(GameState.QaCatchPleno, a.QaCatchPercent, "Duda (plena) e Eli (júnior) testaram: vale a melhor.");
+            Assert.AreEqual(GameState.QaCatchJunior, a.QaCatchPercent, "Uma pessoa por cartão: Eli (júnior) testou; a plena fica para o difícil.");
         }
 
         [Test]

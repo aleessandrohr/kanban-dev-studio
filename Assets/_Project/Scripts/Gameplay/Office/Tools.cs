@@ -92,10 +92,17 @@ namespace KanbanFactory.Gameplay
     public static class Tools
     {
         // Infraestrutura
-        public const string Repo = "repo", Cloud = "nuvem", Erp = "erp", Backup = "backup", Pipeline = "cicd", Platform = "plataforma";
+        /// <summary>Repositório e nuvem saíram (parte 6): nenhum contrato exige compra. Os ids ficam para a migração dos saves.</summary>
+        public const string RetiredRepo = "repo", RetiredCloud = "nuvem";
+        /// <summary>Quanto custavam (beta.42 a .45), devolvido a quem comprou.</summary>
+        public const int RetiredRepoPrice = 600, RetiredCloudPrice = 1500;
+
+        public const string Erp = "erp", Backup = "backup", Pipeline = "cicd", Platform = "plataforma";
         // Equipe
         public const string Pantry = "copa", Ergonomics = "ergo", RestRoom = "descanso", Hybrid = "hibrido";
-        public const string Chat = "chat", Wiki = "wiki", DevEnv = "devenv", Retro = "retro", Mentoring = "mentoria", Pairing = "par";
+        public const string Chat = "chat", Wiki = "wiki", DevEnv = "devenv", Retro = "retro", Mentoring = "mentoria", Dojo = "dojo";
+        /// <summary>Programação em par, que saiu com o trabalho em par (parte 6); saves trocam pelo dojo.</summary>
+        public const string RetiredPairing = "par";
         // Qualidade
         public const string PullRequest = "pr", Lint = "lint", TestKit = "testes", Staging = "homolog", Canary = "canario", Monitoring = "monitor";
         public const string DefinitionOfDone = "dod", Prototype = "prototipo", Portfolio = "portfolio";
@@ -113,10 +120,6 @@ namespace KanbanFactory.Gameplay
         public static readonly ToolDef[] All =
         {
             // ---- Infraestrutura: tudo compra única por nível (ADR-0073: não há mais assinatura) ----
-            Purchase(Repo, "Repositório Git e CI", "Código versionado e build a cada commit. Todo projeto pede: aceitar o primeiro contrato compra.",
-                "Não acelera nada: é o mínimo para trabalhar.", "Controle de versão", Tiers.Garage, 600, null),
-            Purchase(Cloud, "Hospedagem na nuvem", "Servidor para publicar o portal e o app. Esses projetos pedem: aceitar o contrato compra.",
-                "O sistema acadêmico não precisa: só vale para portal e app.", "Entrega em produção", Tiers.Garage, 1500, null),
             Purchase(Erp, "Gestão financeira (ERP)", "Em Finanças, a projeção do caixa nos próximos projetos e o orçamento de cada proposta.",
                 "Não acelera o quadro: só mostra o caixa.", "Planejamento financeiro", Tiers.Micro, 800, null),
             Purchase(Backup, "Nobreak e backup", "Queda de energia não derruba o dia: 15% menos etapas travadas.",
@@ -147,8 +150,8 @@ namespace KanbanFactory.Gameplay
                 "Efeito pequeno: vale pelo hábito de melhorar.", "Melhoria contínua", Tiers.Small, 1500, new ToolEffects { moraleStartBonus = 5, delayPercent = 90 }),
             Purchase(Mentoring, "Programa de mentoria", "Quem é mais experiente ensina: a equipe ganha 25% a mais de XP.",
                 "XP não entrega projeto: o retorno vem nas promoções.", "Crescimento da equipe", Tiers.Small, 2000, new ToolEffects { xpPercent = 125 }),
-            Purchase(Pairing, "Programação em par", "Duas pessoas no cartão rendem mais juntas: a segunda rende 70% em vez de 50%.",
-                "Só rende com gente sobrando para formar par.", "Swarming", Tiers.Large, 4000, new ToolEffects { pairBonus = 20 }),
+            Purchase(Dojo, "Dojo de código", "A equipe treina junto toda semana: 10% menos bug e 10% a mais de XP.",
+                "Uma tarde parada por semana: o retorno vem com o tempo.", "Aprendizado contínuo", Tiers.Large, 4000, new ToolEffects { bugPercent = 90, xpPercent = 110 }),
 
             // ---- Qualidade ----
             Purchase(PullRequest, "Revisão por Pull Request", "Outra pessoa revisa cada mudança antes do teste: 30% menos bugs, e o código feito com IA corre o risco baixo.",
@@ -200,12 +203,11 @@ namespace KanbanFactory.Gameplay
         /// <summary>As linhas de melhoria, na ordem da tela (ADR-0067, ADR-0071). Toda linha é compra; os níveis somam o efeito.</summary>
         public static readonly ToolLine[] Lines =
         {
-            Line("codigo", ToolTab.Infrastructure, "Código e hospedagem", "O que os projetos pedem para começar.", Repo, Cloud),
             Line("entrega", ToolTab.Infrastructure, "Entrega contínua", "Menos etapa travada no último dia.", Backup, Pipeline, Platform),
             Line("financas", ToolTab.Infrastructure, "Gestão financeira", "Ver o caixa antes de aceitar.", Erp),
             Line("bemestar", ToolTab.Team, "Bem-estar", "Moral e stamina aguentam mais.", Pantry, Ergonomics, RestRoom, Hybrid),
             Line("comunicacao", ToolTab.Team, "Comunicação", "Trocar de cartão custa menos.", Chat, Wiki, DevEnv),
-            Line("crescimento", ToolTab.Team, "Crescimento da equipe", "A equipe aprende e se ajuda.", Retro, Mentoring, Pairing),
+            Line("crescimento", ToolTab.Team, "Crescimento da equipe", "A equipe aprende e se ajuda.", Retro, Mentoring, Dojo),
             Line("revisao", ToolTab.Quality, "Revisão de código", "O defeito é achado antes do teste.", PullRequest, Lint),
             Line("testes", ToolTab.Quality, "Testes e produção", "Menos bug chega ao cliente.", TestKit, Staging, Canary, Monitoring),
             Line("cliente", ToolTab.Quality, "Validação com o cliente", "Menos ajuste pedido no Pronto.", DefinitionOfDone, Prototype, Portfolio),
@@ -274,14 +276,6 @@ namespace KanbanFactory.Gameplay
         public static string Roman(int level) => level == 1 ? "I" : level == 2 ? "II" : level == 3 ? "III" : level == 4 ? "IV" : level.ToString();
 
         public static AiPlanDef Ai(AiPlan plan) => Array.Find(AiPlans, p => p.Plan == plan) ?? AiPlans[0];
-
-        /// <summary>Compras que o projeto pede (ADR-0073): repositório sempre, nuvem no portal e no app. Aceitar compra o que faltar.</summary>
-        public static List<string> RequiredFor(ProjectOffer offer)
-        {
-            var list = new List<string> { Repo };
-            if (offer.template != ProjectTemplates.Academic) list.Add(Cloud);
-            return list;
-        }
 
         /// <summary>Efeito somado das compras feitas, para o quadro.</summary>
         public static ToolEffects EffectsOf(IEnumerable<string> upgrades)

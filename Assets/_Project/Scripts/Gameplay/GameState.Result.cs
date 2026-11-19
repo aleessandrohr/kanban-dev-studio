@@ -61,7 +61,10 @@ namespace KanbanFactory.Gameplay
                 TargetCycleTime = Def.targetCycleTime,
                 BestStreak = BestStreak,
                 OrganizedDays = OrganizedDays,
-                DaysPlayed = DaysPlayed
+                DaysPlayed = DaysPlayed,
+                HasMilestones = HasMilestones,
+                MilestoneEarned = MilestoneEarned(),
+                MilestonePaid = MilestonePaid()
             };
 
             foreach (var m in Medals)

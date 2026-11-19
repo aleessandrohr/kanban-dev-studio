@@ -54,14 +54,16 @@ namespace KanbanFactory.Gameplay
         public int loanPaid;
         /// <summary>Parte do lucro repassada aos investidores (ADR-0058).</summary>
         public int investors;
+        /// <summary>Marcos (ADR-0076): o que já entrou no caixa durante o projeto, parcela a parcela.</summary>
+        public int milestonePaid;
         /// <summary>Dias usados e prazo do contrato, para o histórico mostrar o atraso.</summary>
         public int days;
         public int deadline;
         public int reputationBefore;
         public int reputationAfter;
 
-        /// <summary>O que entra (ou sai) do caixa agora: o sinal já tinha entrado ao aceitar.</summary>
-        public int Payment => earned - deposit - fine;
+        /// <summary>O que entra (ou sai) do caixa agora: o sinal já tinha entrado ao aceitar. Com marcos, as parcelas também.</summary>
+        public int Payment => earned - deposit - fine - milestonePaid;
 
         /// <summary>Receita do contrato inteiro, somando o sinal e tirando a multa.</summary>
         public int Net => earned - fine;
@@ -102,7 +104,14 @@ namespace KanbanFactory.Gameplay
         public static ContractSettlement Settle(ProjectOffer offer, GameResult r, int budget)
         {
             var s = Settle(offer, r.Delivered, r.TotalCards, r.Reason == EndReason.AllDelivered);
-            s.cost = budget - r.BudgetLeft;
+            if (r.HasMilestones)
+            {
+                // Marcos (ADR-0076): rende só o marco fechado; as parcelas já entraram no caixa do projeto.
+                s.earned = r.MilestoneEarned;
+                s.milestonePaid = r.MilestonePaid;
+            }
+            // O caixa do fim inclui as parcelas: o gasto do projeto não conta com elas.
+            s.cost = budget - (r.BudgetLeft - s.milestonePaid);
             return s;
         }
     }

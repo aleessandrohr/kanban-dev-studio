@@ -60,6 +60,12 @@ namespace KanbanFactory.Gameplay
         /// <summary>Prazo em % da estimativa: a segura tem folga; a ambiciosa pede jogar melhor que a estimativa.</summary>
         public static int SlackPercent(OfferFit fit) => fit == OfferFit.Segura ? 125 : fit == OfferFit.NoTamanho ? 110 : 95;
 
+        /// <summary>
+        /// Folga fixa em dias, além da porcentagem (parte 6): com uma pessoa por cartão a equipe é mais rápida e o prazo
+        /// encurtou, então um dia de atraso ou de retrabalho pesava demais no projeto pequeno.
+        /// </summary>
+        public static int SlackDays(OfferFit fit) => fit == OfferFit.Segura ? 3 : fit == OfferFit.NoTamanho ? 2 : 1;
+
         /// <summary>Margem sobre o custo dos salários, em %: a segura quase só paga a folha.</summary>
         public static int MarginPercent(OfferFit fit) => fit == OfferFit.Segura ? 115 : fit == OfferFit.NoTamanho ? 160 : 220;
 
@@ -110,6 +116,7 @@ namespace KanbanFactory.Gameplay
             if (team != null) def.team = team;
             if (offer.cards > 0 && offer.cards < def.cards.Length) def.cards = Pick(def.cards, offer.cards, offer.fit == OfferFit.Segura);
             if (offer.days > 0) def.totalDays = offer.days;
+            MilestoneRules.Build(def, offer.value);
             if (budget > 0) def.startBudget = budget;
             // O nome do cliente vai no briefing: no topo do quadro só cabe o nome curto do projeto.
             def.briefing = "Contrato com " + Titled(offer.client) + ". " + def.briefing;
@@ -140,7 +147,7 @@ namespace KanbanFactory.Gameplay
                 stage = contracts
             };
             int estimate = EstimateDays(offer, difficulty, team);
-            offer.days = Math.Max(5, (estimate * SlackPercent(fit) + 99) / 100);
+            offer.days = Math.Max(5, (estimate * SlackPercent(fit) + 99) / 100 + SlackDays(fit));
             if (maxDays > 0 && offer.days > maxDays)
             {
                 offer.days = maxDays;

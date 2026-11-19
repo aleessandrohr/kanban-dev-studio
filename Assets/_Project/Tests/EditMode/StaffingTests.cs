@@ -73,29 +73,26 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void Assign_RespectsTheAreaAndTwoPeoplePerCard()
+        public void Assign_RespectsTheAreaAndOnePersonPerCard()
         {
             var s = Manual(Card("A", 5, 1));
             Pull(s, "A", Dev);
 
             Assert.IsFalse(s.Assign("duda", "A"), "QA não trabalha em Desenvolvimento.");
             Assert.IsTrue(s.Assign("ana", "A"));
-            Assert.IsTrue(s.Assign("beto", "A"));
-            Assert.IsTrue(s.Team.Find("beto").Helping, "A segunda pessoa entra em par.");
-            Assert.IsFalse(s.Assign("caio", "A"), "No máximo 2 pessoas por cartão.");
+            Assert.IsFalse(s.Assign("beto", "A"), "Parte 6: uma pessoa por cartão.");
         }
 
         [Test]
-        public void ChosenPair_StaysAfterTheDay()
+        public void ChosenPerson_StaysAfterTheDay()
         {
             var s = Manual(Card("A", 5, 1));
             Pull(s, "A", Dev);
-            s.Assign("ana", "A");
             s.Assign("beto", "A");
 
             s.EndDay();
 
-            Assert.AreEqual("A", s.Team.Find("beto").CardId, "Na escala manual, o par escolhido continua no cartão.");
+            Assert.AreEqual("A", s.Team.Find("beto").CardId, "Na escala manual, quem o jogador escolheu continua no cartão.");
         }
 
         [Test]

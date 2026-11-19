@@ -8,7 +8,7 @@ Pedido do usuário em 18/11/2026, depois da beta.41. Cada parte vira um commit c
 | A | Sem assinaturas: tudo é compra única (repositório, nuvem, plano de IA por estágio) | Feita (beta.42, [ADR-0073](../decisions/ADR-0073-sem-assinaturas.md)) |
 | B | Atribuir pelo próprio cartão: avatar vazio (fantasma) e menu com as pessoas, no estilo Trello, Linear e Notion | Feita (beta.43, [ADR-0074](../decisions/ADR-0074-atribuir-pelo-cartao.md)) |
 | C | Tour guiado do mentor: fundo escurecido, destaque aceso no que ele cita, espera o clique e depois detalha | Feita (beta.44, [ADR-0075](../decisions/ADR-0075-tour-guiado-do-mentor.md)) |
-| D | Marcos de entrega e mapa de dependências do projeto (cartões em camadas, como um diagrama de classes) | Proposta ([ADR-0076](../decisions/ADR-0076-marcos-e-mapa-de-dependencias.md)), aguarda validação |
+| D | Marcos de entrega e mapa de dependências do projeto (cartões em camadas, como um diagrama de classes) | Feita na parte 6 (beta.46, [ADR-0076](../decisions/ADR-0076-marcos-e-mapa-de-dependencias.md)) |
 
 ## A. Sem assinaturas
 - [x] Repositório e nuvem viram a linha "Código e hospedagem" (níveis I e II), compra única. Aceitar o contrato compra o que falta com o sinal do contrato, e o botão mostra o preço. Assim o primeiro contrato nunca trava por falta de caixa.

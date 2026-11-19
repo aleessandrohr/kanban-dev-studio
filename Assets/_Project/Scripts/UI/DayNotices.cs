@@ -67,7 +67,7 @@ namespace KanbanFactory.UI
             var parts = new List<string>();
             foreach (var d in state.Team.Members)
                 parts.Add(d.LastCardId != null
-                    ? d.Name + " em " + d.LastCardId + (d.Helping ? " (par)" : "") + ": +" + d.LastPoints
+                    ? d.Name + " em " + d.LastCardId + ": +" + d.LastPoints
                     : d.Name + ": sem cartão");
             string text = string.Join(" · ", parts) + ". Um dia de trabalho são " + state.Team.Def.pointsPerDay + " pontos; o rendimento de amanhã está sob cada pessoa.";
             return new Notice("EQUIPE", Theme.Steel, "QUEM FEZ O QUÊ · MORAL " + r.MoraleBefore + " → " + r.MoraleAfter + " · RENDIMENTO " + state.Team.PerformancePercent + "%", text);

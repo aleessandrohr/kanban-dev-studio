@@ -135,6 +135,10 @@ namespace KanbanFactory.Gameplay
         public int TotalCards;
         public int DaysUsed;
         public int BudgetLeft;
+        /// <summary>Marcos (ADR-0076): o que os marcos fechados renderam do contrato e o que já entrou no caixa durante o projeto.</summary>
+        public bool HasMilestones;
+        public int MilestoneEarned;
+        public int MilestonePaid;
         public double AverageCycleTime;
         public int HintsUsed;
         public int Errors;

@@ -1,6 +1,6 @@
 # ADR-0073: Sem assinaturas, só compra única
 
-- **Status:** Aceito; implementado em 18/11/2026 (beta.42)
+- **Status:** Aceito; implementado em 18/11/2026 (beta.42) Repositório e nuvem saíram na beta.46 ([ADR-0077](ADR-0077-uma-pessoa-por-cartao-e-contratos-sem-compra.md)).
 - **Data:** 2026-11-18
 - **Origem:** usuário ([ajustes, parte 5](../plans/ajustes-parte-5.md), parte A): "Eu não quero que exista mais assinaturas, acredito que atrapalha, apenas compra única e melhorias".
 - **Substitui em parte:** ADR-0071 (assinatura das licenças dos projetos e do plano de IA)
