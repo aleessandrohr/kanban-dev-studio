@@ -33,9 +33,9 @@ namespace KanbanFactory.Gameplay
         };
 
         /// <summary>Abrir uma vaga no RH (ADR-0058): anúncio e triagem. Só depois disso os candidatos da rodada aparecem.</summary>
-        public const int RecruitBase = 300;
+        public const int RecruitBase = 750;
         /// <summary>Entrevista técnica com um candidato: revela o traço antes de contratar.</summary>
-        public const int InterviewBase = 100;
+        public const int InterviewBase = 250;
 
         public static int RecruitCost(CampaignSettings c) => RecruitBase * c.salaryPercent / 100;
 
@@ -58,8 +58,9 @@ namespace KanbanFactory.Gameplay
                 int n = (round * levels.Length + i) % Names.Length;
                 var skill = (round + i) % 2 == 0 ? Skill.Development : Skill.Testing;
                 var d = new DeveloperDef(Names[n].ToLowerInvariant() + "-" + round, Names[n], levels[i], skill, FirstHireAppearance + n);
-                d.payPercent = asks[(round + i) % asks.Length];
                 d.trait = Traits.ForCandidate(round, i);
+                // O traço mexe no pedido (ADR-0079): quem tem ambição pede mais, quem acabou de se formar, menos.
+                d.payPercent = asks[(round + i) % asks.Length] * Traits.Get(d.trait).PayAskPercent / 100;
                 list.Add(d);
             }
             return list;
@@ -72,12 +73,10 @@ namespace KanbanFactory.Gameplay
             return new[] { Seniority.Junior, Seniority.Pleno, Seniority.Senior };
         }
 
-        /// <summary>Salário padrão do nível na dificuldade da campanha.</summary>
+        /// <summary>Salário padrão do nível na dificuldade da campanha (ADR-0079: faixa de mercado, mês de 21 dias úteis).</summary>
         public static int SalaryOf(Seniority s, CampaignSettings c)
         {
-            foreach (var l in TeamDef.DefaultLevels())
-                if (l.seniority == s) return l.salaryPerDay * c.salaryPercent / 100;
-            return 0;
+            return Economy.DailySalary(s) * c.salaryPercent / 100;
         }
 
         /// <summary>Salário da pessoa: o do nível vezes o que ela pediu.</summary>
@@ -119,7 +118,7 @@ namespace KanbanFactory.Gameplay
         public static SeniorityDef[] LevelsFor(CampaignSettings c)
         {
             var levels = TeamDef.DefaultLevels();
-            foreach (var l in levels) l.salaryPerDay = l.salaryPerDay * c.salaryPercent / 100;
+            foreach (var l in levels) l.salaryPerDay = SalaryOf(l.seniority, c);
             return levels;
         }
     }

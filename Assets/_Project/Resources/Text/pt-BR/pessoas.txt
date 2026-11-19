@@ -11,8 +11,6 @@ pessoas.people_panels.tech_lead	Tech Lead
 pessoas.people_panels.testes_qa	Testes (QA)
 pessoas.people_panels.promover_demitir_e_mudar_a	promover, demitir e mudar a equipe só entre projetos.
 pessoas.people_panels.perfil	PERFIL
-pessoas.people_panels.pede	pede
-pessoas.people_panels.por_dia	por dia
 pessoas.people_panels.projeto	projeto
 pessoas.people_panels.projetos	projetos
 pessoas.people_panels.na_empresa_n	na empresa\n
@@ -124,46 +122,6 @@ pessoas.crew.dev	DEV
 pessoas.crew.pessoa	PESSOA
 pessoas.crew.teo	TÉO
 
-# ---- profiles ----
-pessoas.profiles.recife_pe	Recife (PE)
-pessoas.profiles.belo_horizonte_mg	Belo Horizonte (MG)
-pessoas.profiles.porto_alegre_rs	Porto Alegre (RS)
-pessoas.profiles.fortaleza_ce	Fortaleza (CE)
-pessoas.profiles.manaus_am	Manaus (AM)
-pessoas.profiles.curitiba_pr	Curitiba (PR)
-pessoas.profiles.salvador_ba	Salvador (BA)
-pessoas.profiles.goiania_go	Goiânia (GO)
-pessoas.profiles.florianopolis_sc	Florianópolis (SC)
-pessoas.profiles.belem_pa	Belém (PA)
-pessoas.profiles.campinas_sp	Campinas (SP)
-pessoas.profiles.natal_rn	Natal (RN)
-pessoas.profiles.cafe_coado_e_teclado_mecanico	café coado e teclado mecânico
-pessoas.profiles.trilha_no_fim_de_semana	trilha no fim de semana
-pessoas.profiles.jogos_de_tabuleiro	jogos de tabuleiro
-pessoas.profiles.cozinhar_para_os_amigos	cozinhar para os amigos
-pessoas.profiles.fotografia_de_rua	fotografia de rua
-pessoas.profiles.maratonar_series_de_ficcao_cientifica	maratonar séries de ficção científica
-pessoas.profiles.skate_no_fim_da_tarde	skate no fim da tarde
-pessoas.profiles.violao_e_karaoke	violão e karaokê
-pessoas.profiles.plantas_na_varanda	plantas na varanda
-pessoas.profiles.corrida_de_rua	corrida de rua
-pessoas.profiles.pao_de_queijo_as_16h	pão de queijo às 16h
-pessoas.profiles.o_terminal	o terminal
-pessoas.profiles.o_quadro_kanban	o quadro Kanban
-pessoas.profiles.testes_automatizados	testes automatizados
-pessoas.profiles.a_wiki_da_equipe	a wiki da equipe
-pessoas.profiles.o_debugger	o debugger
-pessoas.profiles.um_bom_cafe	um bom café
-pessoas.profiles.marco	março
-pessoas.profiles.de	de
-pessoas.profiles.manda_o_proximo_cartao_esse	"Manda o próximo cartão, esse eu já fecho hoje."
-pessoas.profiles.antes_de_mover_para_pronto	"Antes de mover para Pronto, deixa eu olhar mais uma vez."
-pessoas.profiles.prazo_apertado_respira_a_gente	"Prazo apertado? Respira, a gente chega."
-pessoas.profiles.senta_aqui_que_eu_te	"Senta aqui que eu te mostro como eu faria."
-pessoas.profiles.cartao_cabeludo_deixa_comigo_que	"Cartão cabeludo? Deixa comigo que eu me viro."
-pessoas.profiles.me_conta_onde_voce_parou	"Me conta onde você parou que eu continuo dali."
-pessoas.profiles.achei_um_bug_calma_e	"Achei um bug. Calma, é pequeno."
-pessoas.profiles.funciona_na_minha_maquina	"Funciona na minha máquina."
 
 # ---- team_content ----
 pessoas.team_content.ana	ANA
@@ -172,16 +130,126 @@ pessoas.team_content.caio	CAIO
 pessoas.team_content.duda	DUDA
 pessoas.team_content.eli	ELI
 
-# ---- traits ----
-pessoas.traits.sem_destaque	Sem destaque
-pessoas.traits.faz_o_trabalho_do_nivel	Faz o trabalho do nível, sem surpresa.
-pessoas.traits.rende_20_a_mais_mas	Rende 20% a mais, mas o código sai com 30% mais chance de bug.
-pessoas.traits.revisa_tudo_30_menos_chance	Revisa tudo: 30% menos chance de bug, rendendo 10% a menos.
-pessoas.traits.incansavel	Incansável
-pessoas.traits.a_stamina_cai_30_mais	A stamina cai 30% mais devagar: aguenta a reta final.
-pessoas.traits.ensina_bem	Ensina bem
-pessoas.traits.ensina_quem_esta_perto_o	Ensina quem está perto: o resto da equipe ganha 20% a mais de XP.
-pessoas.traits.versatil	Versátil
-pessoas.traits.se_vira_no_que_e	Se vira no que é difícil: acima da própria complexidade rende 75% em vez de 50%.
-pessoas.traits.boa_comunicacao	Boa comunicação
-pessoas.traits.pega_o_contexto_rapido_trocar	Pega o contexto rápido: trocar de cartão rende 20 pontos a mais.
+
+# ---- perfil (ADR-0079) ----
+pessoas.profile.town.0	Recife (PE)
+pessoas.profile.town.1	Belo Horizonte (MG)
+pessoas.profile.town.2	Porto Alegre (RS)
+pessoas.profile.town.3	Fortaleza (CE)
+pessoas.profile.town.4	Manaus (AM)
+pessoas.profile.town.5	Curitiba (PR)
+pessoas.profile.town.6	Salvador (BA)
+pessoas.profile.town.7	Goiânia (GO)
+pessoas.profile.town.8	Florianópolis (SC)
+pessoas.profile.town.9	Belém (PA)
+pessoas.profile.town.10	Campinas (SP)
+pessoas.profile.town.11	Natal (RN)
+pessoas.profile.hobby.0	café coado e teclado mecânico
+pessoas.profile.hobby.1	trilha no fim de semana
+pessoas.profile.hobby.2	jogos de tabuleiro
+pessoas.profile.hobby.3	cozinhar para os amigos
+pessoas.profile.hobby.4	fotografia de rua
+pessoas.profile.hobby.5	maratonar séries de ficção científica
+pessoas.profile.hobby.6	skate no fim da tarde
+pessoas.profile.hobby.7	violão e karaokê
+pessoas.profile.hobby.8	plantas na varanda
+pessoas.profile.hobby.9	corrida de rua
+pessoas.profile.hobby.10	quadrinhos
+pessoas.profile.hobby.11	pão de queijo às 16h
+pessoas.profile.tool.0	Git
+pessoas.profile.tool.1	o terminal
+pessoas.profile.tool.2	o quadro Kanban
+pessoas.profile.tool.3	testes automatizados
+pessoas.profile.tool.4	a wiki da equipe
+pessoas.profile.tool.5	o debugger
+pessoas.profile.tool.6	post-its
+pessoas.profile.tool.7	um bom café
+pessoas.profile.birthday	{0} de {1}
+pessoas.profile.month.0	janeiro
+pessoas.profile.month.1	fevereiro
+pessoas.profile.month.2	março
+pessoas.profile.month.3	abril
+pessoas.profile.month.4	maio
+pessoas.profile.month.5	junho
+pessoas.profile.month.6	julho
+pessoas.profile.month.7	agosto
+pessoas.profile.month.8	setembro
+pessoas.profile.month.9	outubro
+pessoas.profile.month.10	novembro
+pessoas.profile.month.11	dezembro
+pessoas.profile.quote.dev	"Funciona na minha máquina."
+pessoas.profile.quote.testing	"Achei um bug. Calma, é pequeno."
+pessoas.profile.mania.0	Dá nome de comida às variáveis de teste.
+pessoas.profile.mania.1	Só programa com a mesma playlist de lo-fi, há três anos.
+pessoas.profile.mania.2	Desenha o fluxo no guardanapo antes de abrir o editor.
+pessoas.profile.mania.3	Tem uma planta na mesa e chama de "produção".
+pessoas.profile.mania.4	Fecha todas as abas do navegador às 18h em ponto.
+pessoas.profile.mania.5	Comemora cada teste verde com um "boa!" em voz alta.
+pessoas.profile.mania.6	Usa tema claro no editor e defende isso em qualquer discussão.
+pessoas.profile.mania.7	Explica bug para um pato de borracha que mora no monitor.
+pessoas.profile.mania.8	Traz bolo para a daily toda sexta.
+pessoas.profile.mania.9	Escreve a mensagem de commit antes do código.
+pessoas.profile.mania.10	Coleciona adesivos de linguagem que nunca usou.
+pessoas.profile.mania.11	Arruma os post-its do quadro por cor quando ninguém está olhando.
+pessoas.profile.mania_quote.0	"O teste do bolo de cenoura passou, o do brigadeiro ainda não."
+pessoas.profile.mania_quote.1	"Se mudar a música, eu esqueço o que estava fazendo."
+pessoas.profile.mania_quote.2	"Três caixinhas e uma seta resolvem metade do problema."
+pessoas.profile.mania_quote.3	"Se a planta murchar, é sinal de deploy na sexta."
+pessoas.profile.mania_quote.4	"Amanhã eu abro tudo de novo, prometo."
+pessoas.profile.mania_quote.5	"Boa! Passou mais um."
+pessoas.profile.mania_quote.6	"Tema escuro é para quem tem medo do código."
+pessoas.profile.mania_quote.7	"O pato não julga, só escuta."
+pessoas.profile.mania_quote.8	"Daily com bolo termina mais rápido, é ciência."
+pessoas.profile.mania_quote.9	"Se eu não sei escrever o commit, não sei o que estou fazendo."
+pessoas.profile.mania_quote.10	"Um dia eu aprendo Haskell, o adesivo já está pronto."
+pessoas.profile.mania_quote.11	"O quadro fica mais fácil de ler assim, confia."
+
+# ---- traços (ADR-0079): vantagem, custo e frase ----
+pessoas.trait.none.name	Sem destaque
+pessoas.trait.none.pro	Faz o trabalho do nível, sem surpresa nem para o bem nem para o mal.
+pessoas.trait.fast.name	Veloz
+pessoas.trait.fast.pro	Rende 20% a mais.
+pessoas.trait.fast.con	Em troca, o código sai com 30% mais chance de bug.
+pessoas.trait.fast.quote	"Manda o próximo cartão, esse eu já fecho hoje."
+pessoas.trait.careful.name	Detalhista
+pessoas.trait.careful.pro	Revisa tudo: 30% menos chance de bug.
+pessoas.trait.careful.con	Em troca, rende 10% a menos.
+pessoas.trait.careful.quote	"Antes de mover para Pronto, deixa eu olhar mais uma vez."
+pessoas.trait.tireless.name	Incansável
+pessoas.trait.tireless.pro	A energia cai 30% mais devagar: aguenta a reta final.
+pessoas.trait.tireless.con	Em troca, leva tudo para o lado pessoal: cada queda de moral pesa 30% a mais.
+pessoas.trait.tireless.quote	"Prazo apertado? Respira, a gente chega."
+pessoas.trait.mentor.name	Ensina bem
+pessoas.trait.mentor.pro	Quem está perto aprende: o resto da equipe ganha 20% a mais de XP.
+pessoas.trait.mentor.con	Em troca, o tempo explicando custa 10% do próprio rendimento.
+pessoas.trait.mentor.quote	"Senta aqui que eu te mostro como eu faria."
+pessoas.trait.versatile.name	Versátil
+pessoas.trait.versatile.pro	Se vira no difícil: acima da própria complexidade rende 75% em vez de 50%.
+pessoas.trait.versatile.con	Em troca, por fazer de tudo um pouco, ganha 20% menos XP.
+pessoas.trait.versatile.quote	"Cartão cabeludo? Deixa comigo que eu me viro."
+pessoas.trait.communicator.name	Boa comunicação
+pessoas.trait.communicator.pro	Pega o contexto rápido: trocar de cartão rende 20 pontos a mais.
+pessoas.trait.communicator.con	Em troca, conversa bastante: rende 5% a menos.
+pessoas.trait.communicator.quote	"Me conta onde você parou que eu continuo dali."
+pessoas.trait.ambitious.name	Ambição
+pessoas.trait.ambitious.pro	Quer crescer rápido: ganha 40% a mais de XP e chega antes à promoção.
+pessoas.trait.ambitious.con	Em troca, pede 20% a mais de salário.
+pessoas.trait.ambitious.quote	"Daqui a dois projetos eu quero ser sênior. Anota aí."
+pessoas.trait.calm.name	Calma
+pessoas.trait.calm.pro	Nada abala: as quedas de moral pesam metade.
+pessoas.trait.calm.con	Em troca, não acelera: rende 5% a menos.
+pessoas.trait.calm.quote	"Deu ruim? Tudo bem. Vamos ver o que dá para fazer."
+pessoas.trait.focused.name	Hiperfoco
+pessoas.trait.focused.pro	No mesmo cartão, rende 15% a mais.
+pessoas.trait.focused.con	Em troca, trocar de cartão no meio da etapa custa caro: rende 25 pontos a menos no dia seguinte.
+pessoas.trait.focused.quote	"Não me tira desse cartão agora, por favor."
+pessoas.trait.newcomer.name	Início de carreira
+pessoas.trait.newcomer.pro	Começando a carreira: pede 15% menos de salário.
+pessoas.trait.newcomer.con	Em troca, o código sai com 20% mais chance de bug.
+pessoas.trait.newcomer.quote	"Na faculdade era diferente, mas eu aprendo rápido."
+
+# ---- salário (ADR-0079) ----
+pessoas.salary.month_day	{0}/mês · {1} por dia
+pessoas.salary.asks	Pede {0}/mês · {1} por dia
+pessoas.salary.per_month	/MÊS
+pessoas.profile.mania_line	Mania: {0}

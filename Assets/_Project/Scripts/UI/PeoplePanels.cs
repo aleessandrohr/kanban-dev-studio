@@ -9,6 +9,11 @@ namespace KanbanFactory.UI
     /// <summary>Peças de tela comuns ao perfil e à vaga (ADR-0058).</summary>
     static class PeopleUi
     {
+        /// <summary>Salário como o mercado fala (ADR-0079): o mês primeiro, e o dia de projeto, que é o que sai do caixa.</summary>
+        public static string Salary(int perDay) => GameText.Format("pessoas.salary.month_day", Theme.Money(Economy.Monthly(perDay)), Theme.Money(perDay));
+
+        public static string Asks(int perDay) => GameText.Format("pessoas.salary.asks", Theme.Money(Economy.Monthly(perDay)), Theme.Money(perDay));
+
         public static readonly Seniority[] Ladder = { Seniority.Junior, Seniority.Pleno, Seniority.Senior, Seniority.TechLead };
 
         public static string Level(Seniority s) =>
@@ -102,7 +107,7 @@ namespace KanbanFactory.UI
                 TextAnchor.MiddleCenter).rectTransform.HBand(true, 398, 22, 12, 12);
 
             var s = Company.Settings;
-            string money = candidate ? (GameText.Get("pessoas.people_panels.pede") + " ") + Theme.Money(Hiring.SalaryOf(d, s)) + "/dia" : Theme.Money(Hiring.SalaryOf(d, s)) + (" " + GameText.Get("pessoas.people_panels.por_dia"));
+            string money = candidate ? PeopleUi.Asks(Hiring.SalaryOf(d, s)) : PeopleUi.Salary(Hiring.SalaryOf(d, s));
             Ui.Label("Salary", card, money, Theme.Body, 18, Theme.Ink, TextAnchor.MiddleCenter).rectTransform.HBand(true, 432, 26, 12, 12);
             if (!candidate)
             {
@@ -123,10 +128,11 @@ namespace KanbanFactory.UI
             PeopleUi.Label(content,
                 (GameText.Get("pessoas.people_panels.de") + " ") + p.Hometown + (" " + GameText.Get("pessoas.people_panels.aniversario_em") + " ") + p.Birthday + "\n" +
                 (GameText.Get("pessoas.people_panels.gosta_de") + " ") + p.Likes + "\n" +
-                (GameText.Get("pessoas.people_panels.nao_larga") + " ") + p.Favorite,
-                Theme.Body, 19, Theme.Text, InfoX, 26, InfoW, 90, true).lineSpacing = 1.2f;
+                (GameText.Get("pessoas.people_panels.nao_larga") + " ") + p.Favorite + "\n" +
+                GameText.Format("pessoas.profile.mania_line", p.Mania),
+                Theme.Body, 19, Theme.Text, InfoX, 26, InfoW, 100, true).lineSpacing = 1.2f;
             bool known = !candidate || Company.IsInterviewed(d.id);
-            PeopleUi.Label(content, known ? p.Quote : GameText.Get("pessoas.people_panels.prazer_quando_comeco"), Theme.Display, 24, Theme.Safety, InfoX, 124, InfoW, 34);
+            PeopleUi.Label(content, known ? p.Quote : GameText.Get("pessoas.people_panels.prazer_quando_comeco"), Theme.Display, 24, Theme.Safety, InfoX, 130, InfoW, 34);
         }
 
         void BuildTrait(DeveloperDef d)
@@ -138,7 +144,7 @@ namespace KanbanFactory.UI
             bool hidden = candidate && !Company.IsInterviewed(d.id);
             var t = Traits.Get(d.trait);
             PeopleUi.Label(box, hidden ? "???" : t.Name.ToUpperInvariant(), Theme.Display, 26, hidden ? Theme.TextMuted : Theme.Text, 22, 10, InfoW - 40, 32);
-            PeopleUi.Label(box, hidden ? GameText.Get("pessoas.people_panels.a_entrevista_tecnica_revela_o") : t.Detail, Theme.Body, 16, Theme.TextMuted, 22, 46, InfoW - 40, 30);
+            PeopleUi.Label(box, hidden ? GameText.Get("pessoas.people_panels.a_entrevista_tecnica_revela_o") : t.Detail, Theme.Body, 15, Theme.TextMuted, 22, 44, InfoW - 40, 38, true);
         }
 
         void BuildCareer(DeveloperDef d)
@@ -152,7 +158,7 @@ namespace KanbanFactory.UI
                 step.Place(new Vector2(0, 1), new Vector2(InfoX + i * (InfoW / 4), -342), new Vector2(InfoW / 4 - 8, 52));
                 Ui.Label("Name", step, PeopleUi.Level(level).ToUpperInvariant(), Theme.MonoBold, 15, now ? Theme.Ink : passed ? Theme.Ok : Theme.TextMuted, TextAnchor.MiddleCenter)
                     .rectTransform.HBand(true, 6, 22);
-                Ui.Label("Pay", step, Theme.Money(Hiring.SalaryOf(level, Company.Settings)) + "/dia", Theme.Mono, 12, now ? Theme.Ink : Theme.TextMuted, TextAnchor.MiddleCenter)
+                Ui.Label("Pay", step, Theme.MoneyShort(Economy.Monthly(Hiring.SalaryOf(level, Company.Settings))) + GameText.Get("pessoas.salary.per_month"), Theme.Mono, 12, now ? Theme.Ink : Theme.TextMuted, TextAnchor.MiddleCenter)
                     .rectTransform.HBand(true, 28, 18);
             }
 
@@ -294,8 +300,8 @@ namespace KanbanFactory.UI
             Ui.Label("Name", card, d.name, Theme.Display, 36, Theme.Ink, TextAnchor.MiddleCenter).rectTransform.HBand(true, 226, 44, 12, 12);
             Ui.Label("Role", card, PeopleUi.Area(d.skill).ToUpperInvariant() + " · " + PeopleUi.Level(d.seniority).ToUpperInvariant(), Theme.MonoBold, 14, Theme.InkMuted,
                 TextAnchor.MiddleCenter).rectTransform.HBand(true, 272, 20, 12, 12);
-            Ui.Label("Salary", card, (GameText.Get("pessoas.people_panels.pede") + " ") + Theme.Money(Hiring.SalaryOf(d, Company.Settings)) + "/dia" + (d.PayPercent < 100 ? (" " + GameText.Get("pessoas.people_panels.abaixo_do_mercado")) : d.PayPercent > 100 ? (" " + GameText.Get("pessoas.people_panels.acima_do_mercado")) : ""),
-                Theme.Body, 16, Theme.Ink, TextAnchor.MiddleCenter).rectTransform.HBand(true, 298, 24, 12, 12);
+            Ui.Label("Salary", card, PeopleUi.Asks(Hiring.SalaryOf(d, Company.Settings)) + (d.PayPercent < 100 ? (" " + GameText.Get("pessoas.people_panels.abaixo_do_mercado")) : d.PayPercent > 100 ? (" " + GameText.Get("pessoas.people_panels.acima_do_mercado")) : ""),
+                Theme.Body, 14, Theme.Ink, TextAnchor.MiddleCenter).rectTransform.HBand(true, 298, 24, 8, 8);
 
             bool known = Company.IsInterviewed(d.id);
             var t = Traits.Get(d.trait);

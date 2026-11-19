@@ -48,6 +48,8 @@ namespace KanbanFactory.Gameplay
         public bool toolsReady;
         /// <summary>Falso em saves de antes da beta.40 (ADR-0071): as licenças que viraram compra passam para as compras.</summary>
         public bool purchasesReady;
+        /// <summary>Falso em saves de antes da beta.48 (ADR-0079): o dinheiro da empresa passa para a economia em reais de verdade.</summary>
+        public bool economyReady;
         /// <summary>Falas do mentor já vistas nesta empresa (ADR-0072).</summary>
         public List<string> mentorSeen = new List<string>();
         /// <summary>Falso em saves de antes da beta.41: empresa que já tinha contrato pula as apresentações.</summary>
@@ -99,6 +101,7 @@ namespace KanbanFactory.Gameplay
             UpgradeMentor(Data);
             UpgradeTiers(Data);
             UpgradeTraits(Data);
+            UpgradeEconomy(Data);
             if (Data.cashHistory.Count == 0) Data.cashHistory.Add(Data.cash);
         }
 
@@ -155,6 +158,7 @@ namespace KanbanFactory.Gameplay
             licenses = new List<string>(),
             toolsReady = true,
             purchasesReady = true,
+            economyReady = true,
             mentorReady = true,
             tiersReady = true,
             traitsReady = true,
@@ -384,9 +388,9 @@ namespace KanbanFactory.Gameplay
                 d.stagesDone += stages;
                 // O XP das etapas já veio contado no quadro (ADR-0065); aqui entra só o do fechamento do projeto.
                 if (result.XpByDeveloper.TryGetValue(d.id, out int earned))
-                    d.xp += earned + Hiring.ProjectXpFor(d, completed, mentor) * percent / 100 * teamPercent / 100;
+                    d.xp += earned + Hiring.ProjectXpFor(d, completed, mentor) * percent / 100 * teamPercent / 100 * Traits.Get(d.trait).OwnXpPercent / 100;
                 else
-                    d.xp += Hiring.XpFor(d, stages, completed, mentor) * percent / 100 * teamPercent / 100;
+                    d.xp += Hiring.XpFor(d, stages, completed, mentor) * percent / 100 * teamPercent / 100 * Traits.Get(d.trait).OwnXpPercent / 100;
                 d.projects++;
             }
         }
@@ -538,6 +542,32 @@ namespace KanbanFactory.Gameplay
         /// que saiu, some. O plano de IA em uso conta como comprado, com os estágios abaixo dele. Roda em todo load: não há
         /// mais assinatura, então a lista de licenças fica vazia.
         /// </summary>
+        /// <summary>
+        /// Saves de antes da beta.48 (ADR-0079): os salários passaram para a faixa de mercado, e todo o dinheiro da
+        /// empresa sobe na mesma proporção dos valores fixos (caixa, dívida, empréstimos, histórico, contrato em
+        /// andamento e o ranking), para a empresa não quebrar com a folha nova.
+        /// </summary>
+        static void UpgradeEconomy(CompanyData d)
+        {
+            if (d.economyReady) return;
+            d.cash = Economy.Scale(d.cash);
+            d.debt = Economy.Scale(d.debt);
+            d.projectBudget = Economy.Scale(d.projectBudget);
+            if (d.cashHistory != null)
+                for (int i = 0; i < d.cashHistory.Count; i++) d.cashHistory[i] = Economy.Scale(d.cashHistory[i]);
+            if (d.loans != null)
+                foreach (var l in d.loans)
+                {
+                    l.principal = Economy.Scale(l.principal);
+                    l.total = Economy.Scale(l.total);
+                    l.paidAmount = Economy.Scale(l.paidAmount);
+                }
+            if (d.hasActive && d.active != null) d.active.value = Economy.Scale(d.active.value);
+            if (d.competitors != null)
+                foreach (var c in d.competitors) c.value = Economy.Scale(c.value);
+            d.economyReady = true;
+        }
+
         static void UpgradeToPurchases(CompanyData d)
         {
             // Save que já tinha passado por aqui (beta.42 em diante) pagou o repositório e a nuvem que tem.

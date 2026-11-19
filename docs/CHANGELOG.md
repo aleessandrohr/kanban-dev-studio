@@ -1,5 +1,12 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-19 — Versão 2.0.0-beta.48: economia real, salário mensal e traços com custo
+
+- Salários de mercado ([ADR-0079](decisions/ADR-0079-economia-real-e-tracos.md)): júnior R$ 4.200 por mês, pleno R$ 7.980, sênior R$ 13.650 e tech lead R$ 17.850. Fichas e perfis mostram "R$ 4.200/mês · R$ 200 por dia".
+- Caixa, crédito, empréstimos, investidores, metas, preços e ranking ficaram 2,5 vezes maiores; as propostas acompanham a folha. Saves antigos são convertidos na mesma proporção.
+- Dez traços, todos com vantagem e custo. Os novos são ambição, calma, hiperfoco e início de carreira, e os antigos ganharam o custo que faltava.
+- Cada pessoa tem uma mania com fala própria no perfil e no cartão do quadro.
+
 ## 2026-11-19 — Versão 2.0.0-beta.47: central de textos
 
 - Todo texto de tela saiu do código para a central de textos: um arquivo por área (menu, escritório, pessoas, mentor, quadro, eventos, cartões, resultado e comum), 1.639 textos, prontos para tradução e para a reescrita ([ADR-0078](decisions/ADR-0078-central-de-textos.md)).

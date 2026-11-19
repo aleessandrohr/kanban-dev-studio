@@ -92,3 +92,4 @@ Cada decisão estrutural vira um arquivo `ADR-NNNN-<titulo>.md` com o [template]
 | [0076](ADR-0076-marcos-e-mapa-de-dependencias.md) | Marcos de entrega e mapa de dependências | usuário | Ajustes 5 e 6 |
 | [0077](ADR-0077-uma-pessoa-por-cartao-e-contratos-sem-compra.md) | Uma pessoa por cartão, atribuição pelo cartão e contratos sem compra obrigatória | usuário | Ajustes 6 |
 | [0078](ADR-0078-central-de-textos.md) | Central de textos por área, pronta para tradução | usuário | Ajustes 6 |
+| [0079](ADR-0079-economia-real-e-tracos.md) | Economia em reais de verdade, salário mensal e traços com custo | usuário | Ajustes 6 |

@@ -27,27 +27,27 @@ namespace KanbanFactory.Gameplay
         {
             new InvestorRound
             {
-                Id = "anjo", Name = "Investimento-anjo", Investor = GameText.Get("escritorio.investors.uma_ex_cto_que_acredita"), Tier = Tiers.Garage, Cash = 5000, Percent = 10,
+                Id = "anjo", Name = "Investimento-anjo", Investor = GameText.Get("escritorio.investors.uma_ex_cto_que_acredita"), Tier = Tiers.Garage, Cash = 12500, Percent = 10,
                 Detail = GameText.Get("escritorio.investors.dinheiro_para_sair_da_garagem")
             },
             new InvestorRound
             {
-                Id = "seed", Name = GameText.Get("escritorio.investors.rodada_seed"), Investor = GameText.Get("escritorio.investors.aceleradora_de_startups"), Tier = Tiers.Small, Cash = 15000, Percent = 10,
+                Id = "seed", Name = GameText.Get("escritorio.investors.rodada_seed"), Investor = GameText.Get("escritorio.investors.aceleradora_de_startups"), Tier = Tiers.Small, Cash = 37500, Percent = 10,
                 Detail = GameText.Get("escritorio.investors.para_contratar_e_assinar_ferramentas")
             },
             new InvestorRound
             {
-                Id = "seriea", Name = GameText.Get("escritorio.investors.serie_a"), Investor = GameText.Get("escritorio.investors.fundo_de_venture_capital"), Tier = Tiers.Medium, Cash = 40000, Percent = 15,
+                Id = "seriea", Name = GameText.Get("escritorio.investors.serie_a"), Investor = GameText.Get("escritorio.investors.fundo_de_venture_capital"), Tier = Tiers.Medium, Cash = 100000, Percent = 15,
                 Detail = GameText.Get("escritorio.investors.crescer_rapido_o_fundo_quer")
             },
             new InvestorRound
             {
-                Id = "serieb", Name = GameText.Get("escritorio.investors.serie_b"), Investor = GameText.Get("escritorio.investors.fundo_internacional"), Tier = Tiers.Large, Cash = 80000, Percent = 15,
+                Id = "serieb", Name = GameText.Get("escritorio.investors.serie_b"), Investor = GameText.Get("escritorio.investors.fundo_internacional"), Tier = Tiers.Large, Cash = 200000, Percent = 15,
                 Detail = GameText.Get("escritorio.investors.dinheiro_para_disputar_o_topo")
             },
             new InvestorRound
             {
-                Id = "ipo", Name = GameText.Get("escritorio.investors.abertura_de_capital_ipo"), Investor = GameText.Get("escritorio.investors.bolsa_de_valores"), Tier = Tiers.Giant, Cash = 200000, Percent = 20,
+                Id = "ipo", Name = GameText.Get("escritorio.investors.abertura_de_capital_ipo"), Investor = GameText.Get("escritorio.investors.bolsa_de_valores"), Tier = Tiers.Giant, Cash = 500000, Percent = 20,
                 Detail = GameText.Get("escritorio.investors.a_empresa_vira_de_capital")
             }
         };

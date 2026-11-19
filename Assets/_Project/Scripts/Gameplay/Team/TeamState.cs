@@ -139,7 +139,7 @@ namespace KanbanFactory.Gameplay
             foreach (var d in Members) ChangeMorale(d, delta);
         }
 
-        internal static void ChangeMorale(Developer d, int delta) => d.Morale = Clamp(d.Morale + delta);
+        internal static void ChangeMorale(Developer d, int delta) => d.Morale = Clamp(d.Morale + Traits.MoraleDelta(d.Def.trait, delta));
 
         internal static int Clamp(int value) => value < 0 ? 0 : value > 100 ? 100 : value;
 
@@ -174,7 +174,7 @@ namespace KanbanFactory.Gameplay
         {
             int xp = Hiring.XpPerStage + (card.IsCritical || card.Def.Complexity >= Hiring.BigCardComplexity ? Hiring.XpBigCardBonus : 0);
             if (d.Def.seniority == Seniority.Junior && HasTechLead) xp = xp * Hiring.MentoredJuniorXpPercent / 100;
-            return xp * Tools.xpPercent / 100 * TeamXpPercent(d) / 100;
+            return xp * Tools.xpPercent / 100 * TeamXpPercent(d) / 100 * Traits.Get(d.Def.trait).OwnXpPercent / 100;
         }
 
         /// <summary>O melhor mentor da equipe (traço "ensina bem", ADR-0058) dá XP a mais aos outros, em %.</summary>

@@ -32,14 +32,14 @@ namespace KanbanFactory.Gameplay
         {
             switch (d)
             {
-                case Difficulty.Facil: return Settings(d, 14000, 5, 4000, 200, 80, true);
-                case Difficulty.Dificil: return Settings(d, 8000, 15, 2500, 120, 120, false);
+                case Difficulty.Facil: return Settings(d, 35000, 5, 10000, 500, 80, true);
+                case Difficulty.Dificil: return Settings(d, 20000, 15, 6000, 300, 120, false);
                 case Difficulty.Pesadelo:
-                    // Mesmo caixa do Pesadelo na Partida rápida: os 16 eventos do modo pesam em qualquer escopo.
-                    var s = Settings(d, 16000, 20, 4000, 100, 120, false);
+                    // Mais caixa que o Normal: os 16 eventos do modo pesam em qualquer escopo.
+                    var s = Settings(d, 40000, 20, 10000, 250, 120, false);
                     s.setbackPercent = 50;
                     return s;
-                default: return Settings(Difficulty.Normal, 10000, 10, 3000, 150, 100, false);
+                default: return Settings(Difficulty.Normal, 25000, 10, 7500, 375, 100, false);
             }
         }
 

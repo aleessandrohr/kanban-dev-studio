@@ -1,6 +1,6 @@
 # ADR-0058: Menu da empresa, RH nas mesas, traços com entrevista e investidores
 
-- **Status:** Aceito; implementado em 14/11/2026 (beta.27)
+- **Status:** Aceito; implementado em 14/11/2026 (beta.27). Os traços foram revistos no [ADR-0079](ADR-0079-economia-real-e-tracos.md): todos ganharam um custo e entraram quatro novos.
 - **Data:** 2026-11-14
 - **Origem:** usuário. Pedidos:
   - "matar o botão de RH";

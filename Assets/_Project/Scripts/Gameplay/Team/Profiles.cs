@@ -1,6 +1,6 @@
 namespace KanbanFactory.Gameplay
 {
-    /// <summary>O texto do perfil de uma pessoa: de onde vem, do que gosta, a ferramenta favorita e uma frase.</summary>
+    /// <summary>O texto do perfil de uma pessoa: de onde vem, do que gosta, a ferramenta favorita, a mania e uma frase.</summary>
     public struct ProfileInfo
     {
         public string Hometown;
@@ -8,57 +8,41 @@ namespace KanbanFactory.Gameplay
         public string Favorite;
         public string Quote;
         public string Birthday;
+        /// <summary>Mania de personalidade (ADR-0079): só jeito de ser, não muda número nenhum.</summary>
+        public string Mania;
+        /// <summary>O que a pessoa diz sobre a própria mania.</summary>
+        public string ManiaQuote;
     }
 
     /// <summary>
-    /// Perfil descritivo de cada pessoa (ADR-0058), como a ficha de um personagem: sai do id, sempre igual para a
-    /// mesma pessoa, sem sorteio. Só ambiente: não muda nenhum número do jogo.
+    /// Perfil descritivo de cada pessoa (ADR-0058, ADR-0079), como a ficha de um personagem: sai do id, sempre igual
+    /// para a mesma pessoa, sem sorteio. Só ambiente: não muda nenhum número do jogo.
     /// </summary>
     public static class Profiles
     {
-        static readonly string[] Towns =
-        {
-            GameText.Get("pessoas.profiles.recife_pe"), GameText.Get("pessoas.profiles.belo_horizonte_mg"), GameText.Get("pessoas.profiles.porto_alegre_rs"), GameText.Get("pessoas.profiles.fortaleza_ce"), GameText.Get("pessoas.profiles.manaus_am"), GameText.Get("pessoas.profiles.curitiba_pr"),
-            GameText.Get("pessoas.profiles.salvador_ba"), GameText.Get("pessoas.profiles.goiania_go"), GameText.Get("pessoas.profiles.florianopolis_sc"), GameText.Get("pessoas.profiles.belem_pa"), GameText.Get("pessoas.profiles.campinas_sp"), GameText.Get("pessoas.profiles.natal_rn")
-        };
-
-        static readonly string[] Hobbies =
-        {
-            GameText.Get("pessoas.profiles.cafe_coado_e_teclado_mecanico"), GameText.Get("pessoas.profiles.trilha_no_fim_de_semana"), GameText.Get("pessoas.profiles.jogos_de_tabuleiro"), GameText.Get("pessoas.profiles.cozinhar_para_os_amigos"),
-            GameText.Get("pessoas.profiles.fotografia_de_rua"), GameText.Get("pessoas.profiles.maratonar_series_de_ficcao_cientifica"), GameText.Get("pessoas.profiles.skate_no_fim_da_tarde"), GameText.Get("pessoas.profiles.violao_e_karaoke"),
-            GameText.Get("pessoas.profiles.plantas_na_varanda"), GameText.Get("pessoas.profiles.corrida_de_rua"), "quadrinhos", GameText.Get("pessoas.profiles.pao_de_queijo_as_16h")
-        };
-
-        static readonly string[] Tools = { "Git", GameText.Get("pessoas.profiles.o_terminal"), GameText.Get("pessoas.profiles.o_quadro_kanban"), GameText.Get("pessoas.profiles.testes_automatizados"), GameText.Get("pessoas.profiles.a_wiki_da_equipe"), GameText.Get("pessoas.profiles.o_debugger"), "post-its", GameText.Get("pessoas.profiles.um_bom_cafe") };
-
-        static readonly string[] Months = { "janeiro", "fevereiro", GameText.Get("pessoas.profiles.marco"), "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro" };
+        public const int Towns = 12, Hobbies = 12, Tools = 8, Manias = 12;
 
         public static ProfileInfo Of(DeveloperDef d)
         {
             int h = Hash(d.id + d.name);
+            int mania = (h / 41) % Manias;
             return new ProfileInfo
             {
-                Hometown = Towns[h % Towns.Length],
-                Likes = Hobbies[(h / 7) % Hobbies.Length],
-                Favorite = Tools[(h / 13) % Tools.Length],
-                Birthday = (1 + (h / 17) % 28) + (" " + GameText.Get("pessoas.profiles.de") + " ") + Months[(h / 31) % Months.Length],
+                Hometown = GameText.Get("pessoas.profile.town." + h % Towns),
+                Likes = GameText.Get("pessoas.profile.hobby." + (h / 7) % Hobbies),
+                Favorite = GameText.Get("pessoas.profile.tool." + (h / 13) % Tools),
+                Birthday = GameText.Format("pessoas.profile.birthday", 1 + (h / 17) % 28, GameText.Get("pessoas.profile.month." + (h / 31) % 12)),
+                Mania = GameText.Get("pessoas.profile.mania." + mania),
+                ManiaQuote = GameText.Get("pessoas.profile.mania_quote." + mania),
                 Quote = QuoteOf(d)
             };
         }
 
-        /// <summary>A frase da pessoa sai do traço e da especialidade.</summary>
+        /// <summary>A frase da pessoa sai do traço; sem traço, da especialidade.</summary>
         static string QuoteOf(DeveloperDef d)
         {
-            switch (d.trait)
-            {
-                case Trait.Fast: return GameText.Get("pessoas.profiles.manda_o_proximo_cartao_esse");
-                case Trait.Careful: return GameText.Get("pessoas.profiles.antes_de_mover_para_pronto");
-                case Trait.Tireless: return GameText.Get("pessoas.profiles.prazo_apertado_respira_a_gente");
-                case Trait.Mentor: return GameText.Get("pessoas.profiles.senta_aqui_que_eu_te");
-                case Trait.Versatile: return GameText.Get("pessoas.profiles.cartao_cabeludo_deixa_comigo_que");
-                case Trait.Communicator: return GameText.Get("pessoas.profiles.me_conta_onde_voce_parou");
-                default: return d.skill == Skill.Testing ? GameText.Get("pessoas.profiles.achei_um_bug_calma_e") : GameText.Get("pessoas.profiles.funciona_na_minha_maquina");
-            }
+            if (d.trait != Trait.None) return GameText.Get("pessoas.trait." + Traits.Get(d.trait).Key + ".quote");
+            return GameText.Get(d.skill == Skill.Testing ? "pessoas.profile.quote.testing" : "pessoas.profile.quote.dev");
         }
 
         static int Hash(string s)

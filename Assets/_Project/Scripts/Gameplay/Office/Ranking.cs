@@ -48,16 +48,16 @@ namespace KanbanFactory.Gameplay
     public static class Ranking
     {
         /// <summary>Quanto cada ponto de reputação soma ao valor de mercado da empresa do jogador.</summary>
-        public const int ValuePerReputation = 500;
+        public const int ValuePerReputation = 1250;
 
         public static List<Competitor> Start() => new List<Competitor>
         {
-            new Competitor(GameText.Get("escritorio.ranking.googly"), 70, 420000),
-            new Competitor(GameText.Get("escritorio.ranking.macrosoft"), 62, 360000),
-            new Competitor(GameText.Get("escritorio.ranking.amazom"), 55, 260000),
-            new Competitor(GameText.Get("escritorio.ranking.oraclo"), 46, 160000),
-            new Competitor(GameText.Get("escritorio.ranking.somy"), 36, 90000),
-            new Competitor(GameText.Get("escritorio.ranking.totvz"), 24, 40000)
+            new Competitor(GameText.Get("escritorio.ranking.googly"), 70, 1050000),
+            new Competitor(GameText.Get("escritorio.ranking.macrosoft"), 62, 900000),
+            new Competitor(GameText.Get("escritorio.ranking.amazom"), 55, 650000),
+            new Competitor(GameText.Get("escritorio.ranking.oraclo"), 46, 400000),
+            new Competitor(GameText.Get("escritorio.ranking.somy"), 36, 225000),
+            new Competitor(GameText.Get("escritorio.ranking.totvz"), 24, 100000)
         };
 
         /// <summary>Valor de mercado da empresa: caixa menos dívida, mais a reputação.</summary>

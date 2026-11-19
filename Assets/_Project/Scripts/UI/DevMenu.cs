@@ -86,7 +86,7 @@ namespace KanbanFactory.UI
             Ui.Label("Salary", card, Theme.Money(state.Team.SalaryOf(dev)) + (" " + GameText.Get("pessoas.dev_menu.hoje")) + (dev.Overtime ? (" " + GameText.Get("pessoas.dev_menu.hora_extra")) : ""), Theme.Body, 18, Theme.Ink, TextAnchor.MiddleCenter)
                 .rectTransform.HBand(true, 388, 26, 12, 12);
             BuildXp(card);
-            Ui.Label("Quote", card, Profiles.Of(d).Quote, Theme.Body, 16, Theme.InkMuted, TextAnchor.UpperCenter, wrap: true).rectTransform.HBand(true, 462, 90, 24, 24);
+            Ui.Label("Quote", card, Profiles.Of(d).ManiaQuote, Theme.Body, 16, Theme.InkMuted, TextAnchor.UpperCenter, wrap: true).rectTransform.HBand(true, 462, 90, 24, 24);
         }
 
         /// <summary>Barra de XP (ADR-0065): a carreira mais o que a pessoa já ganhou neste projeto.</summary>
@@ -174,7 +174,7 @@ namespace KanbanFactory.UI
             box.Place(new Vector2(0, 1), new Vector2(InfoX, -286), new Vector2(InfoW, 80));
             Ui.Box("Mark", box, Theme.Safety).rectTransform.VBand(true, 0, 6);
             PeopleUi.Label(box, t.Name.ToUpperInvariant(), Theme.Display, 26, Theme.Text, 22, 8, InfoW - 40, 32);
-            PeopleUi.Label(box, t.Detail, Theme.Body, 16, Theme.TextMuted, 22, 44, InfoW - 40, 30);
+            PeopleUi.Label(box, t.Detail, Theme.Body, 15, Theme.TextMuted, 22, 42, InfoW - 40, 36, true);
         }
 
         void BuildProfile()

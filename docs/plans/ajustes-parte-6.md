@@ -12,7 +12,7 @@ Pedidos do usuário em 18/11/2026, agrupados para fazer junto o que mexe nos mes
 | 1 | Uma pessoa por cartão, atribuição só pelo cartão, resumo da pessoa no menu, dia parcial à vista | Feito (beta.46, [ADR-0077](../decisions/ADR-0077-uma-pessoa-por-cartao-e-contratos-sem-compra.md)) |
 | 2 | Contratos sem compra obrigatória; marcos de entrega e mapa de dependências | Feito (beta.46, [ADR-0076](../decisions/ADR-0076-marcos-e-mapa-de-dependencias.md) e ADR-0077) |
 | 3 | Central de textos por área, pronta para tradução | Feito (beta.47, [ADR-0078](../decisions/ADR-0078-central-de-textos.md)) |
-| 4 | Pessoas: traços melhores, salário mensal; economia mais próxima da real | A fazer |
+| 4 | Pessoas: traços melhores, salário mensal; economia mais próxima da real | Feito (beta.48, [ADR-0079](../decisions/ADR-0079-economia-real-e-tracos.md)) |
 | 5 | Pixel art (pessoas, escritório, menu), UI/UX e teste automático de texto vazando | A fazer |
 | 6 | Textos mais humanos, com voz de jogo | A fazer |
 
@@ -32,3 +32,11 @@ Pedidos do usuário em 18/11/2026, agrupados para fazer junto o que mexe nos mes
 - [x] Testes: arquivos por área, chaves usadas e sobrando, chave no arquivo certo, língua desconhecida e texto de tela no código.
 - [x] Subtítulo do mural fala dos marcos.
 - [ ] Frases em pedaços viram `{0}` na reescrita (grupo 6).
+
+## 4. Pessoas e economia real
+- [x] Pesquisa de salários (Código Fonte TV 2025, Robert Half), custo da empresa e valor de projeto (Sebrae), com fontes no ADR.
+- [x] Salário mensal de mercado, mês de 21 dias úteis; tela com "R$/mês · R$ por dia".
+- [x] Valores fixos da campanha 2,5 vezes maiores; conversão dos saves antigos.
+- [x] Dez traços com vantagem e custo em número; mania com fala; frases por traço.
+- [x] Simulação das 4 dificuldades comparada com a beta.47 e testes em `EconomyTests`.
+- [ ] Rever a curva do fim da campanha: o caixa final cresceu mais que o começo.

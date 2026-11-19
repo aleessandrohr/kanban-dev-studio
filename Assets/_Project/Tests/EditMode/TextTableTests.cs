@@ -25,6 +25,8 @@ namespace KanbanFactory.Tests
 
         static readonly Regex KeyUse = new Regex("GameText\\.(?:Get|Format|Plural|Has)\\(\\s*\"([a-z0-9_.]+)\"");
         static readonly Regex Literal = new Regex("\"([a-z0-9_]+(?:\\.[a-z0-9_]+)+)\"");
+        /// <summary>Prefixo de chave montada no código, como <c>"pessoas.trait." + Key</c>: as chaves que começam por ele contam como usadas.</summary>
+        static readonly Regex DynamicPrefix = new Regex("\"([a-z0-9_]+(?:\\.[a-z0-9_]+)*\\.)\"\\s*\\+");
 
         static TextTable LoadAll() => GameText.LoadFromDisk(GameText.DefaultLanguage);
 
@@ -89,15 +91,17 @@ namespace KanbanFactory.Tests
             var t = LoadAll();
             var used = new HashSet<string>();
             var literals = new HashSet<string>();
+            var prefixes = new List<string>();
             foreach (var file in Directory.GetFiles(ScriptsRoot, "*.cs", SearchOption.AllDirectories))
             {
                 string code = File.ReadAllText(file);
-                foreach (Match m in KeyUse.Matches(code)) used.Add(m.Groups[1].Value);
+                foreach (Match m in KeyUse.Matches(code)) if (!m.Groups[1].Value.EndsWith(".")) used.Add(m.Groups[1].Value);
                 foreach (Match m in Literal.Matches(code)) literals.Add(m.Groups[1].Value);
+                foreach (Match m in DynamicPrefix.Matches(code)) prefixes.Add(m.Groups[1].Value);
             }
 
             var missing = used.Where(k => !t.Has(k)).OrderBy(k => k).ToList();
-            var unused = t.Keys.Where(k => !literals.Contains(k) && !IsSingularOfUsedKey(k, literals)).OrderBy(k => k).ToList();
+            var unused = t.Keys.Where(k => !literals.Contains(k) && !IsSingularOfUsedKey(k, literals) && !prefixes.Any(p => k.StartsWith(p))).OrderBy(k => k).ToList();
 
             CollectionAssert.IsEmpty(missing, "Chaves usadas no código e ausentes da tabela.");
             CollectionAssert.IsEmpty(unused, "Chaves da tabela que nenhum código usa.");

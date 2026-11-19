@@ -181,14 +181,14 @@ namespace KanbanFactory.Tests
             Assert.Greater(c.Data.competitors[0].reputation, before);
         }
 
-        /// <summary>ADR-0048: valor de mercado = caixa − dívida + 500 × reputação, num ranking à parte.</summary>
+        /// <summary>ADR-0048: valor de mercado = caixa − dívida + R$ 1.250 × reputação (ADR-0079), num ranking à parte.</summary>
         [Test]
         public void MarketValue_IsCashMinusDebtPlusReputation_AndHasItsOwnRanking()
         {
             var c = Company.New(Difficulty.Normal);
             c.Data.debt = 2000;
 
-            Assert.AreEqual(c.Cash - 2000 + 500 * c.Data.reputation, c.MarketValue);
+            Assert.AreEqual(c.Cash - 2000 + Ranking.ValuePerReputation * c.Data.reputation, c.MarketValue);
             var byValue = c.RankingBy(RankingKind.MarketValue);
             for (int i = 1; i < byValue.Count; i++) Assert.GreaterOrEqual(byValue[i - 1].Value, byValue[i].Value);
 
