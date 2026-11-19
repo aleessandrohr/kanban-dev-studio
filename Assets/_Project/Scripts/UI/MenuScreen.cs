@@ -191,8 +191,8 @@ namespace KanbanFactory.UI
             var d = c.Data;
             Chip(card, Difficulties.Name(d.difficulty).ToUpperInvariant(), d.difficulty == Difficulty.Pesadelo ? Theme.Error : Theme.Safety, 32);
             string status = d.bankrupt ? GameText.Get("save.line.bankrupt") : d.hasActive ? GameText.Format("save.line.active", d.active.client) : GameText.Get("save.line.idle");
-            Ui.Label("Status", card, status, Theme.Body, 17, d.bankrupt ? Theme.Error : Theme.InkMuted, TextAnchor.MiddleLeft)
-                .rectTransform.HBand(true, 140, 30, 180, 32);
+            Ui.Label("Status", card, status, Theme.Body, 15, d.bankrupt ? Theme.Error : Theme.InkMuted, TextAnchor.MiddleLeft, wrap: true)
+                .rectTransform.HBand(true, 138, 44, 180, 32);
 
             float tileWidth = (CardWidth - 64 - 16) / 2;
             Tile(card, 0, 0, tileWidth, GameText.Get("menu.stat.cash"), Theme.Money(d.cash), d.cash < 0 ? Theme.Error : Theme.Ink,

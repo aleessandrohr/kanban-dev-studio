@@ -1,5 +1,17 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-19 — Versão 2.0.0-beta.51: nenhum texto vazando e PULAR TOUR de verdade
+
+- Um teste novo abre menu, escritório e quadro em 1024x768, 1280x720 e 1920x1080 e falha quando um texto não cabe ([ADR-0080](decisions/ADR-0080-pixel-art-e-ui.md)).
+- Corrigidos os textos que vazavam:
+  - o cartão da empresa falida no menu;
+  - a mensagem de baixo do escritório;
+  - os blocos de Finanças, Melhorias e Porte em tela 4:3;
+  - a previsão do mural;
+  - os detalhes da visão geral;
+  - o estado sob cada pessoa.
+- PULAR TOUR encerra todas as apresentações que estavam na fila daquela tela, e não só a aberta.
+
 ## 2026-11-19 — Versão 2.0.0-beta.50: escritório e menu com mais objetos
 
 - Objetos novos em pixel art ([ADR-0080](decisions/ADR-0080-pixel-art-e-ui.md)): janela da cidade, bebedouro, luminária, impressora e estante de troféus.

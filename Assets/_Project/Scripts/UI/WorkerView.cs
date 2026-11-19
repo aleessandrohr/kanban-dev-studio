@@ -60,9 +60,9 @@ namespace KanbanFactory.UI
             if (labels)
             {
                 nameLabel = Ui.Label("Name", rt, Crew.Name(member), Theme.MonoBold, 12, Theme.Text, TextAnchor.MiddleCenter);
-                nameLabel.rectTransform.HBand(false, 16, 16);
+                nameLabel.rectTransform.HBand(false, 16, 16, -14, -14);
                 stateLabel = Ui.Label("State", rt, "", Theme.Mono, 12, Theme.TextMuted, TextAnchor.MiddleCenter);
-                stateLabel.rectTransform.HBand(false, 0, 16);
+                stateLabel.rectTransform.HBand(false, 0, 16, -14, -14);
             }
             Apply();
         }

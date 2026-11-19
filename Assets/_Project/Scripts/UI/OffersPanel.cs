@@ -162,8 +162,8 @@ namespace KanbanFactory.UI
                         ? GameText.Get("escritorio.offers_panel.previsao_nao_cabe_no_prazo") + Mathf.RoundToInt((float)f.DeliveredRate * 100) + GameText.Get("escritorio.offers_panel.do_escopo")
                         : (GameText.Get("escritorio.offers_panel.previsao_fecha_no_prazo_em") + " ") + f.OnTime + (" " + GameText.Get("escritorio.offers_panel.de") + " ") + f.Runs + (" " + GameText.Get("escritorio.offers_panel.tentativas"));
             }
-            Ui.Label("Forecast", card, text, Theme.Body, 15, company.ForecastVisible ? Theme.Ink : Theme.InkMuted, TextAnchor.UpperLeft, wrap: true)
-                .rectTransform.HBand(true, 366, 44, 28, 28);
+            Ui.Label("Forecast", card, text, Theme.Body, 14, company.ForecastVisible ? Theme.Ink : Theme.InkMuted, TextAnchor.UpperLeft, wrap: true)
+                .rectTransform.HBand(true, 364, 56, 28, 28);
         }
         /// <summary>Previsão com o caixa, a equipe e a dificuldade de hoje (o mesmo quadro que o jogador vai jogar).</summary>
         OfferForecast ForecastOf(ProjectOffer offer)

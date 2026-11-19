@@ -22,6 +22,19 @@ namespace KanbanFactory.Tests
             Assert.IsNull(MentorGuide.Next(c, MentorPlace.Board));
         }
 
+        /// <summary>ADR-0080: PULAR TOUR encerra a fila do lugar inteira, sem emendar a fala seguinte, e só daquele lugar.</summary>
+        [Test]
+        public void SkipAll_ClearsThePlaceQueue_AndLeavesTheOtherPlace()
+        {
+            var c = Company.New(Difficulty.Normal);
+            c.Data.tier = Tiers.Large;   // libera várias falas de porte no escritório de uma vez
+
+            MentorGuide.SkipAll(c, MentorPlace.Office);
+
+            Assert.IsNull(MentorGuide.Next(c, MentorPlace.Office));
+            Assert.AreEqual(MentorGuide.BoardIntro, MentorGuide.Next(c, MentorPlace.Board).Id, "O quadro ainda apresenta o Kanban.");
+        }
+
         [Test]
         public void NewMechanic_BringsTheMentorBack()
         {

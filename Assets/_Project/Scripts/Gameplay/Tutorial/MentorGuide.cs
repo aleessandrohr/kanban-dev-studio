@@ -141,6 +141,17 @@ namespace KanbanFactory.Gameplay
             Say(GameText.Get("mentor.mentor_guide.em_melhorias_as_abas_com"), "TileUpgrades"));
 
         /// <summary>A próxima fala ainda não vista neste lugar, ou null.</summary>
+        /// <summary>PULAR TOUR (ADR-0080): marca como vistas todas as falas que estão na fila deste lugar agora.</summary>
+        public static void SkipAll(Company c, MentorPlace place)
+        {
+            for (int i = 0; i < 64; i++)
+            {
+                var t = Next(c, place);
+                if (t == null) return;
+                c.MarkMentorSeen(t.Id);
+            }
+        }
+
         public static MentorTopic Next(Company c, MentorPlace place)
         {
             if (c == null) return null;

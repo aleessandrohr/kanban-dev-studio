@@ -1,9 +1,9 @@
 # ADR-0080: Pixel art mais rica (pessoas, escritório e menu) e UI sem texto vazando
 
-- **Status:** Aceito; em implementação, em três partes:
+- **Status:** Aceito; implementado em três partes:
   - 5a (pessoas): beta.49;
   - 5b (escritório e menu): beta.50;
-  - 5c (UI/UX e teste de layout): a fazer.
+  - 5c (UI/UX e teste de layout): beta.51.
 - **Data:** 2026-11-19
 - **Origem:** usuário ([ajustes, parte 6](../plans/ajustes-parte-6.md), grupo 5). Pediu:
   - "mais tipos de rosto" e "deixar o jogo mais 2D, com mais pixels, e aumentar a variedade das coisas, dos sprites";
@@ -58,3 +58,25 @@
 ## Consequências (5b)
 - Nenhuma regra mudou, então os testes EditMode e o golden master seguem iguais.
 - Conferido no Play mode do Editor: o menu com a janela e o chão novo, a garagem com a luminária e a grande empresa com bebedouro, RH, sofá, impressora e fliperama.
+
+## Decisão (5c, UI/UX e texto vazando)
+- **Teste automático de texto vazando** (`Tests/PlayMode/LayoutTests`). Ele abre:
+  - o menu: novo jogo, opções, créditos, carregar e empresa falida;
+  - o escritório: mural, visão geral, finanças, melhorias com as cinco abas, porte, mesa livre, candidatos e perfil;
+  - o quadro: briefing, quadro e menu do cartão.
+
+  Cada tela é vista em 1024x768, 1280x720 e 1920x1080. A resolução é simulada com o mesmo cálculo do `CanvasScaler`, e as telas se reorganizam como no jogo. O teste falha quando um texto visível não cabe no próprio retângulo, seja vazando na largura ou na altura, seja cortado. A mensagem diz a tela, a resolução, o objeto e o trecho do texto.
+- **Correções do que o teste achou:**
+  - o cartão da empresa falida no menu ("Esta empresa faliu..."), que o usuário apontou: quebra linha em duas;
+  - a mensagem de baixo do escritório: ganhou altura para duas linhas;
+  - os blocos de Finanças, Melhorias e Porte: letra menor na parede e, em 4:3, ficam mais altos embaixo da porta;
+  - a previsão nos cartões do mural;
+  - o detalhe dos blocos da visão geral;
+  - o nome e o estado sob cada boneco ("LIVRE · ATRIBUIR", "DESENV. · LIVRE"), agora mais largos que o boneco.
+- **PULAR TOUR pula a fila toda.** Antes, pular encerrava só a apresentação aberta, e a seguinte começava na hora: no quadro, a do mapa logo depois da do Kanban. Agora as falas que estavam na fila daquele lugar ficam marcadas como vistas (`MentorGuide.SkipAll`). As que um porte ou uma compra liberarem depois continuam aparecendo.
+
+## Consequências (5c)
+- Quem mudar uma tela e deixar um texto sem caber vê o teste falhar, com o lugar exato.
+- O teste não olha textos com ajuste automático de tamanho (best fit), porque eles encolhem para caber.
+- As telas fora do roteiro continuam sem essa cobertura: resultado do projeto, eventos e mapa do projeto. Entram quando o roteiro for estendido.
+- `MentorTests` ganhou o caso do pular: a fila do escritório se esvazia, e a do quadro continua.

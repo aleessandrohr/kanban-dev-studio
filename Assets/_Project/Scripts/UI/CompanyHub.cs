@@ -69,7 +69,7 @@ namespace KanbanFactory.UI
             t.Place(new Vector2(0, 1), new Vector2(i % 3 * (TileW + TileGap), -96 - i / 3 * (TileH + TileGap)), new Vector2(TileW, TileH));
             Ui.Label("Caption", t, caption, Theme.MonoBold, 12, Theme.TextMuted).rectTransform.HBand(true, 12, 16, 14, 10);
             Ui.Label("Value", t, value, Theme.Display, 34, color).rectTransform.HBand(true, 30, 42, 14, 10);
-            Ui.Label("Detail", t, detail, Theme.Mono, 12, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true).rectTransform.HBand(true, 74, 28, 14, 10);
+            Ui.Label("Detail", t, detail, Theme.Mono, 12, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true).rectTransform.HBand(true, 74, 30, 14, 10);
         }
 
         float sectionY;

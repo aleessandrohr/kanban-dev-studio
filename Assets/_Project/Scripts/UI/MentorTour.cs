@@ -66,6 +66,7 @@ namespace KanbanFactory.UI
 
         void Build(Canvas c, Transform screenRoot, MentorTopic t, Action done)
         {
+            LastSkipped = false;
             canvas = c;
             screen = screenRoot;
             topic = t;
@@ -103,7 +104,7 @@ namespace KanbanFactory.UI
             dialogue = DialogueBox.Create(root, 0, DialogueH);
             dialogueRect = dialogue.Rect;
             // PULAR fica na própria caixa de diálogo, acima do botão de avançar: não cobre nada da tela.
-            var skip = Ui.Button("TourSkip", dialogueRect, GameText.Get("mentor.mentor_tour.pular_tour"), Ui.ButtonStyle.Ghost, Finish, 15);
+            var skip = Ui.Button("TourSkip", dialogueRect, GameText.Get("mentor.mentor_tour.pular_tour"), Ui.ButtonStyle.Ghost, Skip, 15);
             skip.Rect.Place(new Vector2(1, 1), new Vector2(-Theme.Gutter, -12), new Vector2(150, 34));
 
             StartCoroutine(Begin());
@@ -183,6 +184,15 @@ namespace KanbanFactory.UI
             var close = Find(CurrentStep.Close);
             var button = close != null ? close.GetComponent<Button>() : null;
             if (button != null && close.gameObject.activeInHierarchy) button.onClick.Invoke();
+        }
+
+        /// <summary>O último tour terminou pelo PULAR TOUR: a tela não emenda a apresentação seguinte (ADR-0080).</summary>
+        public static bool LastSkipped { get; private set; }
+
+        void Skip()
+        {
+            LastSkipped = true;
+            Finish();
         }
 
         void Finish()

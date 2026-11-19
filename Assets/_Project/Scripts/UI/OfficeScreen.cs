@@ -21,6 +21,7 @@ namespace KanbanFactory.UI
         const float HubWidth = 400, DoorHeight = 270, DoorTop = WallBottom + 50;
         /// <summary>Quadro de visão geral na parede (ADR-0060), depois do ranking, e a janela no canto.</summary>
         const float OverviewX = 1290, OverviewWidth = 260, MenuWidth = 240, MenuTileHeight = 96, MenuTileGap = 6;
+        const float NarrowTileHeight = 170;
         /// <summary>Equipe andando até a porta e de volta (ADR-0061): velocidade e intervalo entre uma pessoa e a próxima.</summary>
         const float ParadeSpeed = 620, ParadeStagger = 0.14f;
         const int WorkerScale = 6, WalkerScale = 4, PropScale = 5;
@@ -185,8 +186,8 @@ namespace KanbanFactory.UI
                 var title = Ui.Label("Title", tile.Rect, titles[i], Theme.Display, 19, Theme.Text);
                 title.rectTransform.Place(new Vector2(0, 1), new Vector2(58, -12), new Vector2(170, 30));
                 title.raycastTarget = false;
-                var status = Ui.Label("Status", tile.Rect, "", Theme.Mono, 12, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true);
-                status.rectTransform.Anchor(0, 0, 1, 1, 16, 6, 8, 50);
+                var status = Ui.Label("Status", tile.Rect, "", Theme.Mono, 11, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true);
+                status.rectTransform.Anchor(0, 0, 1, 1, 16, 4, 8, 44);
                 status.raycastTarget = false;
                 tileStatus[i] = status;
                 tileIcons[i] = icon;
@@ -207,10 +208,11 @@ namespace KanbanFactory.UI
             }
             else
             {
-                menuTiles.Place(new Vector2(0.5f, 1), new Vector2(0, -(DoorTop + DoorHeight + MenuTileGap * 2)), new Vector2(HubWidth, MenuTileHeight));
+                // Em 4:3 os blocos são estreitos: ficam mais altos, para o texto de situação caber (ADR-0080).
+                menuTiles.Place(new Vector2(0.5f, 1), new Vector2(0, -(DoorTop + DoorHeight + MenuTileGap * 2)), new Vector2(HubWidth, NarrowTileHeight));
                 float w = (HubWidth - 2 * MenuTileGap) / 3;
                 for (int i = 0; i < 3; i++)
-                    tileRects[i].Place(new Vector2(0, 1), new Vector2(i * (w + MenuTileGap), 0), new Vector2(w, MenuTileHeight));
+                    tileRects[i].Place(new Vector2(0, 1), new Vector2(i * (w + MenuTileGap), 0), new Vector2(w, NarrowTileHeight));
             }
             for (int i = 0; i < 3; i++)
             {
@@ -544,7 +546,7 @@ namespace KanbanFactory.UI
             bar.HBand(false, 0, BottomHeight);
             Ui.Box("Rule", bar, Theme.Safety).rectTransform.VBand(true, 0, 6);
             message = Ui.Label("Message", bar, "", Theme.Body, 21, Theme.Text, TextAnchor.MiddleLeft, wrap: true);
-            message.rectTransform.Fill(32);
+            message.rectTransform.Anchor(0, 0, 1, 1, 32, 12, 32, 12);
         }
 
         // ---- Estado -----------------------------------------------------------------------
@@ -575,8 +577,10 @@ namespace KanbanFactory.UI
             MentorTour.Run(root, topic, () =>
             {
                 company.MarkMentorSeen(topic.Id);
+                // PULAR TOUR pula tudo o que estava na fila desta tela, e não só a apresentação aberta.
+                if (MentorTour.LastSkipped) MentorGuide.SkipAll(company, MentorPlace.Office);
                 CompanyStore.Save();
-                ShowMentor();
+                if (!MentorTour.LastSkipped) ShowMentor();
             });
         }
 

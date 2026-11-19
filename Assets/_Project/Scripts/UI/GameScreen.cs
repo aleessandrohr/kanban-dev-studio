@@ -244,8 +244,10 @@ namespace KanbanFactory.UI
             MentorTour.Run(board.transform.root, topic, () =>
             {
                 company.MarkMentorSeen(topic.Id);
+                // PULAR TOUR pula tudo o que estava na fila desta tela, e não só a apresentação aberta.
+                if (MentorTour.LastSkipped) MentorGuide.SkipAll(company, MentorPlace.Board);
                 CompanyStore.Save();
-                ShowBoardMentor();
+                if (!MentorTour.LastSkipped) ShowBoardMentor();
             });
         }
 
