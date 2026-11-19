@@ -157,10 +157,10 @@ namespace KanbanFactory.UI
             {
                 var f = ForecastOf(offer);
                 text = f.OnTime == f.Runs
-                    ? GameText.Get("escritorio.offers_panel.previsao_termina_em") + Theme.Number(f.AverageDays) + (" " + GameText.Get("escritorio.offers_panel.de") + " ") + f.TotalDays + (" " + GameText.Get("escritorio.offers_panel.dias_lucro")) + Theme.Money(f.AverageProfit) + "."
+                    ? GameText.Format("escritorio.offers.forecast_all", Theme.Number(f.AverageDays), f.TotalDays, Theme.Money(f.AverageProfit))
                     : f.OnTime == 0
-                        ? GameText.Get("escritorio.offers_panel.previsao_nao_cabe_no_prazo") + Mathf.RoundToInt((float)f.DeliveredRate * 100) + GameText.Get("escritorio.offers_panel.do_escopo")
-                        : (GameText.Get("escritorio.offers_panel.previsao_fecha_no_prazo_em") + " ") + f.OnTime + (" " + GameText.Get("escritorio.offers_panel.de") + " ") + f.Runs + (" " + GameText.Get("escritorio.offers_panel.tentativas"));
+                        ? GameText.Format("escritorio.offers.forecast_none", Mathf.RoundToInt((float)f.DeliveredRate * 100))
+                        : GameText.Format("escritorio.offers.forecast_some", f.OnTime, f.Runs);
             }
             Ui.Label("Forecast", card, text, Theme.Body, 14, company.ForecastVisible ? Theme.Ink : Theme.InkMuted, TextAnchor.UpperLeft, wrap: true)
                 .rectTransform.HBand(true, 364, 56, 28, 28);

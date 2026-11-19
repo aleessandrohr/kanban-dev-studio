@@ -35,10 +35,14 @@ Exceção: máximas do próprio Kanban, como "pare de começar, comece a termina
 - O mentor fala em primeira pessoa, com frases curtas, e explica um conceito por vez (ver `personagens.md`).
 - Fala de evento apresenta o problema, e a explicação vem depois da escolha do jogador.
 
-## Pendências
-As mensagens das regras do quadro (`RuleEngine`), das dicas (`HintAdvisor`) e o conteúdo das fases entram no JSON da partida e no golden master. Para reescrevê-las é preciso regravar o golden master num commit só de texto, conferindo que só as mensagens mudaram.
+## Texto que entra no golden master
+As mensagens das regras do quadro (`RuleEngine`), das dicas (`HintAdvisor`), dos eventos e do conteúdo das fases entram no JSON da partida e no golden master. Ao reescrevê-las:
+1. regrave o golden master;
+2. compare o antigo com o novo campo a campo e confira que só `message` e `title` mudaram;
+3. explique no commit, como na beta.52 ([ADR-0081](../decisions/ADR-0081-textos-com-voz-de-jogo.md)).
 
-Frases montadas por concatenação na migração (ADR-0078) ainda estão em pedaços. A reescrita do grupo 6 da [parte 6](../plans/ajustes-parte-6.md) troca essas frases por `{0}`.
+## Pendências
+Muitas frases de painel ainda são montadas em pedaços no código (resultado, finanças e partes do quadro). As mais vistas já viraram `{0}` na beta.52. As outras ficam para a primeira tradução, tela por tela.
 
 ## Referências
 - Humanizer, versão 3.1.0 (licença MIT), baseada em Wikipedia: Signs of AI writing.

@@ -26,7 +26,7 @@ namespace KanbanFactory.Gameplay
                 }
                 int people = team.AvailableIn(col.Area);
                 if (needing > people)
-                    return GameText.Format("quadro.hint_advisor.n_tem_n_cartoes_por", col.Title, needing, people);
+                    return GameText.Plural("quadro.hint_advisor.short_staffed", people, col.Title, needing);
             }
 
             var tired = team.Members.Find(d => d.IsExhausted && d.WorksToday);

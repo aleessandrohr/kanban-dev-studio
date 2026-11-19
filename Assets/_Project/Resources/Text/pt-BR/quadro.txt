@@ -91,8 +91,6 @@ quadro.hud.moral	MORAL
 quadro.hud.rendimento	RENDIMENTO
 quadro.hud.marcos	MARCOS
 quadro.hud.todos_pagos	TODOS PAGOS
-quadro.hud.marco	MARCO
-quadro.hud.dia_2	· DIA
 quadro.hud.mapa_do_projeto	MAPA DO PROJETO
 
 # ---- board_view ----
@@ -202,12 +200,6 @@ quadro.project_map.a_seta_mostra_o_que	A seta mostra o que precisa estar desenvo
 quadro.project_map.fechar	FECHAR
 quadro.project_map.camada	CAMADA
 quadro.project_map.sem_cartoes_neste_contrato	SEM CARTÕES NESTE CONTRATO
-quadro.project_map.marco	MARCO
-quadro.project_map.pago	PAGO ·
-quadro.project_map.atrasado_80	(ATRASADO, 80%)
-quadro.project_map.no_prazo	· NO PRAZO
-quadro.project_map.atrasado_desde_o_dia	· ATRASADO DESDE O DIA
-quadro.project_map.ate_o_dia	· ATÉ O DIA
 quadro.project_map.entregue	ENTREGUE
 quadro.project_map.precisa_de	PRECISA DE
 
@@ -317,7 +309,7 @@ quadro.game_state_credit.emprestimo_de_emergencia	Empréstimo de emergência
 quadro.game_state_credit.o_caixa_zerou_e_o	O caixa zerou e o banco emprestou R$ {0}. A dívida passa a R$ {1} e rende juros todo dia.
 
 # ---- game_state_day ----
-quadro.game_state_day.dia_n_encerrado_n_dia	Dia {0} encerrado: {1} dia(s) de trabalho, {2} etapa(s) concluída(s).
+quadro.game_state_day.dia_n_encerrado_n_dia	Dia {0} encerrado · dias de trabalho: {1} · etapas concluídas: {2}.
 quadro.game_state_day.atraso	ATRASO
 quadro.game_state_day.dia_organizado	Dia organizado.
 quadro.game_state_day.o_pipeline_de_ci_cd	O pipeline de CI/CD evitou que "{0}" travasse na integração.
@@ -399,7 +391,6 @@ quadro.rule_engine.n_entrou_em_n_pronto	"{0}" entrou em {1}, pronto para ser pux
 
 # ---- hint_advisor ----
 quadro.hint_advisor.n_esta_travado_esperando_n	"{0}" está travado esperando {1}. Puxe {2} para o trabalho; se não houver vaga, devolva "{3}" para {4}.
-quadro.hint_advisor.n_tem_n_cartoes_por	{0} tem {1} cartões por fazer e só {2} pessoa(s) da área trabalhando hoje: o que sobrar fica parado. Trabalho começado sem gente só vira fila.
 quadro.hint_advisor.n_esta_exausto_e_rende	{0} está exausto e rende menos, com mais bug. Clique em {1} e dê folga hoje.
 quadro.hint_advisor.a_moral_de_n_esta	A moral de {0} está baixa: rende menos, erra mais e pode faltar. Uma folga e etapas terminadas sem atraso animam.
 quadro.hint_advisor.impedimento_no_kanban_o_problema	Impedimento: no Kanban o problema fica visível e a equipe trata a causa. Esconder custa mais depois.
@@ -429,3 +420,15 @@ quadro.speakers.qualidade	QUALIDADE
 # ---- plural ----
 quadro.rule_engine.faltam_dias	Faltam {0} dias de trabalho em {1}.
 quadro.rule_engine.faltam_dias.one	Falta {0} dia de trabalho em {1}.
+
+# ---- reescrita (ADR-0081) ----
+quadro.hint_advisor.short_staffed	{1} tem {2} cartões por fazer e só {0} pessoas da área trabalhando hoje: o que sobrar fica parado.
+quadro.hint_advisor.short_staffed.one	{1} tem {2} cartões por fazer e só {0} pessoa da área trabalhando hoje: o que sobrar fica parado.
+
+# ---- reescrita (ADR-0081) ----
+quadro.map.milestone_paid	MARCO {0} PAGO · {1} · NO PRAZO
+quadro.map.milestone_paid_late	MARCO {0} PAGO · {1} (ATRASADO, 80%)
+quadro.map.milestone_late	MARCO {0} · {1} · ATRASADO DESDE O DIA {2}
+quadro.map.milestone_open	MARCO {0} · {1} · ATÉ O DIA {2}
+quadro.hud.milestone	MARCO {0}
+quadro.hud.milestone_progress	{0}/{1} · DIA {2}

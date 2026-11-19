@@ -79,7 +79,7 @@ office.area.dev	DESENV.
 office.area.test	QA
 office.msg.bankrupt	A empresa faliu e não pode ser reaberta. Funde outra para continuar jogando.
 office.msg.active	O contrato com {0} está em andamento. Entre na sala do projeto para mexer no quadro. Até o fim dele, melhorias, contratações, promoções, empréstimos e investidores ficam travados; banco e finanças dá para consultar.
-office.msg.welcome	Bem-vindo ao escritório. Clique no mural para ver as propostas. Clique numa pessoa para ver o perfil, numa mesa vazia para contratar. Na parede, o quadro resume a empresa e os blocos abrem finanças, melhorias e porte; a sala do projeto fica no centro.
+office.msg.welcome	Este é o escritório. Clique no mural para ver as propostas. Clique numa pessoa para ver o perfil, numa mesa vazia para contratar. Na parede, o quadro resume a empresa e os blocos abrem finanças, melhorias e porte; a sala do projeto fica no centro.
 office.msg.ai	A empresa cresceu e a IA chegou: escolha um plano em Melhorias (bloco na parede do escritório) e toda a equipe passa a trabalhar com ela. Sem revisão por Pull Request, código feito com IA volta como bug.
 office.msg.debt	A dívida cobra {0} de juros por dia de projeto. Quando sobrar caixa, pague em Finanças, no bloco do centro do escritório.
 office.msg.delivered	Projeto entregue e pago. Há propostas novas no mural; escolha uma que caiba no ritmo da equipe.
@@ -101,7 +101,6 @@ escritorio.office_screen.sem_folha	Sem folha
 escritorio.office_screen.folego_de	Fôlego de
 escritorio.office_screen.dias	dias
 escritorio.office_screen.deve	Deve
-escritorio.office_screen.investidor_es_a_espera	investidor(es) à espera
 escritorio.office_screen.sem_dividas	Sem dívidas
 escritorio.office_screen.em_uso_n	em uso\n
 escritorio.office_screen.travado_no_projeto	travado no projeto
@@ -151,13 +150,6 @@ escritorio.offers_panel.salarios_de	Salários de
 escritorio.offers_panel.dias_2	dias: −
 escritorio.offers_panel.lucro	LUCRO
 escritorio.offers_panel.sem_previsao_quem_estima_o	Sem previsão: quem estima o prazo é você. A previsão de entrega (Monte Carlo) se compra em Melhorias.
-escritorio.offers_panel.previsao_termina_em	Previsão: termina em ~
-escritorio.offers_panel.de	de
-escritorio.offers_panel.dias_lucro	dias, lucro ~
-escritorio.offers_panel.previsao_nao_cabe_no_prazo	Previsão: não cabe no prazo; a equipe entrega ~
-escritorio.offers_panel.do_escopo	% do escopo.
-escritorio.offers_panel.previsao_fecha_no_prazo_em	Previsão: fecha no prazo em
-escritorio.offers_panel.tentativas	tentativas.
 
 # ---- tools_panel ----
 escritorio.tools_panel.as_melhorias_e_o_plano	as melhorias e o plano de IA ficam como estão até o fim do contrato. Volte aqui entre projetos.
@@ -198,10 +190,6 @@ escritorio.finance_panel.banco_e_investidores	BANCO E INVESTIDORES
 escritorio.finance_panel.caixa_projeto_a_projeto_e	CAIXA PROJETO A PROJETO · E A PROJEÇÃO DOS PRÓXIMOS 4
 escritorio.finance_panel.caixa_projeto_a_projeto	CAIXA PROJETO A PROJETO
 escritorio.finance_panel.cada_projeto_fechado_vira_uma	Cada projeto fechado vira uma barra: o caixa que sobrou no fim dele.
-escritorio.finance_panel.inicio	Início
-escritorio.finance_panel.agora	→ agora
-escritorio.finance_panel.em	em
-escritorio.finance_panel.projeto_s	projeto(s).
 escritorio.finance_panel.folego_de_caixa	FÔLEGO DE CAIXA
 escritorio.finance_panel.dias	dias
 escritorio.finance_panel.de_folha_com_o_caixa	de folha com o caixa de hoje:
@@ -232,7 +220,6 @@ escritorio.finance_panel.se_os_proximos_projetos_renderem	Se os próximos projet
 escritorio.finance_panel.cada_ja_sem_investidores	cada, já sem investidores),
 escritorio.finance_panel.o_caixa_chega_a	o caixa chega a
 escritorio.finance_panel.em_4_projetos	em 4 projetos
-escritorio.finance_panel.os_emprestimos_acabam_em	; os empréstimos acabam em
 escritorio.finance_panel.proposta_prazo_folha_no_prazo	PROPOSTA          PRAZO   FOLHA NO PRAZO   SOBRA
 escritorio.finance_panel.a_folha_conta_salarios_e	A folha conta salários e licenças; a IA e os imprevistos do quadro ficam de fora. O valor paga a folha por até tantos dias:
 escritorio.finance_panel.receita_e_custo_de_cada	RECEITA E CUSTO DE CADA PROJETO
@@ -541,3 +528,18 @@ escritorio.tools.iv	IV
 # ---- constantes ----
 escritorio.office_panels.so_entre_projetos	SÓ ENTRE PROJETOS
 escritorio.company.minha_empresa	MINHA EMPRESA
+
+# ---- reescrita (ADR-0081) ----
+escritorio.office_screen.investors_waiting	{0} investidores à espera
+escritorio.office_screen.investors_waiting.one	{0} investidor à espera
+escritorio.finance_panel.history_line	Início {1} · agora {2}, em {0} projetos.
+escritorio.finance_panel.history_line.one	Início {1} · agora {2}, em {0} projeto.
+
+# ---- reescrita (ADR-0081) ----
+escritorio.offers.forecast_all	Previsão: termina em cerca de {0} dos {1} dias, com lucro perto de {2}.
+escritorio.offers.forecast_none	Previsão: não cabe no prazo; a equipe entrega cerca de {0}% do escopo.
+escritorio.offers.forecast_some	Previsão: fecha no prazo em {0} de {1} tentativas.
+
+# ---- reescrita (ADR-0081) ----
+escritorio.finance_panel.loans_end	; os empréstimos acabam em {0} projetos.
+escritorio.finance_panel.loans_end.one	; os empréstimos acabam no próximo projeto.

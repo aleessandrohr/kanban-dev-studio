@@ -126,7 +126,7 @@ namespace KanbanFactory.UI
             }
             string legend = real <= 1
                 ? GameText.Get("escritorio.finance_panel.cada_projeto_fechado_vira_uma")
-                : (GameText.Get("escritorio.finance_panel.inicio") + " ") + Theme.MoneyShort(history[0]) + (" " + GameText.Get("escritorio.finance_panel.agora") + " ") + Theme.MoneyShort(history[real - 1]) + (" " + GameText.Get("escritorio.finance_panel.em") + " ") + (real - 1) + (" " + GameText.Get("escritorio.finance_panel.projeto_s"));
+                : GameText.Plural("escritorio.finance_panel.history_line", real - 1, Theme.MoneyShort(history[0]), Theme.MoneyShort(history[real - 1]));
             Ui.Label("CashLegend", content, legend, Theme.Body, 15, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true)
                 .rectTransform.Place(new Vector2(0, 1), new Vector2(0, -(ChartH + 96)), new Vector2(Half, 40));
         }
@@ -229,7 +229,7 @@ namespace KanbanFactory.UI
             var p = CashPlanning.Projection(Company, 4);
             int loansEnd = CashPlanning.LoansEndAfter(d);
             Note((GameText.Get("escritorio.finance_panel.se_os_proximos_projetos_renderem") + " ") + Theme.Money(CashPlanning.AverageProfit(d)) + (" " + GameText.Get("escritorio.finance_panel.cada_ja_sem_investidores") + " ") +
-                 (GameText.Get("escritorio.finance_panel.o_caixa_chega_a") + " ") + Theme.Money(p[p.Count - 1]) + (" " + GameText.Get("escritorio.finance_panel.em_4_projetos")) + (loansEnd > 0 ? (GameText.Get("escritorio.finance_panel.os_emprestimos_acabam_em") + " ") + loansEnd + (" " + GameText.Get("escritorio.finance_panel.projeto_s")) : "."),
+                 (GameText.Get("escritorio.finance_panel.o_caixa_chega_a") + " ") + Theme.Money(p[p.Count - 1]) + (" " + GameText.Get("escritorio.finance_panel.em_4_projetos")) + (loansEnd > 0 ? GameText.Plural("escritorio.finance_panel.loans_end", loansEnd) : "."),
                 RightX, y + 26, 66);
             float row = y + 100;
             Ui.Label("BudgetHead", content, GameText.Get("escritorio.finance_panel.proposta_prazo_folha_no_prazo"), Theme.MonoBold, 12, Theme.TextMuted)

@@ -169,7 +169,7 @@ namespace KanbanFactory.UI
             var cards = state.CardsOf(m);
             int done = cards.FindAll(c => c.IsDelivered).Count;
             bool late = state.Day > m.Def.dueDay;
-            return M((GameText.Get("quadro.hud.marco") + " ") + m.Def.index, done + "/" + cards.Count + (" " + GameText.Get("quadro.hud.dia_2") + " ") + m.Def.dueDay.ToString("00"), late ? "#E0533D" : "#F2B705");
+            return M(GameText.Format("quadro.hud.milestone", m.Def.index), GameText.Format("quadro.hud.milestone_progress", done, cards.Count, m.Def.dueDay.ToString("00")), late ? "#E0533D" : "#F2B705");
         }
 
         /// <summary>

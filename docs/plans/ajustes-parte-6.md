@@ -14,7 +14,7 @@ Pedidos do usuário em 18/11/2026, agrupados para fazer junto o que mexe nos mes
 | 3 | Central de textos por área, pronta para tradução | Feito (beta.47, [ADR-0078](../decisions/ADR-0078-central-de-textos.md)) |
 | 4 | Pessoas: traços melhores, salário mensal; economia mais próxima da real | Feito (beta.48, [ADR-0079](../decisions/ADR-0079-economia-real-e-tracos.md)) |
 | 5 | Pixel art (pessoas, escritório, menu), UI/UX e teste automático de texto vazando | Feito (beta.49 a .51, [ADR-0080](../decisions/ADR-0080-pixel-art-e-ui.md)) |
-| 6 | Textos mais humanos, com voz de jogo | A fazer |
+| 6 | Textos mais humanos, com voz de jogo | Feito (beta.52, [ADR-0081](../decisions/ADR-0081-textos-com-voz-de-jogo.md)) |
 
 ## 1 e 2. Escala, contratos, marcos e mapa
 - [x] Uma pessoa por cartão; a escala automática sem par; o menu troca a pessoa no lugar.
@@ -31,7 +31,7 @@ Pedidos do usuário em 18/11/2026, agrupados para fazer junto o que mexe nos mes
 - [x] Linha IDIOMA nas Opções, salva com as opções.
 - [x] Testes: arquivos por área, chaves usadas e sobrando, chave no arquivo certo, língua desconhecida e texto de tela no código.
 - [x] Subtítulo do mural fala dos marcos.
-- [ ] Frases em pedaços viram `{0}` na reescrita (grupo 6).
+- [x] Frases em pedaços das telas mais vistas viraram `{0}` (grupo 6); o resto fica para a primeira tradução.
 
 ## 4. Pessoas e economia real
 - [x] Pesquisa de salários (Código Fonte TV 2025, Robert Half), custo da empresa e valor de projeto (Sebrae), com fontes no ADR.
@@ -46,3 +46,11 @@ Pedidos do usuário em 18/11/2026, agrupados para fazer junto o que mexe nos mes
 - [x] 5b. Escritório e menu: seis objetos novos, degraus de decoração por porte e cena do menu com janela de dia e de noite.
 - [x] 5c. Teste de layout em três resoluções (`LayoutTests`), textos vazando corrigidos e PULAR TOUR que pula a fila toda.
 - [ ] Estender o teste de layout ao resultado do projeto, aos eventos e ao mapa.
+
+## 6. Textos com voz de jogo
+- [x] Téo: 35 falas do escritório e do quadro reescritas, com a fala do porte novo numa frase só.
+- [x] Eventos do Pesadelo e da fase 1 como cenas; escolhas mais diretas.
+- [x] Sem gênero presumido e sem "(s)": plural com `GameText.Plural`.
+- [x] Mapa, faixa do marco, previsões do mural e fim dos empréstimos com `{0}`.
+- [x] Golden master regravado só por texto (só `message` e `title` mudaram).
+- [ ] Juntar as frases em pedaços que sobraram (resultado, finanças, quadro) na primeira tradução.

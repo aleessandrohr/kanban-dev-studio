@@ -1,5 +1,12 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-19 — Versão 2.0.0-beta.52: textos com voz de jogo
+
+- O Téo fala como personagem: frases curtas, humor leve e um conceito por vez ([ADR-0081](decisions/ADR-0081-textos-com-voz-de-jogo.md)).
+- Eventos e escolhas viraram cenas, como "Lembra a regra de {card}? Então, mudou." e "A reitoria pediu 'só mais uma tela'".
+- Sem gênero presumido ("Bem-vindo", "Desenvolvedor doente") e sem "(s)" ou "(es)": o plural é de verdade.
+- Mapa, faixa do marco, previsões do mural e fim dos empréstimos passaram a ser uma frase inteira cada, prontas para tradução.
+
 ## 2026-11-19 — Versão 2.0.0-beta.51: nenhum texto vazando e PULAR TOUR de verdade
 
 - Um teste novo abre menu, escritório e quadro em 1024x768, 1280x720 e 1920x1080 e falha quando um texto não cabe ([ADR-0080](decisions/ADR-0080-pixel-art-e-ui.md)).

@@ -137,7 +137,7 @@ namespace KanbanFactory.Gameplay
             new MentorTopic { Id = id, Place = MentorPlace.Board, When = when, Steps = steps };
 
         static MentorTopic TierTopic(int tier) => Office("porte-" + tier, c => c.Tier >= tier,
-            Say((GameText.Get("mentor.mentor_guide.a_empresa_virou") + " ") + Tiers.Get(tier).Name.ToLowerInvariant() + GameText.Get("mentor.mentor_guide.o_porte_novo_liberou_niveis"), "TileTier"),
+            Say(GameText.Format("mentor.guide.tier_up", Tiers.Get(tier).Name.ToLowerInvariant()), "TileTier"),
             Say(GameText.Get("mentor.mentor_guide.em_melhorias_as_abas_com"), "TileUpgrades"));
 
         /// <summary>A próxima fala ainda não vista neste lugar, ou null.</summary>

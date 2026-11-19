@@ -437,7 +437,7 @@ namespace KanbanFactory.UI
             int runway = company.RunwayDays;
             int offers = company.InvestorOffers.Count;
             SetTile(0, (runway >= 999 ? GameText.Get("escritorio.office_screen.sem_folha") : (GameText.Get("escritorio.office_screen.folego_de") + " ") + runway + (" " + GameText.Get("escritorio.office_screen.dias"))) + "\n" +
-                       (company.TotalDebt > 0 ? (GameText.Get("escritorio.office_screen.deve") + " ") + Theme.MoneyShort(company.TotalDebt) : offers > 0 ? offers + (" " + GameText.Get("escritorio.office_screen.investidor_es_a_espera")) : GameText.Get("escritorio.office_screen.sem_dividas")),
+                       (company.TotalDebt > 0 ? (GameText.Get("escritorio.office_screen.deve") + " ") + Theme.MoneyShort(company.TotalDebt) : offers > 0 ? GameText.Plural("escritorio.office_screen.investors_waiting", offers) : GameText.Get("escritorio.office_screen.sem_dividas")),
                 runway < 25 || company.TotalDebt > 0 || offers > 0);
             int used = company.LevelsOwned, open = company.LevelsAvailable;
             // Contrato ativo (ADR-0070): o bloco já diz que as melhorias esperam o fim do projeto.
