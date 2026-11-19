@@ -8,6 +8,7 @@ namespace KanbanFactory.Gameplay
         /// <summary>Encerra o dia: a equipe trabalha nos cartões das colunas de trabalho, o custo diário é pago.</summary>
         public DayReport EndDay()
         {
+            Record("end");
             if (!CanAct) return null;
 
             // Com equipe, o custo do dia são os salários de hoje (com a hora extra de quem atrasou ontem).

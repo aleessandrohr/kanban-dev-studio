@@ -273,5 +273,13 @@ namespace KanbanFactory.UI
         public void ScrollToTop() => scroll.verticalNormalizedPosition = 1f;
 
         public Vector2 SlotPosition(int index) => new Vector2(0, -index * (CardView.Height + CardGap));
+
+        /// <summary>A posição da fila sob o ponto da tela (ADR-0082): soltar o cartão ali o coloca nessa posição.</summary>
+        public int SlotAt(Vector2 screen, Camera cam)
+        {
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(CardArea, screen, cam, out var local)) return 0;
+            int index = Mathf.FloorToInt(-local.y / (CardView.Height + CardGap));
+            return Mathf.Clamp(index, 0, Mathf.Max(0, Column.Cards.Count - 1));
+        }
     }
 }

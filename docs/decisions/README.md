@@ -95,3 +95,4 @@ Cada decisão estrutural vira um arquivo `ADR-NNNN-<titulo>.md` com o [template]
 | [0079](ADR-0079-economia-real-e-tracos.md) | Economia em reais de verdade, salário mensal e traços com custo | usuário | Ajustes 6 |
 | [0080](ADR-0080-pixel-art-e-ui.md) | Pixel art mais rica (pessoas, escritório e menu) e UI sem texto vazando | usuário | Ajustes 6 |
 | [0081](ADR-0081-textos-com-voz-de-jogo.md) | Textos com voz de jogo | usuário | Ajustes 6 |
+| [0082](ADR-0082-projeto-continua-cafe-e-ordem-da-fila.md) | O projeto continua depois do escritório, pausa para o café e ordem da fila | usuário | Ajustes 6 |

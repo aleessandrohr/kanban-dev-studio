@@ -37,7 +37,7 @@ namespace KanbanFactory.UI
                 list.Add(new Notice(GameText.Get("quadro.day_notices.sem_gente"), Theme.Partial, (GameText.Get("quadro.day_notices.cartao_parado") + " ") + Ids(r.Unstaffed),
                     Ids(r.Unstaffed) + (" " + GameText.Get("quadro.day_notices.ficou_sem_ninguem_da_area"))));
             foreach (var d in r.Exhausted)
-                list.Add(new Notice(GameText.Get("quadro.day_notices.exaustao"), Theme.Partial, d.Name + (" " + GameText.Get("quadro.day_notices.esta_exausto")), d.Name + (" " + GameText.Get("quadro.day_notices.rende_bem_menos_e_erra") + " ") + d.Name + (" " + GameText.Get("quadro.day_notices.e_de_folga"))));
+                list.Add(new Notice(GameText.Get("quadro.day_notices.exaustao"), Theme.Partial, d.Name + (" " + GameText.Get("quadro.day_notices.esta_exausto")), (state.Def.restInOffice ? GameText.Format("quadro.day_notices.tired_office", d.Name) : d.Name + (" " + GameText.Get("quadro.day_notices.rende_bem_menos_e_erra") + " ") + d.Name + (" " + GameText.Get("quadro.day_notices.e_de_folga")))));
             foreach (var d in r.Absent)
                 list.Add(new Notice(GameText.Get("quadro.day_notices.falta"), Theme.Error, d.Name + (" " + GameText.Get("quadro.day_notices.faltou")),
                     d.Name + (" " + GameText.Get("quadro.day_notices.nao_vem_no_dia") + " ") + state.Day.ToString("00") + GameText.Get("quadro.day_notices.sem_aviso") + (d.IsUnhappy ? (" " + GameText.Get("quadro.day_notices.com_a_moral_baixa_faltar")) : "")));

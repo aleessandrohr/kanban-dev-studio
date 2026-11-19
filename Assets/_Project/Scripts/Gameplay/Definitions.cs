@@ -308,6 +308,8 @@ namespace KanbanFactory.Gameplay
         public bool flowDiagram;
         /// <summary>Mapa do projeto (ADR-0076): as dependências aparecem desde o começo, no cartão e no MAPA.</summary>
         public bool dependencyMap;
+        /// <summary>Campanha (ADR-0082): a folga é a pausa para o café no escritório, e os textos do quadro apontam para lá.</summary>
+        public bool restInOffice;
         /// <summary>Marcos de entrega (ADR-0076): cada um paga a parcela dele quando todos os cartões chegam em Pronto.</summary>
         public MilestoneDef[] milestones = new MilestoneDef[0];
         public int dailyCost = 500;

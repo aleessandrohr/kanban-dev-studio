@@ -22,6 +22,9 @@ namespace KanbanFactory.UI
         Ui.UiButton rest;
         Action onClose;
 
+        /// <summary>Campanha (ADR-0082): a folga é pedida no café do escritório; aqui só dá para cancelar a pausa marcada.</summary>
+        public bool CoffeeInOffice;
+
         public static DevMenu Create(Transform parent, Action onClose)
         {
             var go = new GameObject("DevMenu", typeof(RectTransform));
@@ -217,6 +220,12 @@ namespace KanbanFactory.UI
 
         void RefreshRest()
         {
+            if (CoffeeInOffice)
+            {
+                rest.Label.text = GameText.Get(dev.Resting ? "pessoas.dev_menu.cancel_coffee" : "pessoas.dev_menu.coffee_in_office");
+                rest.Button.interactable = state.CanAct && dev.Resting;
+                return;
+            }
             rest.Label.text = dev.Resting ? GameText.Get("pessoas.dev_menu.cancelar_folga") : GameText.Get("pessoas.dev_menu.dar_folga_hoje");
             rest.Button.interactable = state.CanAct && !dev.OnVacation && !dev.Absent;
         }

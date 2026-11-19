@@ -37,10 +37,10 @@ namespace KanbanFactory.UI
             audioService = SynthAudioService.Instance;
             Ui.EnsureEventSystem();
 
-            var def = CreateDefinition();
-            state = new GameState(def);
-            // Campanha: o banco cobre o caixa e cobra juros por dia (ADR-0025).
-            if (IsOfficeRun) state.UseCredit(CompanyStore.Current.CreateCredit());
+            // Campanha: o quadro do contrato volta como estava (ADR-0082), já com o crédito do banco (ADR-0025).
+            var resumed = IsOfficeRun ? CompanyStore.Current.ResumeProject() : null;
+            var def = resumed != null ? resumed.Def : CreateDefinition();
+            state = resumed ?? new GameState(def);
 
             BuildUi();
             Wire();
@@ -52,8 +52,18 @@ namespace KanbanFactory.UI
                 hud.EnableMap(() => map.Open(state));
                 briefing.EnableMap(() => map.Open(state));
             }
-            briefing.Show();
+            bool continuing = resumed != null && state.Phase != GamePhase.Briefing;
+            if (continuing) briefing.Hide();
+            else briefing.Show();
             RefreshChrome();
+            if (continuing)
+            {
+                bottom.ShowFeedback(GameText.Get("quadro.game_screen.contrato"), Theme.Rule, GameText.Format("quadro.resume.title", CompanyStore.Current.Active.client),
+                    GameText.Format("quadro.resume.body", Mathf.Min(state.Day, state.Def.totalDays)));
+                if (state.PendingEvent != null) OnEventRaised(state.PendingEvent);
+                ShowBoardMentor();
+                return;
+            }
             if (Lesson != null)
             {
                 StartTutorial();
@@ -149,6 +159,7 @@ namespace KanbanFactory.UI
             briefing = BriefingOverlay.Create(root, OnBegin);
             map = ProjectMap.Create(root);
             devMenu = DevMenu.Create(root, CloseDevMenu);
+            devMenu.CoffeeInOffice = IsOfficeRun;
             devMenu.Hide();
             eventOverlay = EventOverlay.Create(root, OnOption, OnHint);
             eventOverlay.Hide();
@@ -293,7 +304,26 @@ namespace KanbanFactory.UI
             else GoToMainMenu();
         }
 
-        void GoToOffice() => SceneManager.LoadScene(GameSession.OfficeScene);
+        void GoToOffice()
+        {
+            SaveBoard();
+            SceneManager.LoadScene(GameSession.OfficeScene);
+        }
+
+        /// <summary>Guarda o andamento do contrato (ADR-0082): o diário de jogadas vai para o save da empresa.</summary>
+        void SaveBoard()
+        {
+            if (!IsOfficeRun || state == null) return;
+            CompanyStore.Current.SaveBoard(state);
+            CompanyStore.Save();
+        }
+
+        void OnApplicationPause(bool paused)
+        {
+            if (paused) SaveBoard();
+        }
+
+        void OnApplicationQuit() => SaveBoard();
 
         void GoToMainMenu()
         {
@@ -382,6 +412,7 @@ namespace KanbanFactory.UI
         /// <summary>Fim do dia (ADR-0063): sem janela; o resumo e cada acontecimento viram avisos na barra de baixo.</summary>
         void OnDayEnded(DayReport report)
         {
+            SaveBoard();
             audioService.Play(Sfx.Day);
             hud.PulseDay();
             var batch = new System.Collections.Generic.List<Notice> { DayNotice(report) };

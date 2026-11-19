@@ -792,8 +792,24 @@ namespace KanbanFactory.UI
         /// <summary>O café clicado manda alguém agora, se ninguém estiver andando.</summary>
         void CoffeeNow()
         {
+            // Com contrato aberto, o café é a pausa da equipe (ADR-0082): quem vai folga no próximo dia de projeto.
+            if (company.HasActive && company.Data.boardJournal.Count > 0)
+            {
+                if (coffeePanel == null) coffeePanel = CoffeePanel.Create(root, company, OnCoffeeSent);
+                coffeePanel.Open();
+                return;
+            }
             coffeeAsked = walker == null;
-            Tip("office.tip.coffee");
+            Tip(company.HasActive ? "escritorio.coffee.before_start" : "office.tip.coffee");
+        }
+
+        CoffeePanel coffeePanel;
+
+        void OnCoffeeSent(string developerId)
+        {
+            CompanyStore.Save();
+            int index = workerDefs.FindIndex(d => d.id == developerId);
+            if (index >= 0 && walker == null) StartCoroutine(Trip(index, Errand.Coffee, 0, crewVersion));
         }
 
         IEnumerator Trip(int index, Errand errand, int n, int version)

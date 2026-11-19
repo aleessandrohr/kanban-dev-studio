@@ -28,6 +28,10 @@ namespace KanbanFactory.Gameplay
         public ProjectOffer active = new ProjectOffer();
         /// <summary>Caixa com que o quadro do contrato começa (caixa + sinal).</summary>
         public int projectBudget;
+        /// <summary>Semente do quadro do contrato aberto (ADR-0082): 0 até o quadro abrir pela primeira vez.</summary>
+        public int boardSeed;
+        /// <summary>As jogadas do contrato aberto (ADR-0082): repetidas sobre o quadro novo, devolvem o andamento.</summary>
+        public List<string> boardJournal = new List<string>();
         public bool hasLast;
         public ContractSettlement last = new ContractSettlement();
         public List<DeveloperDef> team = new List<DeveloperDef>();
@@ -711,7 +715,59 @@ namespace KanbanFactory.Gameplay
             Data.active = offer;
             Data.hasActive = true;
             Data.projectBudget = Data.cash;
+            ClearBoard();
             return true;
+        }
+
+        /// <summary>
+        /// O quadro do contrato como ele está agora (ADR-0082): o projeto montado com a semente do contrato, o crédito
+        /// do banco e as jogadas do diário repetidas. Sem contrato aberto, null.
+        /// </summary>
+        public GameState ResumeProject()
+        {
+            var def = CreateProject();
+            if (def == null) return null;
+            var state = new GameState(def);
+            state.UseCredit(CreateCredit());
+            state.Replay(Data.boardJournal);
+            return state;
+        }
+
+        /// <summary>Guarda as jogadas do quadro aberto (o jogo salva a empresa logo depois).</summary>
+        public void SaveBoard(GameState state)
+        {
+            if (!HasActive || state == null) return;
+            Data.boardJournal = new List<string>(state.Journal);
+        }
+
+        /// <summary>
+        /// Pausa para o café no escritório (ADR-0082): a pessoa folga no próximo dia de projeto. Entra no diário como a
+        /// folga do quadro, então o efeito é o mesmo: não trabalha nesse dia, o salário é pago, e ela recupera energia e
+        /// moral. Vale para quem está escalado ou livre; falta e férias não aceitam pausa.
+        /// </summary>
+        public bool SendToCoffee(string developerId)
+        {
+            var state = ResumeProject();
+            if (state == null || !state.CanAct) return false;
+            var dev = state.HasTeam ? state.Team.Find(developerId) : null;
+            if (dev == null || dev.Resting) return false;
+            if (!state.SetRest(developerId, true)) return false;
+            SaveBoard(state);
+            return true;
+        }
+
+        /// <summary>Quem já está na pausa do café do próximo dia (ADR-0082).</summary>
+        public bool IsOnCoffee(string developerId)
+        {
+            var state = ResumeProject();
+            var dev = state != null && state.HasTeam ? state.Team.Find(developerId) : null;
+            return dev != null && dev.Resting;
+        }
+
+        void ClearBoard()
+        {
+            Data.boardSeed = 0;
+            Data.boardJournal = new List<string>();
         }
 
         /// <summary>O quadro do contrato: escopo da proposta, riscos da campanha, equipe da empresa, caixa como verba.</summary>
@@ -720,6 +776,10 @@ namespace KanbanFactory.Gameplay
             if (!HasActive) return null;
 
             var def = OfficeContent.ProjectFor(Data.active, Data.projectBudget, Data.difficulty, BuildTeamDef());
+            // A semente fica com o contrato (ADR-0082): o quadro refeito com ela e com o diário volta igual.
+            if (Data.boardSeed == 0) Data.boardSeed = 1 + (Environment.TickCount & 0x3FFFFFFF);
+            def.seed = Data.boardSeed;
+            def.restInOffice = true;
             def.stalledAlert = HasUpgrade(Tools.StalledUpgrade);
             def.flowDiagram = HasUpgrade(Tools.FlowDiagram);
             return def;
@@ -757,6 +817,7 @@ namespace KanbanFactory.Gameplay
             Gameplay.Ranking.Evolve(Data.competitors, Data.Contracts);
 
             Data.hasActive = false;
+            ClearBoard();
             Data.active = new ProjectOffer();
             Data.hired.Clear();
             Data.last = s;

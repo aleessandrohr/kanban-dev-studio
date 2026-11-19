@@ -66,7 +66,7 @@ namespace KanbanFactory.UI
                 (GameText.Get("quadro.briefing_overlay.dia"), def.HasTeam
                     ? (def.team.automaticStaffing
                         ? GameText.Get("quadro.briefing_overlay.ao_encerrar_o_dia_a") + Theme.Money(new TeamState(def.team).DailyCost()) + GameText.Get("quadro.briefing_overlay.e_cansa_quem_trabalhou_clique")
-                        : GameText.Get("quadro.briefing_overlay.clique_no_avatar_do_cartao") + Theme.Money(new TeamState(def.team).DailyCost()) + GameText.Get("quadro.briefing_overlay.e_cansa_quem_trabalhou"))
+                        : GameText.Get(def.restInOffice ? "quadro.briefing_overlay.staffing_office" : "quadro.briefing_overlay.clique_no_avatar_do_cartao") + Theme.Money(new TeamState(def.team).DailyCost()) + GameText.Get("quadro.briefing_overlay.e_cansa_quem_trabalhou"))
                     : (GameText.Get("quadro.briefing_overlay.encerrar_o_dia_faz_a") + " ") + Theme.Money(def.dailyCost) + "."),
                 (GameText.Get("quadro.briefing_overlay.evento"), def.difficulty == Difficulty.Pesadelo
                     ? GameText.Get("quadro.briefing_overlay.contratempos_aparecem_sem_aviso_e")

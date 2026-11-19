@@ -73,6 +73,7 @@ Cada pergunta Q1–Q8 virou um requisito observável no jogo. A coluna "Verifica
 | RF-55 | Som no Windows e no navegador: o serviço de áudio garante um `AudioListener` | `SynthAudioService` | conferir ouvindo |
 | RF-56 | Nome Kanban Dev Studio em todas as telas e no build; saves do Windows trazidos da pasta antiga ([ADR-0046](../decisions/ADR-0046-nome-kanban-dev-studio.md)) | `ProjectSetup`, `Storage.LegacyRoot`, `FileStorage.MigrateFrom` | `SavesTests` |
 | RF-57 | Tela inicial em 2D: parede e chão, crachá da empresa com números, quadro e equipe no chão, visitante andando | `MenuScreen`, `OfficeProps.Board` | conferido no navegador |
+| RF-58 | O quadro do contrato continua depois do escritório e de fechar o jogo: semente e diário de jogadas no save, repetidos ao abrir; na campanha, a folga é a pausa para o café no escritório (próximo dia, sem custo extra); Backlog e A Fazer reordenam por arrasto dentro da coluna ([ADR-0082](../decisions/ADR-0082-projeto-continua-cafe-e-ordem-da-fila.md)) | `GameState.Journal`, `Company.ResumeProject`, `Company.SendToCoffee`, `CoffeePanel`, `GameState.Reorder` | `JournalTests` |
 | RF-23 | Tela de créditos com equipe, ferramentas, fontes, referências e uso de IA ([ADR-0042](../decisions/ADR-0042-creditos.md)) | `CreditsContent`, `CreditsPanel` | `CreditsTests` (todo asset de LICENSES.md aparece) |
 
 ## Requisitos não funcionais

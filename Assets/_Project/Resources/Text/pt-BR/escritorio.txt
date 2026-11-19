@@ -543,3 +543,16 @@ escritorio.offers.forecast_some	Previsão: fecha no prazo em {0} de {1} tentativ
 # ---- reescrita (ADR-0081) ----
 escritorio.finance_panel.loans_end	; os empréstimos acabam em {0} projetos.
 escritorio.finance_panel.loans_end.one	; os empréstimos acabam no próximo projeto.
+
+# ---- reescrita (ADR-0081) ----
+escritorio.coffee.title	PAUSA PARA O CAFÉ
+escritorio.coffee.sub	Quem vai ao café folga no próximo dia de projeto: não trabalha nesse dia, recebe o salário e volta com mais energia e moral. O dia não passa e não sai nada a mais do caixa.
+escritorio.coffee.numbers	ENERGIA {0} · MORAL {1}
+escritorio.coffee.send	MANDAR PARA O CAFÉ
+escritorio.coffee.going	VAI AO CAFÉ AMANHÃ
+escritorio.coffee.vacation	De férias.
+escritorio.coffee.absent	Faltou hoje.
+escritorio.coffee.resting	Folga no próximo dia de projeto.
+escritorio.coffee.free	Livre no quadro.
+escritorio.coffee.on_card	No cartão {0}, "{1}".
+escritorio.coffee.before_start	O café vira pausa da equipe quando o projeto começar: entre na sala do projeto e comece o dia 1.

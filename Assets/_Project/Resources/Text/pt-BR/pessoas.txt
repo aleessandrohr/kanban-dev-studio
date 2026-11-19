@@ -252,3 +252,7 @@ pessoas.salary.month_day	{0}/mês · {1} por dia
 pessoas.salary.asks	Pede {0}/mês · {1} por dia
 pessoas.salary.per_month	/MÊS
 pessoas.profile.mania_line	Mania: {0}
+
+# ---- reescrita (ADR-0081) ----
+pessoas.dev_menu.coffee_in_office	CAFÉ: NO ESCRITÓRIO
+pessoas.dev_menu.cancel_coffee	CANCELAR O CAFÉ

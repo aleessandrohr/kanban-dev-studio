@@ -67,6 +67,7 @@ namespace KanbanFactory.Gameplay
         /// <summary>Recomeça a fase do zero ("Jogar de novo").</summary>
         public void Reset()
         {
+            journal.Clear();
             Board = new Board(Def.columns);
             foreach (var c in Def.cards) Board.Add(c, 0);
 
@@ -94,6 +95,7 @@ namespace KanbanFactory.Gameplay
 
         public void Begin()
         {
+            Record("begin");
             if (Phase != GamePhase.Briefing) return;
 
             Phase = GamePhase.Playing;
@@ -109,6 +111,7 @@ namespace KanbanFactory.Gameplay
 
         public MoveOutcome TryMove(string cardId, int to)
         {
+            Record("move", cardId, to);
             if (!CanAct) return null;
 
             var card = Board.Find(cardId);
@@ -126,6 +129,7 @@ namespace KanbanFactory.Gameplay
         /// <summary>Dica contextual (Q7). Cada uso é contado e aparece na tela final.</summary>
         public string RequestHint()
         {
+            Record("hint");
             if (Phase != GamePhase.Playing && Phase != GamePhase.Event) return null;
 
             var hint = HintAdvisor.Next(this);

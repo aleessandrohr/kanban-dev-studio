@@ -432,3 +432,10 @@ quadro.map.milestone_late	MARCO {0} · {1} · ATRASADO DESDE O DIA {2}
 quadro.map.milestone_open	MARCO {0} · {1} · ATÉ O DIA {2}
 quadro.hud.milestone	MARCO {0}
 quadro.hud.milestone_progress	{0}/{1} · DIA {2}
+
+# ---- reescrita (ADR-0081) ----
+quadro.resume.title	{0} · O PROJETO CONTINUA
+quadro.resume.body	O quadro voltou como você deixou, no dia {0}. As pausas para o café marcadas no escritório valem para o próximo dia.
+quadro.hint_advisor.tired_office	{0} está no limite: rende menos e erra mais. No escritório, mande {1} para o café.
+quadro.day_notices.tired_office	{0} rende bem menos e erra mais. No escritório, mande {0} para o café.
+quadro.briefing_overlay.staffing_office	Clique no avatar do cartão para escolher quem trabalha nele; a pausa para o café é no escritório. O dia paga os salários (

@@ -5,6 +5,7 @@ namespace KanbanFactory.Gameplay
     {
         public EventResolution ChooseOption(int index)
         {
+            Record("choose", index);
             if (Phase != GamePhase.Event || PendingEvent == null) return null;
 
             var ev = PendingEvent;

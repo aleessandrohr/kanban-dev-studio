@@ -48,6 +48,7 @@ namespace KanbanFactory.Gameplay
         /// </summary>
         public bool SetRest(string developerId, bool on)
         {
+            Record("rest", developerId, on ? 1 : 0);
             var dev = EditableDeveloper(developerId);
             if (dev == null) return false;
 

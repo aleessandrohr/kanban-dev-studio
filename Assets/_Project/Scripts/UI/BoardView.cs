@@ -192,6 +192,12 @@ namespace KanbanFactory.UI
             hovered?.SetDropState(false, false);
             hovered = null;
             var col = ColumnAt(screen, cam);
+            // Mesma fila (Backlog ou A Fazer): soltar muda a ordem, que é a prioridade (ADR-0082).
+            if (col != null && col.Column.Index == view.Card.ColumnIndex && col.Column.Kind == ColumnKind.Queue && State.CanAct)
+            {
+                if (!State.Reorder(view.Card.Id, col.SlotAt(screen, cam))) SnapBack(view);
+                return;
+            }
             if (col == null || col.Column.Index == view.Card.ColumnIndex || !State.CanAct)
             {
                 SnapBack(view);

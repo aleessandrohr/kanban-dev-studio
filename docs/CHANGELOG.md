@@ -1,5 +1,11 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-19 — Versão 2.0.0-beta.53: o projeto continua, pausa para o café e ordem da fila
+
+- Corrigido: voltar do escritório para o quadro (ou reabrir o jogo) recomeçava o projeto. Agora o quadro volta exatamente como estava ([ADR-0082](decisions/ADR-0082-projeto-continua-cafe-e-ordem-da-fila.md)).
+- Na campanha, a folga virou pausa para o café no escritório. A pessoa folga no próximo dia de projeto, sem custo extra e sem passar o dia.
+- No Backlog e no A Fazer, arraste o cartão dentro da coluna para mudar a ordem da fila.
+
 ## 2026-11-19 — Versão 2.0.0-beta.52: textos com voz de jogo
 
 - O Téo fala como personagem: frases curtas, humor leve e um conceito por vez ([ADR-0081](decisions/ADR-0081-textos-com-voz-de-jogo.md)).

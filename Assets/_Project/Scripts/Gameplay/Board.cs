@@ -174,6 +174,19 @@ namespace KanbanFactory.Gameplay
         }
 
         /// <summary>Move sem validar (o chamador já validou).</summary>
+        /// <summary>Muda a posição do cartão dentro da própria coluna (ADR-0082): a ordem da fila é a prioridade.</summary>
+        public bool Reorder(Card card, int index)
+        {
+            if (card == null) return false;
+            var list = Columns[card.ColumnIndex].Cards;
+            int from = list.IndexOf(card);
+            index = Math.Max(0, Math.Min(list.Count - 1, index));
+            if (from < 0 || from == index) return false;
+            list.RemoveAt(from);
+            list.Insert(index, card);
+            return true;
+        }
+
         public void Move(Card card, int toColumn)
         {
             Columns[card.ColumnIndex].Cards.Remove(card);

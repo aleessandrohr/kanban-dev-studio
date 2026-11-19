@@ -1,0 +1,192 @@
+using System.Linq;
+using System.Text;
+using KanbanFactory.Gameplay;
+using NUnit.Framework;
+
+namespace KanbanFactory.Tests
+{
+    /// <summary>
+    /// Diário de jogadas, pausa para o café e ordem da fila (ADR-0082): o quadro do contrato volta igual depois do
+    /// escritório, o café vale como folga, e só as filas mudam de ordem.
+    /// </summary>
+    public class JournalTests
+    {
+        /// <summary>Retrato do quadro: dia, caixa, pontos, cada cartão (coluna, posição, trabalho) e cada pessoa.</summary>
+        static string Snapshot(GameState s)
+        {
+            var sb = new StringBuilder();
+            sb.Append(s.Phase).Append('|').Append(s.Day).Append('|').Append(s.Budget).Append('|').Append(s.Score).Append('\n');
+            foreach (var col in s.Board.Columns)
+            {
+                sb.Append(col.Id).Append(':');
+                foreach (var c in col.Cards) sb.Append(c.Id).Append('[').Append(string.Join(",", c.Remaining)).Append(']');
+                sb.Append('\n');
+            }
+            if (s.HasTeam)
+                foreach (var d in s.Team.Members)
+                    sb.Append(d.Id).Append(' ').Append(d.CardId).Append(' ').Append(d.Stamina).Append(' ').Append(d.Morale).Append(' ').Append(d.Resting).Append('\n');
+            sb.Append(s.Log.Entries.Count);
+            return sb.ToString();
+        }
+
+        static GameState TeamGame(int seed)
+        {
+            var def = Difficulties.Apply(TeamContent.Create(), Difficulty.Normal);
+            def.seed = seed;
+            return new GameState(def);
+        }
+
+        [Test]
+        public void Replay_OfTheJournal_RebuildsTheSameBoard()
+        {
+            foreach (int seed in new[] { 3, 7, 42 })
+            {
+                var played = TeamGame(seed);
+                played.UseAutomaticStaffing();
+                played.Begin();
+                for (int i = 0; i < 40 && played.Phase != GamePhase.Result; i++) AutoPlayer.Step(played);
+
+                var again = TeamGame(seed);
+                again.UseAutomaticStaffing();
+                again.Replay(played.Journal);
+
+                Assert.AreEqual(Snapshot(played), Snapshot(again), "Semente " + seed + ": o quadro refeito pelo diário é o mesmo.");
+                CollectionAssert.AreEqual(played.Journal, again.Journal, "Refazer grava o mesmo diário.");
+            }
+        }
+
+        static Company CompanyWithContract()
+        {
+            var c = Company.New(Difficulty.Normal);
+            Assert.IsTrue(c.Accept(c.Offers[1].id));
+            return c;
+        }
+
+        [Test]
+        public void Contract_ResumesWhereItStopped_AfterTheOffice()
+        {
+            var c = CompanyWithContract();
+            var board = c.ResumeProject();
+            board.Begin();
+            var dev = board.Team.Members.First(d => d.Def.skill == Skill.Development);
+            var card = board.Board.Columns[0].Cards[0];
+            board.TryMove(card.Id, 1);
+            board.TryMove(card.Id, 2);
+            board.ToggleAssignee(dev.Id, card.Id);
+            board.EndDay();
+            c.SaveBoard(board);
+
+            // Ir ao escritório e voltar: o quadro é montado de novo a partir do save.
+            var back = new Company(c.Data).ResumeProject();
+
+            Assert.AreEqual(Snapshot(board), Snapshot(back));
+            Assert.AreEqual(2, back.Day, "O dia encerrado continua encerrado.");
+            Assert.AreEqual(GamePhase.Playing, back.Phase, "O briefing não volta.");
+        }
+
+        /// <summary>Fechar o jogo no meio do projeto: o save em JSON guarda a semente e o diário, e o quadro volta igual.</summary>
+        [Test]
+        public void Contract_SurvivesTheSaveFile()
+        {
+            var storage = new KanbanFactory.Core.MemoryStorage();
+            var c = CompanyWithContract();
+            var board = c.ResumeProject();
+            board.Begin();
+            board.TryMove(board.Board.Columns[0].Cards[0].Id, 1);
+            board.EndDay();
+            c.SaveBoard(board);
+            Assert.IsTrue(KanbanFactory.Core.CompanyStore.Save(storage, c));
+
+            var loaded = KanbanFactory.Core.CompanyStore.Load(storage, c.Data.id);
+
+            Assert.AreEqual(c.Data.boardSeed, loaded.Data.boardSeed);
+            CollectionAssert.AreEqual(c.Data.boardJournal, loaded.Data.boardJournal);
+            Assert.AreEqual(Snapshot(board), Snapshot(loaded.ResumeProject()));
+        }
+
+        [Test]
+        public void NewContract_StartsWithAnEmptyJournal_AndASeedOfItsOwn()
+        {
+            var c = CompanyWithContract();
+            var board = c.ResumeProject();
+            board.Begin();
+            board.EndDay();
+            c.SaveBoard(board);
+            Assert.IsNotEmpty(c.Data.boardJournal);
+            Assert.AreNotEqual(0, c.Data.boardSeed);
+
+            c.Settle(AutoPlayer.PlayToEnd(c.ResumeProject()), null);
+
+            Assert.IsEmpty(c.Data.boardJournal, "Fechar o contrato limpa o diário.");
+            Assert.AreEqual(0, c.Data.boardSeed);
+        }
+
+        [Test]
+        public void CoffeeInTheOffice_IsTheRestOfTheNextDay()
+        {
+            var c = CompanyWithContract();
+            var board = c.ResumeProject();
+            board.Begin();
+            c.SaveBoard(board);
+            var dev = board.Team.Members[0];
+            int budget = board.Budget;
+
+            Assert.IsTrue(c.SendToCoffee(dev.Id));
+            Assert.IsTrue(c.IsOnCoffee(dev.Id));
+            Assert.IsFalse(c.SendToCoffee(dev.Id), "Quem já vai ao café não vai de novo.");
+
+            var back = c.ResumeProject();
+            var same = back.Team.Find(dev.Id);
+            Assert.IsTrue(same.Resting, "No quadro, a pausa aparece como folga.");
+            Assert.AreEqual(budget, back.Budget, "Mandar para o café não cobra nada do caixa.");
+            Assert.AreEqual(1, back.Day, "O dia não passa.");
+
+            int stamina = same.Stamina;
+            back.EndDay();
+            Assert.GreaterOrEqual(back.Team.Find(dev.Id).Stamina, stamina, "Quem folgou recupera energia em vez de gastar.");
+        }
+
+        [Test]
+        public void Coffee_BeforeTheProjectStarts_IsRefused()
+        {
+            var c = CompanyWithContract();
+            Assert.IsFalse(c.SendToCoffee(c.Data.team[0].id), "Antes do dia 1 não há o que folgar.");
+        }
+
+        [Test]
+        public void Reorder_ChangesThePriorityInsideQueues_Only()
+        {
+            var s = TeamGame(7);
+            s.Begin();
+            var backlog = s.Board.Columns[0];
+            var last = backlog.Cards[backlog.Cards.Count - 1];
+
+            Assert.IsTrue(s.Reorder(last.Id, 0));
+            Assert.AreSame(last, backlog.Cards[0], "O último do Backlog foi para o topo.");
+            Assert.IsFalse(s.Reorder(last.Id, 0), "Mesma posição: nada muda.");
+
+            var first = backlog.Cards[0];
+            s.TryMove(first.Id, 1);
+            s.TryMove(first.Id, 2);
+            Assert.AreEqual(ColumnKind.Work, s.Board.Columns[first.ColumnIndex].Kind);
+            Assert.IsFalse(s.Reorder(first.Id, 0), "Coluna de trabalho não é fila: a ordem não muda.");
+
+            var again = TeamGame(7);
+            again.Replay(s.Journal);
+            Assert.AreEqual(Snapshot(s), Snapshot(again), "A nova ordem entra no diário.");
+        }
+
+        [Test]
+        public void Reorder_IsFree_AndDoesNotPassTheDay()
+        {
+            var s = TeamGame(7);
+            s.Begin();
+            int budget = s.Budget, score = s.Score, day = s.Day;
+            var backlog = s.Board.Columns[0];
+            s.Reorder(backlog.Cards[2].Id, 0);
+            Assert.AreEqual(budget, s.Budget);
+            Assert.AreEqual(score, s.Score);
+            Assert.AreEqual(day, s.Day);
+        }
+    }
+}

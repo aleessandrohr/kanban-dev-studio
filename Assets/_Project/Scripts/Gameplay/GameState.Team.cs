@@ -28,6 +28,12 @@ namespace KanbanFactory.Gameplay
         /// <summary>Põe a pessoa no cartão (coluna manual da área dela). Trabalha nele ao encerrar o dia.</summary>
         public bool Assign(string developerId, string cardId)
         {
+            Record("assign", developerId, cardId);
+            return AssignCore(developerId, cardId);
+        }
+
+        bool AssignCore(string developerId, string cardId)
+        {
             if (!CanAct || !HasTeam) return false;
 
             bool ok = Team.Assign(Team.Find(developerId), Board.Find(cardId), Board);
@@ -37,6 +43,12 @@ namespace KanbanFactory.Gameplay
 
         /// <summary>Tira a pessoa do cartão (fica livre).</summary>
         public bool Unassign(string developerId)
+        {
+            Record("unassign", developerId);
+            return UnassignCore(developerId);
+        }
+
+        bool UnassignCore(string developerId)
         {
             var d = HasTeam ? Team.Find(developerId) : null;
             if (!CanAct || d == null || d.IsFree || Team.IsAuto(Board.Columns[Board.Find(d.CardId).ColumnIndex])) return false;
@@ -61,20 +73,22 @@ namespace KanbanFactory.Gameplay
         /// <summary>Clique na pessoa no menu do cartão: tira quem está, põe quem não está.</summary>
         public bool ToggleAssignee(string developerId, string cardId)
         {
+            Record("toggle", developerId, cardId);
             var d = HasTeam ? Team.Find(developerId) : null;
             var card = Board.Find(cardId);
             if (d == null || !CanStaffCard(card)) return false;
 
-            if (d.CardId == card.Id) return Unassign(developerId);
+            if (d.CardId == card.Id) return UnassignCore(developerId);
             // Uma pessoa por cartão: quem estava sai e fica livre.
             if (d.WorksToday && Team.CanWorkOn(d, card, Board))
                 foreach (var other in Team.On(card)) Team.Release(other);
-            return Assign(developerId, cardId);
+            return AssignCore(developerId, cardId);
         }
 
         /// <summary>Liga ou desliga a escala automática do papel da coluna; ligar pede a melhoria "Automação da escala".</summary>
         public bool SetAutoStaffing(int columnIndex, bool on)
         {
+            Record("auto", columnIndex, on ? 1 : 0);
             if (!CanAct || !HasTeam || columnIndex < 0 || columnIndex >= Board.Columns.Count || Board.Columns[columnIndex].Kind != ColumnKind.Work) return false;
 
             bool ok = Team.SetAuto(TeamState.RoleOf(Board.Columns[columnIndex]), on);
