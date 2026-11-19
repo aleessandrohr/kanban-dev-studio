@@ -22,7 +22,15 @@ namespace KanbanFactory.UI
             Boxes,
             Sofa,
             PingPong,
-            Arcade
+            Arcade,
+            /// <summary>Janela com a cidade de dia (ADR-0080).</summary>
+            Window,
+            /// <summary>A mesma janela à noite, com as luzes dos prédios acesas.</summary>
+            WindowNight,
+            WaterCooler,
+            Lamp,
+            Printer,
+            Trophies
         }
 
         static readonly Dictionary<Prop, Sprite> cache = new Dictionary<Prop, Sprite>();
@@ -44,6 +52,12 @@ namespace KanbanFactory.UI
                 case Prop.Sofa: return new Vector2Int(28, 14);
                 case Prop.PingPong: return new Vector2Int(30, 16);
                 case Prop.Arcade: return new Vector2Int(12, 22);
+                case Prop.Window:
+                case Prop.WindowNight: return new Vector2Int(48, 24);
+                case Prop.WaterCooler: return new Vector2Int(10, 22);
+                case Prop.Lamp: return new Vector2Int(10, 26);
+                case Prop.Printer: return new Vector2Int(18, 14);
+                case Prop.Trophies: return new Vector2Int(22, 20);
                 default: return new Vector2Int(20, 22);
             }
         }
@@ -70,6 +84,12 @@ namespace KanbanFactory.UI
                 case Prop.Sofa: DrawSofa(); break;
                 case Prop.PingPong: DrawPingPong(); break;
                 case Prop.Arcade: DrawArcade(); break;
+                case Prop.Window: DrawWindow(false); break;
+                case Prop.WindowNight: DrawWindow(true); break;
+                case Prop.WaterCooler: DrawWaterCooler(); break;
+                case Prop.Lamp: DrawLamp(); break;
+                case Prop.Printer: DrawPrinter(); break;
+                case Prop.Trophies: DrawTrophies(); break;
                 default: DrawShelf(); break;
             }
             Outline();
@@ -278,6 +298,101 @@ namespace KanbanFactory.UI
                     Fill(x, y + 5 - tall, 2, tall, books[(b + row * 2) % books.Length]);
                 }
             }
+        }
+
+        /// <summary>A janela da hora: de dia das 6h às 18h no relógio de quem joga, de noite no resto (ADR-0080).</summary>
+        public static Prop WindowNow()
+        {
+            int hour = System.DateTime.Now.Hour;
+            return hour >= 6 && hour < 18 ? Prop.Window : Prop.WindowNight;
+        }
+
+        /// <summary>Janela com a silhueta da cidade: céu, prédios e, à noite, janelinhas acesas e a lua.</summary>
+        static void DrawWindow(bool night)
+        {
+            var sky = night ? Color.Lerp(Theme.Floor, Theme.Steel, 0.25f) : Color.Lerp(Theme.Steel, Color.white, 0.45f);
+            var far = night ? Theme.CrewDesk : Color.Lerp(Theme.Steel, Theme.Ink, 0.15f);
+            var near = night ? Theme.CrewChairDark : Color.Lerp(Theme.Steel, Theme.Ink, 0.4f);
+            Fill(0, 0, 48, 24, Theme.CrewDeskTop);            // moldura
+            Fill(2, 2, 44, 19, sky);
+            if (night) Fill(37, 4, 3, 3, Theme.Paper);        // lua
+            else Fill(36, 4, 4, 4, Theme.Safety);            // sol
+            int[] farTops = { 12, 9, 14, 7, 11, 13, 8, 12 };
+            for (int i = 0; i < farTops.Length; i++) Fill(2 + i * 6, farTops[i], 5, 21 - farTops[i], far);
+            int[] nearTops = { 15, 11, 16, 13, 10, 15, 14 };
+            for (int i = 0; i < nearTops.Length; i++)
+            {
+                int x = 4 + i * 6;
+                Fill(x, nearTops[i], 4, 21 - nearTops[i], near);
+                if (!night) continue;
+                for (int y = nearTops[i] + 1; y < 19; y += 2)
+                    if ((x + y + i) % 3 != 0) Fill(x + 1, y, 1, 1, Theme.Safety);
+            }
+            Fill(23, 2, 2, 19, Theme.CrewDeskTop);             // travessa da janela
+            Fill(0, 21, 48, 3, Theme.CrewDeskTop);             // peitoril
+            Fill(1, 21, 46, 1, Theme.CrewLaptop);
+        }
+
+        /// <summary>Bebedouro: galão azul em cima, corpo claro e torneira.</summary>
+        static void DrawWaterCooler()
+        {
+            var water = Color.Lerp(Theme.Steel, Color.white, 0.35f);
+            Fill(2, 0, 6, 7, water);
+            Fill(3, 1, 2, 4, Color.Lerp(water, Color.white, 0.5f));
+            Fill(3, 7, 4, 1, Theme.Steel);
+            Fill(1, 8, 8, 13, Theme.Paper);
+            Fill(1, 8, 8, 1, Theme.PaperDone);
+            Fill(2, 11, 2, 1, Theme.Error);                    // torneira quente
+            Fill(6, 11, 2, 1, Theme.Steel);                    // torneira fria
+            Fill(3, 14, 4, 1, Theme.CrewDeskTop);
+            Fill(1, 21, 8, 1, Theme.CrewDesk);
+        }
+
+        /// <summary>Luminária de pé com cúpula amarela.</summary>
+        static void DrawLamp()
+        {
+            Fill(1, 0, 8, 6, Theme.Safety);
+            Fill(2, 5, 6, 1, Theme.SafetyDark);
+            Fill(4, 6, 2, 17, Theme.CrewDeskTop);
+            Fill(2, 23, 6, 3, Theme.CrewDesk);
+        }
+
+        /// <summary>Impressora com papel saindo.</summary>
+        static void DrawPrinter()
+        {
+            Fill(4, 0, 10, 4, Theme.Paper);
+            Fill(1, 3, 16, 8, Theme.CrewLaptop);
+            Fill(2, 4, 14, 2, Theme.CrewDeskTop);
+            Fill(13, 7, 2, 1, Theme.Ok);
+            Fill(3, 9, 12, 2, Theme.CrewChairDark);
+            Fill(4, 10, 10, 2, Theme.Paper);
+            Fill(1, 12, 16, 2, Theme.CrewDesk);
+        }
+
+        /// <summary>Estante com troféus e uma placa: as metas que a empresa já bateu.</summary>
+        static void DrawTrophies()
+        {
+            Fill(0, 0, 22, 20, Theme.CrewDesk);
+            Fill(1, 1, 20, 8, Theme.CrewChairDark);
+            Fill(1, 10, 20, 9, Theme.CrewChairDark);
+            Fill(0, 9, 22, 1, Theme.CrewDeskTop);
+            // Troféus dourados em cima
+            Fill(3, 3, 4, 3, Theme.Safety);
+            Fill(4, 6, 2, 1, Theme.SafetyDark);
+            Fill(3, 7, 4, 2, Theme.SafetyDark);
+            Fill(10, 2, 3, 4, Theme.Safety);
+            Fill(9, 3, 1, 2, Theme.Safety);
+            Fill(13, 3, 1, 2, Theme.Safety);
+            Fill(10, 6, 3, 1, Theme.SafetyDark);
+            Fill(10, 7, 3, 2, Theme.SafetyDark);
+            Fill(16, 4, 3, 3, Theme.CrewLaptop);               // troféu de prata
+            Fill(16, 7, 3, 2, Theme.CrewDeskTop);
+            // Placa e certificado embaixo
+            Fill(3, 12, 7, 5, Theme.Paper);
+            Fill(4, 13, 5, 1, Theme.Steel);
+            Fill(4, 15, 3, 1, Theme.InkMuted);
+            Fill(13, 13, 6, 4, Theme.Ok);
+            Fill(14, 14, 4, 2, Color.Lerp(Theme.Ok, Theme.Ink, 0.3f));
         }
 
         static void Fill(int x, int y, int fw, int fh, Color c)

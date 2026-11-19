@@ -13,7 +13,7 @@ Pedidos do usuário em 18/11/2026, agrupados para fazer junto o que mexe nos mes
 | 2 | Contratos sem compra obrigatória; marcos de entrega e mapa de dependências | Feito (beta.46, [ADR-0076](../decisions/ADR-0076-marcos-e-mapa-de-dependencias.md) e ADR-0077) |
 | 3 | Central de textos por área, pronta para tradução | Feito (beta.47, [ADR-0078](../decisions/ADR-0078-central-de-textos.md)) |
 | 4 | Pessoas: traços melhores, salário mensal; economia mais próxima da real | Feito (beta.48, [ADR-0079](../decisions/ADR-0079-economia-real-e-tracos.md)) |
-| 5 | Pixel art (pessoas, escritório, menu), UI/UX e teste automático de texto vazando | Em andamento: 5a feito (beta.49, [ADR-0080](../decisions/ADR-0080-pixel-art-e-ui.md)) |
+| 5 | Pixel art (pessoas, escritório, menu), UI/UX e teste automático de texto vazando | Em andamento: 5a e 5b feitos (beta.49 e .50, [ADR-0080](../decisions/ADR-0080-pixel-art-e-ui.md)) |
 | 6 | Textos mais humanos, com voz de jogo | A fazer |
 
 ## 1 e 2. Escala, contratos, marcos e mapa
@@ -43,5 +43,5 @@ Pedidos do usuário em 18/11/2026, agrupados para fazer junto o que mexe nos mes
 
 ## 5. Pixel art e UI/UX
 - [x] 5a. Pessoas: visual por hash (`Looks`), 10 cortes, barba, óculos, acessórios, roupa da área, objeto de mesa e Téo novo.
-- [ ] 5b. Escritório e menu: mais objetos, escritório que cresce com o porte e cena do menu.
+- [x] 5b. Escritório e menu: seis objetos novos, degraus de decoração por porte e cena do menu com janela de dia e de noite.
 - [ ] 5c. Teste de layout em três resoluções, correção dos textos vazando e padronização pelo `Theme`.

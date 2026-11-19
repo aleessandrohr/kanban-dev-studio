@@ -2,7 +2,7 @@
 
 - **Status:** Aceito; em implementação, em três partes:
   - 5a (pessoas): beta.49;
-  - 5b (escritório e menu): a fazer;
+  - 5b (escritório e menu): beta.50;
   - 5c (UI/UX e teste de layout): a fazer.
 - **Data:** 2026-11-19
 - **Origem:** usuário ([ajustes, parte 6](../plans/ajustes-parte-6.md), grupo 5). Pediu:
@@ -39,3 +39,22 @@
   - os índices ficam dentro da paleta;
   - gorro e boné só aparecem com o cabelo que cabe;
   - a equipe inicial e o Téo têm visual fixo.
+
+## Decisão (5b, escritório e menu)
+- **Seis objetos novos** em `OfficeProps`, no mesmo estilo:
+  - a janela da cidade, de dia e de noite;
+  - bebedouro, luminária e impressora;
+  - a estante de troféus.
+- **O escritório cresce com o porte.** A lista de objetos do chão ganhou degraus:
+  - garagem: luminária entre as caixas;
+  - pequena empresa: bebedouro;
+  - média: impressora;
+  - grande: troféus.
+
+  A luminária fica em todo porte. A ordem vai do mais importante para o menos, e o que não cabe na largura da tela fica de fora, como antes.
+- **Cena do menu.** A janela da cidade aparece na parede, acima do chão. Ela é diurna das 6h às 18h no relógio de quem joga e noturna no resto, com as janelinhas dos prédios acesas. No meio do chão, entre a recepção e a equipe, entram bebedouro, sofá e luminária, e quem passa anda entre eles.
+- **Fonte pixel avaliada e descartada por enquanto.** O jogo tem muito texto em português, com frases longas e acentos. As fontes atuais leem melhor nos tamanhos pequenos das legendas, e baixar uma fonte de terceiros pediria uma licença nova. O ar de pixel art fica nos desenhos, e o texto fica legível.
+
+## Consequências (5b)
+- Nenhuma regra mudou, então os testes EditMode e o golden master seguem iguais.
+- Conferido no Play mode do Editor: o menu com a janela e o chão novo, a garagem com a luminária e a grande empresa com bebedouro, RH, sofá, impressora e fliperama.

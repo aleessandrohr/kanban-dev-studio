@@ -1,5 +1,11 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-19 — Versão 2.0.0-beta.50: escritório e menu com mais objetos
+
+- Objetos novos em pixel art ([ADR-0080](decisions/ADR-0080-pixel-art-e-ui.md)): janela da cidade, bebedouro, luminária, impressora e estante de troféus.
+- O escritório ganha objetos conforme cresce: luminária na garagem, bebedouro na pequena empresa, impressora na média e troféus na grande.
+- O menu tem uma janela para a cidade, de dia ou de noite pelo relógio de quem joga, e bebedouro, sofá e luminária no chão.
+
 ## 2026-11-19 — Versão 2.0.0-beta.49: rostos e roupas em pixel art
 
 - Cada pessoa tem um visual próprio ([ADR-0080](decisions/ADR-0080-pixel-art-e-ui.md)): 6 tons de pele, 8 cores e 10 cortes de cabelo, barba, óculos, fone, gorro, boné ou brinco. Quem é contratado não repete mais o rosto da equipe inicial.

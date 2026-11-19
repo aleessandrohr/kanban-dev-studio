@@ -256,7 +256,8 @@ namespace KanbanFactory.UI
 
         /// <summary>
         /// O escritório cresce com o porte (ADR-0055, ADR-0059): a garagem tem portão de enrolar e caixas; depois vêm
-        /// planta, quadro Kanban, recepção, mesa de RH, pingue-pongue, mesa do financeiro, fliperama, sofá e, no Gigante do software,
+        /// planta, quadro Kanban, recepção, bebedouro, mesa de RH, sofá, impressora, pingue-pongue, troféus, mesa do financeiro,
+        /// fliperama e luminária (ADR-0080) e, no Gigante do software,
         /// o letreiro luminoso. Os objetos vão nas faixas do chão dos dois lados da coluna central; o que não cabe na
         /// tela fica de fora.
         /// </summary>
@@ -311,17 +312,21 @@ namespace KanbanFactory.UI
             var list = new List<OfficeProps.Prop>();
             if (t == Tiers.Garage)
             {
-                list.AddRange(new[] { OfficeProps.Prop.Boxes, OfficeProps.Prop.Boxes, OfficeProps.Prop.Boxes });
+                list.AddRange(new[] { OfficeProps.Prop.Boxes, OfficeProps.Prop.Boxes, OfficeProps.Prop.Lamp, OfficeProps.Prop.Boxes });
                 return list;
             }
             list.Add(OfficeProps.Prop.Plant);
             list.Add(OfficeProps.Prop.Board);
             list.Add(t >= Tiers.Small ? OfficeProps.Prop.Reception : OfficeProps.Prop.Boxes);
+            if (t >= Tiers.Small) list.Add(OfficeProps.Prop.WaterCooler);
             if (t >= Tiers.Medium) list.Add(OfficeProps.Prop.Hr);
             if (t >= Tiers.Small) list.Add(OfficeProps.Prop.Sofa);
+            if (t >= Tiers.Medium) list.Add(OfficeProps.Prop.Printer);
             if (t >= Tiers.Medium) list.Add(OfficeProps.Prop.PingPong);
+            if (t >= Tiers.Large) list.Add(OfficeProps.Prop.Trophies);
             if (t >= Tiers.Large) list.Add(OfficeProps.Prop.Bank);
             if (t >= Tiers.Large) list.Add(OfficeProps.Prop.Arcade);
+            list.Add(OfficeProps.Prop.Lamp);
             if (t >= Tiers.Giant) list.Add(OfficeProps.Prop.Plant);
             return list;
         }

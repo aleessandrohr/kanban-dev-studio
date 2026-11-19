@@ -245,7 +245,16 @@ namespace KanbanFactory.UI
             var desk = Prop(OfficeProps.Prop.Reception, new Vector2(propX, 36), 5);
             Ui.Label("ReceptionSign", desk, GameText.Get("menu.reception"), Theme.MonoBold, 11, Theme.TextMuted, TextAnchor.MiddleCenter)
                 .rectTransform.HBand(true, -18, 14, -20, -20);
-            float visitorStart = propX + desk.sizeDelta.x + 60;
+            // Meio do chão (ADR-0080): bebedouro, sofá e luminária, e a janela da cidade na parede, de dia ou de noite.
+            propX += desk.sizeDelta.x + 48;
+            foreach (var p in new[] { OfficeProps.Prop.WaterCooler, OfficeProps.Prop.Sofa, OfficeProps.Prop.Lamp })
+            {
+                var r = Prop(p, new Vector2(propX, 36), 5);
+                propX += r.sizeDelta.x + 40;
+            }
+            var window = Prop(OfficeProps.WindowNow(), Vector2.zero, 5);
+            window.Place(new Vector2(0.5f, 0), new Vector2(0, FloorHeight + 24), window.sizeDelta);
+            float visitorStart = propX + 20;
 
             bool has = CompanyStore.HasCampaign;
             var team = has ? CompanyStore.Current.Data.team : Hiring.StartingTeam();
