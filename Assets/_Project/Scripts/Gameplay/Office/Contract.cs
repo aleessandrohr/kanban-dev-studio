@@ -28,6 +28,7 @@ namespace KanbanFactory.Gameplay
         public int finePercent;
         public bool weeklyPlanning;
         public bool weeklyFlow;
+        public bool projectResults;
         public int plannedWeeks;
         public int ReserveWeeks => System.Math.Max(0, days - plannedWeeks);
         public bool sequentialDelivery;
@@ -73,12 +74,15 @@ namespace KanbanFactory.Gameplay
         public int deadline;
         public int reputationBefore;
         public int reputationAfter;
+        public int performanceBonus;
+        public int cashAfter;
+        public int positionAfter;
 
         /// <summary>O que entra (ou sai) do caixa agora: o sinal já tinha entrado ao aceitar. Com marcos, as parcelas também.</summary>
-        public int Payment => earned - deposit - fine - milestonePaid;
+        public int Payment => Net - deposit - milestonePaid;
 
         /// <summary>Receita do contrato inteiro, somando o sinal e tirando a multa.</summary>
-        public int Net => earned - fine;
+        public int Net => earned + performanceBonus - fine;
 
         /// <summary>Lucro do projeto: receita menos o que o projeto gastou.</summary>
         public int Profit => Net - cost;
@@ -139,6 +143,17 @@ namespace KanbanFactory.Gameplay
             }
             if (r.Weekly && !s.completed)
                 s.fine = offer.FineOn(Math.Max(0, offer.value - s.earned));
+
+            if (offer.projectResults)
+            {
+                s.delivered = r.ContractDelivered;
+                s.total = r.ContractCards;
+                if (s.completed)
+                {
+                    int percent = r.Stars == 3 ? 5 : r.Stars == 2 ? 2 : 0;
+                    s.performanceBonus = (int)Math.Round(offer.value * percent / 100.0);
+                }
+            }
 
             // O caixa do fim inclui as parcelas: o gasto do projeto não conta com elas.
             s.cost = budget - (r.BudgetLeft - s.milestonePaid);

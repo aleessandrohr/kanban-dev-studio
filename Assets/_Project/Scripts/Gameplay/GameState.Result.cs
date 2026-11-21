@@ -37,7 +37,14 @@ namespace KanbanFactory.Gameplay
             Ended?.Invoke(Result);
         }
 
-        public GameResult BuildResult()
+        public GameResult BuildResult() => BuildResult(false);
+
+        public GameResult BuildPhaseResult() => Phase == GamePhase.PhaseAccepted ? BuildResult(true) : null;
+
+        static int ProjectStars(bool complete, int scope, int errors) => !complete ? 0
+            : errors == 0 ? 3 : errors <= (scope + 3) / 4 ? 2 : 1;
+
+        GameResult BuildResult(bool partial)
         {
             var r = new GameResult
             {
@@ -84,6 +91,17 @@ namespace KanbanFactory.Gameplay
                     r.MilestoneCards++;
                     if (delivered) r.MilestoneDelivered++;
                 }
+            }
+
+            if (Def.projectResults || partial)
+            {
+                int avoidableErrors = Log.Errors;
+                foreach (var entry in Log.Entries)
+                    if (entry.Kind == LogKind.Event && entry.HasConcept && entry.Outcome == OutcomeKind.Wrong)
+                        avoidableErrors++;
+                r.Errors = avoidableErrors;
+                r.Stars = ProjectStars(partial || EndReason == EndReason.AllDelivered,
+                    partial ? r.MilestoneCards : r.ContractCards, avoidableErrors);
             }
 
             foreach (var m in Medals)

@@ -130,11 +130,14 @@ namespace KanbanFactory.Tests
         public void Settle_CompletedRaisesReputation_FailedLowersIt()
         {
             var good = Accepted();
-            good.Settle(ResultOf(9, 9, EndReason.AllDelivered, good.Data.projectBudget, 3));
+            var delivered = ResultOf(9, 9, EndReason.AllDelivered, good.Data.projectBudget, 3);
+            delivered.ContractCards = delivered.ContractDelivered = 9;
+            delivered.Score = 1800;
+            good.Settle(delivered);
             var bad = Accepted();
             bad.Settle(ResultOf(3, 9, EndReason.OutOfDays, bad.Data.projectBudget));
 
-            Assert.AreEqual(CampaignRules.StartReputation + 5 + 9, good.Data.reputation);
+            Assert.AreEqual(CampaignRules.StartReputation + 10, good.Data.reputation);
             Assert.AreEqual(CampaignRules.StartReputation - 8, bad.Data.reputation);
         }
 

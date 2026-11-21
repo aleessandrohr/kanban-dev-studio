@@ -171,6 +171,7 @@ namespace KanbanFactory.Gameplay
             def.progressiveContracts = def.weekly && offer.Progressive;
             def.weeklyPlanning = def.progressiveContracts && offer.weeklyPlanning;
             def.weeklyFlow = def.weeklyPlanning && offer.weeklyFlow;
+            def.projectResults = def.progressiveContracts && offer.projectResults;
             if (def.progressiveContracts) def.dependencyMap = false;
             if (def.weekly)
             {
@@ -285,7 +286,8 @@ namespace KanbanFactory.Gameplay
                 tier = Math.Max(0, tier),
                 finePercent = tier < 0 ? 0 : 20 + (int)fit * 10,
                 weeklyPlanning = team.weekly && tier >= 0,
-                weeklyFlow = team.weekly && tier >= 0
+                weeklyFlow = team.weekly && tier >= 0,
+                projectResults = team.weekly && tier >= 0
             };
             int pricingWeeks;
             if (offer.weeklyFlow)

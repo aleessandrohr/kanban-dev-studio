@@ -112,6 +112,7 @@ namespace KanbanFactory.Gameplay
             bool allDelivered = s.EndReason == EndReason.AllDelivered;
             foreach (var m in All)
             {
+                if (s.Def.projectResults && m == Medal.CicloNaMeta) continue;
                 bool earned = allDelivered && Check(s, m);
                 list.Add(new MedalResult { Medal = m, Earned = earned, Bonus = Bonus(s.Def.scoring, m), Requirement = Requirement(s.Def.scoring, m, s.IsWeekly) });
             }

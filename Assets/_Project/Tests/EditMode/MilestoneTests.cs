@@ -291,6 +291,36 @@ namespace KanbanFactory.Tests
             Assert.AreEqual(10000 - fine, settlement.Payment);
         }
 
+        [TestCase(1, 0)]
+        [TestCase(2, 2000)]
+        [TestCase(3, 5000)]
+        public void ProjectStars_AddBonusOnlyToFinalPayment(int stars, int bonus)
+        {
+            var offer = new ProjectOffer { value = 100000, finePercent = 30, projectResults = true };
+            var r = new GameResult
+            {
+                Weekly = true, Stars = stars, Reason = EndReason.AllDelivered, HasMilestones = true,
+                Delivered = 6, TotalCards = 6, ContractCards = 4, ContractDelivered = 4, MilestonePaid = 35000
+            };
+            var settlement = Contract.Settle(offer, r, 0);
+            Assert.AreEqual(4, settlement.total);
+            Assert.AreEqual(4, settlement.delivered);
+            Assert.AreEqual(bonus, settlement.performanceBonus);
+            Assert.AreEqual(35000 + bonus, settlement.Payment);
+            Assert.AreEqual(100000 + bonus, settlement.Net);
+        }
+
+        [Test]
+        public void ProjectReputation_UsesPointsPerContractCardAndCapsAt100()
+        {
+            Assert.AreEqual(CampaignRules.ProjectReputationAfter(20, true, 800, 4),
+                CampaignRules.ProjectReputationAfter(20, true, 1600, 8));
+            Assert.That(CampaignRules.ProjectReputationAfter(20, true, 800, 4),
+                Is.GreaterThan(CampaignRules.ProjectReputationAfter(20, true, 400, 4)));
+            Assert.AreEqual(100, CampaignRules.ProjectReputationAfter(98, true, 800, 4));
+            Assert.AreEqual(12, CampaignRules.ProjectReputationAfter(20, false, 800, 4));
+        }
+
         [Test]
         public void LateMilestone_PaysEightyPercent()
         {

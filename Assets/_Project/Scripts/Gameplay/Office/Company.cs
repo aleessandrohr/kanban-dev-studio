@@ -823,13 +823,17 @@ namespace KanbanFactory.Gameplay
             CoverNegativeCash();
 
             s.reputationBefore = Data.reputation;
-            Data.reputation = CampaignRules.ReputationAfter(Data.reputation, s.completed, result.Stars);
+            Data.reputation = Data.active.projectResults
+                ? CampaignRules.ProjectReputationAfter(Data.reputation, s.completed, result.Score, s.total)
+                : CampaignRules.ReputationAfter(Data.reputation, s.completed, result.Stars);
             s.reputationAfter = Data.reputation;
             if (s.completed) Data.completed++;
             else Data.failed++;
             Data.onTimeStreak = s.completed ? Data.onTimeStreak + 1 : 0;
             GrantXp(result, s.completed);
             Gameplay.Ranking.Evolve(Data.competitors, Data.Contracts);
+            s.positionAfter = Position;
+            s.cashAfter = Data.cash;
 
             Data.hasActive = false;
             ClearBoard();
