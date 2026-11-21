@@ -98,8 +98,8 @@ namespace KanbanFactory.UI
         {
             string money = Theme.Money(m.Def.value);
             if (m.Closed) return (GameText.Format(m.Late ? "quadro.map.milestone_paid_late" : "quadro.map.milestone_paid", m.Def.index, Theme.Money(m.Earned)), m.Late ? Theme.Partial : Theme.Ok);
-            if (state.Day > m.Def.dueDay) return (GameText.Format("quadro.map.milestone_late", m.Def.index, money, m.Def.dueDay.ToString("00")), Theme.Error);
-            return (GameText.Format("quadro.map.milestone_open", m.Def.index, money, m.Def.dueDay.ToString("00")), Theme.Text);
+            if (state.Day > m.Def.dueDay) return (GameText.Format(state.IsWeekly ? "quadro.week.milestone_late" : "quadro.map.milestone_late", m.Def.index, money, m.Def.dueDay.ToString("00")), Theme.Error);
+            return (GameText.Format(state.IsWeekly ? "quadro.week.milestone_open" : "quadro.map.milestone_open", m.Def.index, money, m.Def.dueDay.ToString("00")), Theme.Text);
         }
 
         RectTransform Box(Card card, float x, float y, float w)

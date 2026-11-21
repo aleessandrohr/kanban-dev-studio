@@ -148,9 +148,10 @@ namespace KanbanFactory.UI
             // Exausto (abaixo de 25) troca a pose (ADR-0033); cansado e infeliz só mostram o aviso no texto.
             else if (d.IsTired) w.Set(d.IsExhausted ? Pose.Tired : WorkPose(d), LastWork(d, GameText.Get(d.IsExhausted ? "crew.exhausted" : "crew.tired")), Theme.Partial);
             else if (d.IsUnhappy) w.Set(Pose.Stuck, LastWork(d, GameText.Get("quadro.column_view_team.desanimado")), Theme.Partial);
-            else if (d.VacationStartsIn > 0) w.Set(WorkPose(d), (GameText.Get("quadro.column_view_team.ferias_em") + " ") + d.VacationStartsIn + " D", Theme.Partial);
+            else if (d.VacationStartsIn > 0) w.Set(WorkPose(d), (GameText.Get("quadro.column_view_team.ferias_em") + " ") + d.VacationStartsIn + (team.Def.weekly ? " " + GameText.Get("quadro.week.unit_plural") : " D"), Theme.Partial);
             // Escala manual (ADR-0068): quem está livre fica em destaque, esperando o jogador escolher o cartão.
             else if (d.IsFree && !team.IsAuto(Column)) w.Set(Pose.Idle, GameText.Get("quadro.column_view_team.livre_atribuir"), Theme.Safety);
+            else if (team.Def.weekly && !d.IsFree) w.Set(WorkPose(d), GameText.Format("quadro.week.slots_short", d.AssignedCount, team.AssignmentLimit(d)), Theme.Text);
             else if (!d.IsFree && !team.IsAuto(Column)) w.Set(WorkPose(d), (GameText.Get("quadro.column_view_team.em") + " ") + d.CardId + " · " + team.PerformancePercentOf(d) + "%", Theme.Text);
             else if (d.LastCardId != null) w.Set(WorkPose(d), LastWork(d, team.PerformancePercentOf(d) + "%"), Theme.Text);
             else w.Set(Pose.Idle, (GameText.Get("quadro.column_view_team.sem_cartao") + " ") + team.PerformancePercentOf(d) + "%", Theme.TextMuted);

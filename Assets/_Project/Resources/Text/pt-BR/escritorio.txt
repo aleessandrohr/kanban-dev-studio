@@ -52,7 +52,7 @@ tools.buy	COMPRAR
 tools.upgrade	UPGRADE P/ NÍVEL {0}
 tools.ai.effect	Dev +{0}%. Risco de bug ×{1} sem a melhoria Revisão por Pull Request (Qualidade), ×{2} com ela.
 tools.ai.current	EM USO
-tools.note	Tudo aqui é compra única: paga uma vez e vale em todo projeto. A despesa do dia é só a folha, {0}/dia. Cada linha tem níveis: o porte libera o próximo, e o resultado do projeto mostra o que renderam.
+tools.note	Custo atual por semana de projeto: {0}. Implantação e equipamento são pagos na compra. Serviços ativos entram no custo semanal.
 tier.locked	LIBERA: {0}
 tier.plaque	PORTE
 tier.next	PARA VIRAR {0}
@@ -81,9 +81,9 @@ office.msg.bankrupt	A empresa faliu e não pode ser reaberta. Funde outra para c
 office.msg.active	O contrato com {0} está em andamento. Entre na sala do projeto para mexer no quadro. Até o fim dele, melhorias, contratações, promoções, empréstimos e investidores ficam travados; banco e finanças dá para consultar.
 office.msg.welcome	Este é o escritório. Clique no mural para ver as propostas. Clique numa pessoa para ver o perfil, numa mesa vazia para contratar. Na parede, o quadro resume a empresa e os blocos abrem finanças, melhorias e porte; a sala do projeto fica no centro.
 office.msg.ai	A empresa cresceu e a IA chegou: escolha um plano em Melhorias (bloco na parede do escritório) e toda a equipe passa a trabalhar com ela. Sem revisão por Pull Request, código feito com IA volta como bug.
-office.msg.debt	A dívida cobra {0} de juros por dia de projeto. Quando sobrar caixa, pague em Finanças, no bloco do centro do escritório.
+office.msg.debt	A dívida cobra {0} de juros por semana de projeto. Quando sobrar caixa, pague em Finanças.
 office.msg.delivered	Projeto entregue e pago. Há propostas novas no mural; escolha uma que caiba no ritmo da equipe.
-office.msg.failed	O projeto não foi concluído: a empresa pagou multa e perdeu reputação. Antes de aceitar o próximo, compare o escopo com o que a equipe entrega por dia.
+office.msg.failed	O projeto ficou incompleto. A empresa pagou multa e perdeu reputação. Compare o próximo escopo com o que a equipe entrega por semana.
 office.hint.hub	VISÃO GERAL COMPLETA
 office.overview	VISÃO GERAL
 office.hint.person	PERFIL DE {0}
@@ -99,7 +99,7 @@ escritorio.office_screen.porte	PORTE
 escritorio.office_screen.gigante_do_software	· GIGANTE DO SOFTWARE
 escritorio.office_screen.sem_folha	Sem folha
 escritorio.office_screen.folego_de	Fôlego de
-escritorio.office_screen.dias	dias
+escritorio.office_screen.dias	sem.
 escritorio.office_screen.deve	Deve
 escritorio.office_screen.sem_dividas	Sem dívidas
 escritorio.office_screen.em_uso_n	em uso\n
@@ -133,21 +133,21 @@ escritorio.office_panels.porte	PORTE
 
 # ---- offers_panel ----
 escritorio.offers_panel.mural_de_propostas	MURAL DE PROPOSTAS
-escritorio.offers_panel.ao_aceitar_o_cliente_paga	Ao aceitar, o cliente paga 30% de sinal e os salários passam a sair do caixa todo dia. Do portal em diante, cada marco fechado paga a parcela na hora; no resto, você recebe no fim pelos cartões entregues. Se o projeto não fechar, a multa é de 30%.
+escritorio.offers_panel.ao_aceitar_o_cliente_paga	Ao aceitar, o cliente paga 30% de sinal. A folha e as licenças são cobradas a cada semana de projeto. Do portal em diante, fechar um marco paga uma parcela. O que faltar entregar tem multa de 30%.
 escritorio.offers_panel.fechar	FECHAR
 escritorio.offers_panel.cartoes_em	cartões em
-escritorio.offers_panel.dias	dias
+escritorio.offers_panel.dias	sem.
 escritorio.offers_panel.valor	VALOR
 escritorio.offers_panel.sinal_ao_aceitar	SINAL AO ACEITAR
-escritorio.offers_panel.multa_se_falhar	MULTA SE FALHAR
+escritorio.offers_panel.multa_se_falhar	MULTA MÁXIMA
 escritorio.offers_panel.aceitar_contrato	ACEITAR CONTRATO
 escritorio.offers_panel.baixo	BAIXO
 escritorio.offers_panel.medio	MÉDIO
 escritorio.offers_panel.alto	ALTO
 escritorio.offers_panel.risco	RISCO
 escritorio.offers_panel.se_entregar_no_prazo	SE ENTREGAR NO PRAZO
-escritorio.offers_panel.salarios_de	Salários de
-escritorio.offers_panel.dias_2	dias: −
+escritorio.offers_panel.salarios_de	Custo previsto em
+escritorio.offers_panel.dias_2	sem.: −
 escritorio.offers_panel.lucro	LUCRO
 escritorio.offers_panel.sem_previsao_quem_estima_o	Sem previsão: quem estima o prazo é você. A previsão de entrega (Monte Carlo) se compra em Melhorias.
 
@@ -166,7 +166,6 @@ escritorio.tools_panel.primeiro_o_nivel	PRIMEIRO O NÍVEL
 escritorio.tools_panel.nivel_i	NÍVEL I
 escritorio.tools_panel.capacidade_da_equipe	CAPACIDADE DA EQUIPE
 escritorio.tools_panel.plano_de_ia	Plano de IA
-escritorio.tools_panel.velocidade_qualidade_compra_por_estagio	VELOCIDADE × QUALIDADE · COMPRA POR ESTÁGIO
 escritorio.tools_panel.agora	AGORA ·
 escritorio.tools_panel.sem	SEM
 escritorio.tools_panel.ii	II
@@ -175,10 +174,8 @@ escritorio.tools_panel.dev_rende	Dev rende
 escritorio.tools_panel.a_mais	% a mais.
 escritorio.tools_panel.sem_aceleracao	− Sem aceleração.
 escritorio.tools_panel.sem_custo	Sem custo
-escritorio.tools_panel.comprado_troca_sem_custo	COMPRADO · TROCA SEM CUSTO
 escritorio.tools_panel.usar_este_plano	USAR ESTE PLANO
 escritorio.tools_panel.primeiro_o	PRIMEIRO O
-escritorio.tools_panel.comprar	COMPRAR
 
 # ---- tool_icons ----
 
@@ -191,13 +188,12 @@ escritorio.finance_panel.caixa_projeto_a_projeto_e	CAIXA PROJETO A PROJETO · E 
 escritorio.finance_panel.caixa_projeto_a_projeto	CAIXA PROJETO A PROJETO
 escritorio.finance_panel.cada_projeto_fechado_vira_uma	Cada projeto fechado vira uma barra: o caixa que sobrou no fim dele.
 escritorio.finance_panel.folego_de_caixa	FÔLEGO DE CAIXA
-escritorio.finance_panel.dias	dias
+escritorio.finance_panel.dias	sem.
 escritorio.finance_panel.de_folha_com_o_caixa	de folha com o caixa de hoje:
-escritorio.finance_panel.por_dia_de_projeto	por dia de projeto.
-escritorio.finance_panel.despesa_por_dia_de_projeto	DESPESA POR DIA DE PROJETO
+escritorio.finance_panel.por_dia_de_projeto	por semana de projeto.
+escritorio.finance_panel.despesa_por_dia_de_projeto	DESPESA POR SEMANA DE PROJETO
 escritorio.finance_panel.color_4a7fa8_salarios_color	<color=#4A7FA8>SALÁRIOS</color>
-escritorio.finance_panel.por_dia_melhorias_e_ia	por dia · melhorias e IA são compra única
-escritorio.finance_panel.despesas_so_correm_em_dia	Despesas só correm em dia de projeto: entre projetos, o escritório não gasta.
+escritorio.finance_panel.despesas_so_correm_em_dia	A cobrança ocorre ao encerrar a semana. No escritório, o tempo fica parado.
 escritorio.finance_panel.demonstrativo_do_ultimo_projeto	DEMONSTRATIVO DO ÚLTIMO PROJETO
 escritorio.finance_panel.nenhum_projeto_fechado_ainda_aqui	Nenhum projeto fechado ainda. Aqui aparece, linha a linha, do valor do contrato até o que sobrou no caixa.
 escritorio.finance_panel.valor_do_contrato	Valor do contrato (
@@ -221,10 +217,10 @@ escritorio.finance_panel.cada_ja_sem_investidores	cada, já sem investidores),
 escritorio.finance_panel.o_caixa_chega_a	o caixa chega a
 escritorio.finance_panel.em_4_projetos	em 4 projetos
 escritorio.finance_panel.proposta_prazo_folha_no_prazo	PROPOSTA          PRAZO   FOLHA NO PRAZO   SOBRA
-escritorio.finance_panel.a_folha_conta_salarios_e	A folha conta salários e licenças; a IA e os imprevistos do quadro ficam de fora. O valor paga a folha por até tantos dias:
+escritorio.finance_panel.a_folha_conta_salarios_e	Este caixa cobre salários e serviços ativos pelo número indicado de semanas.
 escritorio.finance_panel.receita_e_custo_de_cada	RECEITA E CUSTO DE CADA PROJETO
-escritorio.finance_panel.nenhum_projeto_fechado_ainda_cada	Nenhum projeto fechado ainda. Cada projeto aparece aqui com receita, custo e dias usados do prazo.
-escritorio.finance_panel.color_4a7fa8_receita_color_custo	<color=#4A7FA8>RECEITA</color>   CUSTO   <color=#E0533D>CUSTO COM MULTA</color>   dias usados/prazo embaixo
+escritorio.finance_panel.nenhum_projeto_fechado_ainda_cada	Nenhum projeto fechado. Aqui aparecem receita, custo e semanas usadas.
+escritorio.finance_panel.color_4a7fa8_receita_color_custo	<color=#4A7FA8>RECEITA</color>   CUSTO   <color=#E0533D>CUSTO COM MULTA</color>   semanas usadas/prazo embaixo
 escritorio.finance_panel.historico	HISTÓRICO
 escritorio.finance_panel.cliente	CLIENTE
 escritorio.finance_panel.prazo	PRAZO
@@ -256,7 +252,7 @@ escritorio.finance_panel.quitar	QUITAR
 escritorio.finance_panel.falta	· falta
 escritorio.finance_panel.parcelas	parcelas
 escritorio.finance_panel.nada_em_aberto_sem_emprestimos	Nada em aberto: sem empréstimos e sem dívida de emergência.
-escritorio.finance_panel.a_parcela_sai_do_caixa	A parcela sai do caixa no fim de cada projeto; se faltar caixa, o banco cobre com dívida de emergência, que cobra juros por dia.
+escritorio.finance_panel.a_parcela_sai_do_caixa	Ao encerrar a semana, o banco cobra as parcelas. Se faltar caixa, o crédito de emergência pode cobrir a diferença.
 escritorio.finance_panel.metade_do_lucro_de_cada	Metade do lucro de cada projeto abate a dívida de emergência sozinha.
 
 # ---- tier_panel ----
@@ -536,7 +532,7 @@ escritorio.finance_panel.history_line	Início {1} · agora {2}, em {0} projetos.
 escritorio.finance_panel.history_line.one	Início {1} · agora {2}, em {0} projeto.
 
 # ---- reescrita (ADR-0081) ----
-escritorio.offers.forecast_all	Previsão: termina em cerca de {0} dos {1} dias, com lucro perto de {2}.
+escritorio.offers.forecast_all	Previsão: cerca de {0} das {1} semanas, com lucro perto de {2}.
 escritorio.offers.forecast_none	Previsão: não cabe no prazo; a equipe entrega cerca de {0}% do escopo.
 escritorio.offers.forecast_some	Previsão: fecha no prazo em {0} de {1} tentativas.
 
@@ -546,13 +542,19 @@ escritorio.finance_panel.loans_end.one	; os empréstimos acabam no próximo proj
 
 # ---- reescrita (ADR-0081) ----
 escritorio.coffee.title	PAUSA PARA O CAFÉ
-escritorio.coffee.sub	Quem vai ao café folga no próximo dia de projeto: não trabalha nesse dia, recebe o salário e volta com mais energia e moral. O dia não passa e não sai nada a mais do caixa.
+escritorio.coffee.sub	A pausa reduz em 20% a capacidade da próxima semana e recupera energia e moral. O salário continua integral.
 escritorio.coffee.numbers	ENERGIA {0} · MORAL {1}
 escritorio.coffee.send	MANDAR PARA O CAFÉ
-escritorio.coffee.going	VAI AO CAFÉ AMANHÃ
+escritorio.coffee.going	PAUSA PROGRAMADA
 escritorio.coffee.vacation	De férias.
-escritorio.coffee.absent	Faltou hoje.
-escritorio.coffee.resting	Folga no próximo dia de projeto.
+escritorio.coffee.absent	Ausente nesta semana.
+escritorio.coffee.resting	Pausa na próxima semana de projeto.
 escritorio.coffee.free	Livre no quadro.
 escritorio.coffee.on_card	No cartão {0}, "{1}".
-escritorio.coffee.before_start	O café vira pausa da equipe quando o projeto começar: entre na sala do projeto e comece o dia 1.
+escritorio.coffee.before_start	Entre na sala do projeto e comece a semana 1 para programar uma pausa.
+escritorio.week.licenses	Serviços {0}
+escritorio.week.short	 sem.
+escritorio.week.ai_caption	VELOCIDADE, QUALIDADE E CUSTO SEMANAL
+escritorio.week.ai_price	{0}/dev por semana
+escritorio.week.tool_pair	Implantar {0} · {1}/sem.
+escritorio.week.activate_ai	ATIVAR PLANO

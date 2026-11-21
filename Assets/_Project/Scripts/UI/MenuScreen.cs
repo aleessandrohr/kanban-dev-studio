@@ -158,7 +158,7 @@ namespace KanbanFactory.UI
             playButton.Label.text = GameText.Get(has ? "menu.continue" : "menu.play");
             string sub = has
                 ? GameText.Format("menu.play.continue", CompanyStore.Current.Data.name)
-                : GameText.Get("menu.play.first");
+                : GameText.Get(CompanyStore.HasPreviousCampaign ? "menu.week.old_save" : "menu.play.first");
             playSub.text = sub.ToUpperInvariant();
         }
 

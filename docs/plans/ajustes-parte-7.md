@@ -1,0 +1,112 @@
+# Ajustes, parte 7 — revisão do jogo antes da validação
+
+A revisão começou pela beta.53 (`e71b36b`, branch `main`) em 20/11/2026. O fluxo, os achados e o inventário a seguir registram essa primeira passagem. A implementação e a validação da beta.54 estão em [Ordem da revisão por mecânica e tela](#ordem-da-revisão-por-mecânica-e-tela).
+
+## Fluxo da campanha
+
+**Jogar** funda a primeira empresa. **Continuar** abre a última empresa e passa pelo escritório, mesmo com contrato ativo. No escritório, o jogador compara as propostas, aceita uma, recebe o sinal e entra no quadro. Durante o projeto, mover e atribuir cartões prepara o trabalho. Encerrar o dia executa o trabalho e cobra salários. Retornar ao escritório permite consultar a empresa e programar pausas. A entrega fecha o contrato e afeta caixa, reputação e progressão.
+
+As colunas, a equipe, o prazo e os marcos mudam com o contrato e o porte. O primeiro contrato seguro que foi jogado tinha Backlog, A Fazer, Desenvolvimento, Testes e Pronto. O Portal do Aluno tinha mapa e parcelas por marco. A campanha é a entrada normal. O tutorial de lições e a partida de validação são acessíveis por `?tutorial` e `?validacao` no build atual. Há também o tour contextual do Téo dentro da campanha. [ADR-0045](../decisions/ADR-0045-menu-e-saves-da-campanha.md) · [ADR-0076](../decisions/ADR-0076-marcos-e-mapa-de-dependencias.md)
+
+As regras ficam em Gameplay e a interface é montada com uGUI em código. `Company` guarda o estúdio e o contrato. `GameState` executa o quadro e registra as ações no diário. Ao sair para o escritório, o diário é salvo. A volta ao contrato reconstitui o quadro pela semente e pelo diário. Na WebGL, `WebStorage` usa `localStorage` pela ponte do jogo. [ADR-0082](../decisions/ADR-0082-projeto-continua-cafe-e-ordem-da-fila.md) · [Storage](../../Assets/_Project/Scripts/Core/Storage/Storage.cs) · [GameScreen](../../Assets/_Project/Scripts/UI/GameScreen.cs)
+
+## Evidência da primeira passagem
+
+| Ambiente | Resultado |
+|---|---|
+| Unity 6000.6.9f1 + CLI 1.0.0 | Editor local conectado. EditMode **399/399**, PlayMode **14/14**. A CLI foi usada para iniciar e encerrar apenas a sessão de teste em Play. |
+| Simulador .NET | Golden master **33/33**. Em `tiers`, 16 campanhas automáticas cruzaram o maior porte em 20 ou 21 contratos e terminaram em 1º no ranking, sem dívida. O robô escolhe a proposta intermediária e gere contratações, compras e crédito. Isso dá um ponto de partida para medir a progressão de pessoas iniciantes. |
+| WebGL beta.53, navegador interno, 1280×720 | Empresa de teste no Fácil até o dia 5 do contrato seguro. Ações com ponteiro no canvas, incluindo reordenação nas duas filas, bloqueio de WIP, atribuição, evento, café, retomada e recarregamento do navegador. |
+| Editor, Play Mode | Empresa em memória no Normal. Fundação, mural, contrato seguro, início, dica, encerramento do dia e tela de resultado. O simulador conduziu o restante do contrato até **4/4** entregues. O botão do resultado voltou ao escritório e Finanças mostrou o contrato. Um contrato adicional simulado abriu a Microempresa. No Portal do Aluno, o mapa abriu pelo briefing e pelo quadro, com o primeiro marco atualizado para **R$ 11.586 (atrasado, 80%)**. Mapa inspecionado em captura de 1280×720. |
+
+Os testes de layout usam resoluções simuladas e invocam botões pelo código. A passagem WebGL exercitou o caminho do ponteiro, enquanto a do Editor usou os controles da cena via CLI e o simulador para alcançar estados posteriores. Na beta.53, a passagem no navegador parou antes do resultado. A verificação semanal da beta.54 está registrada mais abaixo. A experiência sem instrução prévia e a avaliação com participantes seguem pendentes.
+
+## Registro de achados
+
+| ID | Tipo e evidência | Caso para resolver ou decidir |
+|---|---|---|
+| REV-01 | **Perda de progresso reproduzida na WebGL.** Salvei pela visita ao escritório, retornei ao dia 1, cancelei o café da Duda e movi KF-03 para A Fazer. Ao recarregar e abrir a campanha, a folga voltou e o cartão estava no Backlog. As atribuições anteriores, já salvas, foram mantidas. | Persistir as ações que alteram a partida. Depois de mover, reordenar, atribuir, cancelar pausa ou responder a um evento, recarregar e comparar o estado. Medir latência e volume de escrita no navegador, tratar falha de armazenamento. Na beta.54, o desenvolvedor dispensou a migração de saves anteriores. |
+| REV-02 | **Dois valores rotulados como caixa/orçamento na ida ao escritório.** Após uma penalidade de R$ 200 no dia 1, o quadro mostrou R$ 36.265 e o escritório R$ 36.465. O quadro retomou corretamente os R$ 36.265. | Decidir se a consulta deve mostrar o caixa atualizado do projeto, o caixa de abertura do contrato com esse rótulo, ou ambos. Verificar também folha, marcos, juros e acerto, sem lançar valor duas vezes. |
+| REV-03 | **Dias diferentes no mesmo contrato.** Resultado mostrou “DIAS USADOS 8”. Finanças mostrou 7/13d. A tela final usa o dia corrente; o histórico de Finanças usa dias efetivamente encerrados. | Definir os rótulos ou padronizar a medida. Verificar entrega antes de encerrar o último dia, prazo esgotado e registro JSON. |
+| REV-04 | **Abas do resultado ausentes em campanha.** No Editor, o contrato terminou e a tela tinha Voltar ao escritório e Menu, sem “Resultado por conceito” e “Ferramentas e fluxo” como abas. `SettleContract` limpa o contrato ativo antes de `ShowResultSoon` consultar `IsOfficeRun`, que exige contrato ativo; com isso, a chamada que exibe as abas fica sem efeito. | Reproduzir no build e testar resultado com e sem ferramentas e CFD, abas, ações de saída e ausência de crédito duplicado. [GameScreen](../../Assets/_Project/Scripts/UI/GameScreen.cs) · [ResultOverlay](../../Assets/_Project/Scripts/UI/ResultOverlay.cs) |
+| REV-05 | **Texto do evento descolado do quadro.** No dia 4, “Defeito crítico nos testes” afirmou que os testes de Login acharam um defeito enquanto KF-01 seguia em Desenvolvimento e Testes estava vazio. Pedir dica e escolher Investigar funcionaram. | Decidir se o evento acompanha a entrada em Testes ou se a fala deve se adequar ao estado real do cartão. Exercitar um jogador rápido e um lento antes de mudar o gatilho. |
+| REV-06 | **Acesso a saves antigos limitado no código.** Carregar mostra até sete empresas e um aviso de quantas ficaram de fora, sem controle para alcançá-las pela lista. Validado com uma empresa na WebGL. O caso com oito ainda precisa ser reproduzido. | Criar oito saves descartáveis. Conferir abertura, exclusão e retorno à lista de qualquer empresa por rolagem ou paginação. [CampaignMenuPanels](../../Assets/_Project/Scripts/UI/CampaignMenuPanels.cs) |
+| REV-07 | **Sobreposição na atribuição.** Em 1280×720, “80% DO DIA” encostou nos rótulos Energia/Moral na linha da Ana ao escolher pessoa para KF-06. O menu abria e a atribuição funcionou. | Conferir com nomes, números e traços longos, inclusive perto da última coluna. Medir as áreas de leitura e toque no estado normal e com WIP cheio. |
+| REV-08 | **Reordenação passou no navegador.** KF-06 subiu ao topo do Backlog. Em A Fazer, KF-01 passou à frente de KF-06, sem avançar o dia nem alterar a pontuação. | Repetir arrasto no Game View com mouse e testar alvos entre cartões, soltura fora da coluna e fila rolada. O teste do Editor via regra confirmou a reordenação, sem exercitar o gesto. |
+
+## Roteiro por tela e controle
+
+`Web` indica interação observada no build. `Editor` indica controle acionado via CLI em Play. As ações restantes ficam na última coluna para a rodada de cada grupo. Para cada controle, anotar o objetivo da ação, o que o jogador vê depois do clique e como volta ou desfaz quando couber.
+
+| Tela | Controles e estados | Cobertura e casos a completar |
+|---|---|---|
+| Carregamento WebGL | Progresso, ajuda de tela cheia, aviso em tela estreita, falha e Limpar cache e recarregar | Web abriu pelo endereço local e recarregou. Falha controlada, recuperação e tela estreita a testar. Ver se a orientação sobre formulário pertence ao percurso comum ou ao link da validação. |
+| Menu | Jogar/Continuar, Novo jogo, Carregar, Créditos, Opções, Sair no Windows | Web abriu Jogar sem save e Novo jogo. Carregar abriu a empresa de teste. Continuar com duas empresas, save faltando e saída no Windows a testar. Jogar e Novo jogo levam à mesma escolha no primeiro acesso. |
+| Fundação | Nome, Fácil, Normal, Difícil, Pesadelo, Fundar empresa e Fechar | Web percorreu as dificuldades e fundou no Fácil. Editor fundou no Normal. Nome em branco ou limite, e voltar sem criar, a testar. |
+| Carregar | Abrir, Apagar, segundo clique, Fechar | Web abriu o save e viu a confirmação de exclusão. Exclusão em save descartável, cancelar a confirmação, oito saves e empresa falida a testar. |
+| Opções e privacidade | Volume ±, Trilha ±, Lento/Normal/Instantâneo, Reduzir movimento, Português, Tela cheia no Windows, política, Apagar meus dados, Fechar | Web mudou volume, trilha, velocidade e redução; conferiu o estado e abriu a política. Idioma tinha só Português. Persistência de cada opção ao reabrir, efeito audível, tela cheia e apagar dados em ambiente isolado a testar. |
+| Créditos | Site do desenvolvedor e Fechar | Web abriu e fechou, com leitura da tela. Abertura externa pelo botão a verificar. |
+| Escritório e tour | Continuar, Pular tour, objetos destacados, menu, mural, porta bloqueada/ativa, ranking Reputação/Valor, Visão geral, Finanças, Melhorias, Porte, mesas e café | Web viu tour e pulou, conferiu troca de ranking, abriu painéis e atravessou a porta. Percorrer todas as etapas do tour, conferir acesso aos painéis com contrato ativo, agência do jogador após a aceitação e decoração por porte. |
+| Mural | Comparar Segura/No tamanho/Ambiciosa, Aceitar contrato e Fechar | Web aceitou a Segura e viu sinal e ida automática ao quadro. Editor aceitou Segura e intermediária em contextos diferentes. Alternativas, cliques repetidos, indisponibilidade durante contrato e previsão por dificuldade a revisar. |
+| Finanças | Fluxo de caixa, Projetos, Banco e investidores, Aceitar investimento, Contratar empréstimo, abater, quitar e Fechar | Web conferiu três abas no estado inicial. Editor viu Projetos após entrega. Tomar e quitar com caixa suficiente/insuficiente, dívida emergencial, travas de contrato e consistência dos valores a testar. |
+| Melhorias | Abas Equipe, Qualidade, Fluxo e métricas, Infraestrutura e IA. Seletores de estágio, compra, ativação de IA e Fechar | Web abriu as categorias e selecionou estágio de IA; viu opções bloqueadas e desbloqueadas. Compra, pré-requisito, caixa insuficiente, troca de plano e consequência no resultado a testar. |
+| Pessoas | Mesa livre, Abrir vaga, Entrevistar, Ver perfil, Contratar, Promover, Demitir e Fechar | Web abriu vaga, entrevistou, viu traço e abriu os dois tipos de perfil. Contratação, lotação, promoção nos níveis disponíveis, demissão e confirmação a testar. A carreira e o nível Tech Lead já aparecem no perfil. [Company](../../Assets/_Project/Scripts/Gameplay/Office/Company.cs) |
+| Café | Acionar máquina, Mandar para o café, estado marcado, Fechar; no quadro, perfil, Cancelar o café e Voltar ao quadro | Web marcou Duda, viu a folga ao retornar e cancelou pelo perfil no quadro. Aplicação no dia de trabalho, descanso de pessoa já escalada e cancelamento no próprio painel como decisão. |
+| Porte e falência | Abrir porte, metas e desbloqueios, Fechar, reconhecer novo porte, fundar outra empresa e Menu após falência | Web abriu o porte. Editor reconheceu a promoção a Microempresa. Testar as demais transições, falência e reabertura da empresa falida. |
+| Briefing e mapa | Começar dia 1, Ver mapa, Fechar, acesso no HUD, Escape | Web abriu o briefing e iniciou. Editor abriu o mapa pelos dois caminhos, fechou e viu o primeiro marco pago. Testar teclado, maior contrato, textos longos e ausência de mapa em contrato sem marcos. |
+| Quadro | Arrastar, reordenar fila, selecionar/remover/trocar responsável, alternar escala quando liberada, perfis, Dica, avisos anterior/próximo, Encerrar dia e Voltar ao escritório | Web confirmou fila, WIP, salto inválido, atribuição e retorno. Editor acionou Dica e Encerrar dia. Conferir escala automática liberada, remoção e troca, edição perto das bordas, clique em Dica com tour, dependências, revisão, deploy e estados com mais colunas. |
+| Eventos | Pedir dica, escolher uma das opções, ver consequência e retomar | Web testou dica e Investigar. Escolhas alternativas, evento simultâneo a um salvamento, resultado após retorno e layout em outras resoluções a testar. |
+| Resultado | Conceitos, Ferramentas e fluxo, Voltar ao escritório/Jogar de novo, Menu, Baixar registro JSON na WebGL | Editor mostrou resultado de entrega e voltou ao escritório. REV-04 para as abas. Testar prazo, orçamento, download, Menu, jogar novamente e reconhecimento de entrega no contrato seguinte. |
+| Tutorial e validação | Continuar, pular, concluir lição/partida, baixar registro; entradas especiais | Código e testes existentes consultados. A rodada com pessoas está aberta conforme o [protocolo](../product/validacao/protocolo.md). |
+
+## Ordem da revisão por mecânica e tela
+
+**Atualização de 20/11/2026.** O desenvolvedor escolheu começar por perfil, execução e economia semanal. O trabalho da beta.54 está em [ADR-0083](../decisions/ADR-0083-campanha-semanal.md). A revisão de fila e movimento vem antes da revisão do tour.
+
+A calibração final executou 4.608 contratos com `dotnet run --project Tools/Simulator -- weekly`, 64 sementes para cada oferta, porte e dificuldade. Na Garagem, no Normal, a Segura entregou no prazo em 56/64 execuções com quatro semanas, a No tamanho em 49/64 com oito e a Ambiciosa em 41/64 com dez. A segunda rodada ampliou a amostra usada na estimativa e elevou o teto para 24 semanas. A Ambiciosa de Média Empresa no Normal passou de 10/64 para 33/64. A de Pequena Empresa no Pesadelo passou de 5/64 para 35/64. Alguns recortes ainda excedem a faixa planejada, como a Ambiciosa de Grande Empresa no Normal (44/64). As simulações usam escala automática e uma equipe de referência para cada porte.
+
+Nas trajetórias que sempre escolhem No tamanho (`tiers`), 13 de 16 chegaram a Gigante em até 30 contratos, com uma falência no Pesadelo. Com Segura até sair da Garagem (`tiers segura-no-inicio`), chegaram 14 de 16, com uma falência no Difícil. As quatro trajetórias do Normal chegaram a Gigante nas duas estratégias. Na beta.53, 16 de 16 chegavam em 20 ou 21 contratos. As simulações medem a capacidade do jogador automático. Faltam partidas com pessoas para avaliar dificuldade, repetição e compreensão das contas.
+
+Na WebGL em 1280×720, foi possível iniciar no Normal, conferir R$ 1.275 por semana no perfil de Beto, mover um cartão e recarregar, recuperar a posição do cartão, atribuir pessoas e entregar manualmente os três cartões em quatro semanas. O caixa caiu R$ 3.750 no primeiro encerramento e o acerto mostrou R$ 17.250 de receita, R$ 15.000 de folha e R$ 2.250 de lucro. A última entrega ocorreu depois de encerrar a quarta semana, sem pagar uma quinta. A rodada revelou referências a dias no briefing, na escala e no resultado. Esses textos e o critério da medalha de entrega antecipada foram corrigidos.
+
+O Unity Editor confirmou 404/404 EditMode e 14/14 PlayMode na versão final. O golden master diário deu 33/33. Os builds Windows e WebGL foram gerados no Editor. Na WebGL final, a empresa de teste retomou com R$ 27.250 e uma entrega, abriu a segunda proposta e mostrou o mural e o briefing atualizados. O executável Windows foi gerado e seus arquivos de jogo conferidos. A partida manual foi feita na WebGL.
+
+Em 20/11/2026, o desenvolvedor definiu que cada mecânica será revisada junto dos controles e telas que a apresentam. Depois vêm as transições que ligam essas partes e o tour. A sequência abaixo é uma proposta para aplicar essa decisão. Os achados numerados continuam sendo usados como referência.
+
+1. **Fila, movimento e WIP.** Cartão, colunas e avisos de movimento.
+2. **Atribuição, trabalho e turno.** Menu do responsável, escala manual e automática, perfil, pausa e Encerrar semana.
+3. **Dependências, marcos e eventos.** Cartão bloqueado, mapa, aviso e escolhas de evento.
+4. **Entrada e retomada.** Jogar, Continuar, fundação, lista de saves e opções. A perda de ações é um defeito transversal já reproduzido. Usar as ações aprovadas nas rodadas anteriores como casos de regressão do diário.
+5. **Contratos, resultado e contas.** Mural, briefing, resultado, caixa e histórico em Finanças.
+6. **Gestão e progressão.** Perfis, contratação, promoção, melhorias, crédito, ranking e porte.
+7. **Integração e tour.** Jogar da fundação ao segundo contrato, conferir as transições e só então revisar as etapas, falas, destaques e pulos do tour do Téo. Mapear também quais explicações pertencem ao momento em que uma função é desbloqueada.
+
+### Primeira rodada — fila, movimento e WIP
+
+**Já observado:** na WebGL, foi possível reordenar Backlog e A Fazer sem passar o dia nem mexer na pontuação. Pular uma coluna ou tentar ocupar uma coluna cheia bloqueou o movimento, mostrou a explicação depois da soltura e custou pontos e caixa.
+
+**Confirmado no código:** o jogador pode puxar um cartão comum do meio de A Fazer se o próximo estágio aceitar. A ordem organiza o trabalho, enquanto a regra de prioridade é obrigatória para o cartão crítico. O duplo clique tenta a próxima coluna e passa pelas mesmas regras do arrasto. Durante o arrasto, a interface sinaliza se o destino aceita o cartão. Na reordenação dentro da própria fila, a posição de inserção só é calculada ao soltar. [Regra de movimento](../../Assets/_Project/Scripts/Gameplay/RuleEngine.cs) · [Interação do quadro](../../Assets/_Project/Scripts/UI/BoardView.cs)
+
+**Proposta para decidir:** manter a ordem da fila flexível, com prioridade obrigatória para os críticos. Mostrar a posição de inserção antes de soltar e explicar no próprio quadro o motivo de um destino inválido, como “Desenvolvimento cheio · 2/2”. Conferir se arrastar e dar duplo clique deixam claro quando a ação é uma tentativa que pode gerar penalidade. A regra e o custo das tentativas inválidas seguem em revisão.
+
+**Próxima verificação:** exercitar separadamente tentativa de puxar um cartão do meio, presença de um crítico, etapa incompleta, WIP cheio, soltura fora do quadro e duplo clique. Registrar o que permanece no cartão e o que aparece só no aviso. A rodada fecha quando a ordem, a vaga e o motivo da recusa são previsíveis pelos controles, em contratos curtos e com fila longa.
+
+## Situação dos achados por grupo
+
+| Grupo | Ordem proposta e situação | Critério para fechar |
+|---|---|---|
+| 1. Retomada e saves | A recarga no meio da semana foi verificada na WebGL. Falta revisar os avisos de falha e a lista de empresas. REV-01 e REV-06. | Salvar e reabrir a campanha no mesmo estado após recarregar, com aviso útil quando o save falhar. Qualquer empresa criada pode ser encontrada e aberta. |
+| 2. Resultado e finanças | Revisão inicial feita. Requer decidir o que os dois valores de caixa e dias significam. REV-02 a REV-04. | A mesma entrega se explica no quadro, no resultado e no escritório. As abas do resultado aparecem no estado da campanha adequado. |
+| 3. Primeiro contrato e leitura | Revisão inicial feita. REV-05, REV-07 e REV-08. | Da criação ao primeiro cartão entregue, o jogador consegue prever a próxima ação, identificar impedimentos e encontrar o retorno. Repetir em 1024×768, 1280×720 e 1920×1080, incluindo mapa, evento e resultado. |
+| 4. Gestão do estúdio | Inventário feito. Rodada de testes de gestão pendente. | Abrir, confirmar, cancelar e conferir o efeito de cada ação de equipe, crédito, melhorias, ranking e porte. Mensagens de indisponibilidade explicam o motivo. |
+| 5. Progressão e validação com pessoas | Simulação de referência feita. Sessões com pessoas pendentes. | Comparar decisões, contratos e caixa no começo e no fim em cada dificuldade. Aplicar o protocolo com dados reais para avaliar autonomia e aprendizado. |
+
+**Decisões de design para discutir.** A primeira é se Aceitar contrato deve levar imediatamente ao briefing, como hoje, ou deixar a Sala do Projeto como passo explícito após o aceite. A segunda é até onde o tour deve orientar o primeiro trabalho e se as lições em separado voltam a ter entrada. A terceira é como mostrar os números de um projeto em andamento, conforme REV-02 e REV-03. A quarta é o que distingue as quatro dificuldades para quem joga e em que momento uma campanha merece ser considerada concluída.
+
+**Escopo de expansão para avaliar depois da revisão.** Esta versão já tem promoção até Tech Lead sob condições, número de estações por porte, relatório de ferramentas, CFD quando liberado e trilhas por contexto de jogo. Acompanhar se essas bases precisam ficar mais visíveis ou se o jogo ganha com estações compráveis, licenças recorrentes, novas opções de WIP, revisão explícita do cliente, trilha mais adaptativa, inglês e build Linux. São propostas condicionadas às respostas do playtest.
+
+## Retomada
+
+Continuar a calibração da curva e revisar fila, movimento e WIP com o turno semanal. Em cada rodada, atualizar os achados correspondentes com resultado, plataforma, resolução e cenário. Fechar a decisão da mecânica e dos controles antes de planejar a integração. Alterações no jogo seguem ADR, versão, changelog, testes, builds e validação pelo navegador conforme a [definição de pronto](../development/definition-of-done.md).
+
+A CLI oficial é o caminho confirmado para este Editor. A área Unity do Codex fornece as referências de design 2D e organização da documentação. As skills do Claude foram consultadas pela pasta da área, incluindo `prototype-fast` para futuras decisões que precisem de uma experiência isolada. O catálogo histórico lista `game-ui-ux` e uGUI, mas a instalação desses plugins no Claude atual não foi confirmada. Nenhum plugin foi instalado para a revisão.

@@ -39,7 +39,7 @@ newcampaign.summary	A DIFICULDADE NÃO MUDA DEPOIS · SUAS OUTRAS EMPRESAS CONTI
 newcampaign.name	NOME DA EMPRESA
 newcampaign.name.hint	Ex.: FLUXO SOFTWARE
 newcampaign.difficulty	DIFICULDADE
-newcampaign.row	Caixa {0} · juros {1}% ao dia · salários {2}% · {3}
+newcampaign.row	Caixa {0} · juros {1}% por semana · salários {2}% · {3}
 newcampaign.forecast.on	com previsão no mural
 newcampaign.forecast.off	sem previsão no mural
 newcampaign.intro	As propostas de projeto ficam no mural do escritório. Entregar no prazo paga o contrato e faz a empresa subir no ranking; atrasar custa multa e reputação.
@@ -102,7 +102,7 @@ menu.company_hub.caixa	CAIXA
 menu.company_hub.deve	deve
 menu.company_hub.sem_divida	sem dívida
 menu.company_hub.folego	FÔLEGO
-menu.company_hub.dias	dias
+menu.company_hub.dias	sem.
 menu.company_hub.de_folha_no_caixa	de folha no caixa
 menu.company_hub.valor_de_mercado	VALOR DE MERCADO
 menu.company_hub.em_valor	º em valor
@@ -125,7 +125,7 @@ menu.company_hub.para_virar	Para virar
 menu.company_hub.metas	metas
 menu.company_hub.color_5fa777_ok_color	<color=#5FA777>OK</color>
 menu.company_hub.folego_de	Fôlego de
-menu.company_hub.dias_deve	dias · deve
+menu.company_hub.dias_deve	sem. · deve
 menu.company_hub.credito	· crédito
 menu.company_hub.rodada_de_investimento_disponivel	rodada de investimento disponível
 menu.company_hub.rodadas_de_investimento_disponiveis	rodadas de investimento disponíveis
@@ -135,7 +135,6 @@ menu.company_hub.niveis_de_melhoria	níveis de melhoria ·
 menu.company_hub.liberados_para_comprar_color	liberados para comprar</color>
 menu.company_hub.nada_novo_liberado	nada novo liberado
 menu.company_hub.ia	IA:
-menu.company_hub.tudo_compra_unica	· tudo compra única
 menu.company_hub.nenhum_projeto_fechado_ainda_o	Nenhum projeto fechado ainda. O mural na parede tem as propostas.
 menu.company_hub.receita	Receita
 menu.company_hub.custo	· custo
@@ -167,3 +166,4 @@ menu.credits_content.as_decisoes_e_a_revisao	As decisões e a revisão foram do 
 # ---- difficulties ----
 menu.difficulties.facil	Fácil
 menu.difficulties.dificil	Difícil
+menu.week.old_save	SAVE ANTERIOR · FUNDE OUTRA EMPRESA

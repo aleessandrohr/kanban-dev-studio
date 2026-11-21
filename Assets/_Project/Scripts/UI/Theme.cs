@@ -132,7 +132,7 @@ namespace KanbanFactory.UI
         public static string RiskShort(RiskDef r) =>
             r == null ? "" : (GameText.Get("comum.theme.risco") + " ") + Percent(r.delayChance) + (GameText.Get("comum.theme.de_atraso") + " ") + Percent(r.bugChance) + GameText.Get("comum.theme.de_bug");
 
-        public static string RiskText(RiskDef r) =>
-            r == null ? "" : GameText.Get("comum.theme.etapa_pode_nao_terminar_no") + Percent(r.delayChance) + GameText.Get("comum.theme.entrega_pode_gerar_bug_novo") + Percent(r.bugChance) + "%).";
+        public static string RiskText(RiskDef r, bool weekly) =>
+            r == null ? "" : GameText.Get(weekly ? "quadro.week.briefing_delay" : "comum.theme.etapa_pode_nao_terminar_no") + Percent(r.delayChance) + GameText.Get("comum.theme.entrega_pode_gerar_bug_novo") + Percent(r.bugChance) + "%).";
     }
 }

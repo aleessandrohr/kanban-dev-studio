@@ -120,6 +120,7 @@ namespace KanbanFactory.UI
         {
             if (state == null) return;
             var d = state.Def;
+            day.transform.parent.GetChild(day.transform.GetSiblingIndex() - 1).GetComponent<Text>().text = GameText.Get(state.IsWeekly ? "quadro.week.label" : "quadro.hud.dia");
             day.text = Mathf.Min(state.Day, d.totalDays).ToString("00") + "/" + d.totalDays.ToString("00");
             day.color = d.totalDays - state.Day < 4 ? Theme.Safety : Theme.Text;
             budget.text = Theme.Money(state.Budget);
@@ -157,7 +158,7 @@ namespace KanbanFactory.UI
             int performance = team.PerformancePercent;
             string performanceColor = performance < 60 ? "#E0533D" : performance >= 80 ? "#5FA777" : "#E9E6DF";
             return M(GameText.Get("quadro.hud.moral"), morale.ToString(), moraleColor) + "    " + M(GameText.Get("quadro.hud.rendimento"), performance + "%", performanceColor) + "    " +
-                   M("CUSTO/DIA", Theme.Money(state.DailyCost));
+                   M(state.IsWeekly ? GameText.Get("quadro.week.cost_short") : "CUSTO/DIA", Theme.Money(state.DailyCost));
         }
 
         /// <summary>Com marcos (ADR-0076), a faixa troca o ritmo pelo próximo marco: quantos cartões da camada já foram entregues e até que dia.</summary>

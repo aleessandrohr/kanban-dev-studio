@@ -40,7 +40,8 @@ namespace KanbanFactory.Gameplay
         Random leaveRng;
 
         /// <summary>Custo do próximo dia: salários com equipe (ADR-0035), <c>dailyCost</c> no modo clássico.</summary>
-        public int DailyCost => HasTeam ? Team.DailyCost() : Def.dailyCost;
+        public int DailyCost => (HasTeam ? Team.DailyCost() : Def.dailyCost) +
+            (IsWeekly && Credit != null ? Credit.InstallmentAt(DaysPlayed) : 0);
 
         /// <summary>
         /// Folga hoje (a única ação sobre a pessoa, ADR-0063): ela não trabalha, recupera stamina e moral e volta amanhã.
@@ -130,6 +131,11 @@ namespace KanbanFactory.Gameplay
                 int cost = d.Overtime ? def.staminaOvertimeCost : def.staminaWorkCost;
                 d.Stamina = TeamState.Clamp(d.Stamina - cost * Team.Tools.staminaCostPercent / 100 * Traits.Get(d.Def.trait).StaminaPercent / 100);
                 if (d.Overtime) TeamState.ChangeMorale(d, MoraleDeltas.OvertimePerPerson);
+                if (IsWeekly && d.Resting)
+                {
+                    d.Stamina = TeamState.Clamp(d.Stamina + def.staminaRestGain);
+                    TeamState.ChangeMorale(d, MoraleDeltas.Rest);
+                }
                 return;
             }
 
@@ -191,7 +197,7 @@ namespace KanbanFactory.Gameplay
             dev.VacationStartsIn = Team.Def.vacationNotice;
             vacationTaken.Add(dev.Id);
             report.VacationBooked.Add(dev);
-            Log.Add(new LogEntry { Day = Day, Kind = LogKind.Setback, Title = GameText.Get("quadro.game_state_wellbeing.ferias"), Message = dev.Name + (" " + GameText.Get("quadro.game_state_wellbeing.sai_de_ferias_no_dia") + " ") + (Day + 1 + dev.VacationStartsIn) + "." });
+            Log.Add(new LogEntry { Day = Day, Kind = LogKind.Setback, Title = GameText.Get("quadro.game_state_wellbeing.ferias"), Message = dev.Name + (" " + GameText.Get(IsWeekly ? "quadro.week.vacation_booked" : "quadro.game_state_wellbeing.sai_de_ferias_no_dia") + " ") + (Day + 1 + dev.VacationStartsIn) + "." });
         }
 
         readonly HashSet<string> vacationTaken = new HashSet<string>();

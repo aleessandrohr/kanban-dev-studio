@@ -58,6 +58,8 @@ namespace KanbanFactory.Gameplay
                 if (ev == null || string.IsNullOrEmpty(ev.id) || firedEvents.Contains(ev.id) || ev.day > Day) continue;
 
                 var target = Rules.PickTarget(Board, ev.target);
+                if (IsWeekly && ev.target == EventTarget.CardInLastWorkColumn
+                    && (target == null || Board.Columns[target.ColumnIndex] != Board.LastWorkColumn)) continue;
                 if (ev.target != EventTarget.None && target == null) continue; // espera haver um cartão afetado
 
                 firedEvents.Add(ev.id);

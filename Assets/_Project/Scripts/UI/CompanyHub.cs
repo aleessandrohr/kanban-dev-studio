@@ -43,7 +43,7 @@ namespace KanbanFactory.UI
             Tile(2, GameText.Get("menu.company_hub.valor_de_mercado"), Theme.MoneyShort(Company.MarketValue), Company.ValuePosition + GameText.Get("menu.company_hub.em_valor"), Theme.Text);
             Tile(3, GameText.Get("menu.company_hub.reputacao"), d.reputation.ToString(), Company.Position + GameText.Get("menu.company_hub.no_ranking"), Theme.Text);
             Tile(4, GameText.Get("menu.company_hub.entregas"), d.completed.ToString(), d.failed + (" " + GameText.Get("menu.company_hub.com_multa") + " ") + d.onTimeStreak + (" " + GameText.Get("menu.company_hub.seguidas_no_prazo")), Theme.Ok);
-            Tile(5, GameText.Get("menu.company_hub.equipe"), d.team.Count + (" " + GameText.Get("menu.company_hub.de") + " ") + Company.Seats, (GameText.Get("menu.company_hub.mesas_folha") + " ") + Theme.Money(Company.Payroll) + "/dia", Theme.Text);
+            Tile(5, GameText.Get("menu.company_hub.equipe"), d.team.Count + (" " + GameText.Get("menu.company_hub.de") + " ") + Company.Seats, (GameText.Get("menu.company_hub.mesas_folha") + " ") + Theme.Money(Company.Payroll) + GameText.Get("pessoas.salary.per_week"), Theme.Text);
 
             int promotable = d.team.FindAll(Hiring.CanPromote).Count;
             string people = (promotable > 0 ? promotable + (promotable == 1 ? (" " + GameText.Get("menu.company_hub.pessoa_pode_ser_promovida") + " ") : (" " + GameText.Get("menu.company_hub.pessoas_podem_ser_promovidas") + " ")) : "") +
@@ -109,7 +109,7 @@ namespace KanbanFactory.UI
         {
             int used = Company.LevelsOwned, open = Company.LevelsAvailable;
             return used + (" " + GameText.Get("menu.company_hub.niveis_de_melhoria") + " ") + (open > 0 ? "<color=#F2B705>" + open + (" " + GameText.Get("menu.company_hub.liberados_para_comprar_color")) : GameText.Get("menu.company_hub.nada_novo_liberado")) + "\n" +
-                   (GameText.Get("menu.company_hub.ia") + " ") + Tools.Ai(Company.Data.aiPlan).Name + (" " + GameText.Get("menu.company_hub.tudo_compra_unica"));
+                   (GameText.Get("menu.company_hub.ia") + " ") + Tools.Ai(Company.Data.aiPlan).Name;
         }
 
         string LastText()
@@ -124,6 +124,6 @@ namespace KanbanFactory.UI
                    (GameText.Get("menu.company_hub.nreputacao") + " ") + s.reputationBefore + " → " + s.reputationAfter;
         }
 
-        public static Color RunwayColor(int days) => days < 10 ? Theme.Error : days < 25 ? Theme.Partial : Theme.Ok;
+        public static Color RunwayColor(int days) => days < 2 ? Theme.Error : days < 5 ? Theme.Partial : Theme.Ok;
     }
 }

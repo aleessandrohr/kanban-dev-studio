@@ -24,6 +24,7 @@ namespace KanbanFactory.Gameplay
         public const int EstimateRuns = 5;
         const int EstimateSeed = 9100;
         const int OpenDeadline = 150;
+        const int MaxProjectWeeks = 24;
 
         static readonly Dictionary<string, int> estimates = new Dictionary<string, int>();
 
@@ -46,11 +47,13 @@ namespace KanbanFactory.Gameplay
             // Sem teto, vale a curva antiga por contratos; a empresa passa o teto do seu porte (ADR-0055).
             int t = maxTemplate < 0 ? ProjectTemplates.UnlockedFor(contracts) : maxTemplate;
             int people = team.members.Length;
-            var safe = Offer(contracts, OfferFit.Segura, SafeClients, ProjectTemplates.Academic, SafeCards(people), difficulty, team, payroll, reputation, 0);
-            var fit = Offer(contracts, OfferFit.NoTamanho, FitClients, t, FitCards(people), difficulty, team, payroll, reputation, 0);
+            int safeScope = team.weekly ? Math.Max(3, people - 1) : SafeCards(people);
+            int fitScope = team.weekly ? people + 1 : FitCards(people);
+            var safe = Offer(contracts, OfferFit.Segura, SafeClients, ProjectTemplates.Academic, safeScope, difficulty, team, payroll, reputation, 0);
+            var fit = Offer(contracts, OfferFit.NoTamanho, FitClients, t, fitScope, difficulty, team, payroll, reputation, 0);
             // A ambiciosa nunca dá mais prazo que a no tamanho, mesmo quando o risco maior alonga a estimativa.
-            int boldCap = fit.days * BoldCapPercent / 100;
-            var bold = Offer(contracts, OfferFit.Ambiciosa, BoldClients, t, FitCards(people), difficulty, team, payroll, reputation, boldCap);
+            int boldCap = team.weekly ? 0 : fit.days * BoldCapPercent / 100;
+            var bold = Offer(contracts, OfferFit.Ambiciosa, BoldClients, t, team.weekly ? fitScope + 1 : fitScope, difficulty, team, payroll, reputation, boldCap);
             return new List<ProjectOffer> { safe, fit, bold };
         }
 
@@ -87,20 +90,37 @@ namespace KanbanFactory.Gameplay
             if (estimates.TryGetValue(key, out int cached)) return cached;
 
             var days = new List<int>();
-            for (int i = 0; i < EstimateRuns; i++)
+            int runs = team.weekly ? 48 : EstimateRuns;
+            for (int i = 0; i < runs; i++)
             {
                 var def = ProjectFor(draft, 0, difficulty, team);
                 def.totalDays = OpenDeadline;
                 def.startBudget = 1000000;
                 def.seed = EstimateSeed + i;
                 var r = AutoPlayer.PlayToEnd(new GameState(def), true);
-                days.Add(r != null ? r.DaysUsed : OpenDeadline);
+                days.Add(r != null && (!team.weekly || r.Reason == EndReason.AllDelivered) ? r.DaysUsed : team.weekly ? OpenDeadline + 1 : OpenDeadline);
             }
             days.Sort();
-            int median = days[days.Count / 2];
+            int median = team.weekly ? WeeklyDeadline(days, draft.fit) : days[days.Count / 2];
             if (estimates.Count > 200) estimates.Clear();
             estimates[key] = median;
             return median;
+        }
+
+        static int WeeklyDeadline(List<int> durations, OfferFit fit)
+        {
+            double target = fit == OfferFit.Segura ? 0.92 : fit == OfferFit.NoTamanho ? 0.74 : 0.50;
+            int best = Math.Max(3, Math.Min(MaxProjectWeeks, durations[0]));
+            double gap = double.MaxValue;
+            for (int weeks = best; weeks <= MaxProjectWeeks; weeks++)
+            {
+                int onTime = durations.FindAll(duration => duration <= weeks).Count;
+                double distance = Math.Abs((double)onTime / durations.Count - target);
+                if (distance >= gap) continue;
+                best = weeks;
+                gap = distance;
+            }
+            return best;
         }
 
         /// <summary>
@@ -111,11 +131,63 @@ namespace KanbanFactory.Gameplay
         {
             var def = Difficulties.Apply(ProjectTemplates.Create(offer.template, offer.stage), difficulty);
             def.id = PhaseId;
+            def.weekly = team != null && team.weekly;
+            if (def.weekly)
+            {
+                def.totalDays = 8;
+                def.targetCycleTime = System.Math.Max(2, (def.targetCycleTime + 4) / 5);
+                def.scoring.bonusDeadlineDay = def.totalDays;
+                foreach (var card in def.cards)
+                    if (card.dueDays > 0) card.dueDays = System.Math.Max(2, (card.dueDays + 4) / 5);
+                var scheduled = new List<EventDef>();
+                foreach (var ev in def.events ?? Array.Empty<EventDef>())
+                {
+                    if (offer.stage == 0)
+                    {
+                        if (offer.fit == OfferFit.Segura) continue;
+                        if (offer.fit == OfferFit.NoTamanho && ev.id != "ev-defeito-critico") continue;
+                        if (offer.fit == OfferFit.Ambiciosa && ev.id != "ev-pedido-urgente") continue;
+                    }
+                    if (ev.injectCard != null && offer.fit == OfferFit.Segura) continue;
+                    if (ev.injectCard != null && scheduled.Exists(e => e.injectCard != null)) continue;
+                    ev.day = Math.Max(2, (ev.day + 3) / 4);
+                    if (ev.injectCard != null && ev.injectCard.dueDays > 0)
+                        ev.injectCard.dueDays = 3;
+                    scheduled.Add(ev);
+                }
+                def.events = scheduled.ToArray();
+                def.setbackRolls = 1;
+            }
             def.setbackChance = def.setbackChance * CampaignRules.For(difficulty).setbackPercent / 100;
             ApplyOfferRisk(def, offer.fit);
+            if (def.weekly && offer.stage >= 8 && offer.template == ProjectTemplates.App && offer.fit != OfferFit.Segura)
+            {
+                foreach (var card in def.cards)
+                {
+                    card.work[0] += 2;
+                    if (!string.IsNullOrEmpty(card.dependsOn)) card.work[1]++;
+                }
+            }
             if (team != null) def.team = team;
             if (offer.cards > 0 && offer.cards < def.cards.Length) def.cards = Pick(def.cards, offer.cards, offer.fit == OfferFit.Segura);
             if (offer.days > 0) def.totalDays = offer.days;
+            if (def.weekly) def.scoring.bonusDeadlineDay = def.totalDays;
+            if (def.weekly)
+            {
+                def.setbackChance *= offer.stage == 0 && offer.fit == OfferFit.Segura ? 0.15 : 0.50;
+                def.clientReviewChance *= 0.65;
+                if (def.risk != null)
+                {
+                    def.risk.delayChance *= 0.55;
+                    def.risk.bugChance *= 0.65;
+                    if (offer.stage == 0 && offer.fit == OfferFit.Segura)
+                    {
+                        def.risk.maxBugs = 1;
+                        def.risk.delayChance = Math.Min(0.015, def.risk.delayChance);
+                        def.risk.bugChance = Math.Min(0.015, def.risk.bugChance);
+                    }
+                }
+            }
             MilestoneRules.Build(def, offer.value);
             if (budget > 0) def.startBudget = budget;
             // O nome do cliente vai no briefing: no topo do quadro só cabe o nome curto do projeto.
@@ -146,16 +218,22 @@ namespace KanbanFactory.Gameplay
                 cards = cards,
                 stage = contracts
             };
-            int estimate = EstimateDays(offer, difficulty, team);
-            offer.days = Math.Max(5, (estimate * SlackPercent(fit) + 99) / 100 + SlackDays(fit));
+            // A primeira proposta segura reserva uma semana para desenvolver e três passagens pelo QA.
+            int estimate = team.weekly && contracts == 0 && fit == OfferFit.Segura
+                ? difficulty == Difficulty.Pesadelo ? 5 : 4
+                : EstimateDays(offer, difficulty, team);
+            offer.days = team.weekly
+                ? Math.Max(3, estimate)
+                : Math.Max(5, (estimate * SlackPercent(fit) + 99) / 100 + SlackDays(fit));
             if (maxDays > 0 && offer.days > maxDays)
             {
                 offer.days = maxDays;
                 estimate = maxDays * 100 / SlackPercent(fit);
             }
             // Sobre o prazo ou a estimativa, o que for maior: entregar dentro do prazo nunca dá prejuízo de salários.
-            int baseValue = payroll * Math.Max(estimate, offer.days) * MarginPercent(fit) / 100;
-            int value = CampaignRules.ValueWithReputation(baseValue, reputation);
+            int margin = team.weekly ? (fit == OfferFit.Segura ? 115 : fit == OfferFit.NoTamanho ? 140 : 175) : MarginPercent(fit);
+            int baseValue = payroll * Math.Max(estimate, offer.days) * margin / 100;
+            int value = team.weekly ? baseValue * (100 + Math.Max(0, reputation - 10) / 6) / 100 : CampaignRules.ValueWithReputation(baseValue, reputation);
             offer.value = (value + 25) / 50 * 50;
             return offer;
         }
@@ -163,7 +241,7 @@ namespace KanbanFactory.Gameplay
         static string KeyOf(ProjectOffer o, Difficulty difficulty, TeamDef team)
         {
             var sb = new System.Text.StringBuilder();
-            sb.Append(o.template).Append('|').Append(o.stage).Append('|').Append(o.cards).Append('|').Append((int)o.fit).Append('|').Append((int)difficulty);
+            sb.Append(team.weekly).Append(o.template).Append('|').Append(o.stage).Append('|').Append(o.cards).Append('|').Append((int)o.fit).Append('|').Append((int)difficulty);
             foreach (var m in team.members) sb.Append('|').Append((int)m.seniority).Append((int)m.skill);
             sb.Append('|').Append(team.aiAvailable).Append('|').Append(team.testToolPercent);
             return sb.ToString();

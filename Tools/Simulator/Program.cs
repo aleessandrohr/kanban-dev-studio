@@ -20,14 +20,44 @@ namespace KanbanFactory.Simulator
 
             if (command == "write") return Write(dir);
             if (command == "check") return Check(dir);
+            if (command == "weekly") return WeeklyBalance();
             if (command == "forecast") return PrintForecasts();
             if (command == "diag") return Diagnose(args.Length > 1 ? args[1] : "Pesadelo");
             if (command == "trace") return Trace();
-            if (command == "tiers") return Tiers();
+            if (command == "tiers") return Tiers(args.Length > 1 && args[1] == "segura-no-inicio");
             if (command == "tools") return ToolsReport(args.Length > 1 ? int.Parse(args[1]) : 40);
 
             Console.Error.WriteLine("Uso: dotnet run --project Tools/Simulator -- [write|check|forecast] [pasta]");
             return 2;
+        }
+
+        /// <summary>Compara os três contratos semanais em cada porte e dificuldade.</summary>
+        static int WeeklyBalance()
+        {
+            const int runs = 64;
+            foreach (var difficulty in Gameplay.Difficulties.All)
+            foreach (var tier in Gameplay.Tiers.All)
+            {
+                var company = Gameplay.Company.New(difficulty);
+                company.Data.tier = tier.Level;
+                int count = 3 + tier.Level;
+                while (company.Data.team.Count < count)
+                {
+                    int i = company.Data.team.Count;
+                    var level = i >= 6 ? Gameplay.Seniority.Senior : Gameplay.Seniority.Pleno;
+                    var area = i % 3 == 2 ? Gameplay.Skill.Testing : Gameplay.Skill.Development;
+                    company.Data.team.Add(new Gameplay.DeveloperDef("sim" + i, "Pessoa " + i, level, area, 0));
+                }
+                var team = company.BuildTeamDef().WithoutTools();
+                foreach (var offer in Gameplay.OfficeContent.OffersFor(tier.Level * 4, difficulty: difficulty,
+                    team: team, maxTemplate: Gameplay.Tiers.TemplateFor(tier.Level)))
+                {
+                    int cash = company.Cash + offer.Deposit + company.Payroll * tier.Level * 2;
+                    var f = Gameplay.Forecast.Of(offer, cash, runs, difficulty, team, company.CreateCredit);
+                    Console.WriteLine($"{difficulty,-9} porte {tier.Level} {offer.fit,-10}: {offer.days,2} sem. | {f.OnTime,2}/{runs} | lucro {f.AverageProfit,8} | valor {offer.value}");
+                }
+            }
+            return 0;
         }
 
         /// <summary>Uma partida da proposta segura na dificuldade pedida, com o motivo do fim e o que mais pesou no log.</summary>
@@ -86,7 +116,7 @@ namespace KanbanFactory.Simulator
         /// em cada dificuldade, com 4 sementes. O robô pega a proposta no tamanho, assina o que falta, promove,
         /// contrata com folga de caixa e quita empréstimos.
         /// </summary>
-        static int Tiers()
+        static int Tiers(bool safeStart)
         {
             const int Contracts = 30;
             foreach (var d in Gameplay.Difficulties.All)
@@ -99,7 +129,7 @@ namespace KanbanFactory.Simulator
                     {
                         Prepare(c);
                         var offers = c.Offers;
-                        var pick = offers[1];
+                        var pick = offers[safeStart && c.Tier == Gameplay.Tiers.Garage ? 0 : 1];
                         if (!c.Accept(pick.id)) break;
                         var def = c.CreateProject();
                         def.seed = 5000 + seed * 100 + k;

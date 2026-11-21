@@ -99,3 +99,8 @@ resultado.achievements.recomecar_melhor	Recomeçar melhor
 resultado.achievements.jogue_de_novo_na_mesma	Jogue de novo na mesma dificuldade e faça mais pontos que da última vez.
 resultado.achievements.persistencia	Persistência
 resultado.achievements.jogue_10_partidas	Jogue 10 partidas.
+resultado.weeks_used	SEMANAS USADAS
+resultado.week_cycle_unit	sem.
+resultado.week_cash_before_settlement	CAIXA ANTES DO ACERTO
+resultado.weeks_organized	Pelo menos 80% das semanas organizadas.
+resultado.week_early_delivery	Tudo entregue antes da última semana.

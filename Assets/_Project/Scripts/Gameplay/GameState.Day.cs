@@ -10,6 +10,11 @@ namespace KanbanFactory.Gameplay
         {
             Record("end");
             if (!CanAct) return null;
+            if (IsFinalWeekDelivery)
+            {
+                Finish(EndReason.OutOfDays);
+                return null;
+            }
 
             // Com equipe, o custo do dia são os salários de hoje (com a hora extra de quem atrasou ontem).
             int cost = DailyCost;
@@ -25,11 +30,12 @@ namespace KanbanFactory.Gameplay
             Unblock(report);
 
             // Custo e recompensa
+            if (IsWeekly && Credit != null) Credit.PayWeeklyInstallment(DaysPlayed);
             Budget -= cost;
             Log.Add(new LogEntry
             {
                 Day = Day, Kind = LogKind.Day, BudgetDelta = -cost,
-                Message = GameText.Format("quadro.game_state_day.dia_n_encerrado_n_dia", Day, report.Progressed, report.Finished.Count)
+                Message = GameText.Format(IsWeekly ? "quadro.week.closed_log" : "quadro.game_state_day.dia_n_encerrado_n_dia", Day, report.Progressed, report.Finished.Count)
             });
             ChargeInterest(report);
             DaysPlayed++;
@@ -37,7 +43,7 @@ namespace KanbanFactory.Gameplay
             errorsToday = 0;
             EndDayForTeam(report);
             RecordFlow();
-            Day++;
+            if (!IsFinalWeekDelivery) Day++;
 
             // Imprevistos
             if (report.Delayed.Count > 0)
@@ -50,7 +56,7 @@ namespace KanbanFactory.Gameplay
             DayEnded?.Invoke(report);
             if (IsBroke()) Finish(EndReason.OutOfBudget);
             else if (Day > Def.totalDays) Finish(EndReason.OutOfDays);
-            else CheckEvents();
+            else if (!IsFinalWeekDelivery) CheckEvents();
             if (Phase == GamePhase.Playing) StaffNow();
             Changed?.Invoke();
             return report;

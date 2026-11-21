@@ -136,7 +136,7 @@ namespace KanbanFactory.UI
         /// <summary>A conta que vale em toda dificuldade: salários do prazo inteiro e o lucro se entregar tudo.</summary>
         void BuildMath(RectTransform card, ProjectOffer offer)
         {
-            int salaries = OfficeContent.PayrollCost(offer, company.Payroll);
+            int salaries = OfficeContent.PayrollCost(offer, company.WeeklyOperatingCost);
             int profit = offer.value - salaries;
             var box = Ui.Box("Math", card, Theme.PaperDone).rectTransform;
             box.HBand(true, 228, 104, 20, 20);

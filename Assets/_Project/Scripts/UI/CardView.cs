@@ -223,7 +223,9 @@ namespace KanbanFactory.UI
             else if (Card.Rejections > 0 && col.Kind == ColumnKind.Work && Card.Remaining[col.WorkStage] > 0)
             {
                 int left = Card.Remaining[col.WorkStage];
-                status.text = GameText.Get("quadro.card_view.retrabalho_falta") + (left > 1 ? "M " : " ") + left + "D";
+                status.text = board.State.IsWeekly
+                    ? GameText.Format("quadro.week.rework", left * board.State.Team.Def.pointsPerDay - Card.Points[col.WorkStage])
+                    : GameText.Get("quadro.card_view.retrabalho_falta") + (left > 1 ? "M " : " ") + left + "D";
                 status.color = Theme.Partial;
             }
             else if (Card.IsBlocked)
@@ -235,7 +237,7 @@ namespace KanbanFactory.UI
             else if (ready && board.State.Def.stalledAlert && Card.WaitingDays >= Tools.StalledDays)
             {
                 // Melhoria do quadro (ADR-0053): pronto e parado há dias, ninguém puxou.
-                status.text = (GameText.Get("quadro.card_view.parado_ha") + " ") + Card.WaitingDays + "D";
+                status.text = (GameText.Get("quadro.card_view.parado_ha") + " ") + Card.WaitingDays + (board.State.IsWeekly ? GameText.Get("escritorio.week.short") : "D");
                 status.color = Theme.Error;
             }
             else if (ready)
@@ -250,7 +252,7 @@ namespace KanbanFactory.UI
             }
             else if (Card.DueDay >= 0)
             {
-                status.text = (GameText.Get("quadro.card_view.prazo_dia") + " ") + Card.DueDay.ToString("00");
+                status.text = (GameText.Get(board.State.IsWeekly ? "quadro.week.deadline" : "quadro.card_view.prazo_dia") + " ") + Card.DueDay.ToString("00");
                 status.color = Theme.Error;
             }
             else if (col.Kind == ColumnKind.Work)
@@ -258,7 +260,10 @@ namespace KanbanFactory.UI
                 int left = Card.Remaining[col.WorkStage];
                 // Com equipe, o atraso põe quem estava no cartão em hora extra no dia seguinte (ADR-0063).
                 status.text = Card.Delayed && board.State.HasTeam ? GameText.Get("quadro.card_view.atrasou_hora_extra") : (Card.Delayed ? (GameText.Get("quadro.card_view.atrasou") + " ") : "") + GameText.Get("quadro.card_view.falta") + (left > 1 ? "M " : " ") + left + "D";
-                int pct = Mathf.RoundToInt(PartialDay(col.WorkStage) * 100);
+                if (board.State.IsWeekly)
+                    status.text = Card.Delayed ? GameText.Get("quadro.week.delayed")
+                        : GameText.Format("quadro.week.remaining", left * board.State.Team.Def.pointsPerDay - Card.Points[col.WorkStage]);
+                int pct = board.State.IsWeekly ? 0 : Mathf.RoundToInt(PartialDay(col.WorkStage) * 100);
                 if (pct > 0 && !Card.Delayed) status.text += " · " + pct + "%";
                 status.color = Card.Delayed ? Theme.Error : Theme.InkMuted;
             }

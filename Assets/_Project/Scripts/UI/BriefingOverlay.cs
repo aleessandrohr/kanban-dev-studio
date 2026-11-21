@@ -12,6 +12,7 @@ namespace KanbanFactory.UI
     {
         Text title, intro, meta;
         RectTransform rules;
+        Text startLabel;
         Action onStart;
 
         public static BriefingOverlay Create(Transform parent, Action onStart)
@@ -36,6 +37,7 @@ namespace KanbanFactory.UI
             meta = Ui.Label("Meta", Panel, "", Theme.Mono, 15, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true);
             meta.rectTransform.HBand(false, 132, 44, 56, 56);
             var start = Ui.Button("Start", Panel, GameText.Get("quadro.briefing_overlay.comecar_o_dia_1"), Ui.ButtonStyle.Primary, () => onStart?.Invoke(), 32);
+            startLabel = start.Label;
             start.Rect.Place(new Vector2(0, 0), new Vector2(56, 48), new Vector2(340, 68));
             var tip = Ui.Label("Tip", Panel, GameText.Get("quadro.briefing_overlay.se_travar_o_botao_dica"),
                 Theme.Body, 17, Theme.TextMuted, TextAnchor.MiddleLeft, wrap: true);
@@ -53,6 +55,8 @@ namespace KanbanFactory.UI
 
         public void Bind(PhaseDefinition def)
         {
+            startLabel.text =
+                GameText.Get(def.weekly ? "quadro.week.start" : "quadro.briefing_overlay.comecar_o_dia_1");
             title.text = def.projectName.ToUpperInvariant();
             var lines = (def.briefing ?? "").Split('\n');
             intro.text = lines.Length > 0 ? lines[0] : "";
@@ -63,7 +67,9 @@ namespace KanbanFactory.UI
                 (GameText.Get("quadro.briefing_overlay.fluxo"), GameText.Get("quadro.briefing_overlay.arraste_cada_cartao_uma_coluna")),
                 (GameText.Get("quadro.briefing_overlay.wip"), WipText(def)),
                 (GameText.Get("quadro.briefing_overlay.pronto"), GameText.Get("quadro.briefing_overlay.so_avanca_o_cartao_que")),
-                (GameText.Get("quadro.briefing_overlay.dia"), def.HasTeam
+                (GameText.Get(def.weekly ? "quadro.week.label" : "quadro.briefing_overlay.dia"), def.weekly
+                    ? GameText.Format("quadro.week.briefing", Theme.Money(new TeamState(def.team).DailyCost()))
+                    : def.HasTeam
                     ? (def.team.automaticStaffing
                         ? GameText.Get("quadro.briefing_overlay.ao_encerrar_o_dia_a") + Theme.Money(new TeamState(def.team).DailyCost()) + GameText.Get("quadro.briefing_overlay.e_cansa_quem_trabalhou_clique")
                         : GameText.Get(def.restInOffice ? "quadro.briefing_overlay.staffing_office" : "quadro.briefing_overlay.clique_no_avatar_do_cartao") + Theme.Money(new TeamState(def.team).DailyCost()) + GameText.Get("quadro.briefing_overlay.e_cansa_quem_trabalhou"))
@@ -71,8 +77,8 @@ namespace KanbanFactory.UI
                 (GameText.Get("quadro.briefing_overlay.evento"), def.difficulty == Difficulty.Pesadelo
                     ? GameText.Get("quadro.briefing_overlay.contratempos_aparecem_sem_aviso_e")
                     : GameText.Get("quadro.briefing_overlay.quando_surge_um_imprevisto_voce")),
-                (GameText.Get("quadro.briefing_overlay.risco"), Theme.RiskText(def.risk)),
-                (GameText.Get("quadro.briefing_overlay.bonus"), GameText.Get("quadro.briefing_overlay.jogadas_certas_em_sequencia_aumentam"))
+                (GameText.Get("quadro.briefing_overlay.risco"), Theme.RiskText(def.risk, def.weekly)),
+                (GameText.Get("quadro.briefing_overlay.bonus"), GameText.Get(def.weekly ? "quadro.week.briefing_bonus" : "quadro.briefing_overlay.jogadas_certas_em_sequencia_aumentam"))
             };
             for (int i = 0; i < items.Count; i++)
             {
@@ -86,8 +92,8 @@ namespace KanbanFactory.UI
                 text.lineSpacing = 0.95f;
                 text.rectTransform.Anchor(0, 0, 1, 1, 140, 0, 0, 0);
             }
-            meta.text = (GameText.Get("quadro.briefing_overlay.dificuldade") + " ") + Difficulties.Name(def.difficulty).ToUpperInvariant() + " · " + def.totalDays + (" " + GameText.Get("quadro.briefing_overlay.dias_orcamento") + " ") + Theme.Money(def.startBudget) + " · " + def.cards.Length +
-                        (" " + GameText.Get("quadro.briefing_overlay.cartoes_no_backlog_meta_de") + " ") + def.targetCycleTime + (" " + GameText.Get("quadro.briefing_overlay.dias"));
+            meta.text = (GameText.Get("quadro.briefing_overlay.dificuldade") + " ") + Difficulties.Name(def.difficulty).ToUpperInvariant() + " · " + def.totalDays + (" " + GameText.Get(def.weekly ? "quadro.week.budget" : "quadro.briefing_overlay.dias_orcamento") + " ") + Theme.Money(def.startBudget) + " · " + def.cards.Length +
+                        (" " + GameText.Get("quadro.briefing_overlay.cartoes_no_backlog_meta_de") + " ") + def.targetCycleTime + (" " + GameText.Get(def.weekly ? "quadro.week.unit_plural" : "quadro.briefing_overlay.dias"));
         }
 
         static string WipText(PhaseDefinition def)
@@ -97,7 +103,7 @@ namespace KanbanFactory.UI
             var parts = new List<string>();
             foreach (var c in board.Columns)
                 if (c.HasLimit) parts.Add(c.Title + " " + c.WipLimit);
-            string why = def.HasTeam ? (" " + GameText.Get("quadro.briefing_overlay.em_desenvolvimento_e_testes_o")) : "";
+            string why = def.HasTeam ? (" " + GameText.Get(def.weekly ? "quadro.week.briefing_wip" : "quadro.briefing_overlay.em_desenvolvimento_e_testes_o")) : "";
             return (GameText.Get("quadro.briefing_overlay.limite_de_wip") + " ") + string.Join(", ", parts) + GameText.Get("quadro.briefing_overlay.coluna_cheia_nao_recebe_cartao") + why;
         }
     }

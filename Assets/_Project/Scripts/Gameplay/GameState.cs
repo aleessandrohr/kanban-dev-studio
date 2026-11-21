@@ -42,6 +42,8 @@ namespace KanbanFactory.Gameplay
         public int Seed { get; private set; }
 
         public bool CanAct => Phase == GamePhase.Playing;
+        public bool IsWeekly => Def.weekly;
+        public bool IsFinalWeekDelivery => IsWeekly && DaysPlayed >= Def.totalDays;
         public int TotalCards => Board.CardCount;
         public int HintsUsed => Log.HintsUsed;
 

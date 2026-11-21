@@ -8,7 +8,7 @@ namespace KanbanFactory.Gameplay
     public class CompanyData
     {
         /// <summary>3: campanha com dificuldade, banco, ranking e equipe própria (Fase 8). Saves antigos viram empresa nova.</summary>
-        public const int CurrentVersion = 3;
+        public const int CurrentVersion = 4;
 
         public int version = CurrentVersion;
         /// <summary>Id do save (vários saves, um por empresa); vazio até o primeiro salvamento.</summary>
@@ -230,6 +230,9 @@ namespace KanbanFactory.Gameplay
             return new TeamDef
             {
                 members = Data.team.ToArray(),
+                weekly = true,
+                salaryPercent = Settings.salaryPercent,
+                recurringPerWeek = Tools.WeeklyCost(Data.upgrades, Data.aiPlan, Data.team),
                 levels = Hiring.LevelsFor(Settings),
                 aiAvailable = Data.aiPlan != AiPlan.None,
                 // Sem assinatura (ADR-0073): o plano de IA é comprado, e usar não custa por dia.
@@ -244,7 +247,8 @@ namespace KanbanFactory.Gameplay
             };
         }
 
-        public int Payroll => new TeamState(BuildTeamDef()).DailyCost();
+        public int Payroll => new TeamState(BuildTeamDef()).BasePayroll;
+        public int WeeklyOperatingCost => Payroll + Tools.WeeklyCost(Data.upgrades, Data.aiPlan, Data.team);
 
         public List<DeveloperDef> Candidates =>
             Hiring.CandidatesFor(Data.Contracts, Tiers.SeniorsFor(Data.tier)).FindAll(c => !Data.hired.Contains(c.id));
@@ -329,7 +333,7 @@ namespace KanbanFactory.Gameplay
         // ---- Fôlego e despesas ---------------------------------------------------------------
 
         /// <summary>Quantos dias de projeto o caixa paga com a folha de agora (runway).</summary>
-        public int RunwayDays => Payroll > 0 ? Math.Max(0, Data.cash) / Payroll : 999;
+        public int RunwayDays => WeeklyOperatingCost > 0 ? Math.Max(0, Data.cash) / WeeklyOperatingCost : 999;
 
         /// <summary>Só os salários, por dia de projeto.</summary>
         public int SalariesPerDay => Payroll;
@@ -662,7 +666,13 @@ namespace KanbanFactory.Gameplay
         public int DailyInterest => (int)Math.Ceiling(Data.debt * Settings.DailyRate);
 
         /// <summary>Crédito de emergência do quadro: o limite desconta o que falta pagar dos empréstimos.</summary>
-        public CreditLine CreateCredit() => new CreditLine { Limit = Math.Max(0, CreditLimit - LoanBalance), DailyRate = Settings.DailyRate, Debt = Data.debt };
+        public CreditLine CreateCredit() => new CreditLine
+        {
+            Limit = Math.Max(0, CreditLimit - LoanBalance),
+            DailyRate = Settings.DailyRate,
+            Debt = Data.debt,
+            WeeklyInstallments = Loans.Schedule(Data.loans)
+        };
 
         public int Borrow(int amount)
         {
@@ -804,7 +814,11 @@ namespace KanbanFactory.Gameplay
             s.deadline = Data.active.days;
             PayInvestors(s);
             AutoRepay(s);
-            PayInstallments(s);
+            if (result.Weekly && credit != null)
+            {
+                for (int week = 0; week < result.DaysPlayed; week++) RecordInstallments(s, false);
+            }
+            else if (!result.Weekly) RecordInstallments(s, true);
             CoverNegativeCash();
 
             s.reputationBefore = Data.reputation;
@@ -835,7 +849,7 @@ namespace KanbanFactory.Gameplay
         {
             s.borrowed = credit.Borrowed;
             s.interest = credit.InterestPaid;
-            s.cost += credit.Borrowed;
+            s.cost += credit.Borrowed - credit.InstallmentsPaid;
             Data.debt = credit.Debt;
             Data.interestPaid += credit.InterestPaid;
         }
@@ -859,14 +873,14 @@ namespace KanbanFactory.Gameplay
         }
 
         /// <summary>Cobra a parcela de cada empréstimo; se o caixa não cobre, o banco empresta a diferença (emergência).</summary>
-        void PayInstallments(ContractSettlement s)
+        void RecordInstallments(ContractSettlement s, bool deductCash)
         {
             foreach (var l in Data.loans)
             {
                 int p = l.NextInstallment;
                 l.paidAmount += p;
                 l.paidInstallments++;
-                Data.cash -= p;
+                if (deductCash) Data.cash -= p;
                 s.loanPaid += p;
             }
             Data.loans.RemoveAll(l => l.IsPaid);

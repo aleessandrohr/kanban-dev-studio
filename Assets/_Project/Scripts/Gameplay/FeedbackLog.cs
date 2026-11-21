@@ -122,7 +122,12 @@ namespace KanbanFactory.Gameplay
                 w.Field("stars", result.Stars);
                 w.Field("delivered", result.Delivered);
                 w.Field("total_cards", result.TotalCards);
-                w.Field("days_used", result.DaysUsed);
+                if (result.Weekly)
+                {
+                    w.Field("time_unit", "week");
+                    w.Field("weeks_used", result.DaysPlayed);
+                }
+                else w.Field("days_used", result.DaysUsed);
                 w.Field("budget_left", result.BudgetLeft);
                 w.Field("avg_cycle_time", result.AverageCycleTime);
                 w.Field("hints_used", result.HintsUsed);

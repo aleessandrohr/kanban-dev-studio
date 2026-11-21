@@ -9,7 +9,20 @@ namespace KanbanFactory.Gameplay
         public readonly DeveloperDef Def;
 
         /// <summary>Cartão em que a pessoa está (null = livre). O jogo decide ao começar o dia de trabalho (ADR-0063).</summary>
-        public string CardId { get; internal set; }
+        internal readonly List<string> Assigned = new List<string>();
+
+        public string CardId
+        {
+            get => Assigned.Count > 0 ? Assigned[0] : null;
+            internal set
+            {
+                Assigned.Clear();
+                if (value != null) Assigned.Add(value);
+            }
+        }
+
+        public int AssignedCount => Assigned.Count;
+        public bool HasCard(string id) => Assigned.Contains(id);
 
         /// <summary>Trocou de cartão no meio de uma etapa: rende menos no próximo dia de trabalho.</summary>
         public bool SwitchedContext { get; internal set; }
@@ -93,6 +106,7 @@ namespace KanbanFactory.Gameplay
         Switch,
         /// <summary>De folga, de férias ou faltou: não trabalha hoje.</summary>
         Away,
+        Full,
     }
 
     /// <summary>
@@ -114,7 +128,7 @@ namespace KanbanFactory.Gameplay
         {
             Def = def;
             foreach (var m in def.members)
-                Members.Add(new Developer(m) { Morale = Clamp(def.moraleStart + Tools.moraleStartBonus), UsingAi = def.aiAvailable });
+                Members.Add(new Developer(m) { Morale = Clamp(def.moraleStart + Tools.moraleStartBonus), UsingAi = def.aiAvailable && (!def.weekly || m.skill == Skill.Development) });
             StartStaffing();
         }
 
@@ -149,8 +163,19 @@ namespace KanbanFactory.Gameplay
         /// </summary>
         public int PerformancePercentOf(Developer d) => (d.Stamina + d.Morale) / 2;
 
+        public int BasePayroll
+        {
+            get
+            {
+                int total = 0;
+                foreach (var member in Members) total += Economy.WeeklySalary(member.Def, Def.salaryPercent);
+                return total;
+            }
+        }
+
         public int SalaryOf(Developer d)
         {
+            if (Def.weekly) return Economy.WeeklySalary(d.Def, Def.salaryPercent);
             int salary = LevelOf(d).salaryPerDay * d.Def.PayPercent / 100;
             return d.Overtime ? salary * Def.overtimeSalaryPercent / 100 : salary;
         }
@@ -158,6 +183,7 @@ namespace KanbanFactory.Gameplay
         /// <summary>Custo do dia com equipe (ADR-0035): salários (férias são pagas), o acréscimo da hora extra, o custo fixo e a IA.</summary>
         public int DailyCost()
         {
+            if (Def.weekly) return BasePayroll + Def.recurringPerWeek;
             int total = Def.officeCostPerDay;
             foreach (var d in Members) total += SalaryOf(d) + (d.UsingAi ? Def.aiLicensePerDay : 0);
             return total;
@@ -187,16 +213,27 @@ namespace KanbanFactory.Gameplay
         }
 
         /// <summary>Quem está no cartão e trabalha hoje.</summary>
-        public List<Developer> WorkingOn(Card card) => Members.FindAll(d => d.CardId == card.Id && d.WorksToday);
+        public List<Developer> WorkingOn(Card card) => Members.FindAll(d => d.HasCard(card.Id) && CanWorkThisTurn(d));
+
+        public bool CanWorkThisTurn(Developer d) => Def.weekly ? !d.Absent && !d.OnVacation : d.WorksToday;
+
+        public int AssignmentLimit(Developer d) => !Def.weekly || d.Def.seniority == Seniority.Junior ? 1
+            : d.Def.seniority == Seniority.TechLead ? 3 : 2;
 
         public Developer Find(string id) => Members.Find(d => d.Id == id);
 
-        public List<Developer> On(Card card) => Members.FindAll(d => d.CardId == card.Id);
+        public List<Developer> On(Card card) => Members.FindAll(d => d.HasCard(card.Id));
 
         public SeniorityDef LevelOf(Developer d) => Def.Level(d.Def.seniority);
 
         /// <summary>Quantas pessoas são da área: é o limite de WIP das colunas de trabalho dela (ADR-0062).</summary>
-        public int AreaCount(Skill area) => Members.FindAll(d => d.Def.skill == area).Count;
+        public int AreaCount(Skill area)
+        {
+            int slots = 0;
+            foreach (var member in Members)
+                if (member.Def.skill == area) slots += AssignmentLimit(member);
+            return slots;
+        }
 
         /// <summary>Quantas pessoas da área trabalham hoje (sem folga, falta nem férias).</summary>
         public int AvailableIn(Skill area) => Members.FindAll(d => d.Def.skill == area && d.WorksToday).Count;
@@ -222,6 +259,15 @@ namespace KanbanFactory.Gameplay
         {
             foreach (var d in Members)
             {
+                if (Def.weekly)
+                {
+                    d.Assigned.RemoveAll(id =>
+                    {
+                        var assigned = board.Find(id);
+                        return assigned == null || !CanWorkThisTurn(d) || assigned.IsBlocked || IsStageDone(assigned, board);
+                    });
+                    continue;
+                }
                 if (d.CardId == null) continue;
 
                 var card = board.Find(d.CardId);
@@ -274,9 +320,15 @@ namespace KanbanFactory.Gameplay
         internal bool Assign(Developer d, Card card, Board board)
         {
             if (d == null || card == null || !CanWorkOn(d, card, board)) return false;
-            if (d.CardId == card.Id) return true;
+            if (d.HasCard(card.Id)) return true;
             if (On(card).Count >= MaxPerCard) return false;
 
+            if (Def.weekly)
+            {
+                if (d.AssignedCount >= AssignmentLimit(d)) return false;
+                Put(d, card);
+                return true;
+            }
             var old = board.Find(d.CardId);
             if (old != null && !IsStageDone(old, board) && IsStarted(old, board.Columns[old.ColumnIndex].WorkStage)) d.SwitchedContext = true;
             bool pair = On(card).Count > 0;
@@ -289,7 +341,7 @@ namespace KanbanFactory.Gameplay
         public bool CanWorkOn(Developer d, Card card, Board board)
         {
             var col = board.Columns[card.ColumnIndex];
-            return d.WorksToday && IsHome(d, col) && !IsAuto(col) && !card.IsBlocked && !card.IsDelivered && card.Remaining[col.WorkStage] > 0;
+            return CanWorkThisTurn(d) && IsHome(d, col) && !IsAuto(col) && !card.IsBlocked && !card.IsDelivered && card.Remaining[col.WorkStage] > 0;
         }
 
         /// <summary>Cartões das colunas de trabalho com etapa por fazer e sem trava, da direita para a esquerda.</summary>
@@ -313,7 +365,7 @@ namespace KanbanFactory.Gameplay
             Developer best = null;
             foreach (var d in Members)
             {
-                if (!d.IsFree || !d.WorksToday || !IsHome(d, col)) continue;
+                if (d.AssignedCount >= AssignmentLimit(d) || !CanWorkThisTurn(d) || !IsHome(d, col)) continue;
                 if (best == null || IsBetterFit(d, best, card)) best = d;
             }
             return best;
@@ -332,7 +384,8 @@ namespace KanbanFactory.Gameplay
         void Put(Developer dev, Card card)
         {
             if (dev == null) return;
-            dev.CardId = card.Id;
+            if (Def.weekly) dev.Assigned.Add(card.Id);
+            else dev.CardId = card.Id;
             dev.Helping = false;
         }
 
@@ -346,7 +399,13 @@ namespace KanbanFactory.Gameplay
         internal void ReleaseAll(Card card)
         {
             foreach (var d in Members)
-                if (d.CardId == card.Id) Release(d);
+                Release(d, card);
+        }
+
+        internal void Release(Developer dev, Card card)
+        {
+            if (Def.weekly) dev.Assigned.Remove(card.Id);
+            else if (dev.HasCard(card.Id)) Release(dev);
         }
 
         /// <summary>Coluna de trabalho da pessoa (a primeira para Desenvolvimento, a última para Testes).</summary>
@@ -379,8 +438,13 @@ namespace KanbanFactory.Gameplay
         /// <summary>O que clicar na pessoa faz no menu do cartão.</summary>
         public AssignOption OptionFor(Developer d, Card card, Board board)
         {
-            if (d.CardId == card.Id) return AssignOption.OnCard;
-            if (!d.WorksToday) return AssignOption.Away;
+            if (d.HasCard(card.Id)) return AssignOption.OnCard;
+            if (!CanWorkThisTurn(d)) return AssignOption.Away;
+            if (Def.weekly)
+            {
+                if (d.AssignedCount >= AssignmentLimit(d)) return AssignOption.Full;
+                return On(card).Count >= MaxPerCard ? AssignOption.Replace : AssignOption.Free;
+            }
             if (!d.IsFree) return AssignOption.Switch;
             return On(card).Count >= MaxPerCard ? AssignOption.Replace : AssignOption.Free;
         }
@@ -391,7 +455,7 @@ namespace KanbanFactory.Gameplay
         /// </summary>
         public int GetOutput(Developer dev, Card card, Board board, bool isSecondOnCard)
         {
-            if (!dev.WorksToday) return 0;
+            if (!CanWorkThisTurn(dev)) return 0;
 
             var level = LevelOf(dev);
             var trait = Traits.Get(dev.Def.trait);

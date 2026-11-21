@@ -62,7 +62,7 @@ namespace KanbanFactory.UI
 
         void Refresh()
         {
-            caption.text = (GameText.Get("pessoas.dev_menu.dia") + " ") + state.Day.ToString("00") + (" " + GameText.Get("pessoas.dev_menu.equipe_moral") + " ") + state.Team.Morale + (" " + GameText.Get("pessoas.dev_menu.rendimento") + " ") + state.Team.PerformancePercent + "%";
+            caption.text = (GameText.Get(state.IsWeekly ? "quadro.week.label" : "pessoas.dev_menu.dia") + " ") + state.Day.ToString("00") + (" " + GameText.Get("pessoas.dev_menu.equipe_moral") + " ") + state.Team.Morale + (" " + GameText.Get("pessoas.dev_menu.rendimento") + " ") + state.Team.PerformancePercent + "%";
             for (int i = content.childCount - 1; i >= 0; i--) Destroy(content.GetChild(i).gameObject);
 
             BuildCard();
@@ -86,7 +86,7 @@ namespace KanbanFactory.UI
             Ui.Label("Name", card, d.name, Theme.Display, 44, Theme.Ink, TextAnchor.MiddleCenter).rectTransform.HBand(true, 300, 52, 12, 12);
             Ui.Label("Role", card, PeopleUi.Area(d.skill).ToUpperInvariant() + " · " + PeopleUi.Level(d.seniority).ToUpperInvariant(), Theme.MonoBold, 15, Theme.InkMuted,
                 TextAnchor.MiddleCenter).rectTransform.HBand(true, 354, 22, 12, 12);
-            Ui.Label("Salary", card, Theme.Money(state.Team.SalaryOf(dev)) + (" " + GameText.Get("pessoas.dev_menu.hoje")) + (dev.Overtime ? (" " + GameText.Get("pessoas.dev_menu.hora_extra")) : ""), Theme.Body, 18, Theme.Ink, TextAnchor.MiddleCenter)
+            Ui.Label("Salary", card, Theme.Money(state.Team.SalaryOf(dev)) + (" " + GameText.Get(state.IsWeekly ? "pessoas.salary.per_week" : "pessoas.dev_menu.hoje")) + (dev.Overtime ? (" " + GameText.Get("pessoas.dev_menu.hora_extra")) : ""), Theme.Body, 18, Theme.Ink, TextAnchor.MiddleCenter)
                 .rectTransform.HBand(true, 388, 26, 12, 12);
             BuildXp(card);
             Ui.Label("Quote", card, Profiles.Of(d).ManiaQuote, Theme.Body, 16, Theme.InkMuted, TextAnchor.UpperCenter, wrap: true).rectTransform.HBand(true, 462, 90, 24, 24);
@@ -114,7 +114,7 @@ namespace KanbanFactory.UI
 
         void BuildToday()
         {
-            Label("TodayCaption", GameText.Get("pessoas.dev_menu.hoje_2"), Theme.MonoBold, 13, Theme.Safety, 20, 18);
+            Label("TodayCaption", GameText.Get(state.IsWeekly ? "quadro.week.label" : "pessoas.dev_menu.hoje_2"), Theme.MonoBold, 13, Theme.Safety, 20, 18);
             var (text, color) = TodayText();
             Label("Today", text, Theme.Display, 30, color, 42, 40);
             Label("Last", LastDayText(), Theme.Body, 18, Theme.TextMuted, 86, 50, true);
@@ -124,7 +124,7 @@ namespace KanbanFactory.UI
         {
             if (dev.OnVacation) return ((GameText.Get("pessoas.dev_menu.de_ferias_ate_o_dia") + " ") + state.VacationEndDay(dev).ToString("00"), Theme.Steel);
             if (dev.Absent) return (GameText.Get("pessoas.dev_menu.faltou_hoje"), Theme.Error);
-            if (dev.Resting) return (GameText.Get("pessoas.dev_menu.de_folga_hoje"), Theme.Ok);
+            if (dev.Resting) return (GameText.Get(state.IsWeekly ? "escritorio.coffee.going" : "pessoas.dev_menu.de_folga_hoje"), Theme.Ok);
             if (dev.Overtime) return (GameText.Get("pessoas.dev_menu.hora_extra_hoje_para_terminar"), Theme.Safety);
             if (dev.VacationStartsIn > 0) return ((GameText.Get("pessoas.dev_menu.trabalha_ferias_a_partir_do") + " ") + state.VacationStartDay(dev).ToString("00"), Theme.Partial);
             return (GameText.Get("pessoas.dev_menu.trabalha_hoje"), Theme.Text);
@@ -132,6 +132,8 @@ namespace KanbanFactory.UI
 
         string LastDayText()
         {
+            if (state.IsWeekly)
+                return GameText.Format("pessoas.salary.weekly_status", dev.AssignedCount, state.Team.AssignmentLimit(dev), dev.LastPoints);
             if (dev.LastCardId == null) return GameText.Get("pessoas.dev_menu.no_ultimo_dia_nao_trabalhou") + (state.Team.IsAuto(state.Team.HomeColumn(dev, state.Board)) ? (" " + GameText.Get("pessoas.dev_menu.ao_encerrar_o_dia_a")) : (" " + GameText.Get("pessoas.dev_menu.escolha_o_cartao_abaixo")));
 
             var card = state.Board.Find(dev.LastCardId);

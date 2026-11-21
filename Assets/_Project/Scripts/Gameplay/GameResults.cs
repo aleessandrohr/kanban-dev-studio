@@ -122,6 +122,7 @@ namespace KanbanFactory.Gameplay
 
     public class GameResult
     {
+        public bool Weekly;
         public string PhaseId;
         public Difficulty Difficulty;
         public int Seed;

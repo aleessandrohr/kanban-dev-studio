@@ -293,6 +293,7 @@ namespace KanbanFactory.Gameplay
     [Serializable]
     public class PhaseDefinition
     {
+        public bool weekly;
         public string id;
         public string title;
         public string projectName;

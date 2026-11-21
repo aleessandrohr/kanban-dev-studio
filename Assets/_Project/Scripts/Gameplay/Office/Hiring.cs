@@ -83,13 +83,13 @@ namespace KanbanFactory.Gameplay
         public static int SalaryOf(DeveloperDef d, CampaignSettings c) => SalaryOf(d.seniority, c) * d.PayPercent / 100;
 
         /// <summary>Contratar custa uma semana do salário pedido.</summary>
-        public static int HireCost(DeveloperDef d, CampaignSettings c) => SalaryOf(d, c) * CampaignRules.HireCostDays;
+        public static int HireCost(DeveloperDef d, CampaignSettings c) => Economy.WeeklySalary(d, c.salaryPercent);
 
         /// <summary>Dias de salário pagos ao demitir: júnior 5, pleno 10, sênior 15, Tech Lead 20.</summary>
         public static int FireDays(Seniority s) =>
             s == Seniority.Junior ? 5 : s == Seniority.Pleno ? 10 : s == Seniority.Senior ? 15 : 20;
 
-        public static int FireCost(DeveloperDef d, CampaignSettings c) => SalaryOf(d, c) * FireDays(d.seniority);
+        public static int FireCost(DeveloperDef d, CampaignSettings c) => Economy.WeeklySalary(d, c.salaryPercent) * (FireDays(d.seniority) / 5);
 
         /// <summary>XP para subir de nível: júnior 100, pleno 220, sênior 400 (vira Tech Lead); Tech Lead é o topo.</summary>
         public static int XpToPromote(Seniority s) =>
@@ -99,7 +99,7 @@ namespace KanbanFactory.Gameplay
 
         /// <summary>Bônus único da promoção: dias do salário padrão do novo nível.</summary>
         public static int PromoteCost(DeveloperDef d, CampaignSettings c) =>
-            d.seniority == Seniority.TechLead ? 0 : SalaryOf(Next(d.seniority), c) * PromoteBonusDays;
+            d.seniority == Seniority.TechLead ? 0 : Economy.WeeklySalary(Next(d.seniority), d.skill, c.salaryPercent) * PromoteBonusDays / 5;
 
         public static Seniority Next(Seniority s) =>
             s == Seniority.Junior ? Seniority.Pleno : s == Seniority.Pleno ? Seniority.Senior : Seniority.TechLead;

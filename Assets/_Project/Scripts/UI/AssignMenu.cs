@@ -108,7 +108,7 @@ namespace KanbanFactory.UI
                 Ui.Label("Empty", body, GameText.Get("quadro.assign_menu.ninguem_desta_area_na_equipe"), Theme.Body, 16, Theme.TextMuted).rectTransform.HBand(true, HeaderH + 16, 24, 16, 16);
 
             Ui.Box("Rule", body, Theme.Rule).rectTransform.HBand(false, FooterH, 1, 12, 12);
-            Ui.Label("Footer", body, GameText.Get("quadro.assign_menu.trocar_de_cartao_comecado_custa"), Theme.Mono, 12, Theme.TextMuted, wrap: true)
+            Ui.Label("Footer", body, GameText.Get(team.Def.weekly ? "quadro.week.assign_switch" : "quadro.assign_menu.trocar_de_cartao_comecado_custa"), Theme.Mono, 12, Theme.TextMuted, wrap: true)
                 .rectTransform.HBand(false, 8, FooterH - 14, 16, 16);
         }
 
@@ -133,7 +133,7 @@ namespace KanbanFactory.UI
         {
             var team = state.Team;
             var option = team.OptionFor(d, card, state.Board);
-            bool enabled = option != AssignOption.Away;
+            bool enabled = option != AssignOption.Away && option != AssignOption.Full;
             bool on = option == AssignOption.OnCard;
 
             var row = Ui.Button("Person " + d.Id, body, "", on ? Ui.ButtonStyle.Option : Ui.ButtonStyle.Secondary, () => Pick(d), 14);
@@ -178,7 +178,16 @@ namespace KanbanFactory.UI
         /// <summary>Quanto a pessoa rende neste cartão hoje, em pontos e em parte de um dia de cartão.</summary>
         string OutputOf(Developer d)
         {
-            if (!d.WorksToday) return GameText.Get("quadro.assign_menu.nao_rende_hoje");
+            if (!state.Team.CanWorkThisTurn(d)) return GameText.Get("quadro.assign_menu.nao_rende_hoje");
+            if (state.IsWeekly)
+            {
+                int output = state.Team.GetOutput(d, card, state.Board, false) * 5;
+                if (d.Resting) output = output * 80 / 100;
+                var work = state.PreviewWeeklyWork();
+                return d.HasCard(card.Id)
+                    ? GameText.Format("quadro.week.planned_points", work.TryGetValue(card.Id, out int planned) ? planned : 0)
+                    : GameText.Format("quadro.week.potential_points", output);
+            }
 
             var team = state.Team;
             int points = team.GetOutput(d, card, state.Board, false);
@@ -198,6 +207,7 @@ namespace KanbanFactory.UI
         {
             if (d.OnVacation) return GameText.Get("quadro.assign_menu.de_ferias");
             if (d.Absent) return GameText.Get("quadro.assign_menu.faltou_hoje");
+            if (state.IsWeekly) return GameText.Format("quadro.week.slots", d.AssignedCount, state.Team.AssignmentLimit(d));
             if (d.Resting) return GameText.Get("quadro.assign_menu.de_folga_hoje");
             string where = d.IsFree ? GameText.Get("quadro.assign_menu.livre") : d.CardId == card.Id ? GameText.Get("quadro.assign_menu.neste_cartao") : (GameText.Get("quadro.assign_menu.em") + " ") + d.CardId;
             if (d.IsExhausted) return where + (" " + GameText.Get("quadro.assign_menu.exausto"));
@@ -213,6 +223,7 @@ namespace KanbanFactory.UI
                 case AssignOption.OnCard: return (GameText.Get("quadro.assign_menu.no_cartao_tirar"), Theme.Ok);
                 case AssignOption.Free: return (GameText.Get("quadro.assign_menu.atribuir"), Theme.Safety);
                 case AssignOption.Replace: return (GameText.Get("quadro.assign_menu.colocar_no_lugar"), Theme.Safety);
+                case AssignOption.Full: return (GameText.Get("quadro.week.full"), Theme.TextMuted);
                 case AssignOption.Switch: return (GameText.Get("quadro.assign_menu.trazer_p_ca"), Theme.Partial);
                 default: return (GameText.Get("quadro.assign_menu.nao_trabalha_hoje"), Theme.TextMuted);
             }

@@ -14,7 +14,7 @@ namespace KanbanFactory.Gameplay
             int bonus = 0;
             if (reason == EndReason.AllDelivered)
             {
-                bonus = Math.Max(0, Def.scoring.bonusDeadlineDay - Day) * Def.scoring.dayLeftBonus;
+                bonus = Math.Max(0, Def.scoring.bonusDeadlineDay - (IsWeekly ? DaysPlayed : Day)) * Def.scoring.dayLeftBonus;
                 Score += bonus;
             }
 
@@ -52,7 +52,8 @@ namespace KanbanFactory.Gameplay
                 Stars = RuleEngine.Stars(Def, Score, EndReason),
                 Delivered = Board.DeliveredCount,
                 TotalCards = Board.CardCount,
-                DaysUsed = Math.Min(Day, Def.totalDays),
+                Weekly = IsWeekly,
+                DaysUsed = IsWeekly ? DaysPlayed : Math.Min(Day, Def.totalDays),
                 BudgetLeft = Budget,
                 AverageCycleTime = Board.AverageCycleTime,
                 HintsUsed = Log.HintsUsed,

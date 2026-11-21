@@ -114,9 +114,9 @@ namespace KanbanFactory.UI
             var cells = new List<(string cap, string val)>
             {
                 (GameText.Get("resultado.result_overlay.entregues"), r.Delivered + "/" + r.TotalCards),
-                (GameText.Get("resultado.result_overlay.ciclo_medio"), r.Delivered == 0 ? "—" : Theme.Number(r.AverageCycleTime) + " d"),
-                (GameText.Get("resultado.result_overlay.dias_usados"), r.DaysUsed.ToString()),
-                (GameText.Get("resultado.result_overlay.orcamento"), Theme.Money(r.BudgetLeft)),
+                (GameText.Get("resultado.result_overlay.ciclo_medio"), r.Delivered == 0 ? "—" : Theme.Number(r.AverageCycleTime) + (r.Weekly ? " " + GameText.Get("resultado.week_cycle_unit") : " d")),
+                (GameText.Get(r.Weekly ? "resultado.weeks_used" : "resultado.result_overlay.dias_usados"), r.DaysUsed.ToString()),
+                (GameText.Get(r.Weekly ? "resultado.week_cash_before_settlement" : "resultado.result_overlay.orcamento"), Theme.Money(r.BudgetLeft)),
                 (GameText.Get("resultado.result_overlay.erros"), r.Errors.ToString()),
                 (GameText.Get("resultado.result_overlay.dicas_usadas"), r.HintsUsed.ToString())
             };

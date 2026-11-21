@@ -78,10 +78,16 @@ namespace KanbanFactory.Gameplay
             var card = Board.Find(cardId);
             if (d == null || !CanStaffCard(card)) return false;
 
-            if (d.CardId == card.Id) return UnassignCore(developerId);
+            if (d.HasCard(card.Id))
+            {
+                Team.Release(d, card);
+                Changed?.Invoke();
+                return true;
+            }
+            if (IsWeekly && d.AssignedCount >= Team.AssignmentLimit(d)) return false;
             // Uma pessoa por cartão: quem estava sai e fica livre.
-            if (d.WorksToday && Team.CanWorkOn(d, card, Board))
-                foreach (var other in Team.On(card)) Team.Release(other);
+            if (Team.CanWorkOn(d, card, Board))
+                foreach (var other in Team.On(card)) Team.Release(other, card);
             return AssignCore(developerId, cardId);
         }
 
@@ -128,6 +134,7 @@ namespace KanbanFactory.Gameplay
                 d.LastPoints = 0;
             }
 
+            var weeklyWork = IsWeekly ? PreviewWeeklyWork() : null;
             foreach (var col in Board.Columns)
             {
                 if (col.Kind != ColumnKind.Work) continue;
@@ -139,16 +146,16 @@ namespace KanbanFactory.Gameplay
                 }
 
                 foreach (var card in col.Cards)
-                    WorkCardWithTeam(card, col, report);
+                    WorkCardWithTeam(card, col, report, weeklyWork);
             }
 
             foreach (var d in Team.Members)
-                if (!d.IsFree && d.WorksToday) d.SwitchedContext = false;
+                if (!d.IsFree && Team.CanWorkThisTurn(d)) d.SwitchedContext = false;
             // Reprovados no QA hoje (ADR-0064) voltam depois do trabalho: mexer no quadro durante a volta nas colunas não pode.
             ReturnRejected(report);
         }
 
-        void WorkCardWithTeam(Card card, Column col, DayReport report)
+        void WorkCardWithTeam(Card card, Column col, DayReport report, IReadOnlyDictionary<string, int> weeklyWork)
         {
             int stage = col.WorkStage;
             if (card.Remaining[stage] <= 0 || card.IsBlocked) return;
@@ -159,13 +166,22 @@ namespace KanbanFactory.Gameplay
                 report.Unstaffed.Add(card);
                 return;
             }
-            workedToday.AddRange(devs);
+            int points = weeklyWork == null ? GetTeamOutput(devs, card) : weeklyWork.TryGetValue(card.Id, out int planned) ? planned : 0;
+            if (points <= 0 && IsWeekly) return;
+            if (IsWeekly) CountToolPoints(points, col);
+            if (IsWeekly)
+            {
+                foreach (var dev in devs)
+                    if (!workedToday.Contains(dev)) workedToday.Add(dev);
+            }
+            else workedToday.AddRange(devs);
             MarkAiWork(card, devs, col);
 
-            int points = GetTeamOutput(devs, card);
-            RecordWork(card, devs);
+            RecordWork(card, devs, points);
             int perDay = Team.Def.pointsPerDay;
-            bool finishesToday = card.Remaining[stage] == 1 && card.Points[stage] + points >= perDay;
+            bool finishesToday = IsWeekly
+                ? card.Points[stage] + points >= card.Remaining[stage] * perDay
+                : card.Remaining[stage] == 1 && card.Points[stage] + points >= perDay;
             if (finishesToday && TryBlock(card, col, devs, report)) return;
             // Quem está em hora extra veio justamente terminar o cartão: não atrasa de novo.
             if (finishesToday && !devs.Exists(d => d.Overtime) && RollDelay(card, col))
@@ -216,13 +232,13 @@ namespace KanbanFactory.Gameplay
             d.Def.seniority != Seniority.TechLead && d.Def.xp + d.XpEarned >= Hiring.XpToPromote(d.Def.seniority);
 
         /// <summary>Guarda quem trabalhou e quanto rendeu: aparece no perfil da pessoa e nos avisos do dia.</summary>
-        void RecordWork(Card card, List<Developer> devs)
+        void RecordWork(Card card, List<Developer> devs, int points)
         {
             for (int i = 0; i < devs.Count; i++)
             {
                 var d = devs[i];
                 d.LastCardId = card.Id;
-                d.LastPoints = Team.GetOutput(d, card, Board, i > 0);
+                d.LastPoints = IsWeekly ? d.LastPoints + points : Team.GetOutput(d, card, Board, i > 0);
                 if (!card.WorkedBy.Contains(d.Id)) card.WorkedBy.Add(d.Id);
             }
         }
@@ -249,6 +265,7 @@ namespace KanbanFactory.Gameplay
             if (col.WorkStage != 0 || IsDependencyMet(card)) return false;
 
             var dep = Board.Find(card.Def.dependsOn);
+            if (IsWeekly) card.Remaining[0] = 1;
             card.Points[0] = Team.Def.pointsPerDay - 1;
             card.BlockedBy = dep.Id;
             card.DependencyKnown = true;
@@ -261,7 +278,7 @@ namespace KanbanFactory.Gameplay
             foreach (var d in devs)
             {
                 TeamState.ChangeMorale(d, MoraleDeltas.Blocked);
-                Team.Release(d);
+                Team.Release(d, card);
             }
             return true;
         }
@@ -304,6 +321,40 @@ namespace KanbanFactory.Gameplay
             var names = new List<string>();
             foreach (var d in devs) names.Add(d.Name);
             return string.Join(" e ", names);
+        }
+
+        /// <summary>Distribui o tempo da equipe na ordem das colunas e dos cartões, sem alterar o quadro.</summary>
+        public IReadOnlyDictionary<string, int> PreviewWeeklyWork()
+        {
+            var work = new Dictionary<string, int>();
+            if (!IsWeekly || !HasTeam || IsFinalWeekDelivery) return work;
+
+            foreach (var dev in Team.Members)
+            {
+                if (!Team.CanWorkThisTurn(dev)) continue;
+                int capacity = dev.Resting ? 80 : 100;
+                bool worked = false;
+                foreach (var col in Board.Columns)
+                {
+                    if (col.Kind != ColumnKind.Work || col.Stopped) continue;
+                    int stage = col.WorkStage;
+                    foreach (var card in col.Cards)
+                    {
+                        if (!dev.HasCard(card.Id) || card.IsBlocked || card.Remaining[stage] <= 0) continue;
+                        int rate = Team.GetOutput(dev, card, Board, false) * 5;
+                        int available = capacity - (worked ? 10 : 0);
+                        if (rate <= 0 || available <= 0) continue;
+
+                        int need = card.Remaining[stage] * Team.Def.pointsPerDay - card.Points[stage];
+                        int points = System.Math.Min(need, rate * available / 100);
+                        if (points <= 0) continue;
+                        work.Add(card.Id, points);
+                        capacity = available - (points * 100 + rate - 1) / rate;
+                        worked = true;
+                    }
+                }
+            }
+            return work;
         }
 
         int GetTeamOutput(List<Developer> devs, Card card)

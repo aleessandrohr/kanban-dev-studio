@@ -59,7 +59,7 @@ namespace KanbanFactory.UI
             if (continuing)
             {
                 bottom.ShowFeedback(GameText.Get("quadro.game_screen.contrato"), Theme.Rule, GameText.Format("quadro.resume.title", CompanyStore.Current.Active.client),
-                    GameText.Format("quadro.resume.body", Mathf.Min(state.Day, state.Def.totalDays)));
+                    GameText.Format(state.IsWeekly ? "quadro.week.resume" : "quadro.resume.body", Mathf.Min(state.Day, state.Def.totalDays)));
                 if (state.PendingEvent != null) OnEventRaised(state.PendingEvent);
                 ShowBoardMentor();
                 return;
@@ -228,9 +228,10 @@ namespace KanbanFactory.UI
 
         void RefreshChrome()
         {
+            if (state.IsWeekly) SaveBoard();
             UpdateMusic();
             hud.Refresh();
-            bottom.SetDayInfo(Mathf.Min(state.Day, state.Def.totalDays), state.DailyCost, state.CanAct);
+            bottom.SetDayInfo(Mathf.Min(state.Day, state.Def.totalDays), state.DailyCost, state.CanAct, state.IsWeekly, state.IsFinalWeekDelivery);
         }
 
         // ---- Intenções do jogador ------------------------------------------------------------
@@ -423,6 +424,12 @@ namespace KanbanFactory.UI
 
         Notice DayNotice(DayReport report)
         {
+            if (state.IsWeekly)
+                return new Notice(GameText.Format("quadro.week.report_stamp", report.Day),
+                    report.Organized ? Theme.Ok : Theme.Rule,
+                    GameText.Format("quadro.week.report_cost", Theme.Money(report.Cost)),
+                    GameText.Format("quadro.week.report_body", report.Progressed, report.Finished.Count, report.Waiting.Count) + ToolNotes());
+
             string text = report.Progressed + report.Delayed.Count == 0
                 ? GameText.Get("quadro.game_screen.ninguem_trabalhou_porque_nao_havia")
                 : report.Finished.Count == 0
@@ -430,7 +437,7 @@ namespace KanbanFactory.UI
                         ? GameText.Get("quadro.game_screen.a_equipe_trabalhou_mas_nenhuma")
                         : (report.Progressed == 1 ? GameText.Get("quadro.game_screen.n1_dia_de_trabalho_avancou") : report.Progressed + (" " + GameText.Get("quadro.game_screen.dias_de_trabalho_avancaram"))) + (" " + GameText.Get("quadro.game_screen.nos_cartoes_em_andamento"))
                     : (report.Finished.Count == 1 ? GameText.Get("quadro.game_screen.n1_cartao_terminou_a_etapa") : report.Finished.Count + (" " + GameText.Get("quadro.game_screen.cartoes_terminaram_a_etapa_e"))) + (" " + GameText.Get("quadro.game_screen.para_puxar_borda_verde"));
-            string stamp = (GameText.Get("quadro.game_screen.dia_2") + " ") + report.Day.ToString("00");
+            string stamp = (GameText.Get(state.IsWeekly ? "quadro.week.label" : "quadro.game_screen.dia_2") + " ") + report.Day.ToString("00");
             if (report.Organized)
                 return new Notice(stamp, Theme.Ok, GameText.Get("quadro.game_screen.dia_organizado") + report.Bonus + (" " + GameText.Get("quadro.game_screen.custo") + " ") + Theme.Money(report.Cost), text + (" " + GameText.Get("quadro.game_screen.nenhum_erro_e_nenhum_cartao")) + ToolNotes());
 
@@ -485,7 +492,7 @@ namespace KanbanFactory.UI
             audioService.Play(r.Reason == EndReason.AllDelivered ? Sfx.Win : Sfx.Lose);
             result.Bind(r, lastJson, newAchievements);
             result.ShowAiBugs(state.AiBugs);
-            if (IsOfficeRun) result.ShowTools(r, state.Def.flowDiagram);
+            if (r.Weekly) result.ShowTools(r, state.Def.flowDiagram);
         }
 
         // ---- Trilha (ADR-0054) ------------------------------------------------------------------

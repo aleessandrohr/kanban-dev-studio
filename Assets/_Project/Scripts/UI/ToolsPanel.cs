@@ -110,7 +110,7 @@ namespace KanbanFactory.UI
 
             note.text = Company.HasActive
                 ? GameText.Get("tools.note.active")
-                : GameText.Format("tools.note", Theme.Money(Company.Payroll));
+                : GameText.Format("tools.note", Theme.Money(Company.WeeklyOperatingCost));
         }
 
         /// <summary>O que a aba mostra: as estações na Infraestrutura, o plano de IA na IA, e as linhas do tipo.</summary>
@@ -257,7 +257,11 @@ namespace KanbanFactory.UI
             Write(card, "Level", (GameText.Get("escritorio.tools_panel.nivel") + " ") + Tools.Roman(t.Level) + " · " + t.Name.ToUpperInvariant() + "  (" + t.Concept + ")", Theme.MonoBold, 13, Theme.Text, 166, 18, 20);
             Write(card, "Pro", "+ " + t.Detail, Theme.Body, 15, Theme.Ok, 186, 38, 20);
             Write(card, "Con", "− " + t.Downside, Theme.Body, 15, Theme.Partial, 224, 36, 20, 290);
-            Write(card, "Cost", Theme.Money(Tools.UpgradePrice(t, s)) + (" " + GameText.Get("escritorio.tools_panel.compra_unica")), Theme.MonoBold, 13, Theme.Text, 262, 22, 20, 290);
+            int service = Tools.ServicePrice(t.Id, Company.Data.team.Count);
+            string setup = Theme.Money(Tools.UpgradePrice(t, s));
+            string price = service == 0 ? setup + " " + GameText.Get("escritorio.tools_panel.compra_unica")
+                : GameText.Format("escritorio.week.tool_pair", setup, Theme.Money(service));
+            Write(card, "Cost", price, Theme.MonoBold, 13, Theme.Text, 262, 22, 20, 290);
 
             bool owned = t.Level <= level, isNext = next != null && t.Level == next.Level;
             string label = owned ? GameText.Get("escritorio.tools_panel.ja_tem_este_nivel")
@@ -306,7 +310,7 @@ namespace KanbanFactory.UI
             var card = Card(at, "AiPlan", current > 0, current > 0 ? Theme.Safety : Theme.Steel);
             Icon(card, "ia", Theme.PanelRaised, false);
             Write(card, "Title", GameText.Get("escritorio.tools_panel.plano_de_ia"), Theme.Display, 22, Theme.Text, 14, 28);
-            Write(card, "Summary", GameText.Get("escritorio.tools_panel.velocidade_qualidade_compra_por_estagio"), Theme.MonoBold, 12, Theme.Safety, 44, 16);
+            Write(card, "Summary", GameText.Get("escritorio.week.ai_caption"), Theme.MonoBold, 12, Theme.Safety, 44, 16);
             Write(card, "Now", (GameText.Get("escritorio.tools_panel.agora") + " ") + plans[current].Name.ToUpperInvariant(), Theme.MonoBold, 12, current > 0 ? Theme.Ok : Theme.TextMuted, 64, 18);
             var names = new[] { GameText.Get("escritorio.tools_panel.sem"), "I", GameText.Get("escritorio.tools_panel.ii"), GameText.Get("escritorio.tools_panel.iii") };
             Stages(card, "ai", names, owned, current, shown, n => { pickedPlan = plans[n].Plan; Refresh(); });
@@ -317,7 +321,7 @@ namespace KanbanFactory.UI
             Write(card, "Pro", "+ " + t.Detail + (t.Plan == AiPlan.None ? "" : (" " + GameText.Get("escritorio.tools_panel.dev_rende") + " ") + (t.DevPercent - 100) + GameText.Get("escritorio.tools_panel.a_mais")), Theme.Body, 15, Theme.Ok, 186, 38, 20);
             Write(card, "Con", t.Plan == AiPlan.None ? GameText.Get("escritorio.tools_panel.sem_aceleracao") : "− " + GameText.Format("tools.ai.effect", t.DevPercent - 100, Number(t.UnreviewedBug), Number(t.ReviewedBug)),
                 Theme.Body, 15, Theme.Partial, 224, 36, 20, 290);
-            Write(card, "Cost", t.Plan == AiPlan.None ? GameText.Get("escritorio.tools_panel.sem_custo") : has ? GameText.Get("escritorio.tools_panel.comprado_troca_sem_custo") : Theme.Money(Tools.AiPrice(t.Plan, s)) + (" " + GameText.Get("escritorio.tools_panel.compra_unica")),
+            Write(card, "Cost", t.Plan == AiPlan.None ? GameText.Get("escritorio.tools_panel.sem_custo") : GameText.Format("escritorio.week.ai_price", Theme.Money(Tools.AiSeatCost(t.Plan))),
                 Theme.MonoBold, 13, has ? Theme.Ok : Theme.Text, 262, 22, 20, 290);
 
             string label;
@@ -327,7 +331,7 @@ namespace KanbanFactory.UI
             else if (has) { label = LockedOr(GameText.Get("escritorio.tools_panel.usar_este_plano")); enabled = Company.CanChangeTeam; act = () => Company.SetAiPlan(t.Plan); }
             else if (!Company.IsAiUnlocked(t.Plan)) { label = GameText.Format("tier.locked", Tiers.Get(t.Tier).Short.ToUpperInvariant()); enabled = false; act = null; }
             else if (!Company.OwnsAiPlan(t.Plan - 1)) { label = (GameText.Get("escritorio.tools_panel.primeiro_o") + " ") + plans[shown - 1].Name.ToUpperInvariant(); enabled = false; act = null; }
-            else { label = LockedOr((GameText.Get("escritorio.tools_panel.comprar") + " ") + Theme.Money(Tools.AiPrice(t.Plan, s))); enabled = Company.CanBuyAiPlan(t.Plan); act = () => Company.BuyAiPlan(t.Plan); }
+            else { label = LockedOr(GameText.Get("escritorio.week.activate_ai")); enabled = Company.CanBuyAiPlan(t.Plan); act = () => Company.BuyAiPlan(t.Plan); }
             MainButton(card, "Ai" + (int)t.Plan, label, enabled, () =>
             {
                 pickedPlan = null;

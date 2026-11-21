@@ -248,11 +248,12 @@ pessoas.trait.newcomer.con	Em troca, o código sai com 20% mais chance de bug.
 pessoas.trait.newcomer.quote	"Na faculdade era diferente, mas eu aprendo rápido."
 
 # ---- salário (ADR-0079) ----
-pessoas.salary.month_day	{0}/mês · {1} por dia
-pessoas.salary.asks	Pede {0}/mês · {1} por dia
-pessoas.salary.per_month	/MÊS
 pessoas.profile.mania_line	Mania: {0}
 
 # ---- reescrita (ADR-0081) ----
 pessoas.dev_menu.coffee_in_office	CAFÉ: NO ESCRITÓRIO
 pessoas.dev_menu.cancel_coffee	CANCELAR O CAFÉ
+pessoas.salary.weekly	{0}/semana
+pessoas.salary.asks_weekly	Pede {0}/semana
+pessoas.salary.per_week	/semana
+pessoas.salary.weekly_status	{0}/{1} cartões atribuídos · {2} pontos feitos na semana anterior.

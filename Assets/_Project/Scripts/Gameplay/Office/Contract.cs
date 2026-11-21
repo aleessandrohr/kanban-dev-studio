@@ -110,6 +110,9 @@ namespace KanbanFactory.Gameplay
                 s.earned = r.MilestoneEarned;
                 s.milestonePaid = r.MilestonePaid;
             }
+            if (r.Weekly && !s.completed)
+                s.fine = FineOf(Math.Max(0, offer.value - s.earned));
+
             // O caixa do fim inclui as parcelas: o gasto do projeto não conta com elas.
             s.cost = budget - (r.BudgetLeft - s.milestonePaid);
             return s;

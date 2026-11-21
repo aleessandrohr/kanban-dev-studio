@@ -64,6 +64,25 @@ namespace KanbanFactory.Gameplay
 
         public static Loan From(LoanOffer o) => new Loan { name = o.Name, principal = o.Principal, total = o.Total, installments = o.Installments };
 
+        public static int[] Schedule(List<Loan> loans)
+        {
+            int length = 0;
+            foreach (var loan in loans) length = Math.Max(length, loan.installments - loan.paidInstallments);
+            var schedule = new int[length];
+            foreach (var loan in loans)
+            {
+                int remaining = loan.Remaining;
+                for (int week = 0; week + loan.paidInstallments < loan.installments; week++)
+                {
+                    int amount = week + loan.paidInstallments == loan.installments - 1
+                        ? remaining : Math.Min(remaining, loan.total / loan.installments);
+                    schedule[week] += amount;
+                    remaining -= amount;
+                }
+            }
+            return schedule;
+        }
+
         public static int Balance(List<Loan> loans)
         {
             int sum = 0;

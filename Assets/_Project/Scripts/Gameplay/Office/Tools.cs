@@ -114,6 +114,22 @@ namespace KanbanFactory.Gameplay
 
         /// <summary>Testes automatizados: rendimento nas colunas de Testes, em %.</summary>
         public const int TestKitPercent = 115;
+
+        public static int AiSeatCost(AiPlan plan) =>
+            plan == AiPlan.Assistant ? 26 : plan == AiPlan.Agent ? 52 : plan == AiPlan.Squad ? 104 : 0;
+
+        public static int WeeklyCost(System.Collections.Generic.List<string> owned, AiPlan plan,
+            System.Collections.Generic.List<DeveloperDef> team)
+        {
+            int seats = team.Count;
+            int developers = team.FindAll(person => person.skill == Skill.Development).Count;
+            int ai = AiSeatCost(plan);
+            int cost = ai * developers;
+            if (owned.Contains(PullRequest) || owned.Contains(Pipeline)) cost += 6 * seats;
+            if (owned.Contains(Staging) || owned.Contains(Platform)) cost += 28;
+            if (owned.Contains(Prototype)) cost += 22;
+            return cost;
+        }
         /// <summary>Alerta de cartão parado: dias pronto sem ninguém puxar.</summary>
         public const int StalledDays = 2;
 
@@ -123,7 +139,7 @@ namespace KanbanFactory.Gameplay
             Purchase(Erp, GameText.Get("escritorio.tools.gestao_financeira_erp"), GameText.Get("escritorio.tools.em_financas_a_projecao_do"),
                 GameText.Get("escritorio.tools.nao_acelera_o_quadro_so"), GameText.Get("escritorio.tools.planejamento_financeiro"), Tiers.Micro, 2000, null),
             Purchase(Backup, GameText.Get("escritorio.tools.nobreak_e_backup"), GameText.Get("escritorio.tools.queda_de_energia_nao_derruba"),
-                GameText.Get("escritorio.tools.so_protege_contra_a_queda"), "Continuidade", Tiers.Garage, 2250, new ToolEffects { delayPercent = 85 }),
+                GameText.Get("escritorio.tools.so_protege_contra_a_queda"), "Continuidade", Tiers.Garage, 500, new ToolEffects { delayPercent = 85 }),
             Purchase(Pipeline, GameText.Get("escritorio.tools.pipeline_de_ci_cd"), GameText.Get("escritorio.tools.build_testes_e_publicacao_automaticos"),
                 GameText.Get("escritorio.tools.caro_so_se_paga_quando"), GameText.Get("escritorio.tools.entrega_continua"), Tiers.Small, 8750, new ToolEffects { delayPercent = 60 }),
             Purchase(Platform, GameText.Get("escritorio.tools.plataforma_interna_de_engenharia"), GameText.Get("escritorio.tools.deploy_banco_e_logs_em"),
@@ -285,10 +301,23 @@ namespace KanbanFactory.Gameplay
             return total;
         }
 
-        public static int UpgradePrice(ToolDef u, CampaignSettings s) => Scaled(u.Price, s);
+        public static int UpgradePrice(ToolDef u, CampaignSettings s)
+        {
+            if (u.Id == Backup) return 500;
+            if (u.Id == Pantry || u.Id == Ergonomics || u.Id == RestRoom || u.Id == Hybrid) return Scaled(u.Price, s);
+            var area = u.Id == TestKit || u.Id == Staging ? Skill.Testing : Skill.Development;
+            int quarters = u.Price <= 3000 ? 1 : u.Price <= 6250 ? 2 : 4;
+            int effort = Economy.WeeklySalary(Seniority.Pleno, area, s.salaryPercent) * quarters / 4;
+            return (effort + 25) / 50 * 50;
+        }
+
+        public static int ServicePrice(string id, int seats) =>
+            id == PullRequest || id == Pipeline ? 6 * seats
+            : id == Staging || id == Platform ? 28
+            : id == Prototype ? 22 : 0;
 
         /// <summary>Preço do plano de IA, na dificuldade (ADR-0073).</summary>
-        public static int AiPrice(AiPlan plan, CampaignSettings s) => Scaled(Ai(plan).Price, s);
+        public static int AiPrice(AiPlan plan, CampaignSettings s) => 0;
 
 
 

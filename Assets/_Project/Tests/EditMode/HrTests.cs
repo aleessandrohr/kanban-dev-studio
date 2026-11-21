@@ -106,7 +106,7 @@ namespace KanbanFactory.Tests
             Assert.IsFalse(first.Exists(d => d.seniority == Seniority.Senior), "Sem sênior no começo.");
             Assert.IsTrue(later.Exists(d => d.seniority == Seniority.Senior));
             Assert.AreNotEqual(first[0].PayPercent, first[1].PayPercent);
-            Assert.AreEqual(Hiring.SalaryOf(first[0], s) * CampaignRules.HireCostDays, Hiring.HireCost(first[0], s));
+            Assert.AreEqual(Economy.WeeklySalary(first[0], s.salaryPercent), Hiring.HireCost(first[0], s));
         }
 
         [Test]
@@ -142,14 +142,14 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void Offers_DeadlinesComeFromTheTeam_AndTheBoldIsTighter()
+        public void Offers_DeadlinesAreDeterministic_AndBoldAddsScopeAndReward()
         {
             var offers = Company.New(Difficulty.Normal).Offers;
             var again = Company.New(Difficulty.Normal).Offers;
 
             Assert.AreEqual(offers[1].days, again[1].days, "Estimativa reproduzível.");
-            Assert.Less(offers[2].days, offers[1].days, "A ambiciosa tem menos prazo para o mesmo escopo.");
-            Assert.AreEqual(offers[1].cards, offers[2].cards);
+            Assert.Greater(offers[2].cards, offers[1].cards);
+            Assert.Greater(offers[2].value, offers[1].value);
         }
 
         [Test]

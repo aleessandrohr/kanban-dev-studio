@@ -81,7 +81,8 @@ namespace KanbanFactory.Tests
 
             Assert.AreEqual(Snapshot(board), Snapshot(back));
             Assert.AreEqual(2, back.Day, "O dia encerrado continua encerrado.");
-            Assert.AreEqual(GamePhase.Playing, back.Phase, "O briefing não volta.");
+            Assert.AreEqual(board.Phase, back.Phase, "O replay preserva até um evento aberto.");
+            Assert.AreNotEqual(GamePhase.Briefing, back.Phase, "O briefing não volta.");
         }
 
         /// <summary>Fechar o jogo no meio do projeto: o save em JSON guarda a semente e o diário, e o quadro volta igual.</summary>

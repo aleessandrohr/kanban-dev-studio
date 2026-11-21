@@ -137,11 +137,11 @@ namespace KanbanFactory.UI
             Caption("RunwayCaption", GameText.Get("escritorio.finance_panel.folego_de_caixa"), 0, y);
             Ui.Label("RunwayDays", content, days >= 999 ? "-" : days + (" " + GameText.Get("escritorio.finance_panel.dias")), Theme.Display, 36, OverviewPanel.RunwayColor(days))
                 .rectTransform.Place(new Vector2(0, 1), new Vector2(0, -(y + 20)), new Vector2(180, 44));
-            Ui.Label("RunwayText", content, (GameText.Get("escritorio.finance_panel.de_folha_com_o_caixa") + " ") + Theme.Money(Company.Cash) + " ÷ " + Theme.Money(Company.Payroll) + (" " + GameText.Get("escritorio.finance_panel.por_dia_de_projeto")),
+            Ui.Label("RunwayText", content, (GameText.Get("escritorio.finance_panel.de_folha_com_o_caixa") + " ") + Theme.Money(Company.Cash) + " ÷ " + Theme.Money(Company.WeeklyOperatingCost) + (" " + GameText.Get("escritorio.finance_panel.por_dia_de_projeto")),
                 Theme.Body, 15, Theme.TextMuted, TextAnchor.MiddleLeft, wrap: true).rectTransform.Place(new Vector2(0, 1), new Vector2(180, -(y + 20)), new Vector2(Half - 180, 44));
             var track = Ui.Box("RunwayTrack", content, Theme.Rule).rectTransform;
             track.Place(new Vector2(0, 1), new Vector2(0, -(y + 70)), new Vector2(Half, 10));
-            Ui.Box("Fill", track, OverviewPanel.RunwayColor(days)).rectTransform.Anchor(0, 0, Mathf.Clamp(days / 60f, 0.02f, 1f), 1);
+            Ui.Box("Fill", track, OverviewPanel.RunwayColor(days)).rectTransform.Anchor(0, 0, Mathf.Clamp(days / 12f, 0.02f, 1f), 1);
         }
 
         void Expenses(float y)
@@ -152,7 +152,7 @@ namespace KanbanFactory.UI
             bar.Place(new Vector2(0, 1), new Vector2(0, -(y + 24)), new Vector2(Half, 20));
             float x = 0;
             Segment(bar, ref x, 1f, Theme.Steel);
-            Ui.Label("CostLegend", content, (GameText.Get("escritorio.finance_panel.color_4a7fa8_salarios_color") + " ") + Theme.Money(Company.SalariesPerDay) + (" " + GameText.Get("escritorio.finance_panel.por_dia_melhorias_e_ia")),
+            Ui.Label("CostLegend", content, (GameText.Get("escritorio.finance_panel.color_4a7fa8_salarios_color") + " ") + Theme.Money(Company.Payroll) + " · " + GameText.Format("escritorio.week.licenses", Theme.Money(Company.WeeklyOperatingCost - Company.Payroll)),
                     Theme.Mono, 13, Theme.TextMuted)
                 .rectTransform.Place(new Vector2(0, 1), new Vector2(0, -(y + 50)), new Vector2(Half, 20));
             Ui.Label("CostNote", content, GameText.Get("escritorio.finance_panel.despesas_so_correm_em_dia"), Theme.Body, 14, Theme.TextMuted)
@@ -239,12 +239,12 @@ namespace KanbanFactory.UI
                 row += 30;
                 var b = CashPlanning.BudgetOf(Company, o);
                 string name = o.client.Length > 16 ? o.client.Substring(0, 16) : o.client;
-                Ui.Label("Budget", content, name.PadRight(18) + (b.Days + "d").PadRight(8) + Theme.MoneyShort(b.Cost).PadRight(17) + Theme.MoneyShort(b.Margin),
+                Ui.Label("Budget", content, name.PadRight(18) + (b.Days + GameText.Get("escritorio.week.short")).PadRight(8) + Theme.MoneyShort(b.Cost).PadRight(17) + Theme.MoneyShort(b.Margin),
                         Theme.Mono, 14, b.Margin >= 0 ? Theme.Text : Theme.Error)
                     .rectTransform.Place(new Vector2(0, 1), new Vector2(RightX, -row), new Vector2(Half, 22));
             }
             Note((GameText.Get("escritorio.finance_panel.a_folha_conta_salarios_e") + " ") +
-                 string.Join(", ", Company.Offers.ConvertAll(o => CashPlanning.BudgetOf(Company, o).BreakEvenDays + "d")) + ".", RightX, row + 34, 44);
+                 string.Join(", ", Company.Offers.ConvertAll(o => CashPlanning.BudgetOf(Company, o).BreakEvenDays + GameText.Get("escritorio.week.short"))) + ".", RightX, row + 34, 44);
         }
 
         // ---- Projetos ------------------------------------------------------------------------
@@ -273,7 +273,7 @@ namespace KanbanFactory.UI
                 Bar(area, x + 24, Mathf.Max(0, s.cost) / (float)max, s.fine > 0 ? Theme.Error : Theme.TextMuted);
                 Ui.Label("Profit", area, Theme.MoneyShort(s.Profit), Theme.MonoBold, 12, s.Profit >= 0 ? Theme.Ok : Theme.Error, TextAnchor.MiddleCenter)
                     .rectTransform.Place(new Vector2(0, 1), new Vector2(x - 12, 0), new Vector2(72, 18));
-                Ui.Label("Client", area, Short(s.client) + "\n" + (s.deadline > 0 ? s.days + "/" + s.deadline + "d" : ""), Theme.Mono, 11,
+                Ui.Label("Client", area, Short(s.client) + "\n" + (s.deadline > 0 ? s.days + "/" + s.deadline + GameText.Get("escritorio.week.short") : ""), Theme.Mono, 11,
                     s.completed ? Theme.TextMuted : Theme.Error, TextAnchor.UpperCenter).rectTransform.Place(new Vector2(0, 1), new Vector2(x - 12, -(28 + ChartH)), new Vector2(72, 34));
             }
             Ui.Label("Legend", content, GameText.Get("escritorio.finance_panel.color_4a7fa8_receita_color_custo"),
@@ -309,7 +309,7 @@ namespace KanbanFactory.UI
                 revenue += s.Net;
                 cost += s.cost;
                 Cell(s.client, 0, y, 240, s.completed ? Theme.Text : Theme.Error, false);
-                Cell(s.deadline > 0 ? s.days + "/" + s.deadline + "d" : "-", 250, y, 90, s.deadline > 0 && s.days > s.deadline ? Theme.Error : Theme.Text, false);
+                Cell(s.deadline > 0 ? s.days + "/" + s.deadline + GameText.Get("escritorio.week.short") : "-", 250, y, 90, s.deadline > 0 && s.days > s.deadline ? Theme.Error : Theme.Text, false);
                 Cell(Theme.MoneyShort(s.Net), 350, y, 100, Theme.Text, false);
                 Cell(Theme.MoneyShort(s.cost), 460, y, 100, Theme.Text, false);
                 Cell(Theme.MoneyShort(s.Profit), 570, y, 100, s.Profit >= 0 ? Theme.Ok : Theme.Error, false);
@@ -378,7 +378,7 @@ namespace KanbanFactory.UI
             if (d.debt > 0)
             {
                 var row = Row("Debt", RightX, y, OpenH, false);
-                Ui.Label("Name", row, (GameText.Get("escritorio.finance_panel.emergencia") + " ") + Theme.Money(d.debt) + (" " + GameText.Get("escritorio.finance_panel.juros_2") + " ") + Theme.Money(Company.DailyInterest) + "/dia", Theme.MonoBold, 14, Theme.Error)
+                Ui.Label("Name", row, (GameText.Get("escritorio.finance_panel.emergencia") + " ") + Theme.Money(d.debt) + (" " + GameText.Get("escritorio.finance_panel.juros_2") + " ") + Theme.Money(Company.DailyInterest) + GameText.Get("pessoas.salary.per_week"), Theme.MonoBold, 14, Theme.Error)
                     .rectTransform.Place(new Vector2(0, 0.5f), new Vector2(16, 0), new Vector2(340, 20));
                 var small = SmallButton("Repay1000", row, GameText.Get("escritorio.finance_panel.pagar_1_000"), Company.Cash > 0, () => Act(() => Company.Repay(1000) > 0));
                 small.Rect.Place(new Vector2(1, 0.5f), new Vector2(-176, 0), new Vector2(150, 34));

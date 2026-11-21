@@ -149,6 +149,9 @@ namespace KanbanFactory.Gameplay
         /// "Automação da escala"; o tutorial, a simulação e os testes escalam sozinhos.
         /// </summary>
         public bool automaticStaffing = true;
+        public bool weekly;
+        public int salaryPercent = 100;
+        public int recurringPerWeek;
 
         public int pointsPerDay = 10;
         /// <summary>Rendimento da segunda pessoa no mesmo cartão (swarming), em %.</summary>
@@ -209,6 +212,11 @@ namespace KanbanFactory.Gameplay
             copy.tools = new ToolEffects();
             copy.testToolPercent = 100;
             copy.officeCostPerDay = 0;
+            if (weekly)
+            {
+                copy.recurringPerWeek = 0;
+                copy.aiAvailable = false;
+            }
             return copy;
         }
 

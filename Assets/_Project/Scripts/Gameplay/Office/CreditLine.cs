@@ -16,6 +16,19 @@ namespace KanbanFactory.Gameplay
         /// <summary>Juros pagos durante este projeto.</summary>
         public int InterestPaid;
 
+        public int[] WeeklyInstallments = Array.Empty<int>();
+        public int InstallmentsPaid;
+        public int InstallmentAt(int completedWeeks) => completedWeeks < WeeklyInstallments.Length
+            ? WeeklyInstallments[completedWeeks] : 0;
+
+        public int PayWeeklyInstallment(int completedWeeks)
+        {
+            int amount = InstallmentAt(completedWeeks);
+            InstallmentsPaid += amount;
+            Limit += amount;
+            return amount;
+        }
+
         public int Available => Math.Max(0, Limit - Debt);
 
         public int DailyInterest => (int)Math.Ceiling(Debt * DailyRate);

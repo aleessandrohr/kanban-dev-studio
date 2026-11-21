@@ -439,3 +439,35 @@ quadro.resume.body	O quadro voltou como você deixou, no dia {0}. As pausas para
 quadro.hint_advisor.tired_office	{0} está no limite: rende menos e erra mais. No escritório, mande {1} para o café.
 quadro.day_notices.tired_office	{0} rende bem menos e erra mais. No escritório, mande {0} para o café.
 quadro.briefing_overlay.staffing_office	Clique no avatar do cartão para escolher quem trabalha nele; a pausa para o café é no escritório. O dia paga os salários (
+quadro.week.closed_log	Semana {0} encerrada. {1} cartões avançaram e {2} terminaram a etapa.
+quadro.week.end	ENCERRAR SEMANA
+quadro.week.cost	CUSTO DA SEMANA
+quadro.week.cost_short	CUSTO/SEM.
+quadro.week.finish	FECHAR CONTRATO
+quadro.week.finish_help	PUXE AS ENTREGAS PRONTAS ANTES DE FECHAR
+quadro.week.start	COMEÇAR SEMANA 1
+quadro.week.label	SEMANA
+quadro.week.briefing	Escolha quem trabalha em cada cartão. Encerrar a semana custa {0}. Você move os cartões que terminaram a etapa.
+quadro.week.budget	SEM. · ORÇAMENTO
+quadro.week.unit_plural	SEM.
+quadro.week.resume	O quadro voltou como você deixou, na semana {0}. As pausas marcadas no escritório valem para esta semana.
+quadro.week.slots	{0}/{1} CARTÕES ATRIBUÍDOS
+quadro.week.full	SEM VAGA
+quadro.week.planned_points	{0} PTS PREVISTOS
+quadro.week.potential_points	ATÉ {0} PTS/SEM.
+quadro.week.milestone_open	MARCO {0} · {1} · ATÉ A SEMANA {2}
+quadro.week.milestone_late	MARCO {0} · {1} · ATRASADO DESDE A SEMANA {2}
+quadro.week.deadline	PRAZO SEMANA
+quadro.week.card_effort	DEV {0} PTS · QA {1} PTS
+quadro.week.report_stamp	SEMANA {0}
+quadro.week.report_cost	CUSTO {0}
+quadro.week.report_body	Avançaram: {0}. Etapas concluídas: {1}. Prontos sem mover: {2}.
+quadro.week.rework	RETRABALHO · {0} PTS
+quadro.week.remaining	FALTAM {0} PTS
+quadro.week.delayed	ATRASO · CONFIRA A ETAPA
+quadro.week.slots_short	{0}/{1} CARTÕES
+quadro.week.briefing_wip	Em Desenvolvimento e Testes, o limite soma as vagas da equipe da área.
+quadro.week.briefing_delay	Um imprevisto pode atrasar a etapa (
+quadro.week.briefing_bonus	Uma semana sem erro nem cartão parado vale pontos extras. Entregar tudo rende medalhas.
+quadro.week.assign_switch	Trocar o responsável após iniciar a etapa reduz o rendimento.
+quadro.week.vacation_booked	sai de férias na semana

@@ -86,10 +86,12 @@ namespace KanbanFactory.UI
             RefreshPager();
         }
 
-        public void SetDayInfo(int day, int cost, bool enabled)
+        public void SetDayInfo(int day, int cost, bool enabled, bool weekly, bool finalDelivery)
         {
-            endDay.Label.text = (GameText.Get("comum.bottom_bar.encerrar_dia") + " ") + day.ToString("00");
-            endDayCaption.text = (GameText.Get("comum.bottom_bar.a_equipe_trabalha_custo") + " ") + Theme.Money(cost);
+            endDay.Label.text = finalDelivery ? GameText.Get("quadro.week.finish")
+                : (GameText.Get(weekly ? "quadro.week.end" : "comum.bottom_bar.encerrar_dia") + " ") + day.ToString("00");
+            endDayCaption.text = finalDelivery ? GameText.Get("quadro.week.finish_help")
+                : (GameText.Get(weekly ? "quadro.week.cost" : "comum.bottom_bar.a_equipe_trabalha_custo") + " ") + Theme.Money(cost);
             endDay.Button.interactable = enabled;
         }
 

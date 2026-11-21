@@ -87,5 +87,16 @@ Cada pergunta Q1–Q8 virou um requisito observável no jogo. A coluna "Verifica
 | RNF-05 | Identidade visual própria de "quadro de produção": paleta contida, cantos retos, sombra dura, tipografia com hierarquia (3 famílias OFL) |
 | RNF-06 | Microinterações com propósito: arrastar com encaixe e destaque verde/vermelho da coluna, tremida e explicação no erro, pop na entrega |
 
+## Campanha semanal (beta.54)
+
+| ID | Requisito | Verificação |
+|---|---|---|
+| RF-SEM-01 | Encerrar a semana aplica trabalho, folha, serviços ativos e parcelas. Depois da última semana paga, o jogador ainda pode mover as entregas prontas antes de fechar o contrato. | Testes de economia e primeiro contrato na WebGL |
+| RF-SEM-02 | Cada cartão tem um responsável. O WIP da área soma as vagas de atribuição por senioridade. A capacidade semanal é compartilhada entre os cartões, com perda por troca de contexto. | Teste de atribuição e escala no quadro |
+| RF-SEM-03 | O mural oferece três propostas por rodada, com diferenças de escopo, prazo, risco e margem. As semanas estimadas consideram a equipe e o tipo de projeto. | Simulações e mural na WebGL |
+| RF-SEM-04 | Ao voltar do escritório ou recarregar, a campanha semanal reconstrói o projeto a partir do diário de ações. | Testes de diário e recarga na WebGL |
+
+Ver [ADR-0083](../decisions/ADR-0083-campanha-semanal.md) para os valores e as hipóteses de calibração.
+
 ## Fora do escopo (Fase 1)
 Novas fases, áudio elaborado, menus de opções, salvamento de progresso entre sessões, versão mobile. *(Fases 5 a 11 da reformulação trouxeram fases novas, save e opções; áudio elaborado e mobile continuam fora.)*

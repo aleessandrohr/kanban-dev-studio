@@ -64,7 +64,7 @@ namespace KanbanFactory.Gameplay
             }
         }
 
-        public static string Requirement(ScoringDef s, Medal m)
+        public static string Requirement(ScoringDef s, Medal m, bool weekly = false)
         {
             switch (m)
             {
@@ -72,8 +72,10 @@ namespace KanbanFactory.Gameplay
                 case Medal.CicloNaMeta: return GameText.Get("resultado.rewards.todas_as_entregas_na_meta");
                 case Medal.DecisoesCertas: return GameText.Get("resultado.rewards.eventos_resolvidos_com_acerto");
                 case Medal.RitmoDeOuro: return RitmoDeOuroStreak + (" " + GameText.Get("resultado.rewards.acertos_seguidos"));
-                case Medal.QuadroOrganizado: return GameText.Get("resultado.rewards.n4_de_cada_5_dias");
-                case Medal.EntregaAntecipada: return (GameText.Get("resultado.rewards.tudo_entregue_ate_o_dia") + " ") + s.earlyDeliveryDay + ".";
+                case Medal.QuadroOrganizado: return GameText.Get(weekly ? "resultado.weeks_organized" : "resultado.rewards.n4_de_cada_5_dias");
+                case Medal.EntregaAntecipada:
+                    return weekly ? GameText.Get("resultado.week_early_delivery")
+                        : GameText.Get("resultado.rewards.tudo_entregue_ate_o_dia") + " " + s.earlyDeliveryDay + ".";
                 default: return "";
             }
         }
@@ -111,7 +113,7 @@ namespace KanbanFactory.Gameplay
             foreach (var m in All)
             {
                 bool earned = allDelivered && Check(s, m);
-                list.Add(new MedalResult { Medal = m, Earned = earned, Bonus = Bonus(s.Def.scoring, m), Requirement = Requirement(s.Def.scoring, m) });
+                list.Add(new MedalResult { Medal = m, Earned = earned, Bonus = Bonus(s.Def.scoring, m), Requirement = Requirement(s.Def.scoring, m, s.IsWeekly) });
             }
             return list;
         }
@@ -140,7 +142,7 @@ namespace KanbanFactory.Gameplay
                 case Medal.QuadroOrganizado:
                     return s.DaysPlayed > 0 && s.OrganizedDays * 5 >= s.DaysPlayed * 4;
                 case Medal.EntregaAntecipada:
-                    return s.Day <= s.Def.scoring.earlyDeliveryDay;
+                    return s.IsWeekly ? s.DaysPlayed < s.Def.totalDays : s.Day <= s.Def.scoring.earlyDeliveryDay;
                 default:
                     return false;
             }

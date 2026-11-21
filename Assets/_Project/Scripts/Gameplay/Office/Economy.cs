@@ -12,6 +12,17 @@ namespace KanbanFactory.Gameplay
     {
         public const int WorkDaysPerMonth = 21;
 
+        public static int WeeklySalary(Seniority level, Skill area, int percent = 100)
+        {
+            int salary = area == Skill.Testing
+                ? level == Seniority.Junior ? 1200 : level == Seniority.Pleno ? 2075 : level == Seniority.Senior ? 3600 : 5225
+                : level == Seniority.Junior ? 1275 : level == Seniority.Pleno ? 2125 : level == Seniority.Senior ? 3650 : 5150;
+            return salary * percent / 100;
+        }
+
+        public static int WeeklySalary(DeveloperDef person, int percent)
+            => WeeklySalary(person.seniority, person.skill, percent) * person.PayPercent / 100;
+
         /// <summary>Quanto os valores fixos da campanha subiram na beta.48, em %: a folha inicial foi de R$ 240 para R$ 600 por dia.</summary>
         public const int ScalePercent = 250;
 

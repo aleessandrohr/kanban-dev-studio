@@ -13,12 +13,16 @@ namespace KanbanFactory.Core
     public static class CompanyStore
     {
         public const string LegacyKey = "company";
-        public const string IndexKey = "companies/index";
-        public const string LastKey = "companies/last";
+        public const string PreviousIndexKey = "companies/index";
+        public const string PreviousLastKey = "companies/last";
+        public const string IndexKey = "companies/weekly/index";
+        public const string LastKey = "companies/weekly/last";
+        public static bool HasPreviousCampaign => !string.IsNullOrEmpty(Storage.Current.Read(PreviousIndexKey))
+            || !string.IsNullOrEmpty(Storage.Current.Read(LegacyKey));
 
         static Company cached;
 
-        public static string SlotKey(string id) => "companies/" + id;
+        public static string SlotKey(string id) => "companies/weekly/" + id;
 
         /// <summary>A empresa aberta agora: a última jogada, ou uma empresa nova (ainda sem save) se não houver nenhuma.</summary>
         public static Company Current => cached ?? (cached = Load(Storage.Current));
@@ -164,8 +168,8 @@ namespace KanbanFactory.Core
             if (string.IsNullOrEmpty(json)) return;
 
             var data = Parse(json);
-            storage.Delete(LegacyKey);
             if (data == null) return;
+            storage.Delete(LegacyKey);
 
             data.id = "e" + DateTime.UtcNow.ToString("yyyyMMddHHmmssfff");
             storage.Write(SlotKey(data.id), JsonUtility.ToJson(data));

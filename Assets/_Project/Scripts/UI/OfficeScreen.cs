@@ -604,7 +604,7 @@ namespace KanbanFactory.UI
                 GameText.Get("escritorio.office_screen.folego_b") + (runway >= 999 ? "-" : runway + (" " + GameText.Get("escritorio.office_screen.dias"))) + GameText.Get("escritorio.office_screen.b_de_folha_n") +
                 (GameText.Get("escritorio.office_screen.reputacao") + " ") + d.reputation + " · " + company.Position + GameText.Get("escritorio.office_screen.no_ranking_n") +
                 (GameText.Get("escritorio.office_screen.valor") + " ") + Theme.MoneyShort(company.MarketValue) + " · " + company.ValuePosition + GameText.Get("escritorio.office_screen.em_valor_n") +
-                (company.TotalDebt > 0 ? (GameText.Get("escritorio.office_screen.color_e0533d_deve") + " ") + Theme.Money(company.TotalDebt) + "</color>" : GameText.Get("escritorio.office_screen.sem_dividas")) + (" " + GameText.Get("escritorio.office_screen.folha") + " ") + Theme.Money(company.Payroll) + "/dia\n" +
+                (company.TotalDebt > 0 ? (GameText.Get("escritorio.office_screen.color_e0533d_deve") + " ") + Theme.Money(company.TotalDebt) + "</color>" : GameText.Get("escritorio.office_screen.sem_dividas")) + (" " + GameText.Get("escritorio.office_screen.folha") + " ") + Theme.Money(company.Payroll) + GameText.Get("pessoas.salary.per_week") + "\n" +
                 d.completed + (" " + GameText.Get("escritorio.office_screen.entregas") + " ") + d.failed + (" " + GameText.Get("escritorio.office_screen.com_multa"));
             doorAction.gameObject.SetActive(company.HasActive);
             doorButton.interactable = company.HasActive;

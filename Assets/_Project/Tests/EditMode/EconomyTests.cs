@@ -9,6 +9,67 @@ namespace KanbanFactory.Tests
     {
         static CampaignSettings Normal => CampaignRules.For(Difficulty.Normal);
 
+        [Test]
+        public void WeeklyCompany_ChargesPayrollOnceAndReplaysTheBalance()
+        {
+            var company = Company.New(Difficulty.Normal);
+            Assert.AreEqual(3750, company.Payroll);
+            Assert.IsTrue(company.Accept(company.Offers[0].id));
+            var board = company.ResumeProject();
+            Assert.IsTrue(board.IsWeekly);
+            board.Begin();
+            int before = board.Budget;
+            var week = board.EndDay();
+            Assert.AreEqual(3750, week.Cost);
+            Assert.AreEqual(before - week.Cost, board.Budget);
+            company.SaveBoard(board);
+            var restored = company.ResumeProject();
+            Assert.AreEqual(board.Budget, restored.Budget);
+            Assert.AreEqual(1, restored.DaysPlayed);
+        }
+
+        [Test]
+        public void WeeklyAssignments_ShareCapacityAndReleaseOnlyTheSelectedCard()
+        {
+            var company = Company.New(Difficulty.Normal);
+            company.Data.team[0].seniority = Seniority.Pleno;
+            Assert.IsTrue(company.Accept(company.Offers[0].id));
+            var board = company.ResumeProject();
+            board.Begin();
+            Assert.AreEqual(3, board.Board.Columns[2].WipLimit);
+            var dev = board.Team.Members[0];
+            var backlog = board.Board.Columns[0];
+            var first = backlog.Cards[0];
+            var second = backlog.Cards[1];
+            foreach (var card in new[] { first, second })
+            {
+                Assert.IsTrue(board.TryMove(card.Id, 1).Check.Ok);
+                Assert.IsTrue(board.TryMove(card.Id, 2).Check.Ok);
+                Assert.IsTrue(board.ToggleAssignee(dev.Id, card.Id));
+            }
+            Assert.AreEqual(2, dev.AssignedCount);
+            var planned = board.PreviewWeeklyWork();
+            Assert.Greater(planned[first.Id], 0);
+            int total = planned[first.Id] + (planned.TryGetValue(second.Id, out int points) ? points : 0);
+            Assert.LessOrEqual(total, System.Math.Max(board.Team.GetOutput(dev, first, board.Board, false),
+                board.Team.GetOutput(dev, second, board.Board, false)) * 5);
+            Assert.IsTrue(board.ToggleAssignee(dev.Id, first.Id));
+            Assert.AreEqual(1, dev.AssignedCount);
+            Assert.IsTrue(dev.HasCard(second.Id));
+        }
+
+        [Test]
+        public void WeeklyContract_FinesOnlyTheUndeliveredValue()
+        {
+            var offer = new ProjectOffer { value = 20000 };
+            var result = new GameResult { Weekly = true, Delivered = 3, TotalCards = 4, Reason = EndReason.OutOfDays };
+
+            var settlement = Contract.Settle(offer, result, 0);
+
+            Assert.AreEqual(15000, settlement.earned);
+            Assert.AreEqual(1500, settlement.fine);
+        }
+
         static int MonthlyOf(Seniority s) => Economy.Monthly(Hiring.SalaryOf(s, Normal));
 
         [Test]

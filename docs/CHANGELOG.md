@@ -1,5 +1,11 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-20 — Versão 2.0.0-beta.54 — Campanha semanal
+
+- A campanha passa a encerrar semanas. Perfil, propostas, quadro e resultado usam a nova unidade. A folha e os serviços ativos são cobrados a cada turno.
+- A capacidade de atribuir vários cartões cresce com a senioridade. O tempo da pessoa é repartido entre as etapas que ela assumiu.
+- Prazos, escopos e preços das três propostas usam a equipe e o perfil de risco da oferta. A multa incide sobre o valor que ficou sem entrega. O diário semanal usa um save separado. [ADR-0083](decisions/ADR-0083-campanha-semanal.md)
+
 ## 2026-11-19 — Versão 2.0.0-beta.53: o projeto continua, pausa para o café e ordem da fila
 
 - Corrigido: voltar do escritório para o quadro (ou reabrir o jogo) recomeçava o projeto. Agora o quadro volta exatamente como estava ([ADR-0082](decisions/ADR-0082-projeto-continua-cafe-e-ordem-da-fila.md)).
