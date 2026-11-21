@@ -24,6 +24,7 @@ namespace KanbanFactory.Gameplay
     public static class CampaignRules
     {
         public const int StartReputation = 10;
+        public const int PointsPerReputation = 100;
         public const int MaxTeam = 8;
         /// <summary>Contratar custa uma semana do salário pedido (ADR-0035); demitir varia pela senioridade (ADR-0051).</summary>
         public const int HireCostDays = 5;
@@ -53,13 +54,6 @@ namespace KanbanFactory.Gameplay
         }
 
         /// <summary>Clientes melhores com mais reputação (ADR-0023): o valor sobe até 50%.</summary>
-        // Pontuação por cartão do escopo original, limitada à escala do ranking.
-        public static int ProjectReputationAfter(int reputation, bool completed, int score, int scope)
-        {
-            int gain = Math.Max(0, Math.Min(10, (int)Math.Round(score / (25.0 * Math.Max(1, scope)))));
-            return Math.Max(0, Math.Min(100, reputation + (completed ? 2 + gain : -8)));
-        }
-
         public static int ValueWithReputation(int value, int reputation) => value * (200 + reputation) / 200;
 
         static CampaignSettings Settings(Difficulty d, int cash, int interest, int creditBase, int perRep, int salary, bool forecast) => new CampaignSettings

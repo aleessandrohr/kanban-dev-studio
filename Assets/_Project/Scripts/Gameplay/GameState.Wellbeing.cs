@@ -39,6 +39,42 @@ namespace KanbanFactory.Gameplay
         /// <summary>Sorteios de faltas e férias, separados dos do quadro para não mudar atrasos, bugs e eventos.</summary>
         Random leaveRng;
 
+        public bool UsesWeeklyAvailability => IsWeekly && Def.projectResults;
+
+        public bool CanSetVacation(Developer dev) => UsesWeeklyAvailability && CanPlanRest && !IsFinalWeekDelivery
+            && dev != null && !dev.OnVacation;
+
+        public bool SetVacation(string developerId, bool scheduled)
+        {
+            var dev = HasTeam ? Team.Find(developerId) : null;
+            if (!CanSetVacation(dev) || (dev.VacationStartsIn > 0) == scheduled) return false;
+            Record("vacation", developerId, scheduled ? 1 : 0);
+            dev.VacationStartsIn = scheduled ? 1 : 0;
+            Changed?.Invoke();
+            return true;
+        }
+
+        int WeeklyCapacityPercent(Developer dev) => dev.PartialAbsence || dev.Resting ? 80 : 100;
+
+        void RollPartialAbsences(DayReport report)
+        {
+            if (!HasTeam) return;
+            foreach (var dev in Team.Members)
+            {
+                if (dev.OnVacation || leaveRng.NextDouble() >= AbsenceChance(dev)) continue;
+                dev.PartialAbsence = true;
+                report.Absent.Add(dev);
+                Log.Add(new LogEntry
+                {
+                    Day = Day, Kind = LogKind.Setback, Title = GameText.Get("quadro.day_notices.falta"),
+                    Message = GameText.Format("quadro.availability.partial_absence", dev.Name, Day)
+                });
+            }
+        }
+
+        double AbsenceChance(Developer dev) => Team.Def.absenceChance *
+            (dev.Morale < TeamState.CrisisMoraleBelow ? 10 : dev.IsUnhappy ? 3 : 1);
+
         /// <summary>Custo do próximo dia: salários com equipe (ADR-0035), <c>dailyCost</c> no modo clássico.</summary>
         public int DailyCost => (HasTeam ? Team.DailyCost() : Def.dailyCost) +
             (IsWeekly && Credit != null ? Credit.InstallmentAt(DaysPlayed) : 0) + WeeklyOvertimeCost;
@@ -62,6 +98,7 @@ namespace KanbanFactory.Gameplay
         /// </summary>
         public bool SetRest(string developerId, bool on)
         {
+            if (UsesWeeklyAvailability) return false;
             Record("rest", developerId, on ? 1 : 0);
             if (!HasTeam || !CanPlanRest) return false;
             var dev = Team.Find(developerId);
@@ -127,14 +164,17 @@ namespace KanbanFactory.Gameplay
                 RecoverOrTire(d);
                 if (d.IsExhausted && !wasExhausted) report.Exhausted.Add(d);
 
-                d.Resting = d.Absent = false;
+                d.Resting = d.Absent = d.PartialAbsence = false;
                 d.Overtime = d.OvertimeNext;
                 d.OvertimeNext = false;
                 AdvanceVacation(d, report);
             }
             workedToday.Clear();
-            RollAbsences(report);
-            RollVacation(report);
+            if (!UsesWeeklyAvailability)
+            {
+                RollAbsences(report);
+                RollVacation(report);
+            }
         }
 
         void RecoverOrTire(Developer d)
@@ -150,6 +190,12 @@ namespace KanbanFactory.Gameplay
                     d.Stamina = TeamState.Clamp(d.Stamina + def.staminaRestGain);
                     TeamState.ChangeMorale(d, MoraleDeltas.Rest);
                 }
+                return;
+            }
+
+            if (UsesWeeklyAvailability && d.OnVacation)
+            {
+                d.Stamina = Math.Max(80, d.Stamina);
                 return;
             }
 
@@ -173,9 +219,9 @@ namespace KanbanFactory.Gameplay
             d.VacationStartsIn--;
             if (d.VacationStartsIn > 0) return;
 
-            d.VacationDaysLeft = Team.Def.vacationDays;
+            d.VacationDaysLeft = UsesWeeklyAvailability ? 1 : Team.Def.vacationDays;
             d.Overtime = false;
-            Team.Release(d);
+            if (!UsesWeeklyAvailability) Team.Release(d);
             report.VacationStarts.Add(d);
         }
 
@@ -186,7 +232,7 @@ namespace KanbanFactory.Gameplay
             {
                 if (d.OnVacation || d.VacationStartsIn > 0) continue;
 
-                double chance = Team.Def.absenceChance * (d.Morale < TeamState.CrisisMoraleBelow ? 10 : d.IsUnhappy ? 3 : 1);
+                double chance = AbsenceChance(d);
                 if (leaveRng.NextDouble() >= chance) continue;
 
                 d.Absent = true;

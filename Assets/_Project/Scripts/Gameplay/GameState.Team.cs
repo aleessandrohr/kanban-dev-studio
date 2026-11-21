@@ -18,6 +18,18 @@ namespace KanbanFactory.Gameplay
             workedToday.Clear();
             if (!HasTeam) return;
 
+            if (UsesWeeklyAvailability)
+                foreach (var saved in Team.Def.initialWellbeing)
+                {
+                    var d = Team.Find(saved.id);
+                    if (d == null) continue;
+                    d.Stamina = saved.stamina;
+                    d.Morale = saved.morale;
+                    d.VacationStartsIn = saved.vacationStartsIn;
+                    d.VacationDaysLeft = saved.vacationWeeksLeft;
+                    d.BugCount = saved.bugs;
+                }
+
             // WIP = pessoas da área (ADR-0062).
             foreach (var col in Board.Columns)
                 if (col.Kind == ColumnKind.Work) col.WipLimit = System.Math.Max(1, Team.AreaCount(col.Area));
@@ -353,7 +365,14 @@ namespace KanbanFactory.Gameplay
             foreach (var id in card.WorkedBy)
             {
                 var d = Team.Find(id);
-                if (d != null) TeamState.ChangeMorale(d, MoraleDeltas.NewBug);
+                if (d == null) continue;
+                if (UsesWeeklyAvailability)
+                {
+                    d.BugCount++;
+                    if (d.BugCount < 2 || d.LastBugMoraleWeek == Day) continue;
+                    d.LastBugMoraleWeek = Day;
+                }
+                TeamState.ChangeMorale(d, MoraleDeltas.NewBug);
             }
         }
 
@@ -378,12 +397,13 @@ namespace KanbanFactory.Gameplay
                 if (owners.Count > 0)
                 {
                     var owner = owners[0];
-                    int rate = Team.GetOutput(owner, card, Board, false) * WorkUnitsPerWeek;
+                    int rate = Team.GetOutput(owner, card, Board, false, UsesWeeklyAvailability) * WorkUnitsPerWeek;
                     if (rate <= 0) return -1;
-                    capacity = System.Math.Max(1, rate * (owner.Resting ? 80 : 100) / 100);
+                    capacity = System.Math.Max(1, rate * WeeklyCapacityPercent(owner) / 100);
                     var work = PreviewWeeklyWork();
                     int forecast = work.TryGetValue(card.Id, out int points) ? points : 0;
-                    return 1 + (System.Math.Max(0, need - forecast) + capacity - 1) / capacity;
+                    int upcomingLeave = UsesWeeklyAvailability && need > forecast && owner.VacationStartsIn > 0 ? 1 : 0;
+                    return 1 + upcomingLeave + (System.Math.Max(0, need - forecast) + capacity - 1) / capacity;
                 }
             }
             return (need + capacity - 1) / capacity;
@@ -445,7 +465,7 @@ namespace KanbanFactory.Gameplay
             foreach (var dev in Team.Members)
             {
                 if (!Team.CanWorkThisTurn(dev)) continue;
-                int capacity = dev.Resting ? 80 : 100;
+                int capacity = WeeklyCapacityPercent(dev);
                 bool worked = false;
                 foreach (var col in Board.Columns)
                 {

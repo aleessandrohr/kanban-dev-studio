@@ -18,6 +18,13 @@ namespace KanbanFactory.Gameplay
                 Score += bonus;
             }
 
+            if (Def.projectResults && reason != EndReason.AllDelivered)
+            {
+                int missing = Array.FindAll(Def.cards, card => !IsAcceptedForContract(Board.Find(card.id))).Length;
+                bonus = -200 * missing;
+                Score += bonus;
+            }
+
             Phase = GamePhase.Result;
             PendingEvent = null;
             Log.Add(new LogEntry { Day = Day, Kind = LogKind.End, Message = reason.ToString(), ScoreDelta = bonus });
@@ -41,8 +48,13 @@ namespace KanbanFactory.Gameplay
 
         public GameResult BuildPhaseResult() => Phase == GamePhase.PhaseAccepted ? BuildResult(true) : null;
 
-        static int ProjectStars(bool complete, int scope, int errors) => !complete ? 0
-            : errors == 0 ? 3 : errors <= (scope + 3) / 4 ? 2 : 1;
+        static int ProjectStars(GameResult result)
+        {
+            int scope = Math.Max(result.ContractCards, 1);
+            if (result.Reason != EndReason.AllDelivered || result.Score < 70 * scope) return 0;
+            if (result.Score < 120 * scope) return 1;
+            return result.Score >= 180 * scope && result.Medals.Count > 0 && result.MedalsEarned == result.Medals.Count ? 3 : 2;
+        }
 
         GameResult BuildResult(bool partial)
         {
@@ -100,8 +112,7 @@ namespace KanbanFactory.Gameplay
                     if (entry.Kind == LogKind.Event && entry.HasConcept && entry.Outcome == OutcomeKind.Wrong)
                         avoidableErrors++;
                 r.Errors = avoidableErrors;
-                r.Stars = ProjectStars(partial || EndReason == EndReason.AllDelivered,
-                    partial ? r.MilestoneCards : r.ContractCards, avoidableErrors);
+
             }
 
             foreach (var m in Medals)
@@ -110,11 +121,18 @@ namespace KanbanFactory.Gameplay
                 if (m.Earned) r.MedalBonus += m.Bonus;
             }
 
+            if (Def.projectResults || partial) r.Stars = partial ? 0 : ProjectStars(r);
+
             if (HasTeam)
                 foreach (var d in Team.Members)
                 {
                     r.StagesByDeveloper[d.Id] = d.StagesDone;
                     r.XpByDeveloper[d.Id] = d.XpEarned;
+                    if (UsesWeeklyAvailability) r.Wellbeing.Add(new DeveloperWellbeing
+                    {
+                        id = d.Id, stamina = d.Stamina, morale = d.Morale,
+                        vacationStartsIn = d.VacationStartsIn, vacationWeeksLeft = d.VacationDaysLeft, bugs = d.BugCount
+                    });
                 }
 
             foreach (var c in Concepts.All)

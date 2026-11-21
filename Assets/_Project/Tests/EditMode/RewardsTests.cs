@@ -130,9 +130,9 @@ namespace KanbanFactory.Tests
             Assert.AreEqual(3, r.Stars);
         }
 
-        [TestCase(4, false)]
-        [TestCase(5, true)]
-        public void WeeklyEarlyDelivery_RequiresFinishingBeforeTheLastWeek(int deadline, bool earned)
+        [TestCase(4)]
+        [TestCase(5)]
+        public void WeeklyOnTimeMedal_IncludesTheLastWeek(int deadline)
         {
             var company = Company.New(Difficulty.Normal);
             var offer = company.Offers[0];
@@ -140,12 +140,12 @@ namespace KanbanFactory.Tests
             var def = OfficeContent.ProjectFor(offer, company.Cash, Difficulty.Normal, company.BuildTeamDef());
             def.setbackChance = 0;
             def.risk = new RiskDef();
-            def.team.vacationChance = 0;
+            def.team.absenceChance = 0;
             var result = AutoPlayer.PlayToEnd(new GameState(def), true);
 
             Assert.AreEqual(EndReason.AllDelivered, result.Reason);
             Assert.AreEqual(4, result.DaysUsed);
-            Assert.AreEqual(earned, result.Medals.First(m => m.Medal == Medal.EntregaAntecipada).Earned);
+            Assert.IsTrue(result.Medals.First(m => m.Medal == Medal.EntregaNoPrazo).Earned);
         }
 
         [Test]

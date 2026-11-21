@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using KanbanFactory.Gameplay;
 using NUnit.Framework;
 using UnityEngine;
@@ -126,6 +127,52 @@ namespace KanbanFactory.Tests
             Assert.AreEqual(0, c.Data.debt);
         }
 
+        [TestCase(false, 3)]
+        [TestCase(true, 2)]
+        public void ProjectStars_RequireAllFourMedalsForThreeStars(bool skipsStage, int stars)
+        {
+            var company = Company.New(Difficulty.Normal);
+            Assert.IsTrue(company.Accept(company.Offers[0].id));
+            var def = company.CreateProject();
+            def.totalDays = 20;
+            def.risk = null;
+            def.team.absenceChance = 0;
+            def.setbackChance = def.clientReviewChance = 0;
+            def.events = System.Array.Empty<EventDef>();
+            var board = new GameState(def);
+            board.Begin();
+            if (skipsStage) board.TryMove(board.Board.Columns[0].Cards[0].Id, 2);
+
+            var result = AutoPlayer.PlayToEnd(board, true);
+            Assert.AreEqual(EndReason.AllDelivered, result.Reason);
+            Assert.That(result.Score, Is.GreaterThanOrEqualTo(180 * result.ContractCards));
+            Assert.AreEqual(4, result.Medals.Count);
+            Assert.AreEqual(!skipsStage, result.Medals.Single(m => m.Medal == Medal.FluxoPuxado).Earned);
+            Assert.AreEqual(stars, result.Stars);
+        }
+
+        [Test]
+        public void UnacceptedContractCards_AreDebitedBeforeReputation()
+        {
+            var company = Company.New(Difficulty.Normal);
+            Assert.IsTrue(company.Accept(company.Offers[0].id));
+            var board = company.ResumeProject();
+            board.Begin();
+            int scope = board.Def.cards.Length;
+            while (board.Phase != GamePhase.Result)
+            {
+                if (board.PendingEvent != null) board.ChooseOption(0);
+                else board.EndDay();
+            }
+
+            Assert.AreEqual(0, board.Result.Stars);
+            Assert.AreEqual(4, board.Result.Medals.Count);
+            Assert.AreEqual(0, board.Result.MedalsEarned);
+            Assert.AreEqual(-200 * scope, board.Log.Entries.First(e => e.Kind == LogKind.End).ScoreDelta);
+            var settlement = company.Settle(board.Result, board.Credit);
+            Assert.AreEqual(board.Result.Score, settlement.reputationAfter - settlement.reputationBefore);
+        }
+
         [Test]
         public void Settle_CompletedRaisesReputation_FailedLowersIt()
         {
@@ -135,10 +182,15 @@ namespace KanbanFactory.Tests
             delivered.Score = 1800;
             good.Settle(delivered);
             var bad = Accepted();
-            bad.Settle(ResultOf(3, 9, EndReason.OutOfDays, bad.Data.projectBudget));
+            var failed = ResultOf(3, 9, EndReason.OutOfDays, bad.Data.projectBudget);
+            failed.Score = -1200;
+            var settled = bad.Settle(failed);
 
-            Assert.AreEqual(CampaignRules.StartReputation + 10, good.Data.reputation);
-            Assert.AreEqual(CampaignRules.StartReputation - 8, bad.Data.reputation);
+            Assert.AreEqual(2800, good.ReputationPoints);
+            Assert.AreEqual(2800, good.Ranking.Find(e => e.IsPlayer).Reputation);
+            Assert.AreEqual(-200, bad.ReputationPoints);
+            Assert.AreEqual(-1200, settled.reputationAfter - settled.reputationBefore);
+            Assert.AreEqual(0, bad.Data.reputation);
         }
 
         [Test]

@@ -62,6 +62,8 @@ namespace KanbanFactory.Gameplay
             CollectWaitingCards(report);
             TrackWaitingCards(report);
 
+            if (UsesWeeklyAvailability) RollPartialAbsences(report);
+
             // Trabalho do dia
             if (HasTeam) WorkColumnsWithTeam(report);
             else WorkColumns(report);

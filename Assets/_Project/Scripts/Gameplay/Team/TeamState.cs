@@ -50,6 +50,9 @@ namespace KanbanFactory.Gameplay
 
         /// <summary>Faltou hoje, sem aviso (ADR-0063): mais provável com a moral baixa.</summary>
         public bool Absent { get; internal set; }
+        internal bool PartialAbsence;
+        internal int BugCount;
+        internal int LastBugMoraleWeek;
 
         /// <summary>Dias de férias que faltam, contando hoje (0 = trabalhando).</summary>
         public int VacationDaysLeft { get; internal set; }
@@ -462,9 +465,9 @@ namespace KanbanFactory.Gameplay
         /// Pontos que a pessoa produz hoje no cartão: base da senioridade × traço × complexidade × troca de contexto
         /// × ferramentas × par × rendimento (stamina e moral) × hora extra × IA. Contas inteiras, para o replay ser determinístico.
         /// </summary>
-        public int GetOutput(Developer dev, Card card, Board board, bool isSecondOnCard)
+        public int GetOutput(Developer dev, Card card, Board board, bool isSecondOnCard, bool forecastAfterLeave = false)
         {
-            if (!CanWorkThisTurn(dev)) return 0;
+            if (!forecastAfterLeave && !CanWorkThisTurn(dev)) return 0;
 
             var level = LevelOf(dev);
             var trait = Traits.Get(dev.Def.trait);

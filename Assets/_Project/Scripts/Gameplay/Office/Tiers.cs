@@ -134,6 +134,7 @@ namespace KanbanFactory.Gameplay
             foreach (var g in m.Goals)
             {
                 int target = TargetOf(g, c.Settings);
+                if (g.Kind == GoalKind.Reputation) target *= CampaignRules.PointsPerReputation;
                 int current = CurrentOf(g.Kind, c);
                 // No ranking, menor é melhor: o atual é a posição e a meta é chegar até ela.
                 bool done = g.Kind == GoalKind.RankingTop || g.Kind == GoalKind.ValueTop ? current <= target : g.Kind == GoalKind.NoDebt ? current == 0 : current >= target;
@@ -149,7 +150,7 @@ namespace KanbanFactory.Gameplay
             switch (kind)
             {
                 case GoalKind.Delivered: return c.Data.completed;
-                case GoalKind.Reputation: return c.Data.reputation;
+                case GoalKind.Reputation: return c.ReputationPoints;
                 case GoalKind.NoDebt: return c.TotalDebt;
                 case GoalKind.Promotions: return c.Data.promotions;
                 case GoalKind.Cash: return c.Data.cash;

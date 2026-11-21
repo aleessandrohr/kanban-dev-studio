@@ -311,17 +311,6 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void ProjectReputation_UsesPointsPerContractCardAndCapsAt100()
-        {
-            Assert.AreEqual(CampaignRules.ProjectReputationAfter(20, true, 800, 4),
-                CampaignRules.ProjectReputationAfter(20, true, 1600, 8));
-            Assert.That(CampaignRules.ProjectReputationAfter(20, true, 800, 4),
-                Is.GreaterThan(CampaignRules.ProjectReputationAfter(20, true, 400, 4)));
-            Assert.AreEqual(100, CampaignRules.ProjectReputationAfter(98, true, 800, 4));
-            Assert.AreEqual(12, CampaignRules.ProjectReputationAfter(20, false, 800, 4));
-        }
-
-        [Test]
         public void LateMilestone_PaysEightyPercent()
         {
             var def = Mapped(40, Card("A", 1), Card("C", 2, "A"));

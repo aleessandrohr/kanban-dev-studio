@@ -19,6 +19,8 @@ namespace KanbanFactory.Gameplay
         public Difficulty difficulty = Difficulty.Normal;
         public int cash;
         public int reputation = CampaignRules.StartReputation;
+        public int reputationPoints;
+        public bool hasReputationPoints;
         public int debt;
         public int interestPaid;
         public bool bankrupt;
@@ -34,6 +36,7 @@ namespace KanbanFactory.Gameplay
         public List<string> boardJournal = new List<string>();
         public bool hasLast;
         public ContractSettlement last = new ContractSettlement();
+        public List<DeveloperWellbeing> wellbeing = new List<DeveloperWellbeing>();
         public List<DeveloperDef> team = new List<DeveloperDef>();
         public List<Competitor> competitors = new List<Competitor>();
         /// <summary>Candidatos da rodada atual já contratados (somem da lista).</summary>
@@ -98,6 +101,7 @@ namespace KanbanFactory.Gameplay
         public Company(CompanyData data)
         {
             Data = data ?? NewData(Difficulty.Normal);
+            Data.wellbeing ??= new List<DeveloperWellbeing>();
             Gameplay.Ranking.Upgrade(Data.competitors, Data.Contracts);
             UpgradeXp(Data.team);
             UpgradeTools(Data);
@@ -231,6 +235,7 @@ namespace KanbanFactory.Gameplay
             return new TeamDef
             {
                 members = Data.team.ToArray(),
+                initialWellbeing = Data.wellbeing.ToArray(),
                 weekly = true,
                 salaryPercent = Settings.salaryPercent,
                 recurringPerWeek = Tools.WeeklyCost(Data.upgrades, Data.aiPlan, Data.team),
@@ -353,6 +358,7 @@ namespace KanbanFactory.Gameplay
 
             Data.cash -= cost;
             Data.team.Remove(d);
+            Data.wellbeing.RemoveAll(saved => saved.id == d.id);
             return true;
         }
 
@@ -704,7 +710,16 @@ namespace KanbanFactory.Gameplay
         public List<RankingEntry> Ranking => RankingBy(RankingKind.Reputation);
 
         public List<RankingEntry> RankingBy(RankingKind kind) =>
-            Gameplay.Ranking.Of(Data.name, Data.reputation, MarketValue, Data.competitors, kind);
+            Gameplay.Ranking.Of(Data.name, ReputationPoints, MarketValue, Data.competitors, kind, CampaignRules.PointsPerReputation);
+
+        public int ReputationPoints => Data.hasReputationPoints ? Data.reputationPoints : Data.reputation * CampaignRules.PointsPerReputation;
+
+        internal void SetReputationPoints(int points)
+        {
+            Data.reputationPoints = points;
+            Data.hasReputationPoints = true;
+            Data.reputation = Math.Max(0, Math.Min(100, points / CampaignRules.PointsPerReputation));
+        }
 
         public int Position => Gameplay.Ranking.PositionOf(Ranking);
 
@@ -749,30 +764,6 @@ namespace KanbanFactory.Gameplay
         {
             if (!HasActive || state == null) return;
             Data.boardJournal = new List<string>(state.Journal);
-        }
-
-        /// <summary>
-        /// Pausa para o café no escritório (ADR-0082): a pessoa folga no próximo dia de projeto. Entra no diário como a
-        /// folga do quadro, então o efeito é o mesmo: não trabalha nesse dia, o salário é pago, e ela recupera energia e
-        /// moral. Vale para quem está escalado ou livre; falta e férias não aceitam pausa.
-        /// </summary>
-        public bool SendToCoffee(string developerId)
-        {
-            var state = ResumeProject();
-            if (state == null || !state.CanPlanRest) return false;
-            var dev = state.HasTeam ? state.Team.Find(developerId) : null;
-            if (dev == null || dev.Resting) return false;
-            if (!state.SetRest(developerId, true)) return false;
-            SaveBoard(state);
-            return true;
-        }
-
-        /// <summary>Quem já está na pausa do café do próximo dia (ADR-0082).</summary>
-        public bool IsOnCoffee(string developerId)
-        {
-            var state = ResumeProject();
-            var dev = state != null && state.HasTeam ? state.Team.Find(developerId) : null;
-            return dev != null && dev.Resting;
         }
 
         void ClearBoard()
@@ -822,15 +813,19 @@ namespace KanbanFactory.Gameplay
             else if (!result.Weekly) RecordInstallments(s, true);
             CoverNegativeCash();
 
-            s.reputationBefore = Data.reputation;
-            Data.reputation = Data.active.projectResults
-                ? CampaignRules.ProjectReputationAfter(Data.reputation, s.completed, result.Score, s.total)
-                : CampaignRules.ReputationAfter(Data.reputation, s.completed, result.Stars);
-            s.reputationAfter = Data.reputation;
+            s.reputationBefore = ReputationPoints;
+            if (Data.active.projectResults || Data.hasReputationPoints)
+            {
+                SetReputationPoints(checked(s.reputationBefore + result.Score));
+            }
+            else Data.reputation = CampaignRules.ReputationAfter(Data.reputation, s.completed, result.Stars);
+            s.reputationAfter = ReputationPoints;
             if (s.completed) Data.completed++;
             else Data.failed++;
             Data.onTimeStreak = s.completed ? Data.onTimeStreak + 1 : 0;
             GrantXp(result, s.completed);
+            if (Data.active.projectResults && result.Wellbeing.Count > 0)
+                Data.wellbeing = new List<DeveloperWellbeing>(result.Wellbeing);
             Gameplay.Ranking.Evolve(Data.competitors, Data.Contracts);
             s.positionAfter = Position;
             s.cashAfter = Data.cash;

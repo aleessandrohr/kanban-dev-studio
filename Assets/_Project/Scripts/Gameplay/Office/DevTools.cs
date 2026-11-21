@@ -34,19 +34,19 @@ namespace KanbanFactory.Gameplay
             switch (g.Kind)
             {
                 case GoalKind.Delivered: d.completed = Math.Max(d.completed, target); break;
-                case GoalKind.Reputation: d.reputation = Math.Max(d.reputation, target); break;
+                case GoalKind.Reputation: c.SetReputationPoints(Math.Max(c.ReputationPoints, target * CampaignRules.PointsPerReputation)); break;
                 case GoalKind.NoDebt: ClearDebt(c); break;
                 case GoalKind.Promotions: d.promotions = Math.Max(d.promotions, target); break;
                 case GoalKind.Cash: d.cash = Math.Max(d.cash, target); break;
                 case GoalKind.OnTimeStreak: d.onTimeStreak = Math.Max(d.onTimeStreak, target); break;
                 // No empate, a empresa do jogador fica na frente: reputação 100 garante o topo dos dois rankings de reputação.
-                default: d.reputation = 100; break;
+                default: c.SetReputationPoints(Math.Max(c.ReputationPoints, 100 * CampaignRules.PointsPerReputation)); break;
             }
         }
 
         public static void AddCash(Company c, int amount) => c.Data.cash += amount;
 
-        public static void AddReputation(Company c, int amount) => c.Data.reputation = Math.Max(0, Math.Min(100, c.Data.reputation + amount));
+        public static void AddReputation(Company c, int amount) => c.SetReputationPoints(c.ReputationPoints + amount);
 
         public static void GiveXp(Company c, int xp)
         {

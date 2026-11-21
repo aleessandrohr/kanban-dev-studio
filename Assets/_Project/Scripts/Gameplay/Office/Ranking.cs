@@ -94,10 +94,10 @@ namespace KanbanFactory.Gameplay
         }
 
         /// <summary>Do maior para o menor; no empate, a empresa do jogador fica na frente.</summary>
-        public static List<RankingEntry> Of(string playerName, int playerReputation, int playerValue, List<Competitor> competitors, RankingKind kind)
+        public static List<RankingEntry> Of(string playerName, int playerReputation, int playerValue, List<Competitor> competitors, RankingKind kind, int competitorScale = 1)
         {
             var list = new List<RankingEntry> { new RankingEntry { Name = playerName, Reputation = playerReputation, Value = playerValue, IsPlayer = true } };
-            foreach (var c in competitors) list.Add(new RankingEntry { Name = c.name, Reputation = c.reputation, Value = c.value });
+            foreach (var c in competitors) list.Add(new RankingEntry { Name = c.name, Reputation = c.reputation * competitorScale, Value = c.value });
             list.Sort((a, b) => a.Score(kind) != b.Score(kind) ? b.Score(kind).CompareTo(a.Score(kind)) : b.IsPlayer.CompareTo(a.IsPlayer));
             return list;
         }

@@ -123,35 +123,72 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void CoffeeInTheOffice_IsTheRestOfTheNextDay()
+        public void WeeklyAbsence_ReducesOnlyThatWeekAndReplaysExactly()
+        {
+            var company = Company.New(Difficulty.Normal);
+            Assert.IsTrue(company.Accept(company.Offers[0].id));
+            var def = company.CreateProject();
+            def.team.absenceChance = 1;
+            def.events = System.Array.Empty<EventDef>();
+            var board = new GameState(def);
+            board.Begin();
+            var card = board.Board.Columns[0].Cards.First(c => c.Def.dependsOn == null || c.Def.dependsOn == "");
+            var dev = board.Team.Members.First(d => d.Def.skill == Skill.Development);
+            board.TryMove(card.Id, 1);
+            board.TryMove(card.Id, 2);
+            Assert.IsTrue(board.SetWeeklyAssignee(card.Id, dev.Id));
+            card.Remaining[0] = 30;
+            int nominal = board.PreviewWeeklyWork()[card.Id];
+            var report = board.EndDay();
+
+            Assert.Contains(dev, report.Absent);
+            Assert.AreEqual(nominal * 80 / 100, dev.LastPoints);
+            Assert.IsTrue(dev.HasCard(card.Id));
+            Assert.IsTrue(board.Team.CanWorkThisTurn(dev));
+
+            var replay = new GameState(def);
+            replay.Replay(board.Journal.Take(board.Journal.Count - 1));
+            replay.Board.Find(card.Id).Remaining[0] = 30;
+            replay.EndDay();
+            Assert.AreEqual(Snapshot(board), Snapshot(replay));
+        }
+
+        [Test]
+        public void WeeklyVacation_TakesOneWeekAndPreservesTheJournal()
         {
             var c = CompanyWithContract();
+            c.Data.wellbeing.Add(new DeveloperWellbeing { id = c.Data.team[0].id, stamina = 30, morale = 80 });
             var board = c.ResumeProject();
             board.Begin();
             c.SaveBoard(board);
             var dev = board.Team.Members[0];
             int budget = board.Budget;
 
-            Assert.IsTrue(c.SendToCoffee(dev.Id));
-            Assert.IsTrue(c.IsOnCoffee(dev.Id));
-            Assert.IsFalse(c.SendToCoffee(dev.Id), "Quem já vai ao café não vai de novo.");
+            Assert.IsFalse(board.SetRest(dev.Id, true));
+            Assert.IsTrue(board.SetVacation(dev.Id, true));
+            Assert.IsFalse(board.SetVacation(dev.Id, true));
+            c.SaveBoard(board);
 
             var back = c.ResumeProject();
             var same = back.Team.Find(dev.Id);
-            Assert.IsTrue(same.Resting, "No quadro, a pausa aparece como folga.");
-            Assert.AreEqual(budget, back.Budget, "Mandar para o café não cobra nada do caixa.");
-            Assert.AreEqual(1, back.Day, "O dia não passa.");
-
-            int stamina = same.Stamina;
+            Assert.AreEqual(1, same.VacationStartsIn);
+            Assert.AreEqual(budget, back.Budget);
+            Assert.AreEqual(1, back.Day);
             back.EndDay();
-            Assert.GreaterOrEqual(back.Team.Find(dev.Id).Stamina, stamina, "Quem folgou recupera energia em vez de gastar.");
-        }
+            Assert.IsTrue(same.OnVacation);
+            Assert.IsFalse(back.Team.CanWorkThisTurn(same));
 
-        [Test]
-        public void Coffee_BeforeTheProjectStarts_IsRefused()
-        {
-            var c = CompanyWithContract();
-            Assert.IsFalse(c.SendToCoffee(c.Data.team[0].id), "Antes do dia 1 não há o que folgar.");
+            int before = back.Budget;
+            int cost = back.DailyCost;
+            if (back.PendingEvent != null)
+            {
+                back.ChooseOption(0);
+                before = back.Budget;
+            }
+            back.EndDay();
+            Assert.IsFalse(same.OnVacation);
+            Assert.GreaterOrEqual(same.Stamina, 80);
+            Assert.AreEqual(before - cost, back.Budget);
         }
 
         [Test]

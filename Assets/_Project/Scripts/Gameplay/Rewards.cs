@@ -11,7 +11,10 @@ namespace KanbanFactory.Gameplay
         DecisoesCertas,
         RitmoDeOuro,
         QuadroOrganizado,
-        EntregaAntecipada
+        EntregaAntecipada,
+        FluxoPuxado,
+        EntregaValidada,
+        EntregaNoPrazo
     }
 
     public class MedalResult
@@ -20,7 +23,8 @@ namespace KanbanFactory.Gameplay
         public bool Earned;
         public int Bonus;
 
-        public string Name => Rewards.Name(Medal);
+        public string Name => DisplayName ?? Rewards.Name(Medal);
+        public string DisplayName;
         public string Requirement;
     }
 
@@ -60,6 +64,9 @@ namespace KanbanFactory.Gameplay
                 case Medal.RitmoDeOuro: return "ritmo_de_ouro";
                 case Medal.QuadroOrganizado: return "quadro_organizado";
                 case Medal.EntregaAntecipada: return "entrega_antecipada";
+                case Medal.FluxoPuxado: return "fluxo_puxado";
+                case Medal.EntregaValidada: return "entrega_validada";
+                case Medal.EntregaNoPrazo: return "entrega_no_prazo";
                 default: return m.ToString().ToLowerInvariant();
             }
         }
@@ -95,11 +102,14 @@ namespace KanbanFactory.Gameplay
         {
             switch (m)
             {
+                case Medal.FluxoPuxado:
                 case Medal.FluxoLimpo: return s.medalFluxoLimpo;
+                case Medal.EntregaValidada:
                 case Medal.CicloNaMeta: return s.medalCicloNaMeta;
                 case Medal.DecisoesCertas: return s.medalDecisoesCertas;
                 case Medal.RitmoDeOuro: return s.medalRitmoDeOuro;
                 case Medal.QuadroOrganizado: return s.medalQuadroOrganizado;
+                case Medal.EntregaNoPrazo:
                 case Medal.EntregaAntecipada: return s.medalEntregaAntecipada;
                 default: return 0;
             }
@@ -110,13 +120,46 @@ namespace KanbanFactory.Gameplay
         {
             var list = new List<MedalResult>();
             bool allDelivered = s.EndReason == EndReason.AllDelivered;
-            foreach (var m in All)
+            var eligible = s.Def.projectResults
+                ? new[] { Medal.FluxoPuxado, Medal.EntregaValidada, Medal.QuadroOrganizado, Medal.EntregaNoPrazo } : All;
+            foreach (var m in eligible)
             {
-                if (s.Def.projectResults && m == Medal.CicloNaMeta) continue;
+                if (s.Def.projectResults)
+                {
+                    list.Add(ProjectMedal(s, m, allDelivered));
+                    continue;
+                }
                 bool earned = allDelivered && Check(s, m);
                 list.Add(new MedalResult { Medal = m, Earned = earned, Bonus = Bonus(s.Def.scoring, m), Requirement = Requirement(s.Def.scoring, m, s.IsWeekly) });
             }
             return list;
+        }
+
+        static MedalResult ProjectMedal(GameState s, Medal medal, bool complete)
+        {
+            string label = medal == Medal.FluxoPuxado ? "resultado.project.medal_pull"
+                : medal == Medal.EntregaValidada ? "resultado.project.medal_quality"
+                : medal == Medal.EntregaNoPrazo ? "resultado.project.medal_ontime" : null;
+            bool earned = complete;
+            if (medal == Medal.FluxoPuxado || medal == Medal.EntregaValidada)
+            {
+                foreach (var entry in s.Log.Entries)
+                {
+                    if (entry.Kind != LogKind.Error || !entry.HasConcept) continue;
+                    if (medal == Medal.EntregaValidada ? entry.Concept == Concept.DefinicaoDePronto
+                        : entry.Concept == Concept.Fluxo || entry.Concept == Concept.LimiteWip || entry.Concept == Concept.Impedimentos)
+                        earned = false;
+                }
+            }
+            else if (medal == Medal.QuadroOrganizado) earned &= Check(s, medal);
+            else earned &= s.DaysPlayed <= s.Def.totalDays;
+            return new MedalResult
+            {
+                Medal = medal, Earned = earned, Bonus = Bonus(s.Def.scoring, medal),
+                DisplayName = label == null ? null : GameText.Get(label),
+                Requirement = label == null ? Requirement(s.Def.scoring, medal, true) : GameText.Get(medal == Medal.FluxoPuxado ? "resultado.project.medal_pull.rule"
+                    : medal == Medal.EntregaValidada ? "resultado.project.medal_quality.rule" : "resultado.project.medal_ontime.rule")
+            };
         }
 
         static bool Check(GameState s, Medal m)

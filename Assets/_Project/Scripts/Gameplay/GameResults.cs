@@ -55,6 +55,17 @@ namespace KanbanFactory.Gameplay
         public string Notice;
     }
 
+    [System.Serializable]
+    public class DeveloperWellbeing
+    {
+        public string id;
+        public int stamina;
+        public int morale;
+        public int vacationStartsIn;
+        public int vacationWeeksLeft;
+        public int bugs;
+    }
+
     public class DayReport
     {
         public int Day;
@@ -126,6 +137,7 @@ namespace KanbanFactory.Gameplay
 
     public class GameResult
     {
+        public readonly List<DeveloperWellbeing> Wellbeing = new List<DeveloperWellbeing>();
         public bool Weekly;
         public string PhaseId;
         public Difficulty Difficulty;

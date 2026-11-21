@@ -333,6 +333,9 @@ namespace KanbanFactory.Gameplay
             sb.Append(team.weekly).Append('|').Append(o.weeklyPlanning).Append('|').Append(o.weeklyFlow).Append('|').Append(o.sequentialDelivery).Append('|').Append(o.finePercent).Append('|').Append(o.tier).Append('|').Append(o.template).Append('|').Append(o.stage).Append('|').Append(o.cards).Append('|').Append((int)o.fit).Append('|').Append((int)difficulty);
             foreach (var m in team.members)
                 sb.Append('|').Append((int)m.seniority).Append(':').Append((int)m.skill).Append(':').Append((int)m.trait);
+            foreach (var member in team.initialWellbeing)
+                sb.Append('|').Append(member.id).Append(':').Append(member.stamina).Append(':').Append(member.morale)
+                    .Append(':').Append(member.vacationStartsIn).Append(':').Append(member.vacationWeeksLeft).Append(':').Append(member.bugs);
             sb.Append('|').Append(team.aiAvailable).Append('|').Append(team.testToolPercent);
             if (team.aiAvailable)
                 sb.Append('|').Append(team.aiDevPercent).Append('|').Append(team.aiTestPercent)
