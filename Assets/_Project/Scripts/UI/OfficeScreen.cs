@@ -679,7 +679,7 @@ namespace KanbanFactory.UI
             for (int i = 0; i < ranking.Count; i++)
             {
                 var e = ranking[i];
-                string score = rankingKind == RankingKind.Reputation ? e.Reputation.ToString() : Theme.MoneyShort(e.Value);
+                string score = rankingKind == RankingKind.Reputation ? GameText.Format("escritorio.project.rank_points", e.Reputation) : Theme.MoneyShort(e.Value);
                 string line = (i + 1) + ". " + e.Name + "  " + score;
                 lines.Add(e.IsPlayer ? "<color=#F2B705><b>" + line + "</b></color>" : line);
             }

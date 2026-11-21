@@ -201,6 +201,7 @@ namespace KanbanFactory.UI
                 // Marcos (ADR-0076): parte do valor já entrou no caixa durante o projeto.
                 (s.milestonePaidWeek > 0 ? GameText.Format(s.phased ? "escritorio.phase.history" : "escritorio.week.milestone_history", s.milestonePaidWeek, s.milestoneName)
                     : "  " + GameText.Get("escritorio.finance_panel.dos_quais_recebidos_nos_marcos"), s.milestonePaid, false),
+                (GameText.Get("resultado.project.bonus"), s.performanceBonus, false),
                 (GameText.Get("escritorio.finance_panel.multa_por_nao_concluir"), -s.fine, false),
                 (GameText.Get("escritorio.finance_panel.custo_do_projeto_salarios_e"), -s.cost, false),
                 (GameText.Get("escritorio.finance_panel.lucro_do_projeto"), s.Profit, true),

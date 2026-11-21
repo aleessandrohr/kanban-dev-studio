@@ -165,7 +165,12 @@ namespace KanbanFactory.Tests
             Assert.AreEqual(GamePhase.PhaseAccepted, state.Phase);
             int week = state.Day;
             int cash = state.Budget;
-            Click("Start");
+            int reputation = company.Data.reputation;
+            Assert.IsTrue(IsActive("Receipt"));
+            Click("ToggleDetails");
+            Assert.IsTrue(IsActive("Concepts"));
+            Click("ToggleDetails");
+            Click("Replay");
             yield return null;
             yield return null;
             Assert.AreEqual(GameSession.OfficeScene, SceneManager.GetActiveScene().name);
@@ -185,6 +190,21 @@ namespace KanbanFactory.Tests
             Assert.AreEqual(week, next.Day);
             Assert.AreEqual(cash, next.Budget);
             Assert.AreEqual(0, next.Board.DoneColumn.Count);
+            Assert.AreEqual(reputation, company.Data.reputation);
+            Assert.IsNull(company.Last);
+
+            Click("Start");
+            for (int i = 0; i < 300 && (next.Phase == GamePhase.Playing || next.Phase == GamePhase.Event); i++)
+                AutoPlayer.Step(next, true);
+            Assert.AreEqual(EndReason.AllDelivered, next.Result?.Reason);
+            yield return new WaitForSeconds(1);
+            Assert.IsTrue(IsActive("Receipt"));
+            var settlement = company.Last;
+            Assert.AreEqual(offer.cards, settlement.total);
+            Assert.AreEqual(state.Milestones[0].Paid, settlement.milestonePaid);
+            Assert.AreEqual(company.Data.cash, settlement.cashAfter);
+            Assert.AreEqual(company.Position, settlement.positionAfter);
+            Assert.That(settlement.reputationAfter, Is.GreaterThan(reputation));
         }
 
         static void Click(string buttonName)

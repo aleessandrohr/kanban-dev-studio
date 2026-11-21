@@ -56,7 +56,7 @@ namespace KanbanFactory.UI
             Ui.Box("Rule", panel, Theme.Safety).rectTransform.HBand(true, 0, 4);
             Ui.Label("Heading", panel, GameText.Get("escritorio.offers_panel.mural_de_propostas"), Theme.Display, 40, Theme.Text).rectTransform.HBand(true, 22, 46, 52, 240);
             var sub = Ui.Label("Sub", panel,
-                GameText.Get("escritorio.offers_panel.ao_aceitar_o_cliente_paga"),
+                GameText.Get("escritorio.project.offer_intro"),
                 Theme.Body, 18, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true);
             sub.rectTransform.HBand(true, 76, 50, 52, 240);
             var close = Ui.Button("Close", panel, GameText.Get("escritorio.offers_panel.fechar"), Ui.ButtonStyle.Secondary, Hide, 24);
@@ -93,26 +93,26 @@ namespace KanbanFactory.UI
 
             Ui.Label("Client", card, offer.client, Theme.Display, 34, Theme.Ink, TextAnchor.UpperLeft, wrap: true)
                 .rectTransform.HBand(true, 48, 80, 28, 28);
-            Ui.Label("Scope", card, offer.projectName + " · " + def.cards.Length + (" " + GameText.Get("escritorio.offers_panel.cartoes_em") + " ") + def.totalDays + (" " + GameText.Get("escritorio.offers_panel.dias")),
-                Theme.Body, 17, Theme.Ink, TextAnchor.UpperLeft, wrap: true).rectTransform.HBand(true, 128, 26, 28, 28);
-
-            if (offer.weeklyFlow)
-                Ui.Label("ScheduleReserve", card, GameText.Format("escritorio.flow.offer_reserve", offer.plannedWeeks, offer.ReserveWeeks, offer.days),
-                    Theme.MonoBold, 13, Theme.InkMuted).rectTransform.HBand(true, 147, 16, 28, 28);
+            Ui.Label("Project", card, offer.projectName, Theme.BodyBold, 17, Theme.Ink)
+                .rectTransform.HBand(true, 113, 24, 28, 28);
+            Ui.Label("Scope", card, GameText.Format("escritorio.project.offer_scope", def.cards.Length, def.totalDays),
+                Theme.Body, 16, Theme.Ink).rectTransform.HBand(true, 138, 24, 28, 28);
 
             Stat(card, 0, GameText.Get("escritorio.offers_panel.valor"), Theme.Money(offer.value), Theme.Ink);
             Stat(card, 1, GameText.Get("escritorio.offers_panel.sinal_ao_aceitar"), Theme.Money(offer.Deposit), Theme.Ink);
-            Stat(card, 2, offer.Progressive ? GameText.Format("escritorio.week.offer_fine", offer.finePercent)
-                : GameText.Get("escritorio.offers_panel.multa_se_falhar"), Theme.Money(offer.Fine), Theme.Error);
+            Stat(card, 2, GameText.Get("escritorio.project.offer_fine"),
+                offer.Progressive ? offer.finePercent + "%" : Theme.Money(offer.Fine), Theme.Error);
 
             BuildMath(card, offer);
             bool hasMilestone = offer.Progressive && def.milestones.Length > 0;
-            BuildForecast(card, offer, hasMilestone);
             if (hasMilestone)
-                Ui.Label("MilestoneAdvance", card, GameText.Format(def.sequentialDelivery ? "escritorio.phase.offer" : "escritorio.week.offer_milestone", Theme.Money(MilestoneRules.PaidOf(def.milestones[0], false))),
-                    Theme.MonoBold, 12, Theme.Ink).rectTransform.HBand(true, 366, 17, 28, 28);
-            Ui.Label("Risk", card, Theme.RiskShort(def.risk), Theme.Mono, 13, Theme.InkMuted, TextAnchor.MiddleLeft, wrap: true)
-                .rectTransform.HBand(true, 342, 18, 28, 28);
+            {
+                var first = def.milestones[0];
+                Ui.Label("MilestoneAdvance", card, GameText.Format("escritorio.project.offer_phase", first.name,
+                    Theme.Money(MilestoneRules.PaidOf(first, false))), Theme.Body, 15, Theme.Ink,
+                    TextAnchor.UpperLeft, wrap: true).rectTransform.HBand(true, 344, 46, 28, 28);
+            }
+            if (company.ForecastVisible) BuildForecast(card, offer, hasMilestone);
 
             var accept = Ui.Button("Accept" + index, card, GameText.Get("escritorio.offers_panel.aceitar_contrato"), Ui.ButtonStyle.Primary, () => onAccept?.Invoke(offer), 26);
             accept.Rect.HBand(false, 24, 60, 28, 28);
@@ -150,7 +150,7 @@ namespace KanbanFactory.UI
             var box = Ui.Box("Math", card, Theme.PaperDone).rectTransform;
             box.HBand(true, 228, 104, 20, 20);
             Ui.Label("Caption", box, GameText.Get("escritorio.offers_panel.se_entregar_no_prazo"), Theme.MonoBold, 12, Theme.InkMuted).rectTransform.HBand(true, 12, 16, 16, 16);
-            Ui.Label("Salaries", box, (GameText.Get("escritorio.offers_panel.salarios_de") + " ") + offer.days + (" " + GameText.Get("escritorio.offers_panel.dias_2") + " ") + Theme.Money(salaries), Theme.Body, 16, Theme.Ink)
+            Ui.Label("Salaries", box, GameText.Format("escritorio.project.offer_cost", Theme.Money(salaries)), Theme.Body, 16, Theme.Ink)
                 .rectTransform.HBand(true, 32, 22, 16, 16);
             Ui.Label("Profit", box, (GameText.Get("escritorio.offers_panel.lucro") + " ") + (profit >= 0 ? "" : "− ") + Theme.Money(Mathf.Abs(profit)), Theme.Display, 30, profit > 0 ? Theme.Ok : Theme.Error)
                 .rectTransform.HBand(true, 56, 38, 16, 16);
@@ -159,20 +159,12 @@ namespace KanbanFactory.UI
         /// <summary>No Fácil ou com a previsão de entrega comprada (ADR-0047, ADR-0056): a previsão numa linha, abaixo do risco.</summary>
         void BuildForecast(RectTransform card, ProjectOffer offer, bool hasMilestone)
         {
-            string text;
-            if (!company.ForecastVisible)
-                text = GameText.Get(offer.weeklyFlow ? "escritorio.flow.forecast_tool" : "escritorio.offers_panel.sem_previsao_quem_estima_o");
-            else
-            {
-                var f = ForecastOf(offer);
-                text = f.OnTime == f.Runs
-                    ? GameText.Format("escritorio.offers.forecast_all", Theme.Number(f.AverageDays), f.TotalDays, Theme.Money(f.AverageProfit))
-                    : f.OnTime == 0
-                        ? GameText.Format("escritorio.offers.forecast_none", Mathf.RoundToInt((float)f.DeliveredRate * 100))
-                        : GameText.Format("escritorio.offers.forecast_some", f.OnTime, f.Runs);
-            }
-            Ui.Label("Forecast", card, text, Theme.Body, 14, company.ForecastVisible ? Theme.Ink : Theme.InkMuted, TextAnchor.UpperLeft, wrap: true)
-                .rectTransform.HBand(true, hasMilestone ? 385 : 364, hasMilestone ? 39 : 56, 28, 28);
+            var f = ForecastOf(offer);
+            string text = f.OnTime == f.Runs
+                ? GameText.Format("escritorio.offers.forecast_all", Theme.Number(f.AverageDays), f.TotalDays, Theme.Money(f.AverageProfit))
+                : f.OnTime == 0 ? GameText.Get("escritorio.project.forecast_risk") : GameText.Get("escritorio.project.forecast_uncertain");
+            Ui.Label("Forecast", card, text, Theme.Body, 14, Theme.Ink, TextAnchor.UpperLeft, wrap: true)
+                .rectTransform.HBand(true, hasMilestone ? 393 : 344, 39, 28, 28);
         }
         /// <summary>Previsão com o caixa, a equipe e a dificuldade de hoje (o mesmo quadro que o jogador vai jogar).</summary>
         OfferForecast ForecastOf(ProjectOffer offer)

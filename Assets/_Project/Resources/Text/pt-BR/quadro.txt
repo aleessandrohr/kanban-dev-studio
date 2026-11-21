@@ -65,16 +65,6 @@ quadro.game_screen.como_houve_erro_hoje_o	Como houve erro hoje, o dia não conta
 quadro.game_screen.dia_encerrado_custo	DIA ENCERRADO · CUSTO
 quadro.game_screen.dica	DICA
 quadro.game_screen.o_uso_e_contado_no	· O USO É CONTADO NO RESULTADO
-quadro.game_screen.entregue_o_cliente_pagou_o	Entregue. O cliente pagou o restante,
-quadro.game_screen.nao_concluido_a_empresa_recebeu	Não concluído. A empresa recebeu pelos cartões entregues e pagou multa de
-quadro.game_screen.no_caixa_entraram	. No caixa entraram
-quadro.game_screen.receita	. Receita
-quadro.game_screen.custo_do_projeto	− custo do projeto
-quadro.game_screen.lucro	= lucro
-quadro.game_screen.metade_do_lucro	Metade do lucro,
-quadro.game_screen.foi_para_a_divida	, foi para a dívida.
-quadro.game_screen.sem_caixa_e_sem_credito	Sem caixa e sem crédito, a empresa faliu.
-quadro.game_screen.acerto_2	ACERTO ·
 
 # ---- hud ----
 quadro.hud.projeto	PROJETO
@@ -516,10 +506,6 @@ quadro.phase.portal_final	Serviços acadêmicos
 quadro.phase.briefing_heading	FASE {0} DE 2 · {1}
 quadro.phase.briefing_intro	Entrega desta fase: {0}. {1}
 quadro.phase.start_week	COMEÇAR SEMANA {0}
-quadro.phase.accepted_heading	FASE 1 DE 2 · ENTREGA ACEITA
-quadro.phase.accepted_body	O cliente aceitou a entrega. Entraram {0}. Caixa disponível: {1}.
-quadro.phase.accepted_summary	{0} semanas usadas · {1} restantes · Próxima fase: {2}
-quadro.phase.accepted_tip	Volte ao escritório para preparar a equipe. O prazo continua da mesma semana.
 quadro.phase.paid	{0} aceita. Entrou R$ {1} no caixa.
 quadro.flow.briefing	Arraste para ordenar. Avance uma coluna por vez. Devolva um cartão em andamento para reorganizar.
 quadro.flow.moved	QUADRO
@@ -546,3 +532,9 @@ quadro.staff.assigned	Responsável: {0}
 quadro.staff.replaced	{0} → {1}
 quadro.staff.removed	Responsável removido. O trabalho feito foi mantido.
 quadro.week.briefing_ready	Cada quadrado vale uma semana de esforço. Só avance etapas concluídas. Confira os pré-requisitos no cartão.
+
+quadro.project.scope	ESCOPO
+quadro.project.acceptance	Entregue {0} cartões do contrato em Pronto. Se o cliente pedir um ajuste, conclua o cartão de ajuste para obter o aceite.
+quadro.project.workflow	Atribua o trabalho em Desenvolvimento e em Testes. Mova o cartão quando a etapa terminar.
+quadro.project.dependencies	Um pré-requisito só libera o trabalho quando estiver em Pronto e aceito. Encerrar a semana com essa dependência pendente custa pontos.
+quadro.project.briefing_summary	Prazo do projeto: {0} semanas · caixa atual: {1}

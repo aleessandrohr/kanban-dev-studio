@@ -133,18 +133,9 @@ escritorio.office_panels.porte	PORTE
 
 # ---- offers_panel ----
 escritorio.offers_panel.mural_de_propostas	MURAL DE PROPOSTAS
-escritorio.offers_panel.ao_aceitar_o_cliente_paga	Ao aceitar, o cliente paga 30% de sinal. A folha e as licenças são cobradas a cada semana de projeto. Contratos longos podem liberar uma parcela durante o projeto. A taxa da multa incide sobre o valor que ficar sem entrega.
 escritorio.offers_panel.fechar	FECHAR
-escritorio.offers_panel.cartoes_em	cartões em
-escritorio.offers_panel.dias	sem.
 escritorio.offers_panel.valor	VALOR
 escritorio.offers_panel.sinal_ao_aceitar	SINAL AO ACEITAR
-escritorio.offers_panel.multa_se_falhar	MULTA MÁXIMA
-escritorio.week.offer_fine	MULTA · {0}%
-escritorio.week.offer_milestone	MARCO INTERMEDIÁRIO  +{0}
-escritorio.flow.forecast_tool	A melhoria de previsão simula as chances com sua equipe e seu caixa atuais.
-escritorio.flow.offer_reserve	Plano {0} + reserva {1} = {2} sem.
-escritorio.phase.offer	2 FASES · PRIMEIRA ENTREGA  +{0}
 escritorio.phase.enter	ENTRAR NA FASE 2
 escritorio.phase.received	Primeira fase · {0} · Semana {1} · +{2}
 escritorio.phase.due	{0} · +{1} quando o cliente aceitar a primeira fase.
@@ -160,10 +151,7 @@ escritorio.offers_panel.medio	MÉDIO
 escritorio.offers_panel.alto	ALTO
 escritorio.offers_panel.risco	RISCO
 escritorio.offers_panel.se_entregar_no_prazo	SE ENTREGAR NO PRAZO
-escritorio.offers_panel.salarios_de	Custo previsto em
-escritorio.offers_panel.dias_2	sem.: −
 escritorio.offers_panel.lucro	LUCRO
-escritorio.offers_panel.sem_previsao_quem_estima_o	Sem previsão: quem estima o prazo é você. A previsão de entrega (Monte Carlo) se compra em Melhorias.
 
 # ---- tools_panel ----
 escritorio.tools_panel.as_melhorias_e_o_plano	as melhorias e o plano de IA ficam como estão até o fim do contrato. Volte aqui entre projetos.
@@ -547,8 +535,6 @@ escritorio.finance_panel.history_line.one	Início {1} · agora {2}, em {0} proje
 
 # ---- reescrita (ADR-0081) ----
 escritorio.offers.forecast_all	Previsão: cerca de {0} das {1} semanas, com lucro perto de {2}.
-escritorio.offers.forecast_none	Previsão: não cabe no prazo; a equipe entrega cerca de {0}% do escopo.
-escritorio.offers.forecast_some	Previsão: fecha no prazo em {0} de {1} tentativas.
 
 # ---- reescrita (ADR-0081) ----
 escritorio.finance_panel.loans_end	; os empréstimos acabam em {0} projetos.
@@ -572,3 +558,12 @@ escritorio.week.ai_caption	VELOCIDADE, QUALIDADE E CUSTO SEMANAL
 escritorio.week.ai_price	{0}/dev por semana
 escritorio.week.tool_pair	Implantar {0} · {1}/sem.
 escritorio.week.activate_ai	ATIVAR PLANO
+
+escritorio.project.offer_intro	O sinal entra ao aceitar. A multa incide sobre o valor que ficar sem entrega.
+escritorio.project.offer_scope	{0} entregas · prazo de {1} semanas
+escritorio.project.offer_fine	MULTA
+escritorio.project.offer_phase	Duas fases · {0} libera {1} no aceite.
+escritorio.project.offer_cost	Custo previsto até o prazo: {0}
+escritorio.project.forecast_risk	Previsão da equipe: risco alto de entregas pendentes.
+escritorio.project.forecast_uncertain	Previsão da equipe: a entrega cabe no prazo com pouca margem.
+escritorio.project.rank_points	{0} pts

@@ -10,7 +10,11 @@ namespace KanbanFactory.UI
     /// <summary>Fim da fase: pontuação, estrelas, métricas, resultado por conceito (Q6), dicas usadas (Q7) e "Jogar de novo" (Q4).</summary>
     public class ResultOverlay : Overlay
     {
-        Text title, scoreValue, savedPath, rewardLine, medalsCaption, caption;
+        Text title, scoreValue, achievementLine, rewardLine, medalsCaption, caption;
+        RectTransform details, statement;
+        Ui.UiButton detailsButton;
+        bool detailsOpen;
+        bool officeResult;
         readonly Image[] stars = new Image[3];
         RectTransform stats, concepts, medals, toolsArea;
         Text conceptsTitle;
@@ -53,36 +57,42 @@ namespace KanbanFactory.UI
                 stars[i] = img;
             }
 
-            var scoreCap = Ui.Label("ScoreCap", Panel, GameText.Get("resultado.result_overlay.pontuacao"), Theme.Mono, 14, Theme.TextMuted);
+            details = Ui.Rect("Details", Panel);
+            details.Fill();
+            statement = Ui.Rect("Statement", Panel);
+            statement.Fill();
+            statement.gameObject.SetActive(false);
+
+            var scoreCap = Ui.Label("ScoreCap", details, GameText.Get("resultado.result_overlay.pontuacao"), Theme.Mono, 14, Theme.TextMuted);
             scoreCap.rectTransform.HBand(true, 160, 20, 56, 56);
-            scoreValue = Ui.Label("Score", Panel, "0", Theme.Display, 64, Theme.Safety);
+            scoreValue = Ui.Label("Score", details, "0", Theme.Display, 64, Theme.Safety);
             scoreValue.rectTransform.HBand(true, 178, 70, 56, 56);
-            rewardLine = Ui.Label("Rewards", Panel, "", Theme.Mono, 16, Theme.TextMuted, TextAnchor.MiddleLeft);
+            rewardLine = Ui.Label("Rewards", details, "", Theme.Mono, 16, Theme.TextMuted, TextAnchor.MiddleLeft);
             rewardLine.rectTransform.HBand(true, 200, 30, 330, 56);
 
             stats = Ui.Rect("Stats", Panel);
             stats.HBand(true, 262, 70, 56, 56);
-            var rule = Ui.Box("Rule", Panel, Theme.Rule);
+            var rule = Ui.Box("Rule", details, Theme.Rule);
             rule.rectTransform.HBand(true, 344, 1, 56, 56);
 
-            medalsCaption = Ui.Label("MedalsTitle", Panel, GameText.Get("resultado.result_overlay.medalhas"), Theme.MonoBold, 14, Theme.Safety);
+            medalsCaption = Ui.Label("MedalsTitle", details, GameText.Get("resultado.result_overlay.medalhas"), Theme.MonoBold, 14, Theme.Safety);
             medalsCaption.rectTransform.HBand(true, 362, 20, 56, 56);
-            medals = Ui.Rect("Medals", Panel);
+            medals = Ui.Rect("Medals", details);
             medals.HBand(true, 392, 112, 56, 56);
-            var rule2 = Ui.Box("Rule2", Panel, Theme.Rule);
+            var rule2 = Ui.Box("Rule2", details, Theme.Rule);
             rule2.rectTransform.HBand(true, 524, 1, 56, 56);
 
-            conceptsTitle = Ui.Label("ConceptsTitle", Panel, GameText.Get("resultado.result_overlay.resultado_por_conceito"), Theme.MonoBold, 14, Theme.Safety);
+            conceptsTitle = Ui.Label("ConceptsTitle", details, GameText.Get("resultado.result_overlay.resultado_por_conceito"), Theme.MonoBold, 14, Theme.Safety);
             conceptsTitle.rectTransform.HBand(true, 542, 20, 56, 56);
-            concepts = Ui.Rect("Concepts", Panel);
+            concepts = Ui.Rect("Concepts", details);
             concepts.HBand(true, 572, 320, 56, 56);
             // Campanha (ADR-0056): a mesma área alterna com o que as ferramentas renderam e o fluxo do projeto.
-            toolsArea = Ui.Rect("Tools", Panel);
+            toolsArea = Ui.Rect("Tools", details);
             toolsArea.HBand(true, 572, 320, 56, 56);
             toolsArea.gameObject.SetActive(false);
-            conceptsTab = Ui.Button("ConceptsTab", Panel, GameText.Get("resultado.result_overlay.resultado_por_conceito"), Ui.ButtonStyle.Ghost, () => ShowToolsTab(false), 14);
+            conceptsTab = Ui.Button("ConceptsTab", details, GameText.Get("resultado.result_overlay.resultado_por_conceito"), Ui.ButtonStyle.Ghost, () => ShowToolsTab(false), 14);
             conceptsTab.Rect.Place(new Vector2(0, 1), new Vector2(48, -536), new Vector2(290, 30));
-            toolsTab = Ui.Button("ToolsTab", Panel, GameText.Get("resultado.result_overlay.ferramentas_e_fluxo"), Ui.ButtonStyle.Ghost, () => ShowToolsTab(true), 14);
+            toolsTab = Ui.Button("ToolsTab", details, GameText.Get("resultado.result_overlay.ferramentas_e_fluxo"), Ui.ButtonStyle.Ghost, () => ShowToolsTab(true), 14);
             toolsTab.Rect.Place(new Vector2(0, 1), new Vector2(350, -536), new Vector2(260, 30));
             conceptsTab.Rect.gameObject.SetActive(false);
             toolsTab.Rect.gameObject.SetActive(false);
@@ -91,36 +101,51 @@ namespace KanbanFactory.UI
             replay.Rect.Place(new Vector2(0, 0), new Vector2(56, 44), new Vector2(330, 68));
             menu = Ui.Button("Menu", Panel, GameText.Get("resultado.result_overlay.menu"), Ui.ButtonStyle.Secondary, () => onMenu?.Invoke(), 28);
             menu.Rect.Place(new Vector2(0, 0), new Vector2(56 + 330 + 16, 44), new Vector2(180, 68));
-            savedPath = Ui.Label("Saved", Panel, "", Theme.Mono, 13, Theme.TextMuted, TextAnchor.MiddleRight, wrap: true);
+            achievementLine = Ui.Label("Saved", Panel, "", Theme.Mono, 13, Theme.TextMuted, TextAnchor.MiddleRight, wrap: true);
+            achievementLine.rectTransform.HBand(false, 44, 68, 604, 245);
+            detailsButton = Ui.Button("ToggleDetails", Panel, GameText.Get("resultado.project.details"),
+                Ui.ButtonStyle.Secondary, () => ShowDetails(!detailsOpen), 24);
+            detailsButton.Rect.Place(new Vector2(1, 0), new Vector2(-56, 44), new Vector2(174, 68));
+            detailsButton.Rect.gameObject.SetActive(false);
+
             if (SessionExporter.IsWeb)
             {
-                var download = Ui.Button("Download", Panel, GameText.Get("resultado.result_overlay.baixar_registro_json"), Ui.ButtonStyle.Ghost, SessionExporter.DownloadLast, 24);
-                download.Rect.Place(new Vector2(1, 0), new Vector2(-56, 44), new Vector2(300, 68));
-                savedPath.rectTransform.HBand(false, 44, 68, 640, 372);
-            }
-            else
-            {
-                savedPath.rectTransform.HBand(false, 44, 68, 640, 56);
+                var download = Ui.Button("Download", details, GameText.Get("resultado.result_overlay.baixar_registro_json"),
+                    Ui.ButtonStyle.Ghost, SessionExporter.DownloadLast, 18);
+                download.Rect.Place(new Vector2(1, 1), new Vector2(-56, -350), new Vector2(270, 38));
             }
         }
 
-        public void Bind(GameResult r, string jsonPath, IReadOnlyList<AchievementDef> unlocked = null)
+        public void Bind(GameResult r, IReadOnlyList<AchievementDef> unlocked = null,
+            ContractSettlement settlement = null, ProjectOffer phaseOffer = null)
         {
-            caption.text = (GameText.Get("resultado.result_overlay.resultado_da_fase_dificuldade") + " ") + Difficulties.Name(r.Difficulty).ToUpperInvariant();
-            title.text = r.ReasonText.ToUpperInvariant();
-            title.color = r.Reason == EndReason.AllDelivered ? Theme.Text : r.Reason == EndReason.OutOfBudget ? Theme.Error : Theme.Partial;
+            bool partial = phaseOffer != null;
+            officeResult = partial || settlement != null;
+            caption.text = partial ? GameText.Format("resultado.project.phase", phaseOffer.client)
+                : settlement != null ? GameText.Format("resultado.project.final", settlement.client)
+                : GameText.Get("resultado.result_overlay.resultado_da_fase_dificuldade") + " " + Difficulties.Name(r.Difficulty).ToUpperInvariant();
+            title.text = (partial ? r.MilestoneName : settlement?.projectName ?? r.ReasonText).ToUpperInvariant();
+            title.resizeTextForBestFit = true;
+            title.resizeTextMinSize = 32;
+            title.resizeTextMaxSize = 64;
+            title.color = Theme.Text;
+
+            if (officeResult) BindStatement(r, settlement, phaseOffer);
+            ShowDetails(!officeResult);
 
             foreach (Transform c in stats) Destroy(c.gameObject);
             var cells = new List<(string cap, string val)>
             {
-                (GameText.Get("resultado.result_overlay.entregues"), r.Delivered + "/" + r.TotalCards),
-                (GameText.Get("resultado.result_overlay.ciclo_medio"), r.Delivered == 0 ? "—" : Theme.Number(r.AverageCycleTime) + (r.Weekly ? " " + GameText.Get("resultado.week_cycle_unit") : " d")),
-                (GameText.Get(r.Weekly ? "resultado.weeks_used" : "resultado.result_overlay.dias_usados"), r.DaysUsed.ToString()),
-                (GameText.Get(r.Weekly ? "resultado.week_cash_before_settlement" : "resultado.result_overlay.orcamento"), Theme.Money(r.BudgetLeft)),
-                (GameText.Get("resultado.result_overlay.erros"), r.Errors.ToString()),
+                (GameText.Get("resultado.result_overlay.entregues"), partial ? r.MilestoneDelivered + "/" + r.MilestoneCards
+                    : settlement != null ? settlement.delivered + "/" + settlement.total : r.Delivered + "/" + r.TotalCards),
+                (GameText.Get(r.Weekly ? "resultado.weeks_used" : "resultado.result_overlay.dias_usados"),
+                    officeResult ? r.DaysUsed + "/" + (phaseOffer?.days ?? settlement.deadline) : r.DaysUsed.ToString()),
+                (GameText.Get(officeResult ? "resultado.project.balance" : "resultado.result_overlay.orcamento"),
+                    Theme.Money(settlement?.cashAfter ?? r.BudgetLeft)),
+                (GameText.Get(officeResult ? "resultado.project.errors" : "resultado.result_overlay.erros"), r.Errors.ToString()),
                 (GameText.Get("resultado.result_overlay.dicas_usadas"), r.HintsUsed.ToString())
             };
-            float w = (1280 - 112) / (float)cells.Count;
+
             for (int i = 0; i < cells.Count; i++)
             {
                 var cell = Ui.Rect("Cell" + i, stats);
@@ -163,12 +188,9 @@ namespace KanbanFactory.UI
 
             BindMedals(r);
 
-            if (SessionExporter.IsWeb)
-                savedPath.text = GameText.Get("resultado.result_overlay.vai_responder_ao_formulario_nbaixe");
-            else
-                savedPath.text = jsonPath != null ? GameText.Get("resultado.result_overlay.registro_da_partida_salvo_em") + jsonPath : GameText.Get("resultado.result_overlay.registro_da_partida_nao_pode");
-            if (unlocked != null && unlocked.Count > 0)
-                savedPath.text = (GameText.Get("resultado.result_overlay.color_f2b705_b_conquista_nova") + " ") + AchievementNames(unlocked) + "</b></color>\n" + savedPath.text;
+            achievementLine.text = unlocked != null && unlocked.Count > 0
+                ? GameText.Get("resultado.result_overlay.color_f2b705_b_conquista_nova") + " " + AchievementNames(unlocked) + "</b></color>"
+                : "";
 
             Show();
             Tween.Count(scoreValue, 0, r.Score, 1.2f, v => Theme.Thousands(v), 0.3f);
@@ -181,6 +203,70 @@ namespace KanbanFactory.UI
                 Tween.Scale(stars[i].rectTransform, 1f, 0.4f, Ease.OutBack, 0.5f + i * 0.25f);
             }
         }
+
+        void ShowDetails(bool on)
+        {
+            detailsOpen = on;
+            details.gameObject.SetActive(on);
+            statement.gameObject.SetActive(!on && officeResult);
+            stats.gameObject.SetActive(on || officeResult);
+            detailsButton.Rect.gameObject.SetActive(officeResult);
+            detailsButton.Label.text = GameText.Get(on ? "resultado.project.summary" : "resultado.project.details");
+        }
+
+        void BindStatement(GameResult r, ContractSettlement s, ProjectOffer phaseOffer)
+        {
+            foreach (Transform child in statement) Destroy(child.gameObject);
+            bool partial = phaseOffer != null;
+            var headline = Ui.Label("Status", statement, GameText.Get(partial ? "resultado.project.accepted"
+                : s.completed ? "resultado.project.completed" : s.cashAfter < 0 ? "resultado.project.bankrupt" : "resultado.project.incomplete"),
+                Theme.Display, 44, partial || s.completed ? Theme.Ok : Theme.Error);
+            headline.rectTransform.HBand(true, 153, 58, 56, 56);
+
+            var brief = Ui.Label("Outcome", statement,
+                partial ? GameText.Get("resultado.project.provisional")
+                    : GameText.Format("resultado.project.reputation", Signed(s.reputationAfter - s.reputationBefore), s.reputationAfter, s.positionAfter),
+                Theme.Body, 25, Theme.Text);
+            brief.rectTransform.HBand(true, 216, 40, 56, 56);
+
+            var receipt = Ui.Box("Receipt", statement, Theme.PanelRaised).rectTransform;
+            receipt.HBand(true, 366, 482, 56, 56);
+            var rows = new List<(string key, int amount, Color color)>();
+            if (partial)
+            {
+                rows.Add(("resultado.project.phase_payment", r.MilestonePaid, Theme.Ok));
+                var next = Ui.Label("Next", receipt, GameText.Format("resultado.project.next_phase",
+                    phaseOffer.days - r.DaysUsed), Theme.Body, 24, Theme.Text, TextAnchor.UpperLeft, wrap: true);
+                next.rectTransform.HBand(true, 126, 112, 30, 30);
+            }
+            else
+            {
+                rows.Add(("resultado.project.earned", s.earned, Theme.Text));
+                if (s.deposit > 0) rows.Add(("resultado.project.deposit", s.deposit, Theme.TextMuted));
+                if (s.milestonePaid > 0) rows.Add(("resultado.project.phase_already_paid", s.milestonePaid, Theme.TextMuted));
+                if (s.performanceBonus > 0) rows.Add(("resultado.project.bonus", s.performanceBonus, Theme.Ok));
+                if (s.fine > 0) rows.Add(("resultado.project.fine", -s.fine, Theme.Error));
+                rows.Add((s.Payment < 0 ? "resultado.project.charged" : "resultado.project.received", s.Payment,
+                    s.Payment < 0 ? Theme.Error : Theme.Ok));
+                rows.Add(("resultado.project.cost", -s.cost, Theme.Text));
+                rows.Add(("resultado.project.profit", s.Profit, s.Profit < 0 ? Theme.Error : Theme.Ok));
+                int deductions = s.loanPaid + s.repaid + s.investors;
+                if (deductions != 0) rows.Add(("resultado.project.deductions", -deductions, Theme.TextMuted));
+            }
+            var heading = Ui.Label("ReceiptTitle", receipt, GameText.Get("resultado.project.receipt"), Theme.MonoBold, 18, Theme.Safety);
+            heading.rectTransform.HBand(true, 22, 30, 30, 30);
+            for (int i = 0; i < rows.Count; i++)
+            {
+                var row = rows[i];
+                float y = 68 + i * 43;
+                Ui.Label("Item", receipt, GameText.Get(row.key), Theme.Body, 22, Theme.Text)
+                    .rectTransform.HBand(true, y, 36, 30, 290);
+                Ui.Label("Amount", receipt, Theme.Money(row.amount), Theme.MonoBold, 24, row.color, TextAnchor.MiddleRight)
+                    .rectTransform.HBand(true, y, 36, 880, 30);
+            }
+        }
+
+        static string Signed(int value) => (value > 0 ? "+" : "") + value;
 
         static string AchievementNames(IReadOnlyList<AchievementDef> unlocked)
         {
@@ -212,7 +298,7 @@ namespace KanbanFactory.UI
             report.lineSpacing = 1.35f;
             report.rectTransform.Place(new Vector2(0, 1), Vector2.zero, new Vector2(flowDiagram ? 470 : 1100, 320));
             if (flowDiagram) FlowChart.Build(toolsArea, r.Flow, r.FlowColumns, new Vector2(500, 0), new Vector2(668, 320));
-            ShowToolsTab(!r.Tools.IsEmpty || flowDiagram);
+            ShowToolsTab(false);
         }
 
         static string ToolLines(ToolReport t)

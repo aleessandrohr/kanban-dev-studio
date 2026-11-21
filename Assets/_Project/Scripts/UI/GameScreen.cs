@@ -30,6 +30,8 @@ namespace KanbanFactory.UI
         TutorialRun tutorial;
         ResultOverlay result;
         string lastJson;
+        ContractSettlement settlement;
+        bool showingPhaseResult;
         System.Collections.Generic.List<AchievementDef> newAchievements;
 
         void Start()
@@ -172,7 +174,7 @@ namespace KanbanFactory.UI
             dialogue.Hide();
             if (IsOfficeRun)
             {
-                result = ResultOverlay.Create(root, GoToOffice, GoToMainMenu);
+                result = ResultOverlay.Create(root, OnResultContinue, GoToMainMenu);
                 result.UseOfficeActions();
             }
             else
@@ -242,8 +244,14 @@ namespace KanbanFactory.UI
         void RefreshChrome()
         {
             if (state.IsWeekly) SaveBoard();
-            if (state.Phase == GamePhase.PhaseAccepted && !briefing.gameObject.activeSelf)
-                briefing.ShowAcceptedPhase(state);
+            if (IsOfficeRun && state.Phase == GamePhase.PhaseAccepted && !showingPhaseResult)
+            {
+                showingPhaseResult = true;
+                briefing.Hide();
+                var phaseResult = state.BuildPhaseResult();
+                result.Bind(phaseResult, phaseOffer: CompanyStore.Current.Active);
+                if (state.Def.flowDiagram || !phaseResult.Tools.IsEmpty) result.ShowTools(phaseResult, state.Def.flowDiagram);
+            }
             UpdateMusic();
             hud.Refresh();
             bottom.SetDayInfo(Mathf.Min(state.Day, state.Def.totalDays), state.DailyCost, state.CanAct, state.IsWeekly, state.IsFinalWeekDelivery);
@@ -251,13 +259,14 @@ namespace KanbanFactory.UI
 
         // ---- Intenções do jogador ------------------------------------------------------------
 
+        void OnResultContinue()
+        {
+            state.ConfirmPhaseDelivery();
+            GoToOffice();
+        }
+
         void OnBegin()
         {
-            if (state.ConfirmPhaseDelivery())
-            {
-                GoToOffice();
-                return;
-            }
             briefing.Hide();
             state.Begin();
             ShowBoardMentor();
@@ -511,21 +520,13 @@ namespace KanbanFactory.UI
             lastJson = SessionExporter.Save(state, mode);
             // A demonstração automática não entra no histórico de quem joga.
             bool isDemo = GameSession.AutoPlay || GameSession.AutoShotDir != null;
-            if (IsOfficeRun) SettleContract(r);
+            if (IsOfficeRun)
+            {
+                settlement = CompanyStore.Current.Settle(r, state.Credit);
+                CompanyStore.Save();
+            }
             newAchievements = isDemo ? null : ProgressStore.RecordMatch(r, mode);
             StartCoroutine(ShowResultSoon(r));
-        }
-
-        void SettleContract(GameResult r)
-        {
-            var company = CompanyStore.Current;
-            var s = company.Settle(r, state.Credit);
-            CompanyStore.Save();
-            string body = (s.completed ? (GameText.Get("quadro.game_screen.entregue_o_cliente_pagou_o") + " ") : (GameText.Get("quadro.game_screen.nao_concluido_a_empresa_recebeu") + " ") + Theme.Money(s.fine) + (GameText.Get("quadro.game_screen.no_caixa_entraram") + " ")) +
-                          Theme.Money(s.Payment) + (GameText.Get("quadro.game_screen.receita") + " ") + Theme.Money(s.Net) + (" " + GameText.Get("quadro.game_screen.custo_do_projeto") + " ") + Theme.Money(s.cost) + (" " + GameText.Get("quadro.game_screen.lucro") + " ") + Theme.Money(s.Profit) + "." +
-                          (s.repaid > 0 ? (" " + GameText.Get("quadro.game_screen.metade_do_lucro") + " ") + Theme.Money(s.repaid) + GameText.Get("quadro.game_screen.foi_para_a_divida") : "") +
-                          (company.IsBankrupt ? (" " + GameText.Get("quadro.game_screen.sem_caixa_e_sem_credito")) : "");
-            bottom.ShowFeedback(GameText.Get("quadro.game_screen.contrato"), s.completed ? Theme.Ok : Theme.Error, (GameText.Get("quadro.game_screen.acerto_2") + " ") + s.client, body);
         }
 
         IEnumerator ShowResultSoon(GameResult r)
@@ -533,9 +534,8 @@ namespace KanbanFactory.UI
             MusicPlayer.Play(Track.None);
             yield return new WaitForSeconds(0.7f);
             audioService.Play(r.Reason == EndReason.AllDelivered ? Sfx.Win : Sfx.Lose);
-            result.Bind(r, lastJson, newAchievements);
-            result.ShowAiBugs(state.AiBugs);
-            if (r.Weekly) result.ShowTools(r, state.Def.flowDiagram);
+            result.Bind(r, newAchievements, settlement);
+            if (state.Def.flowDiagram || !r.Tools.IsEmpty) result.ShowTools(r, state.Def.flowDiagram);
         }
 
         // ---- Trilha (ADR-0054) ------------------------------------------------------------------

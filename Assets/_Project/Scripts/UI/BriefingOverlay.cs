@@ -95,6 +95,20 @@ namespace KanbanFactory.UI
                 (GameText.Get("quadro.briefing_overlay.risco"), Theme.RiskText(def.risk, def.weekly)),
                 (GameText.Get("quadro.briefing_overlay.bonus"), GameText.Get(def.weekly ? "quadro.week.briefing_bonus" : "quadro.briefing_overlay.jogadas_certas_em_sequencia_aumentam"))
             };
+            if (def.progressiveContracts)
+            {
+                int count = def.cards.Length;
+                if (def.sequentialDelivery && state != null)
+                    count = Array.FindAll(def.cards, card => (card.milestone != 0) == (state.ContractPhaseIndex == 1)).Length;
+                items = new List<(string, string)>
+                {
+                    (GameText.Get("quadro.project.scope"), GameText.Format("quadro.project.acceptance", count)),
+                    (GameText.Get("quadro.briefing_overlay.fluxo"), GameText.Get("quadro.project.workflow")),
+                    (GameText.Get("quadro.briefing_overlay.pronto"), GameText.Get("quadro.project.dependencies")),
+                    (GameText.Get("quadro.week.label"), GameText.Format("quadro.week.briefing", Theme.Money(new TeamState(def.team).DailyCost()))),
+                    (GameText.Get("quadro.briefing_overlay.wip"), GameText.Get("quadro.week.briefing_wip"))
+                };
+            }
             for (int i = 0; i < items.Count; i++)
             {
                 var row = Ui.Rect("Rule" + i, rules);
@@ -109,19 +123,8 @@ namespace KanbanFactory.UI
             }
             meta.text = (GameText.Get("quadro.briefing_overlay.dificuldade") + " ") + Difficulties.Name(def.difficulty).ToUpperInvariant() + " · " + def.totalDays + (" " + GameText.Get(def.weekly ? "quadro.week.budget" : "quadro.briefing_overlay.dias_orcamento") + " ") + Theme.Money(state?.Budget ?? def.startBudget) + " · " + (state?.PhaseCards ?? def.cards.Length) +
                         (" " + GameText.Get("quadro.briefing_overlay.cartoes_no_backlog_meta_de") + " ") + def.targetCycleTime + (" " + GameText.Get(def.weekly ? "quadro.week.unit_plural" : "quadro.briefing_overlay.dias"));
-        }
-
-        public void ShowAcceptedPhase(GameState state)
-        {
-            var delivery = state.Milestones[0];
-            caption.text = GameText.Get("quadro.phase.accepted_heading");
-            title.text = delivery.Def.name.ToUpperInvariant();
-            rules.gameObject.SetActive(false);
-            intro.text = GameText.Format("quadro.phase.accepted_body", Theme.Money(delivery.Paid), Theme.Money(state.Budget));
-            meta.text = GameText.Format("quadro.phase.accepted_summary", state.DaysPlayed, state.Def.totalDays - state.DaysPlayed, state.Def.finalDeliveryName);
-            startLabel.text = GameText.Get("quadro.game_screen.voltar_ao_escritorio");
-            tip.text = GameText.Get("quadro.phase.accepted_tip");
-            Show();
+            if (def.progressiveContracts)
+                meta.text = GameText.Format("quadro.project.briefing_summary", def.totalDays, Theme.Money(state?.Budget ?? def.startBudget));
         }
 
         static string WipText(PhaseDefinition def)

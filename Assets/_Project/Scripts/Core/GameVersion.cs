@@ -6,7 +6,7 @@ namespace KanbanFactory.Core
     /// </summary>
     public static class GameVersion
     {
-        public const string Current = "2.0.0-beta.58";
+        public const string Current = "2.0.0-beta.59";
 
         public static string Label => "v" + Current;
     }
