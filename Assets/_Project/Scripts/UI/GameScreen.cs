@@ -396,7 +396,7 @@ namespace KanbanFactory.UI
                 string body = c.Explanation;
                 if (o.Delivered && o.Card.Def.rework)
                     body += (" " + GameText.Get("quadro.game_screen.consertar_bug_e_retrabalho_e"));
-                else if (o.Delivered)
+                else if (o.Delivered && !state.Def.projectResults)
                     body += (" " + GameText.Get("quadro.game_screen.tempo_de_ciclo") + " ") + o.Card.CycleTime + (" " + GameText.Get("quadro.game_screen.dia")) + (o.Card.CycleTime > 1 ? "s" : "") +
                             (o.FastCycle ? (" " + GameText.Get("quadro.game_screen.dentro_da_meta_bonus")) : (" " + GameText.Get("quadro.game_screen.acima_da_meta_de") + " ") + state.Def.targetCycleTime + ").");
                 string header = Concepts.Name(c.Concept).ToUpperInvariant() + " · " + c.Title.ToUpperInvariant() + "   +" + o.ScoreDelta;

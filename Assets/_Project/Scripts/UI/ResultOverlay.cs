@@ -146,10 +146,11 @@ namespace KanbanFactory.UI
                 (GameText.Get("resultado.result_overlay.dicas_usadas"), r.HintsUsed.ToString())
             };
 
+            var cellEdges = new[] { 0f, 0.16f, 0.35f, 0.67f, 0.84f, 1f };
             for (int i = 0; i < cells.Count; i++)
             {
                 var cell = Ui.Rect("Cell" + i, stats);
-                cell.Anchor(i / (float)cells.Count, 0, (i + 1) / (float)cells.Count, 1);
+                cell.Anchor(cellEdges[i], 0, cellEdges[i + 1], 1);
                 var cap = Ui.Label("Cap", cell, cells[i].cap, Theme.Mono, 13, Theme.TextMuted);
                 cap.rectTransform.HBand(true, 0, 18);
                 var val = Ui.Label("Val", cell, cells[i].val, Theme.MonoBold, 30, Theme.Text);
@@ -230,7 +231,7 @@ namespace KanbanFactory.UI
             brief.rectTransform.HBand(true, 216, 40, 56, 56);
 
             var receipt = Ui.Box("Receipt", statement, Theme.PanelRaised).rectTransform;
-            receipt.HBand(true, 366, 482, 56, 56);
+            receipt.HBand(true, 366, partial ? 222 : 482, 56, 56);
             var rows = new List<(string key, int amount, Color color)>();
             if (partial)
             {
@@ -317,14 +318,6 @@ namespace KanbanFactory.UI
 
         static string Line(int n, string what, string source) =>
             "<color=#5FA777><b>" + n + ("</b></color>" + " ") + what + (" " + GameText.Get("resultado.result_overlay.color_959ca6") + " ") + source + "</color>";
-
-        /// <summary>ADR-0037: quantos dos bugs novos vieram de cartões feitos com IA.</summary>
-        public void ShowAiBugs(int aiBugs)
-        {
-            if (aiBugs <= 0) return;
-
-            rewardLine.text += ("  " + GameText.Get("resultado.result_overlay.color_e0533d_b")) + aiBugs + GameText.Get("resultado.result_overlay.b_color_deles_com_ia");
-        }
 
         void BindMedals(GameResult r)
         {

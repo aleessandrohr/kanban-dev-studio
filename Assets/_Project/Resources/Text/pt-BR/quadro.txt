@@ -536,5 +536,5 @@ quadro.week.briefing_ready	Cada quadrado vale uma semana de esforço. Só avance
 quadro.project.scope	ESCOPO
 quadro.project.acceptance	Entregue {0} cartões do contrato em Pronto. Se o cliente pedir um ajuste, conclua o cartão de ajuste para obter o aceite.
 quadro.project.workflow	Atribua o trabalho em Desenvolvimento e em Testes. Mova o cartão quando a etapa terminar.
-quadro.project.dependencies	Um pré-requisito só libera o trabalho quando estiver em Pronto e aceito. Encerrar a semana com essa dependência pendente custa pontos.
+quadro.project.dependencies	O pré-requisito precisa estar em Pronto e aceito. Tentar encerrar a semana com trabalho bloqueado custa pontos.
 quadro.project.briefing_summary	Prazo do projeto: {0} semanas · caixa atual: {1}

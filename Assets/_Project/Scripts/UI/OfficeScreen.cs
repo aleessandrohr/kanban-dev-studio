@@ -386,11 +386,11 @@ namespace KanbanFactory.UI
             Ui.Box("Stripe", board, Theme.Safety).rectTransform.HBand(true, 0, 6);
             Ui.Label("Heading", board, GameText.Get("office.ranking"), Theme.MonoBold, 13, Theme.Safety).rectTransform.HBand(true, 18, 18, 16, 16);
             // ADR-0048: duas abas, reputação e valor de mercado.
-            reputationTab = Ui.Button("TabReputation", board, GameText.Get("office.ranking.reputation"), Ui.ButtonStyle.Ghost, () => ShowRanking(RankingKind.Reputation), 13);
+            reputationTab = Ui.Button("TabReputation", board, GameText.Get("office.ranking.reputation"), Ui.ButtonStyle.Ghost, () => ShowRanking(RankingKind.Reputation), 12);
             reputationTab.Rect.Place(new Vector2(0, 1), new Vector2(12, -44), new Vector2(110, 30));
             valueTab = Ui.Button("TabValue", board, GameText.Get("office.ranking.value"), Ui.ButtonStyle.Ghost, () => ShowRanking(RankingKind.MarketValue), 13);
             valueTab.Rect.Place(new Vector2(0, 1), new Vector2(128, -44), new Vector2(110, 30));
-            rankingLabel = Ui.Label("List", board, "", Theme.Mono, 14, Theme.Text, TextAnchor.UpperLeft, wrap: true);
+            rankingLabel = Ui.Label("List", board, "", Theme.Mono, 14, Theme.Text, TextAnchor.UpperLeft);
             rankingLabel.lineSpacing = 1.4f;
             rankingLabel.rectTransform.HBand(true, 84, 206, 16, 12);
         }
@@ -665,7 +665,7 @@ namespace KanbanFactory.UI
 
             lastLabel.text = s.client + "\n" +
                              GameText.Format(s.completed ? "office.last.delivered" : "office.last.failed", s.delivered, s.total) + "\n" +
-                             GameText.Format("office.last.revenue", Theme.Money(s.earned)) + (s.fine > 0 ? GameText.Format("office.last.fine", Theme.Money(-s.fine)) : "") + "\n" +
+                             GameText.Format("office.last.revenue", Theme.Money(s.earned + s.performanceBonus)) + (s.fine > 0 ? GameText.Format("office.last.fine", Theme.Money(-s.fine)) : "") + "\n" +
                              GameText.Format("office.last.cost", Theme.Money(-s.cost)) + (s.interest > 0 ? GameText.Format("office.last.interest", Theme.Money(s.interest)) : "") + "\n" +
                              GameText.Format("office.last.profit", Theme.Money(s.Profit)) + (s.repaid > 0 ? GameText.Format("office.last.repaid", Theme.Money(s.repaid)) : "") +
                              (s.loanPaid > 0 ? GameText.Format("office.last.loan", Theme.Money(s.loanPaid)) : "") + "\n" +
@@ -679,8 +679,11 @@ namespace KanbanFactory.UI
             for (int i = 0; i < ranking.Count; i++)
             {
                 var e = ranking[i];
-                string score = rankingKind == RankingKind.Reputation ? GameText.Format("escritorio.project.rank_points", e.Reputation) : Theme.MoneyShort(e.Value);
-                string line = (i + 1) + ". " + e.Name + "  " + score;
+                string score = rankingKind == RankingKind.Reputation ? e.Reputation.ToString() : Theme.MoneyShort(e.Value);
+                string name = (i + 1) + ". " + e.Name;
+                int nameWidth = 25 - score.Length;
+                if (name.Length > nameWidth) name = name.Substring(0, nameWidth - 1) + "…";
+                string line = name.PadRight(nameWidth) + " " + score;
                 lines.Add(e.IsPlayer ? "<color=#F2B705><b>" + line + "</b></color>" : line);
             }
             rankingLabel.text = string.Join("\n", lines);

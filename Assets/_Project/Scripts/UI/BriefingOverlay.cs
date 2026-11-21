@@ -73,7 +73,7 @@ namespace KanbanFactory.UI
             title.resizeTextMaxSize = 76;
             var lines = (def.briefing ?? "").Split('\n');
             intro.text = lines.Length > 0 ? lines[0] : "";
-            if (state != null && def.sequentialDelivery)
+            if (state != null && def.sequentialDelivery && !def.projectResults)
                 intro.text = GameText.Format("quadro.phase.briefing_intro", state.ContractPhaseName, intro.text);
 
             foreach (Transform c in rules) Destroy(c.gameObject);

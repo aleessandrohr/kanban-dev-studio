@@ -18,7 +18,7 @@ office.last.repaid	 · {0} foram para a dívida
 office.last.loan	 · parcelas {0}
 office.last.reputation	Reputação {0} → {1}
 office.ranking	RANKING DE MERCADO
-office.ranking.reputation	REPUTAÇÃO
+office.ranking.reputation	REPUTAÇÃO (PTS)
 office.ranking.value	VALOR
 office.door	SALA DO PROJETO
 office.door.enter	ENTRAR NO\nPROJETO
@@ -566,4 +566,3 @@ escritorio.project.offer_phase	Duas fases · {0} libera {1} no aceite.
 escritorio.project.offer_cost	Custo previsto até o prazo: {0}
 escritorio.project.forecast_risk	Previsão da equipe: risco alto de entregas pendentes.
 escritorio.project.forecast_uncertain	Previsão da equipe: a entrega cabe no prazo com pouca margem.
-escritorio.project.rank_points	{0} pts

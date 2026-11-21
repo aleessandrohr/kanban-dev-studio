@@ -257,7 +257,8 @@ namespace KanbanFactory.Gameplay
             MilestoneRules.Build(def, offer.value, def.sequentialDelivery || legacyMilestone);
             if (budget > 0) def.startBudget = budget;
             // O nome do cliente vai no briefing: no topo do quadro só cabe o nome curto do projeto.
-            def.briefing = (GameText.Get("escritorio.office_content.contrato_com") + " ") + Titled(offer.client) + ". " + def.briefing;
+            string client = GameText.Get("escritorio.office_content.contrato_com") + " " + Titled(offer.client) + ".";
+            def.briefing = def.projectResults ? client : client + " " + def.briefing;
             return def;
         }
 

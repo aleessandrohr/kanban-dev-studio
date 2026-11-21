@@ -35,8 +35,6 @@ resultado.result_overlay.pontos_de_trabalho_a_mais	pontos de trabalho a mais
 resultado.result_overlay.testes_automatizados	testes automatizados
 resultado.result_overlay.b_color_pontos_de_trabalho	</b></color> pontos de trabalho gastos com as ferramentas
 resultado.result_overlay.color_959ca6	<color=#959CA6>·
-resultado.result_overlay.color_e0533d_b	·  <color=#E0533D><b>
-resultado.result_overlay.b_color_deles_com_ia	</b></color> DELES COM IA
 resultado.result_overlay.bonus_color_f2b705_b	BÔNUS  <color=#F2B705><b>+
 resultado.result_overlay.ritmo_color_e9e6df_b	·  RITMO  <color=#E9E6DF><b>
 resultado.result_overlay.organizados_color_e9e6df_b	·  ORGANIZADOS  <color=#E9E6DF><b>
@@ -99,7 +97,7 @@ resultado.weeks_used	SEMANAS USADAS
 resultado.weeks_organized	Pelo menos 80% das semanas organizadas.
 resultado.week_early_delivery	Tudo entregue antes da última semana.
 
-resultado.project.phase	ACEITE DA FASE · {0}
+resultado.project.phase	ACEITE DA FASE 1/2 · {0}
 resultado.project.final	RESULTADO DO PROJETO · {0}
 resultado.project.accepted	Fase aceita pelo cliente
 resultado.project.completed	Projeto entregue
