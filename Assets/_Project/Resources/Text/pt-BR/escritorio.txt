@@ -142,6 +142,8 @@ escritorio.offers_panel.sinal_ao_aceitar	SINAL AO ACEITAR
 escritorio.offers_panel.multa_se_falhar	MULTA MÁXIMA
 escritorio.week.offer_fine	MULTA · {0}%
 escritorio.week.offer_milestone	MARCO INTERMEDIÁRIO  +{0}
+escritorio.flow.forecast_tool	A melhoria de previsão simula as chances com sua equipe e seu caixa atuais.
+escritorio.flow.offer_reserve	Plano {0} + reserva {1} = {2} sem.
 escritorio.phase.offer	2 FASES · PRIMEIRA ENTREGA  +{0}
 escritorio.phase.enter	ENTRAR NA FASE 2
 escritorio.phase.received	Primeira fase · {0} · Semana {1} · +{2}

@@ -63,7 +63,7 @@ namespace KanbanFactory.Simulator
                         offer.days = weeks;
                         int cash = company.Cash + offer.Deposit + company.Payroll * tier.Level * 2;
                         var f = Gameplay.Forecast.Of(offer, cash, runs, difficulty, team, company.CreateCredit, seed);
-                        Console.WriteLine($"{difficulty,-9} porte {tier.Level} {offer.fit,-10}: {offer.days,2} sem. | {f.OnTime,2}/{runs} | lucro {f.AverageProfit,8} | valor {offer.value}");
+                        Console.WriteLine($"{difficulty,-9} porte {tier.Level} {offer.fit,-10}: {offer.days,2} sem. | {f.OnTime,2}/{runs} | lucro {f.AverageProfit,8} | valor {offer.value} | base {offer.plannedWeeks} + reserva {offer.ReserveWeeks}");
                     }
                 }
             }

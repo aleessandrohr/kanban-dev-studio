@@ -521,8 +521,7 @@ quadro.phase.accepted_body	O cliente aceitou a entrega. Entraram {0}. Caixa disp
 quadro.phase.accepted_summary	{0} semanas usadas · {1} restantes · Próxima fase: {2}
 quadro.phase.accepted_tip	Volte ao escritório para preparar a equipe. O prazo continua da mesma semana.
 quadro.phase.paid	{0} aceita. Entrou R$ {1} no caixa.
-quadro.flow.staff_pick	ESCOLHA A PESSOA
-quadro.flow.staff_drop	SOLTE SOBRE A PESSOA
+quadro.flow.briefing	Arraste para ordenar. Avance uma coluna por vez. Devolva um cartão em andamento para reorganizar.
 quadro.flow.moved	QUADRO
 quadro.flow.returned	Cartão devolvido
 quadro.flow.returned_to	“{0}” voltou para {1}. O progresso foi mantido.

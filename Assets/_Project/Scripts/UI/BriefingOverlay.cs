@@ -79,7 +79,7 @@ namespace KanbanFactory.UI
             foreach (Transform c in rules) Destroy(c.gameObject);
             var items = new List<(string tag, string text)>
             {
-                (GameText.Get("quadro.briefing_overlay.fluxo"), GameText.Get("quadro.briefing_overlay.arraste_cada_cartao_uma_coluna")),
+                (GameText.Get("quadro.briefing_overlay.fluxo"), GameText.Get(def.weeklyFlow ? "quadro.flow.briefing" : "quadro.briefing_overlay.arraste_cada_cartao_uma_coluna")),
                 (GameText.Get("quadro.briefing_overlay.wip"), WipText(def)),
                 (GameText.Get("quadro.briefing_overlay.pronto"), GameText.Get(def.weeklyPlanning ? "quadro.week.briefing_forecast" : def.progressiveContracts ? "quadro.week.briefing_ready" : "quadro.briefing_overlay.so_avanca_o_cartao_que")),
                 (GameText.Get(def.weekly ? "quadro.week.label" : "quadro.briefing_overlay.dia"), def.weekly

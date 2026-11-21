@@ -12,7 +12,6 @@ namespace KanbanFactory.UI
     {
         RectTransform crewStrip;
         Image staffEdge;
-        Text staffCue;
         TeamState team;
         Board board;
         Action<Developer> developerClicked;
@@ -77,7 +76,7 @@ namespace KanbanFactory.UI
             return null;
         }
 
-        public void RefreshStaffTargets(GameState state, Card card, bool dragging)
+        public void RefreshStaffTargets(GameState state, Card card)
         {
             if (team == null) return;
             bool relevant = card != null && state.Board.Columns[card.ColumnIndex] == Column;
@@ -85,15 +84,8 @@ namespace KanbanFactory.UI
             {
                 staffEdge = Ui.Box("StaffEdge", crewStrip, Theme.Safety);
                 staffEdge.rectTransform.HBand(true, 0, 2);
-                staffCue = Ui.Label("StaffCue", crewStrip, "", Theme.MonoBold, 12, Theme.Safety);
-                staffCue.rectTransform.HBand(true, 4, 17, 8, 79);
             }
-            if (staffEdge != null)
-            {
-                staffEdge.gameObject.SetActive(relevant);
-                staffCue.gameObject.SetActive(relevant);
-                if (relevant) staffCue.text = GameText.Get(dragging ? "quadro.flow.staff_drop" : "quadro.flow.staff_pick");
-            }
+            if (staffEdge != null) staffEdge.gameObject.SetActive(relevant);
             for (int i = 0; i < shownIds.Count; i++)
             {
                 var dev = team.Find(shownIds[i]);

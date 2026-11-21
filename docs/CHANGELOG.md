@@ -1,5 +1,11 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## Versão 2.0.0-beta.58 — Arrasto, dependências e reserva
+
+- O arrasto mostra a posição de destino e rola a coluna perto das bordas. O rodapé indica as pessoas elegíveis com um contorno no retrato.
+- Um retorno manual preserva progresso. Dependências exigem aceite em Pronto. Encerrar a semana com trabalho dependente pendente gera aviso e pontuação de impedimento.
+- Toda nova proposta mostra plano de execução, reserva para imprevistos e prazo total. [ADR-0087](decisions/ADR-0087-retornos-e-reserva.md)
+
 ## Versão 2.0.0-beta.57 — Escala no rodapé e equilíbrio de contratos
 
 - Clicar no + ou arrastar um cartão de Desenvolvimento ou Testes destaca quem pode assumir na equipe do rodapé. Trocar ou remover mantém os pontos já feitos.

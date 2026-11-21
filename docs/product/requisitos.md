@@ -121,5 +121,13 @@ Ver [ADR-0083](../decisions/ADR-0083-campanha-semanal.md) para os valores e as h
 | RF-SEM-11 | Selecionar o responsável ou arrastar um cartão manual de Desenvolvimento ou Testes destaca as pessoas elegíveis na área. Em repouso, clicar na pessoa abre o perfil. | PlayMode e WebGL |
 | RF-SEM-12 | Atribuição por clique ou arrasto respeita disponibilidade e capacidade. A troca e a remoção preservam pontos; a atribuição é reconstituída pelo diário e atualiza a previsão. | EditMode, PlayMode e WebGL |
 
+## Retornos, impedimento semanal e reserva (beta.58)
+
+| ID | Requisito | Verificação |
+|---|---|---|
+| RF-SEM-13 | O arrasto indica a posição de inserção. Retornos manuais liberam a atribuição e preservam o progresso. | EditMode e WebGL |
+| RF-SEM-14 | Uma dependência exige entrega aceita. Tentar fechar a semana com trabalho dependente pendente registra impedimento sem avançar a semana. | Testes de aceite, retorno e fechamento |
+| RF-SEM-15 | O contrato inclui reserva variável para imprevistos e mostra plano, reserva e prazo. | Simulador e mural |
+
 ## Fora do escopo (Fase 1)
 Novas fases, áudio elaborado, menus de opções, salvamento de progresso entre sessões, versão mobile. *(Fases 5 a 11 da reformulação trouxeram fases novas, save e opções; áudio elaborado e mobile continuam fora.)*

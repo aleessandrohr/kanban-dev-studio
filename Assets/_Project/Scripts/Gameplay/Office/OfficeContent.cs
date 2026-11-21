@@ -30,10 +30,6 @@ namespace KanbanFactory.Gameplay
         {
             { 3, 4, 5 }, { 4, 5, 6 }, { 4, 6, 7 }, { 5, 6, 8 }, { 5, 7, 9 }, { 6, 8, 10 }
         };
-        static readonly int[,] weeklyReference =
-        {
-            { 4, 8, 10 }, { 5, 9, 11 }, { 6, 10, 13 }, { 7, 11, 15 }, { 8, 13, 17 }, { 9, 15, 19 }
-        };
 
         static readonly Dictionary<string, int> estimates = new Dictionary<string, int>();
 
@@ -109,16 +105,29 @@ namespace KanbanFactory.Gameplay
         /// simples não vê: filas, gargalo de QA, cartões acima do nível de quem faz e cansaço. Fica guardada por
         /// equipe e escopo, porque o mural é lido muitas vezes.
         /// </summary>
-        public static int EstimateDays(ProjectOffer draft, Difficulty difficulty, TeamDef team)
+        public static int EstimateDays(ProjectOffer draft, Difficulty difficulty, TeamDef team) => EstimateDays(draft, difficulty, team, false);
+
+        static int EstimateDays(ProjectOffer draft, Difficulty difficulty, TeamDef team, bool withoutDisruptions)
         {
-            string key = KeyOf(draft, difficulty, team);
+            string key = KeyOf(draft, difficulty, team) + (withoutDisruptions ? "|base" : "|risk");
             if (estimates.TryGetValue(key, out int cached)) return cached;
 
             var days = new List<int>();
-            int runs = team.weekly ? 48 : EstimateRuns;
+            int runs = withoutDisruptions ? 1 : team.weekly ? 48 : EstimateRuns;
+            if (withoutDisruptions)
+            {
+                team = team.WithoutTools();
+                team.absenceChance = team.vacationChance = 0;
+            }
             for (int i = 0; i < runs; i++)
             {
                 var def = ProjectFor(draft, 0, difficulty, team);
+                if (withoutDisruptions)
+                {
+                    def.events = Array.Empty<EventDef>();
+                    def.risk = null;
+                    def.setbackChance = def.clientReviewChance = 0;
+                }
                 def.totalDays = OpenDeadline;
                 def.startBudget = 1000000;
                 def.seed = EstimateSeed + i;
@@ -126,7 +135,9 @@ namespace KanbanFactory.Gameplay
                 days.Add(r != null && (!team.weekly || r.Reason == EndReason.AllDelivered) ? r.DaysUsed : team.weekly ? OpenDeadline + 1 : OpenDeadline);
             }
             days.Sort();
-            int median = team.weekly ? WeeklyDeadline(days, draft.fit) : days[days.Count / 2];
+            int median = draft.weeklyFlow && !withoutDisruptions
+                ? days[(int)Math.Ceiling(days.Count * (draft.fit == OfferFit.Segura ? 0.90 : draft.fit == OfferFit.NoTamanho ? 0.75 : 0.60)) - 1]
+                : team.weekly && !withoutDisruptions ? WeeklyDeadline(days, draft.fit) : days[days.Count / 2];
             if (estimates.Count > 200) estimates.Clear();
             estimates[key] = median;
             return median;
@@ -159,6 +170,7 @@ namespace KanbanFactory.Gameplay
             def.weekly = team != null && team.weekly;
             def.progressiveContracts = def.weekly && offer.Progressive;
             def.weeklyPlanning = def.progressiveContracts && offer.weeklyPlanning;
+            def.weeklyFlow = def.weeklyPlanning && offer.weeklyFlow;
             if (def.progressiveContracts) def.dependencyMap = false;
             if (def.weekly)
             {
@@ -272,57 +284,50 @@ namespace KanbanFactory.Gameplay
                 stage = contracts,
                 tier = Math.Max(0, tier),
                 finePercent = tier < 0 ? 0 : 20 + (int)fit * 10,
-                weeklyPlanning = team.weekly && tier >= 0
+                weeklyPlanning = team.weekly && tier >= 0,
+                weeklyFlow = team.weekly && tier >= 0
             };
-            // A primeira proposta segura reserva uma semana para desenvolver e três passagens pelo QA.
-            int estimate = team.weekly && contracts == 0 && fit == OfferFit.Segura
-                ? difficulty == Difficulty.Pesadelo ? 5 : 4
-                : EstimateDays(offer, difficulty, team);
-            offer.days = team.weekly
-                ? Math.Max(3, estimate)
-                : Math.Max(5, (estimate * SlackPercent(fit) + 99) / 100 + SlackDays(fit));
-            if (offer.Progressive)
+            int pricingWeeks;
+            if (offer.weeklyFlow)
             {
-                int reference = weeklyReference[tier, (int)fit];
-                int floor = Math.Max(3, reference - 3);
-                bool giantNightmare = tier == Tiers.Giant && fit == OfferFit.Ambiciosa && difficulty == Difficulty.Pesadelo;
-                int ceiling = giantNightmare ? 26 : MaxProjectWeeks - (2 - (int)fit);
-                if (giantNightmare) floor = ceiling;
-                offer.days = Math.Min(ceiling, Math.Max(Math.Max(floor, previous + 1), offer.days));
-                if (offer.tier >= Tiers.Micro && offer.days >= 10)
+                offer.plannedWeeks = EstimateDays(offer, difficulty, team, true);
+                if (tier >= Tiers.Micro && offer.plannedWeeks >= 10)
                 {
                     offer.sequentialDelivery = true;
-                    estimate = EstimateDays(offer, difficulty, team) + WeeklyDeadlineAdjustment(offer, difficulty);
-                    offer.days = Math.Min(ceiling, Math.Max(10, Math.Max(Math.Max(floor, previous + 1), estimate)));
+                    offer.plannedWeeks = EstimateDays(offer, difficulty, team, true);
                 }
+                int riskWeeks = EstimateDays(offer, difficulty, team);
+                int minimumReserve = Math.Max(2, (offer.plannedWeeks + 7) / 8);
+                offer.days = Math.Max(Math.Max(previous + 1, offer.plannedWeeks + minimumReserve), riskWeeks);
+                pricingWeeks = offer.days;
             }
-            if (maxDays > 0 && offer.days > maxDays)
+            else
             {
-                offer.days = maxDays;
-                estimate = maxDays * 100 / SlackPercent(fit);
+                int estimate = team.weekly && contracts == 0 && fit == OfferFit.Segura
+                    ? difficulty == Difficulty.Pesadelo ? 5 : 4
+                    : EstimateDays(offer, difficulty, team);
+                offer.days = team.weekly
+                    ? Math.Max(3, estimate)
+                    : Math.Max(5, (estimate * SlackPercent(fit) + 99) / 100 + SlackDays(fit));
+                if (maxDays > 0 && offer.days > maxDays)
+                {
+                    offer.days = maxDays;
+                    estimate = maxDays * 100 / SlackPercent(fit);
+                }
+                pricingWeeks = Math.Max(estimate, offer.days);
             }
-            // Sobre o prazo ou a estimativa, o que for maior: entregar dentro do prazo nunca dá prejuízo de salários.
+            // O valor do contrato cobre a folha do prazo, incluindo as semanas reservadas.
             int margin = team.weekly ? (fit == OfferFit.Segura ? 115 : fit == OfferFit.NoTamanho ? 140 : 175) : MarginPercent(fit);
-            int baseValue = payroll * Math.Max(estimate, offer.days) * margin / 100;
+            int baseValue = payroll * pricingWeeks * margin / 100;
             int value = team.weekly ? baseValue * (100 + Math.Max(0, reputation - 10) / 6) / 100 : CampaignRules.ValueWithReputation(baseValue, reputation);
             offer.value = (value + 25) / 50 * 50;
             return offer;
         }
 
-        static int WeeklyDeadlineAdjustment(ProjectOffer offer, Difficulty difficulty)
-        {
-            if (difficulty == Difficulty.Dificil && offer.tier == Tiers.Medium && offer.fit == OfferFit.NoTamanho) return 1;
-            if (offer.fit != OfferFit.Ambiciosa) return 0;
-            if (difficulty == Difficulty.Normal && offer.tier == Tiers.Giant) return 1;
-            if (difficulty == Difficulty.Dificil && offer.tier == Tiers.Micro) return 1;
-            if (difficulty == Difficulty.Facil && offer.tier == Tiers.Micro) return -1;
-            return 0;
-        }
-
         static string KeyOf(ProjectOffer o, Difficulty difficulty, TeamDef team)
         {
             var sb = new System.Text.StringBuilder();
-            sb.Append(team.weekly).Append('|').Append(o.weeklyPlanning).Append('|').Append(o.sequentialDelivery).Append('|').Append(o.finePercent).Append('|').Append(o.tier).Append('|').Append(o.template).Append('|').Append(o.stage).Append('|').Append(o.cards).Append('|').Append((int)o.fit).Append('|').Append((int)difficulty);
+            sb.Append(team.weekly).Append('|').Append(o.weeklyPlanning).Append('|').Append(o.weeklyFlow).Append('|').Append(o.sequentialDelivery).Append('|').Append(o.finePercent).Append('|').Append(o.tier).Append('|').Append(o.template).Append('|').Append(o.stage).Append('|').Append(o.cards).Append('|').Append((int)o.fit).Append('|').Append((int)difficulty);
             foreach (var m in team.members)
                 sb.Append('|').Append((int)m.seniority).Append(':').Append((int)m.skill).Append(':').Append((int)m.trait);
             sb.Append('|').Append(team.aiAvailable).Append('|').Append(team.testToolPercent);

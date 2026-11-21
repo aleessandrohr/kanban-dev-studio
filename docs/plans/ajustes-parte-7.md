@@ -137,6 +137,16 @@ Na WebGL, o + destacou Ana e Beto para Desenvolvimento em 1280 × 720. O clique 
 
 Na revisão do perfil no quadro, o texto de rendimento base ainda menciona pontos por dia na campanha semanal. Pendência para revisão de textos do perfil.
 
+## Arrasto, dependências e reserva — beta.58
+
+O quadro novo marca a posição de inserção durante o arrasto e rola a coluna nas bordas. O retorno manual conserva o progresso e o QA reprovado continua devolvendo a A Fazer. O fechamento semanal impede cobrar ou trabalhar se houver dependência pendente em etapa de trabalho. A regra usa o aceite em Pronto. [ADR-0087](../decisions/ADR-0087-retornos-e-reserva.md).
+
+Em 9.216 simulações, a reserva variou de duas a doze semanas. As taxas agregadas de entrega foram 94,9% na Segura, 77,9% na No tamanho e 64,3% na Ambiciosa. A primeira Segura no Normal teve plano de quatro semanas, reserva de duas e 64/64 e 61/64 entregas no prazo. A Ambiciosa de Gigante no Pesadelo ficou em 17 + 11 semanas, com 34/64 entregas em cada amostra. Na estratégia No tamanho, 16/16 empresas chegaram à Gigante. Na estratégia que começa pela Segura, 15/16 chegaram e uma faliu no Difícil. As taxas vêm do simulador com equipe de referência.
+
+A validação automatizada passou em 417 EditMode, 16 PlayMode e 33 resultados de referência. Em dois cenários no Editor, a primeira Segura terminou em cinco das seis semanas. A semente 7127 teve um atraso em QA e a 7102, uma reprovação.
+
+Na WebGL, a ordem vertical mudou, a linha de inserção apareceu na troca de coluna e o retorno manual ficou salvo após recarga. Recuperação de senha ficou em A Fazer enquanto Login estava em Testes, com aviso de −25 pontos e R$ 0 ao tentar puxar. Quando Login chegou a Pronto, o cartão entrou em Desenvolvimento. Conferi o destaque em 1280 × 720 e 1920 × 1080, com atribuição por arrasto em Desenvolvimento e Testes. O Unity gerou as versões Windows e WebGL. [Captura do quadro](beta58-quadro-webgl.jpg).
+
 ## Retomada
 
 Continuar a calibração da curva e revisar fila, movimento e WIP com o turno semanal. Em cada rodada, atualizar os achados correspondentes com resultado, plataforma, resolução e cenário. Fechar a decisão da mecânica e dos controles antes de planejar a integração. Alterações no jogo seguem ADR, versão, changelog, testes, builds e validação pelo navegador conforme a [definição de pronto](../development/definition-of-done.md).

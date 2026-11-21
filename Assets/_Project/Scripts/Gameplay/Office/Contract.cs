@@ -27,6 +27,9 @@ namespace KanbanFactory.Gameplay
         public int tier;
         public int finePercent;
         public bool weeklyPlanning;
+        public bool weeklyFlow;
+        public int plannedWeeks;
+        public int ReserveWeeks => System.Math.Max(0, days - plannedWeeks);
         public bool sequentialDelivery;
         public bool Progressive => finePercent > 0;
         /// <summary>Contratos já feitos quando a proposta apareceu: decide as colunas do quadro (ADR-0049).</summary>

@@ -96,6 +96,10 @@ namespace KanbanFactory.UI
             Ui.Label("Scope", card, offer.projectName + " · " + def.cards.Length + (" " + GameText.Get("escritorio.offers_panel.cartoes_em") + " ") + def.totalDays + (" " + GameText.Get("escritorio.offers_panel.dias")),
                 Theme.Body, 17, Theme.Ink, TextAnchor.UpperLeft, wrap: true).rectTransform.HBand(true, 128, 26, 28, 28);
 
+            if (offer.weeklyFlow)
+                Ui.Label("ScheduleReserve", card, GameText.Format("escritorio.flow.offer_reserve", offer.plannedWeeks, offer.ReserveWeeks, offer.days),
+                    Theme.MonoBold, 13, Theme.InkMuted).rectTransform.HBand(true, 147, 16, 28, 28);
+
             Stat(card, 0, GameText.Get("escritorio.offers_panel.valor"), Theme.Money(offer.value), Theme.Ink);
             Stat(card, 1, GameText.Get("escritorio.offers_panel.sinal_ao_aceitar"), Theme.Money(offer.Deposit), Theme.Ink);
             Stat(card, 2, offer.Progressive ? GameText.Format("escritorio.week.offer_fine", offer.finePercent)
@@ -157,7 +161,7 @@ namespace KanbanFactory.UI
         {
             string text;
             if (!company.ForecastVisible)
-                text = GameText.Get("escritorio.offers_panel.sem_previsao_quem_estima_o");
+                text = GameText.Get(offer.weeklyFlow ? "escritorio.flow.forecast_tool" : "escritorio.offers_panel.sem_previsao_quem_estima_o");
             else
             {
                 var f = ForecastOf(offer);
