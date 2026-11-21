@@ -102,3 +102,4 @@ Cada decisão estrutural vira um arquivo `ADR-NNNN-<titulo>.md` com o [template]
 | [0086](ADR-0086-escala-no-rodape-e-calibracao.md) | Atribuição pela equipe no rodapé e recalibração de propostas | usuário | Ajustes 7 |
 | [0087](ADR-0087-retornos-e-reserva.md) | Retorno manual, impedimento semanal e reserva por contrato | usuário | Ajustes 7 |
 | [0088](ADR-0088-aceite-acerto-e-reputacao.md) | Aceite por fase, acerto final e reputação | usuário | Ajustes 7 |
+| [0089](ADR-0089-pontuacao-e-equipe-semanal.md) | Pontuação, equipe e fluxo semanal | usuário | Ajustes 7 |

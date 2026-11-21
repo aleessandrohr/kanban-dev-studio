@@ -137,5 +137,15 @@ Ver [ADR-0083](../decisions/ADR-0083-campanha-semanal.md) para os valores e as h
 | RF-SEM-17 | Aceite de fase e acerto final usam a mesma tela. O aceite mostra a parcela recebida e permite voltar ao escritório. O resultado final mostra caixa real após o acerto, multa explícita e detalhes pedagógicos. | Teste de percurso e conferência do resultado |
 | RF-SEM-18 | Pontuação de projeto concluído converte para pontos no ranking de reputação, de 0 a 100. Duas ou três estrelas concedem bônus uma vez no fechamento completo. | Testes de reputação, acerto e progressão |
 
+## Pontuação e disponibilidade semanal (beta.60)
+
+| ID | Requisito | Verificação |
+|---|---|---|
+| RF-SEM-19 | Uma tela reúne o acerto, quatro medalhas e devolutiva por conceito observado. Três estrelas exigem meta de pontuação e todas as medalhas. | EditMode, PlayMode e WebGL |
+| RF-SEM-20 | A pontuação final soma diretamente ao ranking. A falta de aceite de cartão original desconta 200 pontos. O aceite de fase não altera reputação. | Testes de acerto e campanha |
+| RF-SEM-21 | Faltas parciais reduzem a capacidade a 80% durante o fechamento. Férias agendadas duram uma semana e mantêm salário e progresso. | Testes de diário e de capacidade |
+| RF-SEM-22 | O quadro distingue trabalho em andamento, espera e disponibilidade. O café é visual. O painel Fluxo mostra WIP, vazão, idade do trabalho e ciclo. | WebGL com e sem redução de movimento |
+| RF-SEM-23 | Uma semana trabalhada com energia abaixo de 50 custa moral. Exaustão abaixo de 25 impede atribuição e avanço, sem perder progresso, até a recuperação. | Testes de exaustão e retomada |
+
 ## Fora do escopo (Fase 1)
 Novas fases, áudio elaborado, menus de opções, salvamento de progresso entre sessões, versão mobile. *(Fases 5 a 11 da reformulação trouxeram fases novas, save e opções; áudio elaborado e mobile continuam fora.)*

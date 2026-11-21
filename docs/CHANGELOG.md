@@ -1,5 +1,11 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## Versão 2.0.0-beta.60 — Pontuação, equipe e fluxo semanal
+
+- O acerto do contrato agora mostra pontuação, estrelas, quatro medalhas e feedback por conceito em uma tela. A pontuação soma diretamente à reputação do ranking.
+- A falta parcial reduz a capacidade na semana. Férias agendadas suspendem o trabalho por uma semana e recuperam energia. Moral e cansaço continuam entre contratos. Trabalhar abaixo de 50 de energia custa moral. Abaixo de 25, a pessoa sai da escala até se recuperar.
+- O café passou a ser só animação. O quadro distingue pessoas disponíveis, trabalhando e aguardando. O botão Fluxo ajuda a ler WIP, vazão, envelhecimento e tempo de ciclo. [ADR-0089](decisions/ADR-0089-pontuacao-e-equipe-semanal.md)
+
 ## Versão 2.0.0-beta.59 — Aceite, acerto e reputação
 
 - O mural compara propostas com um prazo por projeto, risco, custo, sinal e multa. O briefing apresenta os critérios de aceite do quadro.

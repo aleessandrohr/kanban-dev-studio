@@ -159,6 +159,20 @@ Os builds beta.59 de Windows e WebGL foram gerados pela CLI no Editor aberto. Na
 
 Em 1920 × 1080, a fase Consulta de turmas mostrou R$ 281.050 de parcela e a reputação ficou em 10. Matrícula online abriu pelo escritório na semana 8, com o mesmo saldo e briefing de sete cartões. [Captura do aceite](beta59-aceite-webgl.jpg). A avaliação da clareza com jogadores segue pendente.
 
+## Resultado, reputação e equipe semanal — beta.60
+
+A pontuação do contrato agora altera a reputação em seu valor exato. O resultado reúne acerto, estrelas, medalhas e devolutiva por conceito. O Kanban ganhou férias agendadas, falta parcial, animações de trabalho e espera, café visual e um painel de métricas de fluxo. A equipe preserva energia, moral e férias entre contratos. Trabalhar abaixo de 50 de energia custa 4 de moral. Abaixo de 25, a pessoa sai da escala até se recuperar. [ADR-0089](../decisions/ADR-0089-pontuacao-e-equipe-semanal.md).
+
+Em duas amostras de 64 partidas por combinação de porte, risco e dificuldade, foram 9.216 simulações. As taxas de entrega no prazo foram 94,5% na Segura, 78,8% na No tamanho e 65,1% na Ambiciosa. Com a estratégia No tamanho, as 16 empresas simuladas chegaram à Gigante entre o 21º e o 25º contrato, sem falência.
+
+Passaram 424 testes EditMode, 16 PlayMode e 33 cenários de referência. Em EditMode, uma pessoa começou a semana com 26 de energia, perdeu moral após trabalhar, ficou indisponível para a semana seguinte e retomou a disponibilidade depois de se recuperar. O cartão não perdeu progresso.
+
+A revisão educativa mantém o erro explicado no quadro (Q1 e Q3), as medidas de fluxo disponíveis para a próxima decisão (Q5) e uma orientação por conceito observado no resultado (Q6). Tutorial, partidas avulsas, dicas, tarefas de software e incentivo a jogar novamente continuam disponíveis. A aprendizagem com jogadores será medida pelo pré e pós-teste do protocolo.
+
+Na WebGL, em 1280 × 720, a entrega curta terminou com 1.210 pontos, quatro medalhas, três estrelas e R$ 1.295 de bônus. A reputação foi de 1.000 para 2.210. Em 1920 × 1080, a primeira fase pagou R$ 281.050 e a segunda abriu no escritório com o mesmo caixa, sem atualizar a reputação. O quadro mostrou a pessoa em férias na semana agendada e confirmou o retorno na semana seguinte. Uma partida de teste também mostrou Ana fora da escala com 21 de energia e o cartão com o aviso de responsável indisponível. [Resultado do projeto](beta60-resultado-webgl.jpg) · [Férias](beta60-ferias-webgl.jpg) · [Exaustão](beta60-exaustao-webgl.jpg).
+
+Os builds de Windows e WebGL foram gerados no Unity Editor aberto pela CLI.
+
 ## Retomada
 
 Continuar a calibração da curva e revisar fila, movimento e WIP com o turno semanal. Em cada rodada, atualizar os achados correspondentes com resultado, plataforma, resolução e cenário. Fechar a decisão da mecânica e dos controles antes de planejar a integração. Alterações no jogo seguem ADR, versão, changelog, testes, builds e validação pelo navegador conforme a [definição de pronto](../development/definition-of-done.md).

@@ -35,6 +35,8 @@ Referências que o projeto segue:
 
 Regra para aceitar uma mecânica nova: ela precisa aparecer numa linha desta tabela. Se não ensina nada de fluxo, fica para depois ou sai.
 
+Na campanha semanal, o botão **Fluxo** reúne as quatro métricas no quadro. WIP e vazão ajudam a decidir se cabe puxar trabalho. Idade do item e tempo de ciclo ajudam a investigar espera e gargalos. A falta parcial e as férias mudam a capacidade disponível e dão contexto a essa decisão. O resultado mantém uma devolutiva por conceito observado. O café integra a animação do escritório e do quadro. [ADR-0089](../decisions/ADR-0089-pontuacao-e-equipe-semanal.md).
+
 ## Tutoriais e regras
 
 - Cada conceito entra uma vez, no projeto que o apresenta: 1 tela curta de explicação, 1 ação guiada, depois jogo livre com erro explicado. Nada de tutorial longo no começo (preserva Q3).
