@@ -154,6 +154,41 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
+        public void WeeklyExhaustion_CostsMoraleAndStopsWorkUntilRecovery()
+        {
+            var company = Company.New(Difficulty.Normal);
+            Assert.IsTrue(company.Accept(company.Offers[0].id));
+            var id = company.Data.team.First(d => d.skill == Skill.Development).id;
+            company.Data.wellbeing.Add(new DeveloperWellbeing { id = id, stamina = 26, morale = 80 });
+            var def = company.CreateProject();
+            def.team.absenceChance = 0;
+            def.risk = null;
+            def.events = System.Array.Empty<EventDef>();
+            var board = new GameState(def);
+            board.Begin();
+
+            var dev = board.Team.Find(id);
+            var card = board.Board.Columns[0].Cards.First(c => string.IsNullOrEmpty(c.Def.dependsOn));
+            board.TryMove(card.Id, 1);
+            board.TryMove(card.Id, 2);
+            card.Remaining[0] = 30;
+            Assert.IsTrue(board.SetWeeklyAssignee(card.Id, id));
+            var first = board.EndDay();
+            int remaining = board.WorkPointsRemaining(card, 0);
+
+            Assert.Contains(dev, first.Exhausted);
+            Assert.That(dev.Morale, Is.LessThan(80));
+            Assert.IsFalse(board.Team.CanWorkThisTurn(dev));
+            Assert.IsFalse(board.SetWeeklyAssignee(card.Id, id));
+            Assert.IsFalse(board.PreviewWeeklyWork().ContainsKey(card.Id));
+
+            board.EndDay();
+            Assert.AreEqual(remaining, board.WorkPointsRemaining(card, 0));
+            Assert.IsTrue(board.Team.CanWorkThisTurn(dev));
+            Assert.IsTrue(board.SetWeeklyAssignee(card.Id, id));
+        }
+
+        [Test]
         public void WeeklyVacation_TakesOneWeekAndPreservesTheJournal()
         {
             var c = CompanyWithContract();

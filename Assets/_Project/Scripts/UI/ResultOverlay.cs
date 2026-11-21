@@ -101,7 +101,7 @@ namespace KanbanFactory.UI
             menu = Ui.Button("Menu", Panel, GameText.Get("resultado.result_overlay.menu"), Ui.ButtonStyle.Secondary, () => onMenu?.Invoke(), 28);
             menu.Rect.Place(new Vector2(0, 0), new Vector2(56 + 330 + 16, 44), new Vector2(180, 68));
             achievementLine = Ui.Label("Saved", Panel, "", Theme.Mono, 13, Theme.TextMuted, TextAnchor.MiddleRight, wrap: true);
-            achievementLine.rectTransform.HBand(false, 44, 68, 604, 245);
+            achievementLine.rectTransform.HBand(false, 44, 68, 604, 284);
             if (SessionExporter.IsWeb)
             {
                 download = Ui.Button("Download", Panel, GameText.Get("resultado.result_overlay.baixar_registro_json"),
@@ -273,11 +273,10 @@ namespace KanbanFactory.UI
             {
                 if (concept.Tally.Total == 0) continue;
                 float offset = 24 + 22 * line++;
-                Ui.Label("Concept", feedback, Concepts.Name(concept.Concept), Theme.BodyBold, 16, Theme.Text)
+                bool correct = concept.Tally.Wrong == 0 && concept.Tally.Partial == 0;
+                Ui.Label("Concept", feedback, Concepts.Name(concept.Concept), Theme.BodyBold, 16, correct ? Theme.Ok : Theme.Partial)
                     .rectTransform.HBand(true, offset, 22, 0, 910);
-                string lesson = concept.Tally.Wrong == 0 && concept.Tally.Partial == 0
-                    ? GameText.Get("resultado.project.concept_ok") : Concepts.Lesson(concept.Concept);
-                var advice = Ui.Label("Lesson", feedback, lesson, Theme.Body, 16, Theme.TextMuted);
+                var advice = Ui.Label("Lesson", feedback, Concepts.Lesson(concept.Concept), Theme.Body, 16, Theme.Text);
                 advice.resizeTextForBestFit = true;
                 advice.resizeTextMinSize = 12;
                 advice.resizeTextMaxSize = 16;

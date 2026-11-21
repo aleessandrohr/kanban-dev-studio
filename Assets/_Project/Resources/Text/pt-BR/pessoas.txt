@@ -260,3 +260,9 @@ pessoas.availability.vacation_now	Em férias nesta semana
 pessoas.availability.vacation_next	Férias na próxima semana
 pessoas.availability.cancel_vacation	Cancelar férias
 pessoas.availability.schedule_vacation	Agendar férias
+pessoas.availability.available	Disponível nesta semana
+pessoas.availability.profile	Produção base de {0} pontos por semana. Energia, moral e carga de trabalho afetam o rendimento. Tarefas acima da complexidade {1} rendem menos.
+pessoas.availability.assign	Use o + do cartão ou arraste o cartão sobre a pessoa no rodapé.
+pessoas.availability.exhausted	Exausto · fora da escala
+pessoas.availability.exhausted_advice	Recupera energia enquanto está fora da escala. Você pode reatribuir os cartões ou agendar férias.
+pessoas.availability.tired_advice	Trabalhar com energia abaixo de 50 reduz a moral. Abaixo de 25, a pessoa fica fora da escala até se recuperar.

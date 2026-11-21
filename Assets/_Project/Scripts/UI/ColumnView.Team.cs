@@ -183,7 +183,12 @@ namespace KanbanFactory.UI
             w.SetSelected(false);
             w.SetWellbeing(d.Stamina, d.Morale);
 
-            w.AllowAmbientCoffee(crewState.UsesWeeklyAvailability && !d.OnVacation && !d.Absent);
+            w.AllowAmbientCoffee(crewState.UsesWeeklyAvailability && team.CanWorkThisTurn(d));
+            if (crewState.UsesWeeklyAvailability && d.IsExhausted && !d.OnVacation)
+            {
+                w.Set(Pose.Tired, GameText.Get("crew.exhausted"), Theme.Error);
+                return;
+            }
             if (crewState.UsesWeeklyAvailability && !d.OnVacation && !d.Absent && !Column.Stopped)
             {
                 ShowWeeklyDeveloper(w, d);

@@ -142,6 +142,9 @@ namespace KanbanFactory.Tests
                     i % 2 == 0 ? Skill.Testing : Skill.Development, 0));
             var offer = company.Offers[2];
             Assert.IsTrue(company.Accept(offer.id));
+            // Este cenário verifica a integração das duas fases. O prazo comercial é calibrado no simulador.
+            company.Data.boardSeed = 7102;
+            company.Active.days = 36;
             GameSession.OfficeRun = true;
             SceneManager.LoadScene(GameSession.GameScene);
             yield return null;

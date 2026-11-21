@@ -26,6 +26,7 @@ namespace KanbanFactory.Gameplay
         /// <summary>Quem trabalhou no cartão que voltou como bug.</summary>
         public const int NewBug = -5;
         public const int OvertimePerPerson = -2;
+        public const int TiredWork = -4;
         public const int Rest = 6;
         public const int VacationPerDay = 5;
     }
@@ -61,7 +62,7 @@ namespace KanbanFactory.Gameplay
             if (!HasTeam) return;
             foreach (var dev in Team.Members)
             {
-                if (dev.OnVacation || leaveRng.NextDouble() >= AbsenceChance(dev)) continue;
+                if (!Team.CanWorkThisTurn(dev) || leaveRng.NextDouble() >= AbsenceChance(dev)) continue;
                 dev.PartialAbsence = true;
                 report.Absent.Add(dev);
                 Log.Add(new LogEntry
@@ -182,6 +183,7 @@ namespace KanbanFactory.Gameplay
             var def = Team.Def;
             if (workedToday.Contains(d))
             {
+                if (UsesWeeklyAvailability && d.IsTired) TeamState.ChangeMorale(d, MoraleDeltas.TiredWork);
                 int cost = d.Overtime ? def.staminaOvertimeCost : def.staminaWorkCost;
                 d.Stamina = TeamState.Clamp(d.Stamina - cost * Team.Tools.staminaCostPercent / 100 * Traits.Get(d.Def.trait).StaminaPercent / 100);
                 if (d.Overtime) TeamState.ChangeMorale(d, MoraleDeltas.OvertimePerPerson);

@@ -123,13 +123,14 @@ namespace KanbanFactory.UI
         (string, Color) TodayText()
         {
             if (state.UsesWeeklyAvailability && dev.OnVacation) return (GameText.Get("pessoas.availability.vacation_now"), Theme.Steel);
+            if (state.UsesWeeklyAvailability && dev.IsExhausted) return (GameText.Get("pessoas.availability.exhausted"), Theme.Error);
             if (state.UsesWeeklyAvailability && dev.VacationStartsIn > 0) return (GameText.Get("pessoas.availability.vacation_next"), Theme.Partial);
             if (dev.OnVacation) return ((GameText.Get("pessoas.dev_menu.de_ferias_ate_o_dia") + " ") + state.VacationEndDay(dev).ToString("00"), Theme.Steel);
             if (dev.Absent) return (GameText.Get("pessoas.dev_menu.faltou_hoje"), Theme.Error);
             if (dev.Resting) return (GameText.Get("pessoas.dev_menu.de_folga_hoje"), Theme.Ok);
             if (dev.Overtime) return (GameText.Get("pessoas.dev_menu.hora_extra_hoje_para_terminar"), Theme.Safety);
             if (dev.VacationStartsIn > 0) return ((GameText.Get("pessoas.dev_menu.trabalha_ferias_a_partir_do") + " ") + state.VacationStartDay(dev).ToString("00"), Theme.Partial);
-            return (GameText.Get("pessoas.dev_menu.trabalha_hoje"), Theme.Text);
+            return (GameText.Get(state.IsWeekly ? "pessoas.availability.available" : "pessoas.dev_menu.trabalha_hoje"), Theme.Text);
         }
 
         string LastDayText()
@@ -190,10 +191,11 @@ namespace KanbanFactory.UI
             var level = team.LevelOf(dev);
             Label("ProfileCaption", GameText.Get("pessoas.dev_menu.no_quadro"), Theme.MonoBold, 13, Theme.Safety, 386, 18);
             string ai = dev.UsingAi ? (" " + GameText.Get("pessoas.dev_menu.trabalha_com_a_ia_do")) : "";
-            Label("Numbers",
-                (GameText.Get("pessoas.dev_menu.rende") + " ") + level.output + (" " + GameText.Get("pessoas.dev_menu.pontos_por_dia_no_nivel") + " ") + PeopleUi.Level(dev.Def.seniority).ToLowerInvariant() + (GameText.Get("pessoas.dev_menu.vezes_o_rendimento_de_hoje") + " ") +
-                (GameText.Get("pessoas.dev_menu.da_conta_de_cartoes_ate") + " ") + level.maxComplexity + GameText.Get("pessoas.dev_menu.acima_disso_rende_metade_e") + level.bugModifier.ToString("0.0") + "." + ai,
-                Theme.Body, 18, Theme.Text, 410, 80, true);
+            string profile = state.IsWeekly
+                ? GameText.Format("pessoas.availability.profile", level.output * GameState.WorkUnitsPerWeek, level.maxComplexity)
+                : (GameText.Get("pessoas.dev_menu.rende") + " ") + level.output + (" " + GameText.Get("pessoas.dev_menu.pontos_por_dia_no_nivel") + " ") + PeopleUi.Level(dev.Def.seniority).ToLowerInvariant() + (GameText.Get("pessoas.dev_menu.vezes_o_rendimento_de_hoje") + " ") +
+                (GameText.Get("pessoas.dev_menu.da_conta_de_cartoes_ate") + " ") + level.maxComplexity + GameText.Get("pessoas.dev_menu.acima_disso_rende_metade_e") + level.bugModifier.ToString("0.0") + "." + ai;
+            Label("Numbers", profile, Theme.Body, 18, Theme.Text, 410, 80, true);
             Label("Advice", Advice(), Theme.Body, 18, Theme.Safety, 496, 60, true);
         }
 
@@ -209,13 +211,14 @@ namespace KanbanFactory.UI
             string where = card == null ? GameText.Get("pessoas.dev_menu.livre_agora") : (GameText.Get("pessoas.dev_menu.em") + " ") + card.Id + ", \"" + card.Title + (GameText.Get("pessoas.dev_menu.em_2") + " ") + state.Board.Columns[card.ColumnIndex].Title + ".";
             Label("AssignCaption", GameText.Get("pessoas.dev_menu.cartao"), Theme.MonoBold, 13, Theme.Safety, 566, 18);
             Label("AssignWhere", where, Theme.Body, 18, Theme.Text, 590, 26, true);
-            Label("AssignHow", GameText.Get("pessoas.dev_menu.para_escolher_o_cartao_clique"), Theme.Body, 16, Theme.TextMuted, 620, 40, true);
+            Label("AssignHow", GameText.Get(state.IsWeekly ? "pessoas.availability.assign" : "pessoas.dev_menu.para_escolher_o_cartao_clique"), Theme.Body, 16, Theme.TextMuted, 620, 40, true);
         }
 
         string Advice()
         {
             if (dev.OnVacation || dev.Absent) return "";
-            if (dev.IsExhausted) return GameText.Get("pessoas.dev_menu.exausto_rende_pouco_e_erra");
+            if (dev.IsExhausted) return GameText.Get(state.UsesWeeklyAvailability ? "pessoas.availability.exhausted_advice" : "pessoas.dev_menu.exausto_rende_pouco_e_erra");
+            if (state.UsesWeeklyAvailability && dev.IsTired) return GameText.Get("pessoas.availability.tired_advice");
             if (dev.IsUnhappy) return GameText.Get("pessoas.dev_menu.moral_baixa_rende_menos_erra");
             if (dev.Overtime) return GameText.Get("pessoas.dev_menu.hora_extra_cansa_o_quadruplo");
             if (dev.IsTired) return GameText.Get("pessoas.dev_menu.cansado_se_nao_houver_cartao");

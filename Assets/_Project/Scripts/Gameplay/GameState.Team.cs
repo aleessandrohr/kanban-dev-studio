@@ -14,7 +14,7 @@ namespace KanbanFactory.Gameplay
 
         void CreateTeam()
         {
-            Team = Def.HasTeam ? new TeamState(Def.team) : null;
+            Team = Def.HasTeam ? new TeamState(Def.team, UsesWeeklyAvailability) : null;
             workedToday.Clear();
             if (!HasTeam) return;
 
@@ -397,7 +397,8 @@ namespace KanbanFactory.Gameplay
                 if (owners.Count > 0)
                 {
                     var owner = owners[0];
-                    int rate = Team.GetOutput(owner, card, Board, false, UsesWeeklyAvailability) * WorkUnitsPerWeek;
+                    if (UsesWeeklyAvailability && owner.IsExhausted && !owner.OnVacation) return -1;
+                    int rate = Team.GetOutput(owner, card, Board, false, UsesWeeklyAvailability && owner.OnVacation) * WorkUnitsPerWeek;
                     if (rate <= 0) return -1;
                     capacity = System.Math.Max(1, rate * WeeklyCapacityPercent(owner) / 100);
                     var work = PreviewWeeklyWork();

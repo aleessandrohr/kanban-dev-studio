@@ -130,9 +130,12 @@ namespace KanbanFactory.Gameplay
         public readonly TeamDef Def;
         public readonly List<Developer> Members = new List<Developer>();
 
-        public TeamState(TeamDef def)
+        readonly bool weeklyAvailability;
+
+        public TeamState(TeamDef def, bool weeklyAvailability = false)
         {
             Def = def;
+            this.weeklyAvailability = weeklyAvailability;
             foreach (var m in def.members)
                 Members.Add(new Developer(m) { Morale = Clamp(def.moraleStart + Tools.moraleStartBonus), UsingAi = def.aiAvailable && (!def.weekly || m.skill == Skill.Development) });
             StartStaffing();
@@ -221,7 +224,9 @@ namespace KanbanFactory.Gameplay
         /// <summary>Quem está no cartão e trabalha hoje.</summary>
         public List<Developer> WorkingOn(Card card) => Members.FindAll(d => d.HasCard(card.Id) && CanWorkThisTurn(d));
 
-        public bool CanWorkThisTurn(Developer d) => Def.weekly ? !d.Absent && !d.OnVacation : d.WorksToday;
+        public bool CanWorkThisTurn(Developer d) => Def.weekly
+            ? !d.Absent && !d.OnVacation && (!weeklyAvailability || !d.IsExhausted)
+            : d.WorksToday;
 
         public int AssignmentLimit(Developer d) => !Def.weekly || d.Def.seniority == Seniority.Junior ? 1
             : d.Def.seniority == Seniority.TechLead ? 3 : 2;
@@ -242,7 +247,7 @@ namespace KanbanFactory.Gameplay
         }
 
         /// <summary>Quantas pessoas da área trabalham hoje (sem folga, falta nem férias).</summary>
-        public int AvailableIn(Skill area) => Members.FindAll(d => d.Def.skill == area && d.WorksToday).Count;
+        public int AvailableIn(Skill area) => Members.FindAll(d => d.Def.skill == area && (weeklyAvailability ? CanWorkThisTurn(d) : d.WorksToday)).Count;
 
         /// <summary>
         /// Arranjo da equipe (ADR-0062, ADR-0063), feito ao começar o dia de trabalho:

@@ -127,4 +127,3 @@ resultado.project.medal_ontime	Entrega no prazo
 resultado.project.medal_pull.rule	Respeite a ordem, os limites e as dependências.
 resultado.project.medal_quality.rule	Envie ao cliente apenas etapas concluídas e testadas.
 resultado.project.medal_ontime.rule	Conclua o contrato até a última semana.
-resultado.project.concept_ok	Você aplicou essa prática corretamente quando ela apareceu.
