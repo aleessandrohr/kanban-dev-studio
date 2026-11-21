@@ -96,7 +96,7 @@ namespace KanbanFactory.UI
             status.text =
                 "PORTE " + (d.tier + 1) + " · " + Company.CurrentTier.Name.ToUpperInvariant() + "\n" +
                 "Caixa " + Theme.Money(d.cash) + " · dívida " + Theme.Money(Company.TotalDebt) + "\n" +
-                "Reputação " + d.reputation + " · " + Company.Position + "º no ranking\n" +
+                "Reputação " + Company.ReputationPoints + " · " + Company.Position + "º no ranking\n" +
                 "Entregues " + d.completed + " · falhas " + d.failed + "\n" +
                 "Seguidos no prazo " + d.onTimeStreak + " · promoções " + d.promotions + "\n" +
                 "Equipe " + d.team.Count + " · estações " + Company.Seats + "\n" +

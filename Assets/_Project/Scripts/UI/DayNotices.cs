@@ -37,19 +37,19 @@ namespace KanbanFactory.UI
                 list.Add(new Notice(GameText.Get("quadro.day_notices.sem_gente"), Theme.Partial, (GameText.Get("quadro.day_notices.cartao_parado") + " ") + Ids(r.Unstaffed),
                     Ids(r.Unstaffed) + (" " + GameText.Get("quadro.day_notices.ficou_sem_ninguem_da_area"))));
             foreach (var d in r.Exhausted)
-                list.Add(new Notice(GameText.Get("quadro.day_notices.exaustao"), Theme.Partial, d.Name + (" " + GameText.Get("quadro.day_notices.esta_exausto")), (state.Def.restInOffice ? GameText.Format("quadro.day_notices.tired_office", d.Name) : d.Name + (" " + GameText.Get("quadro.day_notices.rende_bem_menos_e_erra") + " ") + d.Name + (" " + GameText.Get("quadro.day_notices.e_de_folga")))));
+                list.Add(new Notice(GameText.Get("quadro.day_notices.exaustao"), Theme.Partial, d.Name + (" " + GameText.Get("quadro.day_notices.esta_exausto")), (state.UsesWeeklyAvailability ? GameText.Format("quadro.availability.exhausted", d.Name) : state.Def.restInOffice ? GameText.Format("quadro.day_notices.tired_office", d.Name) : d.Name + (" " + GameText.Get("quadro.day_notices.rende_bem_menos_e_erra") + " ") + d.Name + (" " + GameText.Get("quadro.day_notices.e_de_folga")))));
             foreach (var d in r.Absent)
                 list.Add(new Notice(GameText.Get("quadro.day_notices.falta"), Theme.Error, d.Name + (" " + GameText.Get("quadro.day_notices.faltou")),
-                    d.Name + (" " + GameText.Get("quadro.day_notices.nao_vem_no_dia") + " ") + state.Day.ToString("00") + GameText.Get("quadro.day_notices.sem_aviso") + (d.IsUnhappy ? (" " + GameText.Get("quadro.day_notices.com_a_moral_baixa_faltar")) : "")));
+                    state.UsesWeeklyAvailability ? GameText.Format("quadro.availability.partial_absence", d.Name, r.Day) : d.Name + (" " + GameText.Get("quadro.day_notices.nao_vem_no_dia") + " ") + state.Day.ToString("00") + GameText.Get("quadro.day_notices.sem_aviso") + (d.IsUnhappy ? (" " + GameText.Get("quadro.day_notices.com_a_moral_baixa_faltar")) : "")));
             foreach (var d in r.VacationBooked)
                 list.Add(new Notice(GameText.Get("quadro.day_notices.ferias"), Theme.Steel, d.Name + (" " + GameText.Get("quadro.day_notices.marcou_ferias")),
                     d.Name + (" " + GameText.Get("quadro.day_notices.sai_de_ferias_no_dia") + " ") + state.VacationStartDay(d).ToString("00") + (" " + GameText.Get("quadro.day_notices.por") + " ") + state.Team.Def.vacationDays +
                     (" " + GameText.Get("quadro.day_notices.dias_planeje_a_area_dele"))));
             foreach (var d in r.VacationStarts)
                 list.Add(new Notice(GameText.Get("quadro.day_notices.ferias"), Theme.Steel, d.Name + (" " + GameText.Get("quadro.day_notices.saiu_de_ferias")),
-                    d.Name + (" " + GameText.Get("quadro.day_notices.esta_de_ferias_ate_o") + " ") + state.VacationEndDay(d).ToString("00") + GameText.Get("quadro.day_notices.o_salario_continua_sendo_pago")));
+                    state.UsesWeeklyAvailability ? GameText.Format("quadro.availability.vacation_started", d.Name, state.Day) : d.Name + (" " + GameText.Get("quadro.day_notices.esta_de_ferias_ate_o") + " ") + state.VacationEndDay(d).ToString("00") + GameText.Get("quadro.day_notices.o_salario_continua_sendo_pago")));
             foreach (var d in r.VacationEnded)
-                list.Add(new Notice(GameText.Get("quadro.day_notices.voltou"), Theme.Ok, d.Name + (" " + GameText.Get("quadro.day_notices.voltou_das_ferias")), d.Name + (" " + GameText.Get("quadro.day_notices.volta_descansado_e_mais_animado"))));
+                list.Add(new Notice(GameText.Get("quadro.day_notices.voltou"), Theme.Ok, d.Name + (" " + GameText.Get("quadro.day_notices.voltou_das_ferias")), state.UsesWeeklyAvailability ? GameText.Format("quadro.availability.vacation_return", d.Name) : d.Name + (" " + GameText.Get("quadro.day_notices.volta_descansado_e_mais_animado"))));
             return list;
         }
 

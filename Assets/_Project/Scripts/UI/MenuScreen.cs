@@ -198,7 +198,7 @@ namespace KanbanFactory.UI
             int cash = c.OperatingCash;
             Tile(card, 0, 0, tileWidth, GameText.Get("menu.stat.cash"), Theme.Money(cash), cash < 0 ? Theme.Error : Theme.Ink,
                 d.debt > 0 ? GameText.Format("menu.stat.debt", Theme.Money(d.debt)) : GameText.Get("menu.stat.nodebt"));
-            Tile(card, 1, 0, tileWidth, GameText.Get("menu.stat.reputation"), d.reputation.ToString(), Theme.Ink, "");
+            Tile(card, 1, 0, tileWidth, GameText.Get("menu.stat.reputation"), Theme.Thousands(c.ReputationPoints), Theme.Ink, "");
             Tile(card, 0, 1, tileWidth, GameText.Get("menu.stat.ranking"), GameText.Format("menu.stat.position", c.Position, c.Ranking.Count), Theme.Ink,
                 GameText.Format("menu.stat.valuepos", c.ValuePosition));
             Tile(card, 1, 1, tileWidth, GameText.Get("menu.stat.contracts"), d.completed.ToString(), Theme.Ok, GameText.Plural("menu.stat.fined", d.failed));

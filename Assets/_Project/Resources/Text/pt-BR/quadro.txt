@@ -538,3 +538,14 @@ quadro.project.acceptance	Entregue {0} cartões do contrato em Pronto. Se o clie
 quadro.project.workflow	Atribua o trabalho em Desenvolvimento e em Testes. Mova o cartão quando a etapa terminar.
 quadro.project.dependencies	O pré-requisito precisa estar em Pronto e aceito. Tentar encerrar a semana com trabalho bloqueado custa pontos.
 quadro.project.briefing_summary	Prazo do projeto: {0} semanas · caixa atual: {1}
+
+quadro.availability.partial_absence	{0} faltou parte da semana {1} e trabalhou com 80% da capacidade.
+quadro.availability.exhausted	{0} está rendendo menos. Considere redistribuir o trabalho ou agendar férias.
+quadro.availability.vacation_started	{0} está de férias na semana {1}. As tarefas preservam o progresso e o salário foi mantido.
+quadro.availability.vacation_return	{0} voltou disponível e com energia recuperada.
+quadro.availability.blocked	AGUARDA DEPENDÊNCIA
+quadro.availability.ready	ETAPA PRONTA · PUXE
+quadro.availability.flow_button	FLUXO
+quadro.availability.flow_title	FLUXO DO PROJETO
+quadro.availability.flow_metrics	{0} cartões em andamento · {1} concluídos por semana\nCartão mais antigo em andamento: {2} sem. · ciclo médio das entregas: {3} sem.
+quadro.availability.flow_advice	Se o trabalho já iniciado envelhece e poucas entregas saem, termine ou desbloqueie os cartões em andamento antes de puxar mais.

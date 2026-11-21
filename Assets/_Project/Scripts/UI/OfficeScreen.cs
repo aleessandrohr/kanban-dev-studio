@@ -71,7 +71,6 @@ namespace KanbanFactory.UI
         Button doorButton;
         WorkerView walker;
         int crewVersion, nextErrand;
-        bool coffeeAsked;
 
         void Start()
         {
@@ -478,7 +477,7 @@ namespace KanbanFactory.UI
         {
             var right = new Vector2(1, 0);
             float x = -Margin;
-            coffee = Prop("Coffee", OfficeProps.Prop.Coffee, right, x, PropScale, GameText.Get("office.hint.coffee"), CoffeeNow);
+            coffee = Prop("Coffee", OfficeProps.Prop.Coffee, right, x, PropScale, null, null);
             x -= coffee.sizeDelta.x + PropGap;
             plant = Prop("Plant", OfficeProps.Prop.Plant, right, x, PropScale, null, null);
             x -= plant.sizeDelta.x + PropGap;
@@ -605,7 +604,7 @@ namespace KanbanFactory.UI
             int runway = weekly > 0 ? Mathf.Max(0, cash) / weekly : 999;
             statsLabel.text =
                 GameText.Get("escritorio.office_screen.folego_b") + (runway >= 999 ? "-" : runway + (" " + GameText.Get("escritorio.office_screen.dias"))) + GameText.Get("escritorio.office_screen.b_de_folha_n") +
-                (GameText.Get("escritorio.office_screen.reputacao") + " ") + d.reputation + " · " + company.Position + GameText.Get("escritorio.office_screen.no_ranking_n") +
+                (GameText.Get("escritorio.office_screen.reputacao") + " ") + Theme.Thousands(company.ReputationPoints) + " · " + company.Position + GameText.Get("escritorio.office_screen.no_ranking_n") +
                 (GameText.Get("escritorio.office_screen.valor") + " ") + Theme.MoneyShort(company.MarketValue) + " · " + company.ValuePosition + GameText.Get("escritorio.office_screen.em_valor_n") +
                 (company.TotalDebt > 0 ? (GameText.Get("escritorio.office_screen.color_e0533d_deve") + " ") + Theme.Money(company.TotalDebt) + "</color>" : GameText.Get("escritorio.office_screen.sem_dividas")) + (" " + GameText.Get("escritorio.office_screen.folha") + " ") + Theme.Money(company.Payroll) + GameText.Get("pessoas.salary.per_week") + "\n" +
                 d.completed + (" " + GameText.Get("escritorio.office_screen.entregas") + " ") + d.failed + (" " + GameText.Get("escritorio.office_screen.com_multa"));
@@ -679,7 +678,7 @@ namespace KanbanFactory.UI
             for (int i = 0; i < ranking.Count; i++)
             {
                 var e = ranking[i];
-                string score = rankingKind == RankingKind.Reputation ? e.Reputation.ToString() : Theme.MoneyShort(e.Value);
+                string score = rankingKind == RankingKind.Reputation ? Theme.Thousands(e.Reputation) : Theme.MoneyShort(e.Value);
                 string name = (i + 1) + ". " + e.Name;
                 int nameWidth = 25 - score.Length;
                 if (name.Length > nameWidth) name = name.Substring(0, nameWidth - 1) + "…";
@@ -774,8 +773,7 @@ namespace KanbanFactory.UI
 
         /// <summary>
         /// Entre projetos, uma pessoa por vez levanta da mesa e vai ao café, ao mural, à mesa de um colega ou ao
-        /// servidor, fala uma frase curta num balão e volta. É só ambiente: não muda nenhum número. Durante o projeto
-        /// todos estão no quadro; na falência ninguém anda.
+        /// servidor, fala uma frase curta num balão e volta. Durante um projeto a visita é ao café, só como animação.
         /// </summary>
         IEnumerator Errands()
         {
@@ -784,40 +782,16 @@ namespace KanbanFactory.UI
             {
                 yield return null;
                 waited += Time.deltaTime;
-                if (waited < ErrandEvery && !coffeeAsked) continue;
+                if (waited < ErrandEvery) continue;
 
                 waited = 0;
-                if (parading || company.HasActive || company.IsBankrupt || workers.Count == 0) { coffeeAsked = false; continue; }
+                if (parading || company.IsBankrupt || workers.Count == 0 || OptionsStore.Current.reduceMotion) continue;
 
                 int n = nextErrand++;
-                var errand = coffeeAsked ? Errand.Coffee : (Errand)(n % 4);
+                var errand = company.HasActive ? Errand.Coffee : (Errand)(n % 4);
                 if (errand == Errand.Desk && workers.Count < 2) errand = Errand.Coffee;
-                coffeeAsked = false;
                 yield return Trip(n % workers.Count, errand, n, crewVersion);
             }
-        }
-
-        /// <summary>O café clicado manda alguém agora, se ninguém estiver andando.</summary>
-        void CoffeeNow()
-        {
-            // Com contrato aberto, o café é a pausa da equipe (ADR-0082): quem vai folga no próximo dia de projeto.
-            if (company.HasActive && company.Data.boardJournal.Count > 0)
-            {
-                if (coffeePanel == null) coffeePanel = CoffeePanel.Create(root, company, OnCoffeeSent);
-                coffeePanel.Open();
-                return;
-            }
-            coffeeAsked = walker == null;
-            Tip(company.HasActive ? "escritorio.coffee.before_start" : "office.tip.coffee");
-        }
-
-        CoffeePanel coffeePanel;
-
-        void OnCoffeeSent(string developerId)
-        {
-            CompanyStore.Save();
-            int index = workerDefs.FindIndex(d => d.id == developerId);
-            if (index >= 0 && walker == null) StartCoroutine(Trip(index, Errand.Coffee, 0, crewVersion));
         }
 
         IEnumerator Trip(int index, Errand errand, int n, int version)

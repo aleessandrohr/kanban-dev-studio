@@ -100,9 +100,7 @@ namespace KanbanFactory.Tests
             int cash = CompanyStore.Current.Cash;
 
             Assert.IsNull(GameObject.Find("Prop Server").GetComponent<UI.SceneObject>(), "O servidor é só cenário (ADR-0058).");
-            Click("Coffee");
-            yield return null;
-            Assert.AreEqual(GameText.Get("office.tip.coffee"), GameObject.Find("Message").GetComponent<Text>().text);
+            Assert.IsNull(GameObject.Find("Prop Coffee").GetComponent<UI.SceneObject>(), "A máquina de café é só cenário.");
             Assert.AreEqual(cash, CompanyStore.Current.Cash);
         }
 
@@ -165,11 +163,10 @@ namespace KanbanFactory.Tests
             Assert.AreEqual(GamePhase.PhaseAccepted, state.Phase);
             int week = state.Day;
             int cash = state.Budget;
-            int reputation = company.Data.reputation;
+            int reputation = company.ReputationPoints;
             Assert.IsTrue(IsActive("Receipt"));
-            Click("ToggleDetails");
-            Assert.IsTrue(IsActive("Concepts"));
-            Click("ToggleDetails");
+            Assert.IsTrue(IsActive("ProjectFeedback"));
+            Assert.IsFalse(IsActive("ProjectMedals"));
             Click("Replay");
             yield return null;
             yield return null;
@@ -190,7 +187,7 @@ namespace KanbanFactory.Tests
             Assert.AreEqual(week, next.Day);
             Assert.AreEqual(cash, next.Budget);
             Assert.AreEqual(0, next.Board.DoneColumn.Count);
-            Assert.AreEqual(reputation, company.Data.reputation);
+            Assert.AreEqual(reputation, company.ReputationPoints);
             Assert.IsNull(company.Last);
 
             Click("Start");
@@ -204,7 +201,8 @@ namespace KanbanFactory.Tests
             Assert.AreEqual(state.Milestones[0].Paid, settlement.milestonePaid);
             Assert.AreEqual(company.Data.cash, settlement.cashAfter);
             Assert.AreEqual(company.Position, settlement.positionAfter);
-            Assert.That(settlement.reputationAfter, Is.GreaterThan(reputation));
+            Assert.AreEqual(next.Result.Score, settlement.reputationAfter - reputation);
+            Assert.IsTrue(IsActive("ProjectMedals"));
         }
 
         static void Click(string buttonName)

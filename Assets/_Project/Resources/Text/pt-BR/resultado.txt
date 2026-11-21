@@ -103,12 +103,9 @@ resultado.project.accepted	Fase aceita pelo cliente
 resultado.project.completed	Projeto entregue
 resultado.project.incomplete	Projeto encerrado com entregas pendentes
 resultado.project.bankrupt	Projeto encerrado por falta de caixa
-resultado.project.provisional	As estrelas são parciais. Bônus e reputação são apurados no fim do projeto.
-resultado.project.reputation	{0} pontos de reputação · {1}/100 · {2}º no ranking
+resultado.project.reputation	{0} pontos no projeto · reputação {1} · {2}º no ranking
 resultado.project.balance	CAIXA ATUAL
 resultado.project.errors	ERROS EVITÁVEIS
-resultado.project.details	DETALHES
-resultado.project.summary	RESUMO
 resultado.project.next_phase	Restam {0} semanas para o prazo do projeto. Volte ao escritório para abrir a próxima fase.
 resultado.project.receipt	ACERTO COM O CLIENTE
 resultado.project.phase_payment	Parcela recebida nesta fase
@@ -122,3 +119,12 @@ resultado.project.charged	Debitado no acerto final
 resultado.project.cost	Custo do projeto
 resultado.project.profit	Resultado financeiro do projeto
 resultado.project.deductions	Pagamentos a investidores e ao banco
+
+resultado.project.phase_score	{0} pontos acumulados · Bônus e reputação são definidos no fim do projeto.
+resultado.project.medal_pull	Fluxo puxado
+resultado.project.medal_quality	Entrega validada
+resultado.project.medal_ontime	Entrega no prazo
+resultado.project.medal_pull.rule	Respeite a ordem, os limites e as dependências.
+resultado.project.medal_quality.rule	Envie ao cliente apenas etapas concluídas e testadas.
+resultado.project.medal_ontime.rule	Conclua o contrato até a última semana.
+resultado.project.concept_ok	Você aplicou essa prática corretamente quando ela apareceu.

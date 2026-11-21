@@ -251,9 +251,12 @@ pessoas.trait.newcomer.quote	"Na faculdade era diferente, mas eu aprendo rápido
 pessoas.profile.mania_line	Mania: {0}
 
 # ---- reescrita (ADR-0081) ----
-pessoas.dev_menu.coffee_in_office	CAFÉ: NO ESCRITÓRIO
-pessoas.dev_menu.cancel_coffee	CANCELAR O CAFÉ
 pessoas.salary.weekly	{0}/semana
 pessoas.salary.asks_weekly	Pede {0}/semana
 pessoas.salary.per_week	/semana
 pessoas.salary.weekly_status	{0}/{1} cartões atribuídos · {2} pontos feitos na semana anterior.
+
+pessoas.availability.vacation_now	Em férias nesta semana
+pessoas.availability.vacation_next	Férias na próxima semana
+pessoas.availability.cancel_vacation	Cancelar férias
+pessoas.availability.schedule_vacation	Agendar férias

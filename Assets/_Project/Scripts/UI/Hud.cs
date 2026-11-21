@@ -20,7 +20,8 @@ namespace KanbanFactory.UI
         Text delivered, streak, help;
         Text[] wip;
         Column[] wipColumns;
-        Ui.UiButton hint, back, milestone;
+        Ui.UiButton hint, back, milestone, flowButton;
+        WeeklyFlowOverlay weeklyFlow;
         bool milestoneHighlighted;
         int shownScore, shownTier;
 
@@ -63,6 +64,12 @@ namespace KanbanFactory.UI
             back.Rect.Place(new Vector2(1, 0.5f), new Vector2(-Theme.Gutter, 0), new Vector2(BackWidth, 44));
             hint = Ui.Button("Hint", top.transform, GameText.Get("quadro.hud.dica_0"), Ui.ButtonStyle.Secondary, onHint, 22);
             hint.Rect.Place(new Vector2(1, 0.5f), new Vector2(-Theme.Gutter - BackWidth - Theme.Gap, 0), new Vector2(190, 44));
+            flowButton = Ui.Button("FlowMetrics", top.transform, GameText.Get("quadro.availability.flow_button"),
+                Ui.ButtonStyle.Ghost, () => weeklyFlow.Open(state), 20);
+            flowButton.Rect.Place(new Vector2(1, 0.5f), new Vector2(-Theme.Gutter - BackWidth - 190 - 2 * Theme.Gap, 0), new Vector2(128, 44));
+            flowButton.Rect.gameObject.SetActive(false);
+            weeklyFlow = WeeklyFlowOverlay.Create(rt.parent);
+
             var mark = Ui.Box("HintMark", hint.Background.transform, Theme.Safety);
             mark.rectTransform.VBand(true, 0, 4);
 
@@ -108,6 +115,7 @@ namespace KanbanFactory.UI
         public void Bind(GameState s)
         {
             state = s;
+            flowButton.Rect.gameObject.SetActive(s.UsesWeeklyAvailability);
             wipColumns = new Column[2];
             int k = 0;
             foreach (var c in s.Board.Columns)
@@ -229,5 +237,51 @@ namespace KanbanFactory.UI
         }
 
         public void PulseDay() => Tween.Pop(day.transform, 1.15f, 0.3f);
+    }
+
+    sealed class WeeklyFlowOverlay : Overlay
+    {
+        Text metrics;
+        RectTransform chart;
+
+        public static WeeklyFlowOverlay Create(Transform parent)
+        {
+            var panel = new GameObject("WeeklyFlow", typeof(RectTransform)).AddComponent<WeeklyFlowOverlay>();
+            panel.BuildFrame(parent, new Vector2(860, 580));
+            panel.Caption(GameText.Get("quadro.availability.flow_title"), 34);
+            panel.metrics = Ui.Label("Metrics", panel.Panel, "", Theme.Body, 22, Theme.Text, TextAnchor.UpperLeft, wrap: true);
+            panel.metrics.rectTransform.HBand(true, 78, 105, 56, 56);
+            var close = Ui.Button("CloseFlow", panel.Panel, GameText.Get("escritorio.offers_panel.fechar"), Ui.ButtonStyle.Secondary, panel.Hide, 22);
+            close.Rect.Place(new Vector2(1, 0), new Vector2(-56, 30), new Vector2(140, 50));
+            panel.Hide();
+            return panel;
+        }
+
+        public void Open(GameState state)
+        {
+            int active = 0, oldest = 0;
+            var columns = new System.Collections.Generic.List<string>();
+            foreach (var column in state.Board.Columns) columns.Add(column.Def.shortTitle);
+            foreach (var card in state.Board.AllCards)
+            {
+                if (card.StartDay < 0 || card.IsDelivered) continue;
+                active++;
+                oldest = Mathf.Max(oldest, state.Day - card.StartDay);
+            }
+            string donePerWeek = state.DaysPlayed > 0
+                ? Theme.Number(state.Board.DeliveredCount / (double)state.DaysPlayed) : "—";
+            string cycle = state.Board.DeliveredCount > 0 ? Theme.Number(state.Board.AverageCycleTime) : "—";
+            metrics.text = GameText.Format("quadro.availability.flow_metrics", active, donePerWeek, oldest, cycle);
+            if (chart != null) Destroy(chart.gameObject);
+            if (state.Def.flowDiagram)
+                chart = FlowChart.Build(Panel, state.Flow, columns, new Vector2(56, -210), new Vector2(748, 265));
+            else
+            {
+                var advice = Ui.Label("FlowAdvice", Panel, GameText.Get("quadro.availability.flow_advice"), Theme.Body, 22,
+                    Theme.TextMuted, TextAnchor.UpperLeft, wrap: true);
+                chart = advice.rectTransform.HBand(true, 216, 130, 56, 56);
+            }
+            Show();
+        }
     }
 }

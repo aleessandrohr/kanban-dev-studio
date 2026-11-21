@@ -36,8 +36,6 @@ office.state.coffee	NO CAFÉ
 office.state.away	ANDANDO
 office.hint.mural	VER PROPOSTAS
 office.hint.door	ENTRAR NO PROJETO
-office.hint.coffee	PAUSA PARA O CAFÉ
-office.tip.coffee	Pausa curta também é trabalho. Quem descansa erra menos; no quadro, isso aparece como stamina.
 tools.seats	ESTAÇÕES DE TRABALHO
 tools.seats.title	{0} pessoas em {1} estações
 tools.seats.detail	Mesa e notebook para cada pessoa. O escritório ganha uma estação a cada porte; sem estação livre, não dá para contratar.
@@ -541,17 +539,6 @@ escritorio.finance_panel.loans_end	; os empréstimos acabam em {0} projetos.
 escritorio.finance_panel.loans_end.one	; os empréstimos acabam no próximo projeto.
 
 # ---- reescrita (ADR-0081) ----
-escritorio.coffee.title	PAUSA PARA O CAFÉ
-escritorio.coffee.sub	A pausa reduz em 20% a capacidade da próxima semana e recupera energia e moral. O salário continua integral.
-escritorio.coffee.numbers	ENERGIA {0} · MORAL {1}
-escritorio.coffee.send	MANDAR PARA O CAFÉ
-escritorio.coffee.going	PAUSA PROGRAMADA
-escritorio.coffee.vacation	De férias.
-escritorio.coffee.absent	Ausente nesta semana.
-escritorio.coffee.resting	Pausa na próxima semana de projeto.
-escritorio.coffee.free	Livre no quadro.
-escritorio.coffee.on_card	No cartão {0}, "{1}".
-escritorio.coffee.before_start	Entre na sala do projeto e comece a semana 1 para programar uma pausa.
 escritorio.week.licenses	Serviços {0}
 escritorio.week.short	 sem.
 escritorio.week.ai_caption	VELOCIDADE, QUALIDADE E CUSTO SEMANAL

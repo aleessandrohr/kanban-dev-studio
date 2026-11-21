@@ -22,7 +22,8 @@ namespace KanbanFactory.UI
         /// <summary>Digitando com a tela cor de aço: a pessoa usa IA (ADR-0037).</summary>
         AiWork,
         /// <summary>De pé andando pelo escritório, sem mesa.</summary>
-        Walk
+        Walk,
+        Coffee
     }
 
     /// <summary>
@@ -57,6 +58,7 @@ namespace KanbanFactory.UI
             switch (pose)
             {
                 case Pose.Work: return (int)(t / 0.28f) % 2;
+                case Pose.Coffee: return t % 1.3f < 0.85f ? 1 : 0;
                 case Pose.Happy: return (int)(t / 0.42f) % 2;
                 case Pose.Stuck: return (int)(t / 0.5f) % 2;
                 // Livre: de vez em quando pisca e mexe no objeto da mesa (gole de café, olhada no celular).
@@ -74,7 +76,7 @@ namespace KanbanFactory.UI
         public static Sprite Get(int member, Pose pose, int frame, Skill? area)
         {
             int dress = area == null ? 0 : area == Skill.Development ? 1 : 2;
-            int key = ((member * 8 + (int)pose) * 2 + frame) * 3 + dress;
+            int key = ((member * 9 + (int)pose) * 2 + frame) * 3 + dress;
             // "!= null" do Unity: no Editor o Play mode entra sem recarregar o domínio, e o cache estático
             // guarda sprites que a sessão anterior destruiu. Destruído, desenha de novo.
             if (cache.TryGetValue(key, out var s) && s != null) return s;
@@ -384,6 +386,13 @@ namespace KanbanFactory.UI
                     Fill(7, 13, 2, 1, Theme.TextMuted);
                     Fill(3, 14, 2, 1, skin);
                     Fill(11, 14, 2, 1, skin);
+                    break;
+                case Pose.Coffee:
+                    Fill(5, 14, 5, 1, Theme.CrewLaptop);
+                    int cupY = frame == 1 ? 8 : 12;
+                    Fill(10, cupY, 3, 3, Theme.Paper);
+                    Fill(13, cupY + 1, 2, 1, Theme.Paper);
+                    Fill(13, cupY + 2, 2, 2, skin);
                     break;
                 case Pose.Idle:
                     Fill(5, 14, 5, 1, Theme.CrewLaptop);

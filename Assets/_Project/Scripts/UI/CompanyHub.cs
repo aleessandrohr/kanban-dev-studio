@@ -43,7 +43,7 @@ namespace KanbanFactory.UI
             Tile(0, GameText.Get("menu.company_hub.caixa"), Theme.Money(cash), Company.TotalDebt > 0 ? (GameText.Get("menu.company_hub.deve") + " ") + Theme.Money(Company.TotalDebt) : GameText.Get("menu.company_hub.sem_divida"), cash < 0 ? Theme.Error : Theme.Text);
             Tile(1, GameText.Get("menu.company_hub.folego"), runway >= 999 ? "-" : runway + (" " + GameText.Get("menu.company_hub.dias")), GameText.Get("menu.company_hub.de_folha_no_caixa"), RunwayColor(runway));
             Tile(2, GameText.Get("menu.company_hub.valor_de_mercado"), Theme.MoneyShort(Company.MarketValue), Company.ValuePosition + GameText.Get("menu.company_hub.em_valor"), Theme.Text);
-            Tile(3, GameText.Get("menu.company_hub.reputacao"), d.reputation.ToString(), Company.Position + GameText.Get("menu.company_hub.no_ranking"), Theme.Text);
+            Tile(3, GameText.Get("menu.company_hub.reputacao"), Theme.Thousands(Company.ReputationPoints), Company.Position + GameText.Get("menu.company_hub.no_ranking"), Theme.Text);
             Tile(4, GameText.Get("menu.company_hub.entregas"), d.completed.ToString(), d.failed + (" " + GameText.Get("menu.company_hub.com_multa") + " ") + d.onTimeStreak + (" " + GameText.Get("menu.company_hub.seguidas_no_prazo")), Theme.Ok);
             Tile(5, GameText.Get("menu.company_hub.equipe"), d.team.Count + (" " + GameText.Get("menu.company_hub.de") + " ") + Company.Seats, (GameText.Get("menu.company_hub.mesas_folha") + " ") + Theme.Money(Company.Payroll) + GameText.Get("pessoas.salary.per_week"), Theme.Text);
 

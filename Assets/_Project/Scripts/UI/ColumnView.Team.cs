@@ -14,15 +14,17 @@ namespace KanbanFactory.UI
         Image staffEdge;
         TeamState team;
         Board board;
+        GameState crewState;
         Action<Developer> developerClicked;
         readonly List<string> shownIds = new List<string>();
 
         /// <summary>Liga a faixa da equipe ao modelo: quem está em cartão desta coluna, ou livre e desta área.</summary>
         /// <param name="onStaffToggle">Clique no botão Manual/Automático da coluna (ADR-0068).</param>
-        public void UseTeam(TeamState teamState, Board boardState, Action<Developer> onClick, Action<Column> onStaffToggle = null)
+        public void UseTeam(GameState state, Action<Developer> onClick, Action<Column> onStaffToggle = null)
         {
-            team = teamState;
-            board = boardState;
+            crewState = state;
+            team = state.Team;
+            board = state.Board;
             developerClicked = onClick;
             staffToggled = onStaffToggle;
             ClearWorkers();
@@ -181,6 +183,13 @@ namespace KanbanFactory.UI
             w.SetSelected(false);
             w.SetWellbeing(d.Stamina, d.Morale);
 
+            w.AllowAmbientCoffee(crewState.UsesWeeklyAvailability && !d.OnVacation && !d.Absent);
+            if (crewState.UsesWeeklyAvailability && !d.OnVacation && !d.Absent && !Column.Stopped)
+            {
+                ShowWeeklyDeveloper(w, d);
+                return;
+            }
+
             if (d.OnVacation) w.Set(Pose.Absent, GameText.Get("quadro.column_view_team.ferias"), Theme.Steel);
             else if (d.Absent) w.Set(Pose.Absent, GameText.Get("quadro.column_view_team.faltou"), Theme.Error);
             else if (d.Resting) w.Set(Pose.Idle, GameText.Get("quadro.column_view_team.folga"), Theme.Ok);
@@ -197,6 +206,28 @@ namespace KanbanFactory.UI
             else if (team.Def.weekly && shownIds.Count >= 4) w.Set(Pose.Idle, GameText.Get("quadro.week.crew_free"), Theme.TextMuted);
             else if (d.LastCardId != null) w.Set(WorkPose(d), LastWork(d, team.PerformancePercentOf(d) + "%"), Theme.Text);
             else w.Set(Pose.Idle, (GameText.Get("quadro.column_view_team.sem_cartao") + " ") + team.PerformancePercentOf(d) + "%", Theme.TextMuted);
+        }
+
+        void ShowWeeklyDeveloper(WorkerView w, Developer d)
+        {
+            var assigned = Column.Cards.FindAll(card => d.HasCard(card.Id));
+            bool active = assigned.Exists(card => !card.IsBlocked && !crewState.WaitsForDependency(card)
+                && card.Remaining[Column.WorkStage] > 0);
+            if (!active && assigned.Count > 0)
+            {
+                bool blocked = assigned.Exists(card => card.IsBlocked || crewState.WaitsForDependency(card));
+                w.Set(blocked ? Pose.Stuck : Pose.Idle,
+                    GameText.Get(blocked ? "quadro.availability.blocked" : "quadro.availability.ready"), Theme.Partial);
+                return;
+            }
+
+            var pose = active ? WorkPose(d) : Pose.Idle;
+            if (d.VacationStartsIn > 0) w.Set(pose, GameText.Get("pessoas.availability.vacation_next"), Theme.Partial);
+            else if (d.Overtime && active) w.Set(pose, GameText.Get("quadro.column_view_team.hora_extra"), Theme.Safety);
+            else if (d.IsTired || d.IsUnhappy) w.Set(pose, GameText.Get(d.IsExhausted ? "crew.exhausted"
+                : d.IsTired ? "crew.tired" : "quadro.column_view_team.desanimado"), Theme.Partial);
+            else if (active) w.Set(pose, GameText.Format("quadro.week.slots_compact", d.AssignedCount, team.AssignmentLimit(d)), Theme.Text);
+            else w.Set(pose, GameText.Get("quadro.column_view_team.livre_atribuir"), Theme.Safety);
         }
 
         /// <summary>O que a pessoa fez no último dia (ADR-0063): cartão e pontos, seguido do estado.</summary>

@@ -23,7 +23,6 @@ namespace KanbanFactory.UI
         Action onClose;
 
         /// <summary>Campanha (ADR-0082): a folga é pedida no café do escritório; aqui só dá para cancelar a pausa marcada.</summary>
-        public bool CoffeeInOffice;
 
         public static DevMenu Create(Transform parent, Action onClose)
         {
@@ -57,7 +56,8 @@ namespace KanbanFactory.UI
 
         void ToggleRest()
         {
-            if (state.SetRest(dev.Id, !dev.Resting)) Refresh();
+            bool changed = state.UsesWeeklyAvailability ? state.SetVacation(dev.Id, dev.VacationStartsIn == 0) : state.SetRest(dev.Id, !dev.Resting);
+            if (changed) Refresh();
         }
 
         void Refresh()
@@ -122,9 +122,11 @@ namespace KanbanFactory.UI
 
         (string, Color) TodayText()
         {
+            if (state.UsesWeeklyAvailability && dev.OnVacation) return (GameText.Get("pessoas.availability.vacation_now"), Theme.Steel);
+            if (state.UsesWeeklyAvailability && dev.VacationStartsIn > 0) return (GameText.Get("pessoas.availability.vacation_next"), Theme.Partial);
             if (dev.OnVacation) return ((GameText.Get("pessoas.dev_menu.de_ferias_ate_o_dia") + " ") + state.VacationEndDay(dev).ToString("00"), Theme.Steel);
             if (dev.Absent) return (GameText.Get("pessoas.dev_menu.faltou_hoje"), Theme.Error);
-            if (dev.Resting) return (GameText.Get(state.IsWeekly ? "escritorio.coffee.going" : "pessoas.dev_menu.de_folga_hoje"), Theme.Ok);
+            if (dev.Resting) return (GameText.Get("pessoas.dev_menu.de_folga_hoje"), Theme.Ok);
             if (dev.Overtime) return (GameText.Get("pessoas.dev_menu.hora_extra_hoje_para_terminar"), Theme.Safety);
             if (dev.VacationStartsIn > 0) return ((GameText.Get("pessoas.dev_menu.trabalha_ferias_a_partir_do") + " ") + state.VacationStartDay(dev).ToString("00"), Theme.Partial);
             return (GameText.Get("pessoas.dev_menu.trabalha_hoje"), Theme.Text);
@@ -222,10 +224,10 @@ namespace KanbanFactory.UI
 
         void RefreshRest()
         {
-            if (CoffeeInOffice)
+            if (state.UsesWeeklyAvailability)
             {
-                rest.Label.text = GameText.Get(dev.Resting ? "pessoas.dev_menu.cancel_coffee" : "pessoas.dev_menu.coffee_in_office");
-                rest.Button.interactable = state.CanAct && dev.Resting;
+                rest.Label.text = GameText.Get(dev.VacationStartsIn > 0 ? "pessoas.availability.cancel_vacation" : "pessoas.availability.schedule_vacation");
+                rest.Button.interactable = state.CanSetVacation(dev);
                 return;
             }
             rest.Label.text = dev.Resting ? GameText.Get("pessoas.dev_menu.cancelar_folga") : GameText.Get("pessoas.dev_menu.dar_folga_hoje");

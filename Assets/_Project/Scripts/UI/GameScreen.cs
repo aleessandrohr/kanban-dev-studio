@@ -165,7 +165,6 @@ namespace KanbanFactory.UI
             briefing = BriefingOverlay.Create(root, OnBegin);
             if (state.Def.dependencyMap) map = ProjectMap.Create(root);
             devMenu = DevMenu.Create(root, CloseDevMenu);
-            devMenu.CoffeeInOffice = IsOfficeRun;
             devMenu.Hide();
             eventOverlay = EventOverlay.Create(root, OnOption, OnHint);
             eventOverlay.Hide();

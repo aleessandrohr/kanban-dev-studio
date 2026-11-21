@@ -26,6 +26,17 @@ namespace KanbanFactory.UI
         int frame = -1;
         float clock;
         bool posed, held;
+        bool ambientCoffee;
+        float coffeeInterval, coffeeOffset;
+        Pose renderedPose;
+
+        public void AllowAmbientCoffee(bool on)
+        {
+            ambientCoffee = on;
+            if (!on || coffeeInterval > 0) return;
+            coffeeInterval = UnityEngine.Random.Range(17f, 28f);
+            coffeeOffset = UnityEngine.Random.Range(0f, coffeeInterval);
+        }
 
         /// <param name="scale">Pixels de tela por pixel do desenho.</param>
         public static WorkerView Create(Transform parent, int member, int scale, bool labels, Skill? area = null)
@@ -211,11 +222,16 @@ namespace KanbanFactory.UI
 
         void Apply()
         {
-            int f = Crew.FrameAt(pose, clock);
-            if (f == frame) return;
+            bool staticPose = Core.OptionsStore.Current.reduceMotion;
+            float sipClock = ambientCoffee ? (clock + coffeeOffset) % coffeeInterval : 0;
+            var visible = !staticPose && ambientCoffee && sipClock < 1.3f
+                && (pose == Pose.Work || pose == Pose.AiWork || pose == Pose.Idle) ? Pose.Coffee : pose;
+            int f = staticPose ? 0 : Crew.FrameAt(visible, visible == Pose.Coffee ? sipClock : clock);
+            if (f == frame && visible == renderedPose) return;
 
+            renderedPose = visible;
             frame = f;
-            figure.sprite = Crew.Get(Member, pose, f, Area);
+            figure.sprite = Crew.Get(Member, visible, f, Area);
             figure.color = pose == Pose.Absent ? new Color(1, 1, 1, 0.7f) : Color.white;
         }
     }
