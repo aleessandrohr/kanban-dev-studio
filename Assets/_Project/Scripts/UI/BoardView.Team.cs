@@ -44,7 +44,7 @@ namespace KanbanFactory.UI
         void RefreshStaffTargets()
         {
             var view = draggedStaffCard != null ? draggedStaffCard : selectedStaffCard;
-            foreach (var col in columns) col.RefreshStaffTargets(State, view?.Card);
+            foreach (var col in columns) col.RefreshStaffTargets(State, view?.Card, draggedStaffCard != null);
             StaffPromptChanged?.Invoke(view == null ? null : GameText.Format(
                 draggedStaffCard != null ? "quadro.staff.drag" : "quadro.staff.select", view.Card.Id, view.Card.Title),
                 selectedStaffCard != null && State.Team.On(selectedStaffCard.Card).Count > 0);

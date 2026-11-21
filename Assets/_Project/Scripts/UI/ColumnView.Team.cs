@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using KanbanFactory.Core;
 using KanbanFactory.Gameplay;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace KanbanFactory.UI
 {
@@ -10,6 +11,8 @@ namespace KanbanFactory.UI
     public partial class ColumnView
     {
         RectTransform crewStrip;
+        Image staffEdge;
+        Text staffCue;
         TeamState team;
         Board board;
         Action<Developer> developerClicked;
@@ -74,14 +77,28 @@ namespace KanbanFactory.UI
             return null;
         }
 
-        public void RefreshStaffTargets(GameState state, Card card)
+        public void RefreshStaffTargets(GameState state, Card card, bool dragging)
         {
+            if (team == null) return;
+            bool relevant = card != null && state.Board.Columns[card.ColumnIndex] == Column;
+            if (relevant && staffEdge == null)
+            {
+                staffEdge = Ui.Box("StaffEdge", crewStrip, Theme.Safety);
+                staffEdge.rectTransform.HBand(true, 0, 2);
+                staffCue = Ui.Label("StaffCue", crewStrip, "", Theme.MonoBold, 12, Theme.Safety);
+                staffCue.rectTransform.HBand(true, 4, 17, 8, 79);
+            }
+            if (staffEdge != null)
+            {
+                staffEdge.gameObject.SetActive(relevant);
+                staffCue.gameObject.SetActive(relevant);
+                if (relevant) staffCue.text = GameText.Get(dragging ? "quadro.flow.staff_drop" : "quadro.flow.staff_pick");
+            }
             for (int i = 0; i < shownIds.Count; i++)
             {
                 var dev = team.Find(shownIds[i]);
                 var worker = workers[i];
                 ShowDeveloper(worker, dev);
-                bool relevant = card != null && state.Board.Columns[card.ColumnIndex] == Column;
                 var option = relevant ? state.WeeklyStaffOption(card, dev) : AssignOption.Unavailable;
                 bool eligible = option == AssignOption.Free || option == AssignOption.Replace;
                 worker.SetStaffCue(relevant ? BoardView.StaffOptionText(option) : null, eligible, option == AssignOption.OnCard);

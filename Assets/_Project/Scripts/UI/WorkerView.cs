@@ -148,9 +148,13 @@ namespace KanbanFactory.UI
         {
             if (eligible && staffTint == null)
             {
-                staffTint = Ui.Box("EligibleStaff", Rect, Color.Lerp(Theme.Floor, Theme.Safety, 0.23f));
-                staffTint.rectTransform.Fill();
-                staffTint.transform.SetAsFirstSibling();
+                staffTint = Ui.Box("EligibleStaff", figure.transform, Color.clear);
+                staffTint.rectTransform.Fill(-3);
+                var frame = staffTint.transform;
+                Ui.Box("Top", frame, Theme.Safety).rectTransform.HBand(true, 0, 2);
+                Ui.Box("Bottom", frame, Theme.Safety).rectTransform.HBand(false, 0, 2);
+                Ui.Box("Left", frame, Theme.Safety).rectTransform.VBand(true, 0, 2);
+                Ui.Box("Right", frame, Theme.Safety).rectTransform.VBand(false, 0, 2);
             }
             if (staffTint != null) staffTint.gameObject.SetActive(eligible);
             SetSelected(eligible);

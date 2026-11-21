@@ -80,7 +80,7 @@ namespace KanbanFactory.Tests
             var workers = Object.FindObjectsByType<WorkerView>(FindObjectsInactive.Exclude);
             int highlighted = 0;
             foreach (var worker in workers)
-                if (worker.transform.Find("EligibleStaff")?.gameObject.activeInHierarchy == true)
+                if (worker.transform.Find("Figure/EligibleStaff")?.gameObject.activeInHierarchy == true)
                 {
                     Assert.AreEqual(Gameplay.Skill.Development, worker.Area);
                     highlighted++;
@@ -97,7 +97,7 @@ namespace KanbanFactory.Tests
             Vector2 position = RectTransformUtility.WorldToScreenPoint(null, workerB.Rect.TransformPoint(workerB.Rect.rect.center));
             var pointer = new PointerEventData(EventSystem.current) { position = position };
             view.OnBeginDrag(pointer);
-            Assert.IsTrue(workerB.transform.Find("EligibleStaff").gameObject.activeInHierarchy);
+            Assert.IsTrue(workerB.transform.Find("Figure/EligibleStaff").gameObject.activeInHierarchy);
             view.OnEndDrag(pointer);
             Assert.AreEqual(2, card.ColumnIndex);
             Assert.IsTrue(substitute.HasCard(card.Id));
