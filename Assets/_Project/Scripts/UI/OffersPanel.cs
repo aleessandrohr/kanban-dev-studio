@@ -98,10 +98,15 @@ namespace KanbanFactory.UI
 
             Stat(card, 0, GameText.Get("escritorio.offers_panel.valor"), Theme.Money(offer.value), Theme.Ink);
             Stat(card, 1, GameText.Get("escritorio.offers_panel.sinal_ao_aceitar"), Theme.Money(offer.Deposit), Theme.Ink);
-            Stat(card, 2, GameText.Get("escritorio.offers_panel.multa_se_falhar"), Theme.Money(offer.Fine), Theme.Error);
+            Stat(card, 2, offer.Progressive ? GameText.Format("escritorio.week.offer_fine", offer.finePercent)
+                : GameText.Get("escritorio.offers_panel.multa_se_falhar"), Theme.Money(offer.Fine), Theme.Error);
 
             BuildMath(card, offer);
-            BuildForecast(card, offer);
+            bool hasMilestone = offer.Progressive && def.milestones.Length > 0;
+            BuildForecast(card, offer, hasMilestone);
+            if (hasMilestone)
+                Ui.Label("MilestoneAdvance", card, GameText.Format("escritorio.week.offer_milestone", Theme.Money(MilestoneRules.PaidOf(def.milestones[0], false))),
+                    Theme.MonoBold, 12, Theme.Ink).rectTransform.HBand(true, 366, 17, 28, 28);
             Ui.Label("Risk", card, Theme.RiskShort(def.risk), Theme.Mono, 13, Theme.InkMuted, TextAnchor.MiddleLeft, wrap: true)
                 .rectTransform.HBand(true, 342, 18, 28, 28);
 
@@ -148,7 +153,7 @@ namespace KanbanFactory.UI
         }
 
         /// <summary>No Fácil ou com a previsão de entrega comprada (ADR-0047, ADR-0056): a previsão numa linha, abaixo do risco.</summary>
-        void BuildForecast(RectTransform card, ProjectOffer offer)
+        void BuildForecast(RectTransform card, ProjectOffer offer, bool hasMilestone)
         {
             string text;
             if (!company.ForecastVisible)
@@ -163,7 +168,7 @@ namespace KanbanFactory.UI
                         : GameText.Format("escritorio.offers.forecast_some", f.OnTime, f.Runs);
             }
             Ui.Label("Forecast", card, text, Theme.Body, 14, company.ForecastVisible ? Theme.Ink : Theme.InkMuted, TextAnchor.UpperLeft, wrap: true)
-                .rectTransform.HBand(true, 364, 56, 28, 28);
+                .rectTransform.HBand(true, hasMilestone ? 385 : 364, hasMilestone ? 39 : 56, 28, 28);
         }
         /// <summary>Previsão com o caixa, a equipe e a dificuldade de hoje (o mesmo quadro que o jogador vai jogar).</summary>
         OfferForecast ForecastOf(ProjectOffer offer)

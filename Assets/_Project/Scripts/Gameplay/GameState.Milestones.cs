@@ -35,10 +35,20 @@ namespace KanbanFactory.Gameplay
         /// <summary>A dependência do cartão ainda não terminou o desenvolvimento (no quadro com mapa, isso aparece no cartão).</summary>
         public bool WaitsForDependency(Card card) => card != null && !card.IsDelivered && !IsDependencyMet(card);
 
+        public bool IsAcceptedForContract(Card card)
+        {
+            if (card?.IsDelivered != true) return false;
+            if (Def.progressiveContracts)
+                foreach (var adjustment in Board.AllCards)
+                    if (adjustment.Def.acceptanceFor == card.Id && !adjustment.IsDelivered)
+                        return false;
+            return true;
+        }
+
         void ResetMilestones()
         {
             milestones.Clear();
-            if (Def.dependencyMap)
+            if (Def.dependencyMap || Def.progressiveContracts)
                 foreach (var card in Board.AllCards)
                     if (Board.Find(card.Def.dependsOn) != null) card.DependencyKnown = true;
             if (Def.milestones == null) return;
@@ -54,15 +64,18 @@ namespace KanbanFactory.Gameplay
                 if (m.Closed) continue;
 
                 var cards = CardsOf(m);
-                if (cards.Count == 0 || !cards.TrueForAll(c => c.IsDelivered)) continue;
+                if (cards.Count == 0 || !cards.TrueForAll(IsAcceptedForContract)) continue;
 
                 m.Closed = true;
                 m.ClosedDay = Day;
                 m.Late = Day > m.Def.dueDay;
-                m.Earned = MilestoneRules.EarnedOf(m.Def, m.Late);
-                m.Paid = MilestoneRules.PaidOf(m.Def, m.Late);
+                bool discount = m.Late && !Def.progressiveContracts;
+                m.Earned = MilestoneRules.EarnedOf(m.Def, discount);
+                m.Paid = MilestoneRules.PaidOf(m.Def, discount);
                 Budget += m.Paid;
                 string text = (GameText.Get("quadro.game_state_milestones.marco") + " ") + m.Def.index + " (" + m.Def.name + GameText.Get("quadro.game_state_milestones.entregue") + (m.Late ? (" " + GameText.Get("quadro.game_state_milestones.depois_do_prazo_do_dia") + " ") + m.Def.dueDay + (GameText.Get("quadro.game_state_milestones.o_cliente_pagou") + " ") + MilestoneRules.LatePercent + GameText.Get("quadro.game_state_milestones.da_parcela") : (" " + GameText.Get("quadro.game_state_milestones.no_prazo_o_cliente_pagou")));
+                if (Def.progressiveContracts)
+                    text = GameText.Format("quadro.week.milestone_paid_log", m.Def.name, m.Paid.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("pt-BR")));
                 Log.Add(new LogEntry { Day = Day, Kind = LogKind.Reward, Title = "Marco", Message = text, BudgetDelta = m.Paid });
                 MilestoneClosed?.Invoke(m);
             }

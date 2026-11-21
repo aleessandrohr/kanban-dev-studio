@@ -47,12 +47,37 @@ namespace KanbanFactory.Gameplay
         /// Monta os marcos do quadro a partir dos cartões escolhidos para o contrato. Tira as dependências de cartões que
         /// ficaram de fora do escopo, para o mapa não apontar para o que não existe.
         /// </summary>
-        public static void Build(PhaseDefinition def, int value)
+        public static int WeeklyEntitlement(int value) => value / 2;
+
+        public static void Build(PhaseDefinition def, int value, bool weeklyMilestone = false)
         {
             var ids = new HashSet<string>();
             foreach (var c in def.cards) ids.Add(c.id);
             foreach (var c in def.cards)
                 if (!string.IsNullOrEmpty(c.dependsOn) && !ids.Contains(c.dependsOn)) c.dependsOn = null;
+
+            if (def.progressiveContracts)
+            {
+                if (!weeklyMilestone || value <= 0 || !Array.Exists(def.cards, card => card.milestone == 1))
+                {
+                    foreach (var card in def.cards) card.milestone = 0;
+                    def.milestones = Array.Empty<MilestoneDef>();
+                }
+                else
+                {
+                    def.milestones = new[]
+                    {
+                        new MilestoneDef
+                        {
+                            index = 1,
+                            name = GameText.Get(def.cards[0].id.StartsWith("AP-") ? "quadro.week.milestone_classes" : "quadro.week.milestone_portal"),
+                            dueDay = (def.totalDays + 1) / 2,
+                            value = WeeklyEntitlement(value)
+                        }
+                    };
+                }
+                return;
+            }
 
             if (!def.dependencyMap || value <= 0)
             {

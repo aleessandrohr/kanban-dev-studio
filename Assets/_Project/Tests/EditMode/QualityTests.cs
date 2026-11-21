@@ -68,6 +68,27 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
+        public void WeeklyQaRejection_ReturnsToTodoAndRestartsBothStages()
+        {
+            var def = Team(50, Card("A", 3, 2)).Def;
+            def.weekly = def.progressiveContracts = def.team.weekly = true;
+            def.startBudget = 100000;
+            var state = new GameState(def);
+            state.Begin();
+            state.UseAutomaticStaffing();
+            Pull(state, "A", Dev);
+            state.EndDay();
+            Pull(state, "A", Test);
+            state.EndDay();
+
+            var card = state.Board.Find("A");
+            Assert.AreEqual(Todo, card.ColumnIndex);
+            CollectionAssert.AreEqual(new[] { 3, 2 }, card.Remaining);
+            Assert.IsEmpty(state.Team.On(card));
+            Assert.AreEqual(0, state.Log.Errors);
+        }
+
+        [Test]
         public void QaRejection_WithDevelopmentFull_GoesToTheTopOfTheQueue()
         {
             var s = Team(50, Card("A", 1, 1), Card("B", 20, 1), Card("C", 20, 1), Card("D", 20, 1), Card("E", 1, 1));

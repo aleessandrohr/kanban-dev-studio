@@ -24,7 +24,8 @@ namespace KanbanFactory.Gameplay
         /// <summary>Bug novo gerado por uma entrega.</summary>
         NewBug,
         /// <summary>Pessoa colocada num cartão (modo com equipe).</summary>
-        Assign
+        Assign,
+        Info
     }
 
     public class LogEntry

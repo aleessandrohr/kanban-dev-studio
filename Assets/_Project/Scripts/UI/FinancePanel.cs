@@ -68,10 +68,12 @@ namespace KanbanFactory.UI
             switch (view)
             {
                 case View.CashFlow:
+                    var active = Company.Active?.Progressive == true ? Company.ResumeProject() : null;
                     CashChart();
-                    Runway(390);
+                    Runway(390, active?.Budget ?? Company.Cash);
                     Expenses(500);
-                    Statement();
+                    if (active == null) Statement();
+                    else ActiveContractStatement(active);
                     Planning();
                     break;
                 case View.Projects:
@@ -131,13 +133,14 @@ namespace KanbanFactory.UI
                 .rectTransform.Place(new Vector2(0, 1), new Vector2(0, -(ChartH + 96)), new Vector2(Half, 40));
         }
 
-        void Runway(float y)
+        void Runway(float y, int cash)
         {
-            int days = Company.RunwayDays;
+            int weekly = Company.WeeklyOperatingCost;
+            int days = weekly > 0 ? Mathf.Max(0, cash) / weekly : 999;
             Caption("RunwayCaption", GameText.Get("escritorio.finance_panel.folego_de_caixa"), 0, y);
             Ui.Label("RunwayDays", content, days >= 999 ? "-" : days + (" " + GameText.Get("escritorio.finance_panel.dias")), Theme.Display, 36, OverviewPanel.RunwayColor(days))
                 .rectTransform.Place(new Vector2(0, 1), new Vector2(0, -(y + 20)), new Vector2(180, 44));
-            Ui.Label("RunwayText", content, (GameText.Get("escritorio.finance_panel.de_folha_com_o_caixa") + " ") + Theme.Money(Company.Cash) + " ÷ " + Theme.Money(Company.WeeklyOperatingCost) + (" " + GameText.Get("escritorio.finance_panel.por_dia_de_projeto")),
+            Ui.Label("RunwayText", content, (GameText.Get("escritorio.finance_panel.de_folha_com_o_caixa") + " ") + Theme.Money(cash) + " ÷ " + Theme.Money(weekly) + (" " + GameText.Get("escritorio.finance_panel.por_dia_de_projeto")),
                 Theme.Body, 15, Theme.TextMuted, TextAnchor.MiddleLeft, wrap: true).rectTransform.Place(new Vector2(0, 1), new Vector2(180, -(y + 20)), new Vector2(Half - 180, 44));
             var track = Ui.Box("RunwayTrack", content, Theme.Rule).rectTransform;
             track.Place(new Vector2(0, 1), new Vector2(0, -(y + 70)), new Vector2(Half, 10));
@@ -168,6 +171,20 @@ namespace KanbanFactory.UI
         }
 
         /// <summary>Demonstrativo do último projeto: do valor do contrato até o que mudou no caixa.</summary>
+        void ActiveContractStatement(GameState state)
+        {
+            Caption("ActiveStatement", GameText.Get("escritorio.week.contract_cash"), RightX, 0);
+            Note(GameText.Format("escritorio.week.cash_open", Theme.Money(state.Budget), Theme.Money(Company.Active.Deposit)), RightX, 28, 42);
+            if (state.HasMilestones)
+            {
+                var m = state.Milestones[0];
+                string line = m.Closed
+                    ? GameText.Format("escritorio.week.milestone_received", m.Def.name, m.ClosedDay, Theme.Money(m.Paid))
+                    : GameText.Format("escritorio.week.milestone_due", m.Def.name, Theme.Money(MilestoneRules.PaidOf(m.Def, false)));
+                Note(line, RightX, 74, 48);
+            }
+        }
+
         void Statement()
         {
             Caption("StatementCaption", GameText.Get("escritorio.finance_panel.demonstrativo_do_ultimo_projeto"), RightX, 0);
@@ -182,7 +199,8 @@ namespace KanbanFactory.UI
             {
                 (GameText.Get("escritorio.finance_panel.valor_do_contrato") + s.client + ")", s.completed && s.milestonePaid == 0 ? s.value : s.earned, false),
                 // Marcos (ADR-0076): parte do valor já entrou no caixa durante o projeto.
-                (("  " + GameText.Get("escritorio.finance_panel.dos_quais_recebidos_nos_marcos")), s.milestonePaid, false),
+                (s.milestonePaidWeek > 0 ? GameText.Format("escritorio.week.milestone_history", s.milestonePaidWeek, s.milestoneName)
+                    : "  " + GameText.Get("escritorio.finance_panel.dos_quais_recebidos_nos_marcos"), s.milestonePaid, false),
                 (GameText.Get("escritorio.finance_panel.multa_por_nao_concluir"), -s.fine, false),
                 (GameText.Get("escritorio.finance_panel.custo_do_projeto_salarios_e"), -s.cost, false),
                 (GameText.Get("escritorio.finance_panel.lucro_do_projeto"), s.Profit, true),

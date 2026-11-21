@@ -43,6 +43,8 @@ namespace KanbanFactory.Gameplay
 
         public bool CanAct => Phase == GamePhase.Playing;
         public bool IsWeekly => Def.weekly;
+        bool CanAddContractCard => !Def.progressiveContracts || Board.CardCount - Board.DeliveredCount < OfficeContent.MaxActiveWeeklyCards;
+
         public bool IsFinalWeekDelivery => IsWeekly && DaysPlayed >= Def.totalDays;
         public int TotalCards => Board.CardCount;
         public int HintsUsed => Log.HintsUsed;
@@ -109,7 +111,7 @@ namespace KanbanFactory.Gameplay
         }
 
         /// <summary>Valida sem aplicar: usada para destacar a coluna durante o arrasto.</summary>
-        public MoveCheck Preview(string cardId, int to) => Rules.Validate(Board, Board.Find(cardId), to);
+        public MoveCheck Preview(string cardId, int to) => Rules.Validate(Board, Board.Find(cardId), to, Def.progressiveContracts);
 
         public MoveOutcome TryMove(string cardId, int to)
         {
@@ -117,7 +119,7 @@ namespace KanbanFactory.Gameplay
             if (!CanAct) return null;
 
             var card = Board.Find(cardId);
-            var check = Rules.Validate(Board, card, to);
+            var check = Rules.Validate(Board, card, to, Def.progressiveContracts);
             var outcome = new MoveOutcome { Card = card, From = card?.ColumnIndex ?? -1, To = to, Check = check };
             if (check.IsNeutral) return outcome;
 

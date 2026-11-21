@@ -50,6 +50,44 @@ namespace KanbanFactory.Gameplay
             return def;
         }
 
+        public static CardDef[] WeeklyScope(ProjectOffer offer, CardDef[] catalog)
+        {
+            var cards = new System.Collections.Generic.List<CardDef>(catalog);
+            bool app = offer.template == App;
+            bool detailed = offer.tier >= Tiers.Medium && offer.fit != OfferFit.Segura;
+            if (detailed && app)
+            {
+                cards[2].title = GameText.Get("cartoes.week.turmas_listar");
+                cards[2].detail = GameText.Get("cartoes.week.turmas_listar_detail");
+                cards.Insert(3, Card("AP-10", GameText.Get("cartoes.week.turmas_conflitos"), GameText.Get("cartoes.week.turmas_conflitos_detail"), 4, 2));
+                cards.Insert(4, Card("AP-11", GameText.Get("cartoes.week.turmas_confirmar"), GameText.Get("cartoes.week.turmas_confirmar_detail"), 5, 2));
+                cards[3].dependsOn = "AP-03";
+                cards[4].dependsOn = "AP-10";
+            }
+            else if (detailed && offer.template == Portal)
+            {
+                cards[1].title = GameText.Get("cartoes.week.portal_solicitar");
+                cards[1].detail = GameText.Get("cartoes.week.portal_solicitar_detail");
+                cards.Insert(3, Card("PA-10", GameText.Get("cartoes.week.portal_validar"), GameText.Get("cartoes.week.portal_validar_detail"), 4, 2));
+                cards.Insert(4, Card("PA-11", GameText.Get("cartoes.week.portal_confirmar"), GameText.Get("cartoes.week.portal_confirmar_detail"), 5, 2));
+                cards[3].dependsOn = "PA-02";
+                cards[4].dependsOn = "PA-10";
+            }
+            var scope = cards.GetRange(0, System.Math.Min(offer.cards, cards.Count)).ToArray();
+            foreach (var card in scope)
+            {
+                card.milestone = 0;
+                int depth = offer.tier / 2 + (int)offer.fit + System.Math.Max(0, offer.tier - Tiers.Small) * (1 + (int)offer.fit / 2);
+                card.work[0] += depth;
+                if (offer.tier <= Tiers.Small) card.work[1] = System.Math.Max(1, card.work[1] - 1);
+                else card.work[1] += (depth + 1) / 2;
+                card.complexity = TeamContent.ComplexityOf(card);
+            }
+            if (app) Layer(scope, 1, "AP-01", "AP-02", "AP-03");
+            else if (offer.template == Portal) Layer(scope, 1, "PA-01", "PA-03", "PA-05");
+            return scope;
+        }
+
         static string BriefingOf(int template, bool clientReview)
         {
             string flow = clientReview

@@ -23,6 +23,7 @@ namespace KanbanFactory.UI
         BoardView board;
         Image shadow, body, stripe, readyEdge, face, ghost, plus, slot;
         Text idLabel, kindLabel, title, status;
+        Image milestoneUnderline;
         List<Image>[] blocks;
         Text[] stageLabels, stageCounts;
         int stageCount;
@@ -77,6 +78,13 @@ namespace KanbanFactory.UI
             title.resizeTextForBestFit = true;
             title.resizeTextMinSize = 14;
             title.resizeTextMaxSize = 19;
+
+            if (board.State.Def.progressiveContracts && card.Def.milestone > 0 && board.State.HasMilestones)
+            {
+                idLabel.text = GameText.Format("quadro.week.card_milestone_short", card.Id);
+                milestoneUnderline = Ui.Box("MilestoneStripe", body.transform, Theme.Safety);
+                milestoneUnderline.rectTransform.HBand(false, 0, 3);
+            }
 
             BuildStages(card);
 
@@ -172,12 +180,26 @@ namespace KanbanFactory.UI
             var col = board.State.Board.Columns[Card.ColumnIndex];
             bool delivered = Card.IsDelivered;
             body.color = delivered ? Theme.PaperDone : Theme.Paper;
+            if (milestoneUnderline != null)
+            {
+                milestoneUnderline.enabled = board.MilestoneHighlighted;
+                idLabel.color = board.MilestoneHighlighted ? Theme.Ink : Theme.InkMuted;
+            }
 
             for (int s = 0; s < stageCount; s++)
             {
                 int total = Card.TotalWork(s);
                 int done = Card.WorkDone(s);
                 bool active = col.WorkStage == s;
+                float partDone = active ? PartialDay(s) : 0;
+                if (board.State.Def.progressiveContracts)
+                {
+                    int unit = GameState.WorkUnitsPerWeek;
+                    float progress = (done + partDone) / unit;
+                    total = (total + unit - 1) / unit;
+                    done = Card.Remaining[s] == 0 ? total : Mathf.FloorToInt(progress);
+                    partDone = Card.Remaining[s] == 0 ? 0 : progress - done;
+                }
                 bool numeric = compactStages || total > MaxBlocks;
                 for (int b = 0; b < blocks[s].Count; b++)
                 {
@@ -186,11 +208,11 @@ namespace KanbanFactory.UI
                     // Preenchido = trabalho feito; claro = falta fazer.
                     blk.color = b < done ? (active ? Theme.Ok : Theme.Ink) : new Color(Theme.Ink.r, Theme.Ink.g, Theme.Ink.b, 0.28f);
                     var part = (RectTransform)blk.transform.Find("Part");
-                    float frac = b == done && active ? PartialDay(s) : 0;
+                    float frac = b == done ? partDone : 0;
                     part.anchorMax = new Vector2(frac, 1);
                     part.gameObject.SetActive(frac > 0);
                 }
-                stageCounts[s].text = !numeric ? "" : compactStages ? done + "/" + total : done + "/" + total + "D";
+                stageCounts[s].text = !numeric ? "" : compactStages ? done + "/" + total : done + "/" + total + (board.State.Def.progressiveContracts ? GameText.Get("quadro.week.card_unit") : "D");
                 stageCounts[s].color = active ? Theme.Ok : Theme.Ink;
                 stageLabels[s].color = active ? Theme.Ink : Theme.InkMuted;
             }
@@ -199,7 +221,7 @@ namespace KanbanFactory.UI
             readyEdge.enabled = ready;
             if (delivered)
             {
-                status.text = (GameText.Get("quadro.card_view.entregue") + " ") + Card.CycleTime + "D";
+                status.text = (GameText.Get("quadro.card_view.entregue") + " ") + Card.CycleTime + (board.State.IsWeekly ? GameText.Get("quadro.week.card_unit") : "D");
                 status.color = Card.CycleTime <= board.State.Def.targetCycleTime ? Theme.Ok : Theme.Partial;
             }
             else if (Card.DependencyKnown && !Card.IsBlocked && board.State.WaitsForDependency(Card))

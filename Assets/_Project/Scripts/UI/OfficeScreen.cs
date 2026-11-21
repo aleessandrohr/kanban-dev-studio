@@ -432,9 +432,8 @@ namespace KanbanFactory.UI
         }
 
         /// <summary>O resumo de cada bloco: o que pede atenção aparece em amarelo.</summary>
-        void RefreshTiles()
+        void RefreshTiles(int runway)
         {
-            int runway = company.RunwayDays;
             int offers = company.InvestorOffers.Count;
             SetTile(0, (runway >= 999 ? GameText.Get("escritorio.office_screen.sem_folha") : (GameText.Get("escritorio.office_screen.folego_de") + " ") + runway + (" " + GameText.Get("escritorio.office_screen.dias"))) + "\n" +
                        (company.TotalDebt > 0 ? (GameText.Get("escritorio.office_screen.deve") + " ") + Theme.MoneyShort(company.TotalDebt) : offers > 0 ? GameText.Plural("escritorio.office_screen.investors_waiting", offers) : GameText.Get("escritorio.office_screen.sem_dividas")),
@@ -597,9 +596,11 @@ namespace KanbanFactory.UI
         {
             var d = company.Data;
             caption.text = GameText.Format("office.caption", Difficulties.Name(d.difficulty).ToUpperInvariant());
-            cashLabel.text = Theme.Money(company.Cash);
-            cashLabel.color = company.Cash < 0 ? Theme.Error : Theme.Text;
-            int runway = company.RunwayDays;
+            int cash = company.OperatingCash;
+            int weekly = company.WeeklyOperatingCost;
+            cashLabel.text = Theme.Money(cash);
+            cashLabel.color = cash < 0 ? Theme.Error : Theme.Text;
+            int runway = weekly > 0 ? Mathf.Max(0, cash) / weekly : 999;
             statsLabel.text =
                 GameText.Get("escritorio.office_screen.folego_b") + (runway >= 999 ? "-" : runway + (" " + GameText.Get("escritorio.office_screen.dias"))) + GameText.Get("escritorio.office_screen.b_de_folha_n") +
                 (GameText.Get("escritorio.office_screen.reputacao") + " ") + d.reputation + " · " + company.Position + GameText.Get("escritorio.office_screen.no_ranking_n") +
@@ -615,7 +616,7 @@ namespace KanbanFactory.UI
             RefreshRanking();
             RebuildCrew();
             RefreshTier();
-            RefreshTiles();
+            RefreshTiles(runway);
             message.text = MessageText();
         }
 

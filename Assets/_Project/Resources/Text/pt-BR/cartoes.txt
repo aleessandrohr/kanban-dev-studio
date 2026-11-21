@@ -98,6 +98,18 @@ cartoes.project_templates.entrar_pelo_app_com_a	Entrar pelo app com a conta da f
 cartoes.project_templates.grade_de_horarios	Grade de horários
 cartoes.project_templates.aulas_do_dia_e_da	Aulas do dia e da semana
 cartoes.project_templates.escolha_de_turmas	Escolha de turmas
+cartoes.week.turmas_listar	Listar turmas e vagas
+cartoes.week.turmas_listar_detail	Mostrar as turmas disponíveis e o número de vagas por horário.
+cartoes.week.turmas_conflitos	Validar conflitos de horário
+cartoes.week.turmas_conflitos_detail	Avisar quando duas turmas escolhidas tiverem aulas no mesmo horário.
+cartoes.week.turmas_confirmar	Confirmar matrícula e vagas
+cartoes.week.turmas_confirmar_detail	Reservar a vaga na confirmação e impedir matrícula duplicada.
+cartoes.week.portal_solicitar	Solicitar rematrícula
+cartoes.week.portal_solicitar_detail	Registrar a solicitação para o semestre seguinte.
+cartoes.week.portal_validar	Validar requisitos da rematrícula
+cartoes.week.portal_validar_detail	Conferir os requisitos para que a solicitação possa ser aprovada.
+cartoes.week.portal_confirmar	Emitir comprovante de rematrícula
+cartoes.week.portal_confirmar_detail	Liberar comprovante no portal depois da validação.
 cartoes.project_templates.matricula_com_checagem_de_vagas	Matrícula com checagem de vagas
 cartoes.project_templates.notificacoes	Notificações
 cartoes.project_templates.aviso_de_nota_lancada_e	Aviso de nota lançada e prazo

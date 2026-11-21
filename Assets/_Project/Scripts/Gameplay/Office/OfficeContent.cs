@@ -25,6 +25,15 @@ namespace KanbanFactory.Gameplay
         const int EstimateSeed = 9100;
         const int OpenDeadline = 150;
         const int MaxProjectWeeks = 24;
+        public const int MaxActiveWeeklyCards = 12;
+        static readonly int[,] weeklyScope =
+        {
+            { 3, 4, 5 }, { 4, 5, 6 }, { 4, 6, 7 }, { 5, 6, 8 }, { 5, 7, 9 }, { 6, 8, 10 }
+        };
+        static readonly int[,] weeklyReference =
+        {
+            { 4, 8, 10 }, { 5, 9, 11 }, { 6, 10, 13 }, { 7, 11, 15 }, { 8, 13, 17 }, { 9, 15, 19 }
+        };
 
         static readonly Dictionary<string, int> estimates = new Dictionary<string, int>();
 
@@ -38,7 +47,7 @@ namespace KanbanFactory.Gameplay
         /// </remarks>
         /// <param name="team">Equipe da empresa, com os salários da campanha; null usa a equipe de 5 da Partida rápida.</param>
         public static List<ProjectOffer> OffersFor(int contracts, int reputation = CampaignRules.StartReputation,
-            Difficulty difficulty = Difficulty.Normal, TeamDef team = null, int maxTemplate = -1)
+            Difficulty difficulty = Difficulty.Normal, TeamDef team = null, int maxTemplate = -1, int tier = -1)
         {
             // Prazo e valor saem da equipe "de mercado", sem as ferramentas e licenças da empresa (ADR-0056):
             // assim o que a ferramenta economiza vira lucro de quem comprou, e não um prazo mais curto.
@@ -46,6 +55,22 @@ namespace KanbanFactory.Gameplay
             int payroll = new TeamState(team).DailyCost();
             // Sem teto, vale a curva antiga por contratos; a empresa passa o teto do seu porte (ADR-0055).
             int t = maxTemplate < 0 ? ProjectTemplates.UnlockedFor(contracts) : maxTemplate;
+            if (team.weekly && tier >= 0)
+            {
+                var offers = new List<ProjectOffer>(3);
+                int previous = 0;
+                for (int i = 0; i < 3; i++)
+                {
+                    var fitKind = (OfferFit)i;
+                    int template = tier <= Tiers.Micro ? t : (contracts + (i == 0 ? 1 : 0)) % 2 == 0 ? t : ProjectTemplates.Portal;
+                    var clients = i == 0 ? SafeClients : i == 1 ? FitClients : BoldClients;
+                    var offer = Offer(contracts, fitKind, clients, template, weeklyScope[tier, i],
+                        difficulty, team, payroll, reputation, 0, tier, previous);
+                    previous = offer.days;
+                    offers.Add(offer);
+                }
+                return offers;
+            }
             int people = team.members.Length;
             int safeScope = team.weekly ? Math.Max(3, people - 1) : SafeCards(people);
             int fitScope = team.weekly ? people + 1 : FitCards(people);
@@ -132,6 +157,8 @@ namespace KanbanFactory.Gameplay
             var def = Difficulties.Apply(ProjectTemplates.Create(offer.template, offer.stage), difficulty);
             def.id = PhaseId;
             def.weekly = team != null && team.weekly;
+            def.progressiveContracts = def.weekly && offer.Progressive;
+            if (def.progressiveContracts) def.dependencyMap = false;
             if (def.weekly)
             {
                 def.totalDays = 8;
@@ -160,7 +187,7 @@ namespace KanbanFactory.Gameplay
             }
             def.setbackChance = def.setbackChance * CampaignRules.For(difficulty).setbackPercent / 100;
             ApplyOfferRisk(def, offer.fit);
-            if (def.weekly && offer.stage >= 8 && offer.template == ProjectTemplates.App && offer.fit != OfferFit.Segura)
+            if (def.weekly && !def.progressiveContracts && offer.stage >= 8 && offer.template == ProjectTemplates.App && offer.fit != OfferFit.Segura)
             {
                 foreach (var card in def.cards)
                 {
@@ -169,7 +196,10 @@ namespace KanbanFactory.Gameplay
                 }
             }
             if (team != null) def.team = team;
-            if (offer.cards > 0 && offer.cards < def.cards.Length) def.cards = Pick(def.cards, offer.cards, offer.fit == OfferFit.Segura);
+            if (def.progressiveContracts && offer.tier > 0)
+                def.cards = ProjectTemplates.WeeklyScope(offer, def.cards);
+            else if (offer.cards > 0 && offer.cards < def.cards.Length)
+                def.cards = Pick(def.cards, offer.cards, offer.fit == OfferFit.Segura);
             if (offer.days > 0) def.totalDays = offer.days;
             if (def.weekly) def.scoring.bonusDeadlineDay = def.totalDays;
             if (def.weekly)
@@ -180,6 +210,11 @@ namespace KanbanFactory.Gameplay
                 {
                     def.risk.delayChance *= 0.55;
                     def.risk.bugChance *= 0.65;
+                    if (def.progressiveContracts && offer.tier > Tiers.Garage && offer.tier <= Tiers.Small)
+                    {
+                        def.risk.bugChance *= 0.70;
+                        def.clientReviewChance *= 0.75;
+                    }
                     if (offer.stage == 0 && offer.fit == OfferFit.Segura)
                     {
                         def.risk.maxBugs = 1;
@@ -188,7 +223,7 @@ namespace KanbanFactory.Gameplay
                     }
                 }
             }
-            MilestoneRules.Build(def, offer.value);
+            MilestoneRules.Build(def, offer.value, def.progressiveContracts && offer.days >= 10 && offer.tier >= Tiers.Micro);
             if (budget > 0) def.startBudget = budget;
             // O nome do cliente vai no briefing: no topo do quadro só cabe o nome curto do projeto.
             def.briefing = (GameText.Get("escritorio.office_content.contrato_com") + " ") + Titled(offer.client) + ". " + def.briefing;
@@ -206,7 +241,7 @@ namespace KanbanFactory.Gameplay
         }
 
         static ProjectOffer Offer(int contracts, OfferFit fit, string[] clients, int template, int cards,
-            Difficulty difficulty, TeamDef team, int payroll, int reputation, int maxDays)
+            Difficulty difficulty, TeamDef team, int payroll, int reputation, int maxDays, int tier = -1, int previous = 0)
         {
             var offer = new ProjectOffer
             {
@@ -216,7 +251,9 @@ namespace KanbanFactory.Gameplay
                 template = template,
                 fit = fit,
                 cards = cards,
-                stage = contracts
+                stage = contracts,
+                tier = Math.Max(0, tier),
+                finePercent = tier < 0 ? 0 : 20 + (int)fit * 10
             };
             // A primeira proposta segura reserva uma semana para desenvolver e três passagens pelo QA.
             int estimate = team.weekly && contracts == 0 && fit == OfferFit.Segura
@@ -225,6 +262,13 @@ namespace KanbanFactory.Gameplay
             offer.days = team.weekly
                 ? Math.Max(3, estimate)
                 : Math.Max(5, (estimate * SlackPercent(fit) + 99) / 100 + SlackDays(fit));
+            if (offer.Progressive)
+            {
+                int reference = weeklyReference[tier, (int)fit];
+                int floor = Math.Max(3, reference - 3);
+                int ceiling = MaxProjectWeeks - (2 - (int)fit);
+                offer.days = Math.Min(ceiling, Math.Max(Math.Max(floor, previous + 1), offer.days));
+            }
             if (maxDays > 0 && offer.days > maxDays)
             {
                 offer.days = maxDays;
@@ -241,7 +285,7 @@ namespace KanbanFactory.Gameplay
         static string KeyOf(ProjectOffer o, Difficulty difficulty, TeamDef team)
         {
             var sb = new System.Text.StringBuilder();
-            sb.Append(team.weekly).Append(o.template).Append('|').Append(o.stage).Append('|').Append(o.cards).Append('|').Append((int)o.fit).Append('|').Append((int)difficulty);
+            sb.Append(team.weekly).Append('|').Append(o.finePercent).Append('|').Append(o.tier).Append('|').Append(o.template).Append('|').Append(o.stage).Append('|').Append(o.cards).Append('|').Append((int)o.fit).Append('|').Append((int)difficulty);
             foreach (var m in team.members) sb.Append('|').Append((int)m.seniority).Append((int)m.skill);
             sb.Append('|').Append(team.aiAvailable).Append('|').Append(team.testToolPercent);
             return sb.ToString();

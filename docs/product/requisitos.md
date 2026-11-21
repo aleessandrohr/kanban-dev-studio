@@ -98,5 +98,13 @@ Cada pergunta Q1–Q8 virou um requisito observável no jogo. A coluna "Verifica
 
 Ver [ADR-0083](../decisions/ADR-0083-campanha-semanal.md) para os valores e as hipóteses de calibração.
 
+## Contratos por porte (beta.55)
+
+| ID | Requisito | Verificação |
+|---|---|---|
+| RF-SEM-05 | As três propostas crescem pelo porte. O quadro mostra semanas de esforço por etapa, dependências e a previsão restante do cartão. | Simulador e WebGL |
+| RF-SEM-06 | Puxar um cartão cujo pré-requisito não terminou Desenvolvimento é erro. Reprovar no QA devolve o cartão a A Fazer e reinicia as duas etapas. | Testes de marco e qualidade |
+| RF-SEM-07 | O marco intermediário paga uma vez quando seus cartões são aceitos. O destaque e o saldo ficam no quadro. Finanças mostra a entrada na semana correspondente. | Testes de acerto, diário e PlayMode |
+
 ## Fora do escopo (Fase 1)
 Novas fases, áudio elaborado, menus de opções, salvamento de progresso entre sessões, versão mobile. *(Fases 5 a 11 da reformulação trouxeram fases novas, save e opções; áudio elaborado e mobile continuam fora.)*

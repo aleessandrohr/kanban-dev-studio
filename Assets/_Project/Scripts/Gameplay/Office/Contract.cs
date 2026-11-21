@@ -24,11 +24,15 @@ namespace KanbanFactory.Gameplay
         public int cards;
         public int days;
         public int value;
+        public int tier;
+        public int finePercent;
+        public bool Progressive => finePercent > 0;
         /// <summary>Contratos já feitos quando a proposta apareceu: decide as colunas do quadro (ADR-0049).</summary>
         public int stage;
 
         public int Deposit => Contract.DepositOf(value);
-        public int Fine => Contract.FineOf(value);
+        public int Fine => FineOn(value);
+        public int FineOn(int amount) => Progressive ? (int)Math.Round(amount * finePercent / 100.0) : Contract.FineOf(amount);
     }
 
     /// <summary>Acerto de um contrato no fim do projeto.</summary>
@@ -56,6 +60,8 @@ namespace KanbanFactory.Gameplay
         public int investors;
         /// <summary>Marcos (ADR-0076): o que já entrou no caixa durante o projeto, parcela a parcela.</summary>
         public int milestonePaid;
+        public int milestonePaidWeek;
+        public string milestoneName;
         /// <summary>Dias usados e prazo do contrato, para o histórico mostrar o atraso.</summary>
         public int days;
         public int deadline;
@@ -104,14 +110,28 @@ namespace KanbanFactory.Gameplay
         public static ContractSettlement Settle(ProjectOffer offer, GameResult r, int budget)
         {
             var s = Settle(offer, r.Delivered, r.TotalCards, r.Reason == EndReason.AllDelivered);
-            if (r.HasMilestones)
+            if (r.HasMilestones && !offer.Progressive)
             {
                 // Marcos (ADR-0076): rende só o marco fechado; as parcelas já entraram no caixa do projeto.
                 s.earned = r.MilestoneEarned;
                 s.milestonePaid = r.MilestonePaid;
             }
+            if (offer.Progressive)
+            {
+                s.milestonePaid = r.MilestonePaid;
+                s.milestonePaidWeek = r.MilestonePaidWeek;
+                s.milestoneName = r.MilestoneName;
+                if (r.ContractCards > 0 && !s.completed)
+                {
+                    int milestoneValue = r.HasMilestones ? MilestoneRules.WeeklyEntitlement(offer.value) : 0;
+                    int remainingCards = r.ContractCards - r.MilestoneCards;
+                    int delivered = r.ContractDelivered - r.MilestoneDelivered;
+                    s.earned = r.MilestoneEarned + (remainingCards > 0
+                        ? (int)Math.Round((double)(offer.value - milestoneValue) * delivered / remainingCards) : 0);
+                }
+            }
             if (r.Weekly && !s.completed)
-                s.fine = FineOf(Math.Max(0, offer.value - s.earned));
+                s.fine = offer.FineOn(Math.Max(0, offer.value - s.earned));
 
             // O caixa do fim inclui as parcelas: o gasto do projeto não conta com elas.
             s.cost = budget - (r.BudgetLeft - s.milestonePaid);

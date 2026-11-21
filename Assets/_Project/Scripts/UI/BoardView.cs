@@ -278,6 +278,20 @@ namespace KanbanFactory.UI
                 }
         }
 
+        string WeeklyEstimate(Card card, int stage)
+        {
+            int weeks = State.EstimatedWeeksRemaining(card, stage);
+            return weeks < 0 ? GameText.Get("quadro.week.est_unavailable") : weeks.ToString();
+        }
+
+        public bool MilestoneHighlighted { get; private set; }
+
+        public void HighlightMilestone(bool on)
+        {
+            MilestoneHighlighted = on;
+            foreach (var card in cards.Values) card.Refresh();
+        }
+
         public void ShowCardDetail(CardView view)
         {
             if (tooltip == null) return;
@@ -287,6 +301,18 @@ namespace KanbanFactory.UI
             if (State.IsWeekly) work = GameText.Format("quadro.week.card_effort", card.TotalWork(0) * State.Team.Def.pointsPerDay, card.TotalWork(1) * State.Team.Def.pointsPerDay);
             if (card.DueDay >= 0) work += " " + GameText.Get(State.IsWeekly ? "quadro.week.deadline" : "quadro.board_view.prazo_dia") + " " + card.DueDay;
             if (card.DependencyKnown) work += (GameText.Get("quadro.board_view.ndepende_de") + " ") + card.Def.dependsOn + (card.IsBlocked ? (" " + GameText.Get("quadro.board_view.travado")) : (" " + GameText.Get("quadro.board_view.liberado")));
+            if (State.Def.progressiveContracts)
+            {
+                string dev = WeeklyEstimate(card, 0);
+                string qa = WeeklyEstimate(card, 1);
+                work = GameText.Format("quadro.week.card_weeks_detail", dev, qa);
+                var dependency = State.Board.Find(card.Def.dependsOn);
+                if (dependency != null && State.WaitsForDependency(card))
+                    work += "\n" + GameText.Format("quadro.week.depends_detail", dependency.Title, dependency.Id);
+                if (card.Def.milestone > 0 && State.HasMilestones)
+                    work += "\n" + GameText.Format("quadro.week.milestone_tag", State.Milestones[0].Def.name);
+                tooltip.sizeDelta = new Vector2(340, 158);
+            }
             tooltipText.text = "<b>" + card.Title + "</b>\n" + card.Def.detail + "\n<color=#959CA6>" + work + "</color>";
             tooltip.gameObject.SetActive(true);
             tooltip.SetAsLastSibling();

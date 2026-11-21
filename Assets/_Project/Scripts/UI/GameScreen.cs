@@ -47,7 +47,9 @@ namespace KanbanFactory.UI
             board.Bind(state);
             hud.Bind(state);
             briefing.Bind(def);
-            if (def.dependencyMap)
+            if (def.progressiveContracts && state.HasMilestones)
+                hud.EnableWeeklyMilestone(board.HighlightMilestone);
+            else if (def.dependencyMap)
             {
                 hud.EnableMap(() => map.Open(state));
                 briefing.EnableMap(() => map.Open(state));
@@ -150,14 +152,15 @@ namespace KanbanFactory.UI
 
             board = BoardView.Create(root, audioService);
             ((RectTransform)board.transform).Anchor(0, 0, 1, 1, Theme.Gutter, BottomBar.Height + Theme.Gap,
-                Theme.Gutter, Hud.TopHeight + Hud.MetricsHeight + Theme.Gap);
+                Theme.Gutter, Hud.TopHeight + Hud.MetricsHeight + Theme.Gap +
+                (state.Def.progressiveContracts && state.HasMilestones ? Hud.MilestoneHeight : 0));
 
             hud = Hud.Create(root, OnHint, GoToMenu, IsOfficeRun ? CompanyStore.Current.Data.name.ToUpperInvariant() : GameText.Get("game.name"),
                 GameSession.OfficeRun ? GameText.Get("quadro.game_screen.voltar_ao_escritorio") : GameText.Get("quadro.game_screen.voltar_ao_menu"));
             bottom = BottomBar.Create(root, OnEndDay);
 
             briefing = BriefingOverlay.Create(root, OnBegin);
-            map = ProjectMap.Create(root);
+            if (state.Def.dependencyMap) map = ProjectMap.Create(root);
             devMenu = DevMenu.Create(root, CloseDevMenu);
             devMenu.CoffeeInOffice = IsOfficeRun;
             devMenu.Hide();
@@ -200,7 +203,12 @@ namespace KanbanFactory.UI
             string body = m.Late
                 ? (GameText.Get("quadro.game_screen.fechou_depois_do_dia") + " ") + m.Def.dueDay.ToString("00") + (GameText.Get("quadro.game_screen.o_cliente_pagou") + " ") + MilestoneRules.LatePercent + (GameText.Get("quadro.game_screen.da_parcela") + " ") + Theme.Money(m.Paid) + (" " + GameText.Get("quadro.game_screen.no_caixa_agora"))
                 : (GameText.Get("quadro.game_screen.no_prazo_o_cliente_pagou") + " ") + Theme.Money(m.Paid) + (" " + GameText.Get("quadro.game_screen.no_caixa_agora_o_sinal"));
-            bottom.ShowBatch(new System.Collections.Generic.List<Notice> { new Notice(GameText.Get("quadro.game_screen.marco"), m.Late ? Theme.Partial : Theme.Ok, head, body) });
+            if (state.Def.progressiveContracts)
+            {
+                head = m.Def.name;
+                body = GameText.Format("quadro.week.milestone_received", m.Def.name, Theme.Money(m.Paid));
+            }
+            bottom.ShowBatch(new System.Collections.Generic.List<Notice> { new Notice(GameText.Get("quadro.game_screen.marco"), m.Late && !state.Def.progressiveContracts ? Theme.Partial : Theme.Ok, head, body) });
             hud.Refresh();
         }
 
@@ -407,7 +415,7 @@ namespace KanbanFactory.UI
             string delta = (o.scoreDelta >= 0 ? "+" : "") + o.scoreDelta + (" " + GameText.Get("quadro.game_screen.pts_2")) + (o.budgetDelta != 0 ? " · " + Theme.Money(o.budgetDelta) : "");
             bottom.ShowFeedback(Theme.OutcomeLabel(o.outcome), Theme.OutcomeColor(o.outcome),
                 Concepts.Name(r.Event.Def.concept).ToUpperInvariant() + " · " + o.label.ToUpperInvariant() + "   " + delta,
-                o.explanation, shake: o.outcome == OutcomeKind.Wrong);
+                r.Explanation, shake: o.outcome == OutcomeKind.Wrong);
         }
 
         /// <summary>Fim do dia (ADR-0063): sem janela; o resumo e cada acontecimento viram avisos na barra de baixo.</summary>

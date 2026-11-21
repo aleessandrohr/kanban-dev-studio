@@ -66,7 +66,7 @@ namespace KanbanFactory.UI
             {
                 (GameText.Get("quadro.briefing_overlay.fluxo"), GameText.Get("quadro.briefing_overlay.arraste_cada_cartao_uma_coluna")),
                 (GameText.Get("quadro.briefing_overlay.wip"), WipText(def)),
-                (GameText.Get("quadro.briefing_overlay.pronto"), GameText.Get("quadro.briefing_overlay.so_avanca_o_cartao_que")),
+                (GameText.Get("quadro.briefing_overlay.pronto"), GameText.Get(def.progressiveContracts ? "quadro.week.briefing_ready" : "quadro.briefing_overlay.so_avanca_o_cartao_que")),
                 (GameText.Get(def.weekly ? "quadro.week.label" : "quadro.briefing_overlay.dia"), def.weekly
                     ? GameText.Format("quadro.week.briefing", Theme.Money(new TeamState(def.team).DailyCost()))
                     : def.HasTeam

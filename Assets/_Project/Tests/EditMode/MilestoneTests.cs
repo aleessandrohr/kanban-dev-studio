@@ -94,6 +94,54 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
+        public void WeeklyIntermediatePayment_IsPaidOnceAndDeductedAtSettlement()
+        {
+            var def = Mapped(20, Card("A", 1), Card("B", 0, "A"));
+            def.weekly = def.progressiveContracts = def.team.weekly = true;
+            def.dependencyMap = false;
+            MilestoneRules.Build(def, Value, weeklyMilestone: true);
+            def.milestones[0].dueDay = 0;
+            var state = new GameState(def);
+            state.Begin();
+            state.TryMove("B", 1);
+            int before = state.Budget;
+            var blocked = state.TryMove("B", 2);
+            Assert.AreEqual(MoveError.DependencyPending, blocked.Check.Error);
+            Assert.AreEqual(1, state.Board.Find("B").ColumnIndex);
+            Assert.Less(state.Budget, before);
+
+            AutoPlayer.PlayToEnd(state, true);
+            Assert.AreEqual(EndReason.AllDelivered, state.Result.Reason);
+            Assert.AreEqual(3500, state.Result.MilestonePaid);
+            var settlement = Contract.Settle(new ProjectOffer { value = Value, finePercent = 30 }, state.Result, def.startBudget);
+            Assert.AreEqual(Value, settlement.Net);
+            Assert.AreEqual(3500, settlement.Payment);
+            var replay = new GameState(def);
+            replay.Replay(state.Journal);
+            Assert.AreEqual(state.Budget, replay.Budget);
+            Assert.AreEqual(3500, replay.Result.MilestonePaid);
+        }
+
+        [TestCase(20, 5000)]
+        [TestCase(30, 7500)]
+        [TestCase(40, 10000)]
+        public void WeeklySettlement_ChargesTheOfferedRateOnTheUndeliveredValue(int rate, int fine)
+        {
+            var result = new GameResult
+            {
+                Weekly = true, Reason = EndReason.OutOfDays, HasMilestones = true,
+                ContractCards = 4, ContractDelivered = 3, MilestoneCards = 2, MilestoneDelivered = 2,
+                MilestoneEarned = 50000, MilestonePaid = 35000
+            };
+            var offer = new ProjectOffer { value = 100000, finePercent = rate };
+            var settlement = Contract.Settle(offer, result, 0);
+            Assert.AreEqual(100000 * rate / 100, offer.Fine);
+            Assert.AreEqual(75000, settlement.earned);
+            Assert.AreEqual(fine, settlement.fine);
+            Assert.AreEqual(10000 - fine, settlement.Payment);
+        }
+
+        [Test]
         public void LateMilestone_PaysEightyPercent()
         {
             var def = Mapped(40, Card("A", 1), Card("C", 2, "A"));

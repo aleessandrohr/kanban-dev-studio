@@ -25,6 +25,7 @@ namespace KanbanFactory.Tests
             company.SaveBoard(board);
             var restored = company.ResumeProject();
             Assert.AreEqual(board.Budget, restored.Budget);
+            Assert.AreEqual(board.Budget, company.OperatingCash);
             Assert.AreEqual(1, restored.DaysPlayed);
         }
 

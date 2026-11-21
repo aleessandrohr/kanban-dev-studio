@@ -149,18 +149,18 @@ namespace KanbanFactory.Gameplay
         public Column FirstColumnOf(Skill area) => Columns.Find(c => c.Kind == ColumnKind.Work && c.Area == area);
 
         /// <summary>Cartão crítico ainda na fila; enquanto existir, nada mais entra em trabalho.</summary>
-        public Card CriticalInQueue
+        public Card CriticalInQueue => FindCriticalInQueue(false);
+
+        public Card FindCriticalInQueue(bool skipWaitingDependencies)
         {
-            get
+            foreach (var col in Columns)
             {
-                foreach (var col in Columns)
-                {
-                    if (col.Kind != ColumnKind.Queue) continue;
-                    foreach (var c in col.Cards)
-                        if (c.IsCritical) return c;
-                }
-                return null;
+                if (col.Kind != ColumnKind.Queue) continue;
+                foreach (var c in col.Cards)
+                    if (c.IsCritical && (!skipWaitingDependencies || !(Find(c.Def.dependsOn) is Card dep) || dep.Remaining[0] == 0))
+                        return c;
             }
+            return null;
         }
 
         public Card Add(CardDef def, int columnIndex, bool atTop = false)

@@ -466,8 +466,28 @@ quadro.week.rework	RETRABALHO · {0} PTS
 quadro.week.remaining	FALTAM {0} PTS
 quadro.week.delayed	ATRASO · CONFIRA A ETAPA
 quadro.week.slots_short	{0}/{1} CARTÕES
+quadro.week.slots_compact	{0}/{1}
+quadro.week.crew_free	LIVRE
 quadro.week.briefing_wip	Em Desenvolvimento e Testes, o limite soma as vagas da equipe da área.
 quadro.week.briefing_delay	Um imprevisto pode atrasar a etapa (
 quadro.week.briefing_bonus	Uma semana sem erro nem cartão parado vale pontos extras. Entregar tudo rende medalhas.
 quadro.week.assign_switch	Trocar o responsável após iniciar a etapa reduz o rendimento.
 quadro.week.vacation_booked	sai de férias na semana
+quadro.week.dependency_title	Pré-requisito pendente
+quadro.week.dependency_error	Para começar “{0}”, conclua o Desenvolvimento de “{1}” ({2}).
+quadro.week.qa_return	O cartão voltou para A Fazer. Desenvolvimento e testes reiniciam.
+quadro.week.scope_at_capacity	O quadro atingiu 12 cartões ativos. A solicitação não entrou.
+quadro.week.milestone_classes	Consulta de turmas
+quadro.week.milestone_portal	Consulta do aluno
+quadro.week.milestone_paid_log	{0} entregue. Entrou R$ {1} no caixa.
+quadro.week.overtime_charge	Hora extra da equipe: R$ {0} incluídos no custo.
+quadro.week.qa_setback	O QA reprovou “{0}”. O cartão voltou para A Fazer para refazer Desenvolvimento e testes.
+quadro.week.milestone_button	MARCO · {0}     {1}/{2} ENTREGUES     +{3} AO CONCLUIR     META: SEMANA {4}
+quadro.week.milestone_received	{0} entregue · +{1} no caixa
+quadro.week.milestone_tag	Marco: {0}
+quadro.week.card_milestone_short	{0} · MARCO
+quadro.week.card_weeks_detail	Previsão restante · DEV {0} sem. · QA {1} sem.
+quadro.week.card_unit	 SEM.
+quadro.week.depends_detail	Depende de {0} ({1}).
+quadro.week.est_unavailable	—
+quadro.week.briefing_ready	Cada quadrado vale uma semana de esforço. Só avance etapas concluídas. Confira os pré-requisitos no cartão.

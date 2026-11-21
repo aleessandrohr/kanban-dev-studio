@@ -13,26 +13,31 @@ namespace KanbanFactory.Gameplay
 
             // Efeito
             var opt = ev.Def.options[index];
-            Rules.ApplyEffect(Board, ev.Def, opt, ev.Target);
-            SetInjectedCardDeadline(ev.Def, opt);
+            bool atCapacity = opt.effect == EventEffect.InjectCard && !CanAddContractCard;
+            if (!atCapacity)
+            {
+                Rules.ApplyEffect(Board, ev.Def, opt, ev.Target);
+                SetInjectedCardDeadline(ev.Def, opt);
+            }
             Score += opt.scoreDelta;
             Budget += opt.budgetDelta;
             if (opt.outcome == OutcomeKind.Wrong) errorsToday++;
             Log.Add(new LogEntry
             {
                 Day = Day, Kind = LogKind.Event, HasConcept = true, Concept = ev.Def.concept, Outcome = opt.outcome,
-                CardId = ev.Target?.Id, Title = ev.Def.title + " → " + opt.label, Message = opt.explanation,
+                CardId = ev.Target?.Id, Title = ev.Def.title + " → " + opt.label, Message = atCapacity ? GameText.Get("quadro.week.scope_at_capacity") : opt.explanation,
                 ScoreDelta = opt.scoreDelta, BudgetDelta = opt.budgetDelta
             });
 
             // Volta ao jogo
             PendingEvent = null;
             Phase = GamePhase.Playing;
-            var res = new EventResolution { Event = ev, Option = opt };
-            CheckMilestones();
+            var res = new EventResolution { Event = ev, Option = opt, Notice = atCapacity ? GameText.Get("quadro.week.scope_at_capacity") : null };
+            if (!Def.progressiveContracts) CheckMilestones();
 
             // Avisos
             EventResolved?.Invoke(res);
+            if (Def.progressiveContracts) CheckMilestones();
             if (IsBroke()) Finish(EndReason.OutOfBudget);
             // Revisão do cliente recusada no último cartão: agora sim a partida fecha (ADR-0049).
             else if (Board.AllDelivered) Finish(EndReason.AllDelivered);
@@ -56,6 +61,8 @@ namespace KanbanFactory.Gameplay
             foreach (var ev in Def.events)
             {
                 if (ev == null || string.IsNullOrEmpty(ev.id) || firedEvents.Contains(ev.id) || ev.day > Day) continue;
+
+                if (!CanAddContractCard && ev.injectCard != null) continue;
 
                 var target = Rules.PickTarget(Board, ev.target);
                 if (IsWeekly && ev.target == EventTarget.CardInLastWorkColumn

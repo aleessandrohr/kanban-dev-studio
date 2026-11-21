@@ -28,6 +28,11 @@ namespace KanbanFactory.Gameplay
 
             clientReviews++;
             var ev = ClientReviewContent.For(card, clientReviews, Board.WorkStages, Board.Columns[0].Id);
+            if (Def.progressiveContracts)
+            {
+                ev.injectCard.acceptanceFor = card.Id;
+                ev.injectCard.milestone = card.Def.milestone;
+            }
             firedEvents.Add(ev.id);
             PendingEvent = new ActiveEvent { Def = ev, Target = card };
             Phase = GamePhase.Event;

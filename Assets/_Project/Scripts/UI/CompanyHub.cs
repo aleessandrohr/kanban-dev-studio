@@ -37,8 +37,10 @@ namespace KanbanFactory.UI
                                       (" " + GameText.Get("menu.company_hub.voce_tem") + " ") + Company.Ownership + GameText.Get("menu.company_hub.da_empresa"), Theme.MonoBold, 14, Theme.Safety)
                 .rectTransform.Place(new Vector2(0, 1), new Vector2(0, -56), new Vector2(Left, 20));
 
-            int runway = Company.RunwayDays;
-            Tile(0, GameText.Get("menu.company_hub.caixa"), Theme.Money(d.cash), Company.TotalDebt > 0 ? (GameText.Get("menu.company_hub.deve") + " ") + Theme.Money(Company.TotalDebt) : GameText.Get("menu.company_hub.sem_divida"), d.cash < 0 ? Theme.Error : Theme.Text);
+            int cash = Company.OperatingCash;
+            int weekly = Company.WeeklyOperatingCost;
+            int runway = weekly > 0 ? Mathf.Max(0, cash) / weekly : 999;
+            Tile(0, GameText.Get("menu.company_hub.caixa"), Theme.Money(cash), Company.TotalDebt > 0 ? (GameText.Get("menu.company_hub.deve") + " ") + Theme.Money(Company.TotalDebt) : GameText.Get("menu.company_hub.sem_divida"), cash < 0 ? Theme.Error : Theme.Text);
             Tile(1, GameText.Get("menu.company_hub.folego"), runway >= 999 ? "-" : runway + (" " + GameText.Get("menu.company_hub.dias")), GameText.Get("menu.company_hub.de_folha_no_caixa"), RunwayColor(runway));
             Tile(2, GameText.Get("menu.company_hub.valor_de_mercado"), Theme.MoneyShort(Company.MarketValue), Company.ValuePosition + GameText.Get("menu.company_hub.em_valor"), Theme.Text);
             Tile(3, GameText.Get("menu.company_hub.reputacao"), d.reputation.ToString(), Company.Position + GameText.Get("menu.company_hub.no_ranking"), Theme.Text);

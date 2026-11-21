@@ -49,7 +49,8 @@ namespace KanbanFactory.Gameplay
     {
         public ActiveEvent Event;
         public EventOptionDef Option;
-        public string Explanation => Option.explanation;
+        public string Explanation => Notice ?? Option.explanation;
+        public string Notice;
     }
 
     public class DayReport
@@ -140,6 +141,9 @@ namespace KanbanFactory.Gameplay
         public bool HasMilestones;
         public int MilestoneEarned;
         public int MilestonePaid;
+        public int ContractCards, ContractDelivered, MilestoneCards, MilestoneDelivered;
+        public int MilestonePaidWeek;
+        public string MilestoneName;
         public double AverageCycleTime;
         public int HintsUsed;
         public int Errors;

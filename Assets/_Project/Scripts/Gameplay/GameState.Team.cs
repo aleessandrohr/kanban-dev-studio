@@ -324,6 +324,30 @@ namespace KanbanFactory.Gameplay
         }
 
         /// <summary>Distribui o tempo da equipe na ordem das colunas e dos cartões, sem alterar o quadro.</summary>
+        public const int WorkUnitsPerWeek = 5;
+
+        public int EstimatedWeeksRemaining(Card card, int stage)
+        {
+            int need = card.Remaining[stage] * Team.Def.pointsPerDay - card.Points[stage];
+            if (need <= 0) return 0;
+            int capacity = Team.Def.pointsPerDay * WorkUnitsPerWeek;
+            if (Board.Columns[card.ColumnIndex].WorkStage == stage)
+            {
+                var owners = Team.On(card);
+                if (owners.Count > 0)
+                {
+                    var owner = owners[0];
+                    int rate = Team.GetOutput(owner, card, Board, false) * WorkUnitsPerWeek;
+                    if (rate <= 0) return -1;
+                    capacity = System.Math.Max(1, rate * (owner.Resting ? 80 : 100) / 100);
+                    var work = PreviewWeeklyWork();
+                    int forecast = work.TryGetValue(card.Id, out int points) ? points : 0;
+                    return 1 + (System.Math.Max(0, need - forecast) + capacity - 1) / capacity;
+                }
+            }
+            return (need + capacity - 1) / capacity;
+        }
+
         public IReadOnlyDictionary<string, int> PreviewWeeklyWork()
         {
             var work = new Dictionary<string, int>();
@@ -341,7 +365,7 @@ namespace KanbanFactory.Gameplay
                     foreach (var card in col.Cards)
                     {
                         if (!dev.HasCard(card.Id) || card.IsBlocked || card.Remaining[stage] <= 0) continue;
-                        int rate = Team.GetOutput(dev, card, Board, false) * 5;
+                        int rate = Team.GetOutput(dev, card, Board, false) * WorkUnitsPerWeek;
                         int available = capacity - (worked ? 10 : 0);
                         if (rate <= 0 || available <= 0) continue;
 

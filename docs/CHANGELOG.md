@@ -1,5 +1,11 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 2026-11-20 — Versão 2.0.0-beta.55 — Contratos por porte
+
+- Contratos crescem de 3 a 10 cartões iniciais. As propostas passam a cobrar 20%, 30% ou 40% sobre o valor sem aceite.
+- O cartão mostra semanas de esforço e pré-requisitos. Reprovações no QA reiniciam Desenvolvimento e Testes e retornam para A Fazer.
+- Contratos longos podem ter um marco intermediário. O quadro mostra seus cartões e o pagamento entra na semana da entrega. [ADR-0084](decisions/ADR-0084-escopo-e-marco-no-kanban.md)
+
 ## 2026-11-20 — Versão 2.0.0-beta.54 — Campanha semanal
 
 - A campanha passa a encerrar semanas. Perfil, propostas, quadro e resultado usam a nova unidade. A folha e os serviços ativos são cobrados a cada turno.

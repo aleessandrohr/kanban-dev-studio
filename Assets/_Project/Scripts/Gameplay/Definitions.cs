@@ -82,6 +82,7 @@ namespace KanbanFactory.Gameplay
         /// Não aparece no cartão; o jogador descobre quando trava. Só vale no modo com equipe.
         /// </summary>
         public string dependsOn;
+        public string acceptanceFor;
 
         /// <summary>Marco de entrega e camada do mapa do projeto (ADR-0076): 1 base, 2 funcionalidades, 3 integrações; 0 = sem marco.</summary>
         public int milestone;
@@ -309,6 +310,7 @@ namespace KanbanFactory.Gameplay
         public bool flowDiagram;
         /// <summary>Mapa do projeto (ADR-0076): as dependências aparecem desde o começo, no cartão e no MAPA.</summary>
         public bool dependencyMap;
+        public bool progressiveContracts;
         /// <summary>Campanha (ADR-0082): a folga é a pausa para o café no escritório, e os textos do quadro apontam para lá.</summary>
         public bool restInOffice;
         /// <summary>Marcos de entrega (ADR-0076): cada um paga a parcela dele quando todos os cartões chegam em Pronto.</summary>

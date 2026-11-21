@@ -68,6 +68,24 @@ namespace KanbanFactory.Gameplay
                 MilestonePaid = MilestonePaid()
             };
 
+            if (Def.progressiveContracts)
+            {
+                if (Milestones.Count > 0 && Milestones[0].Closed)
+                {
+                    r.MilestonePaidWeek = Milestones[0].ClosedDay;
+                    r.MilestoneName = Milestones[0].Def.name;
+                }
+                foreach (var card in Def.cards)
+                {
+                    bool delivered = IsAcceptedForContract(Board.Find(card.id));
+                    r.ContractCards++;
+                    if (delivered) r.ContractDelivered++;
+                    if (card.milestone == 0) continue;
+                    r.MilestoneCards++;
+                    if (delivered) r.MilestoneDelivered++;
+                }
+            }
+
             foreach (var m in Medals)
             {
                 r.Medals.Add(m);

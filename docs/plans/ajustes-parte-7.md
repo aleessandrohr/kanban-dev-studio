@@ -105,6 +105,14 @@ Em 20/11/2026, o desenvolvedor definiu que cada mecânica será revisada junto d
 
 **Escopo de expansão para avaliar depois da revisão.** Esta versão já tem promoção até Tech Lead sob condições, número de estações por porte, relatório de ferramentas, CFD quando liberado e trilhas por contexto de jogo. Acompanhar se essas bases precisam ficar mais visíveis ou se o jogo ganha com estações compráveis, licenças recorrentes, novas opções de WIP, revisão explícita do cliente, trilha mais adaptativa, inglês e build Linux. São propostas condicionadas às respostas do playtest.
 
+## Contratos por porte e marco — beta.55
+
+A proposta define o número de cartões pelo porte, até 10 iniciais. A previsão usa a equipe real e incorpora QA, capacidade, eventos e retrabalho. A fila admite até 12 cartões ativos. A regra de dependência e o marco ficam no quadro, com log e demonstrativo da parcela. A decisão está no [ADR-0084](../decisions/ADR-0084-escopo-e-marco-no-kanban.md).
+
+O simulador executou 4.608 contratos em 72 combinações de porte, dificuldade e tipo de proposta. Em 63 combinações, a taxa ficou na faixa definida para a proposta. No Normal, a Garagem ficou em 56/64, 50/64 e 40/64 entregas no prazo, com 4, 8 e 10 semanas. Na Gigante, os resultados foram 59/64, 52/64 e 29/64, com 9, 14 e 18 semanas. Há exceções, como a Ambiciosa da Gigante no Pesadelo, com 20/64 em 24 semanas. O aumento de equipe pode reduzir o prazo estimado entre dois portes, embora cresça o escopo. As 32 campanhas automáticas de referência chegaram à Gigante em até 30 contratos, sem falências, metade sempre na No tamanho e metade começando na Segura. Falta medir autonomia e percepção de risco com pessoas.
+
+Na WebGL, a primeira Segura do Normal entregou os três cartões em quatro semanas por R$ 2.250 de lucro. No contrato de referência de porte Gigante, a marcação destacou três cartões. Uma tentativa fora da ordem deixou o cartão na fila e registrou a penalidade de R$ 200. Fechar o último cartão do marco na semana 7 fez o caixa passar de R$ 1.051.940 para R$ 1.266.070. Finanças mostrou a parcela de R$ 214.130 na semana 7. Após recarregar a WebGL final em 1280×720, o menu, o escritório, o quadro e Finanças mostraram o mesmo saldo de R$ 1.266.070. O fôlego foi recalculado para 57 semanas e a faixa da equipe comportou oito pessoas. [Captura da validação](beta55-marco-financas.jpg). Os builds de Windows e WebGL foram gerados pelo Unity Editor via CLI. O Editor confirmou 409/409 EditMode e 15/15 PlayMode. O golden master deu 33/33.
+
 ## Retomada
 
 Continuar a calibração da curva e revisar fila, movimento e WIP com o turno semanal. Em cada rodada, atualizar os achados correspondentes com resultado, plataforma, resolução e cenário. Fechar a decisão da mecânica e dos controles antes de planejar a integração. Alterações no jogo seguem ADR, versão, changelog, testes, builds e validação pelo navegador conforme a [definição de pronto](../development/definition-of-done.md).

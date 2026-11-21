@@ -18,6 +18,7 @@ namespace KanbanFactory.Gameplay
 
             // Com equipe, o custo do dia são os salários de hoje (com a hora extra de quem atrasou ontem).
             int cost = DailyCost;
+            int overtime = WeeklyOvertimeCost;
             var report = new DayReport { Day = Day, Cost = cost, Errors = errorsToday, MoraleBefore = HasTeam ? Team.Morale : 0 };
 
             // Antes de trabalhar: algum cartão pronto podia ter sido puxado e ficou esquecido?
@@ -37,6 +38,8 @@ namespace KanbanFactory.Gameplay
                 Day = Day, Kind = LogKind.Day, BudgetDelta = -cost,
                 Message = GameText.Format(IsWeekly ? "quadro.week.closed_log" : "quadro.game_state_day.dia_n_encerrado_n_dia", Day, report.Progressed, report.Finished.Count)
             });
+            if (overtime > 0)
+                Log.Add(new LogEntry { Day = Day, Kind = LogKind.Info, Message = GameText.Format("quadro.week.overtime_charge", overtime.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("pt-BR"))) });
             ChargeInterest(report);
             DaysPlayed++;
             ScoreOrganizedDay(report);

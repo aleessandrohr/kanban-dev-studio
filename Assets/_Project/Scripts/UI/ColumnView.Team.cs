@@ -89,8 +89,18 @@ namespace KanbanFactory.UI
                 var dev = shown[i];
                 var slot = Ui.Rect("Slot" + i, crewStrip);
                 slot.Anchor(i / (float)n, 0, (i + 1) / (float)n, 1);
-                var w = WorkerView.Create(slot, dev.Def.appearance, 4, true, dev.Def.skill);
-                w.Rect.Place(new Vector2(0.5f, 0), new Vector2(0, 2), w.Rect.sizeDelta);
+                bool compact = team.Def.weekly && n >= 4;
+                var w = WorkerView.Create(slot, dev.Def.appearance, compact ? (n >= 6 ? 2 : 3) : 4, true, dev.Def.skill);
+                if (compact)
+                {
+                    float height = w.Rect.sizeDelta.y;
+                    w.Rect.anchorMin = Vector2.zero;
+                    w.Rect.anchorMax = Vector2.right;
+                    w.Rect.offsetMin = new Vector2(2, 2);
+                    w.Rect.offsetMax = new Vector2(-2, height + 2);
+                    w.FitLabelsToSlot();
+                }
+                else w.Rect.Place(new Vector2(0.5f, 0), new Vector2(0, 2), w.Rect.sizeDelta);
                 w.SetClickable(true);
                 w.Clicked += () => developerClicked?.Invoke(dev);
                 workers.Add(w);
@@ -151,8 +161,9 @@ namespace KanbanFactory.UI
             else if (d.VacationStartsIn > 0) w.Set(WorkPose(d), (GameText.Get("quadro.column_view_team.ferias_em") + " ") + d.VacationStartsIn + (team.Def.weekly ? " " + GameText.Get("quadro.week.unit_plural") : " D"), Theme.Partial);
             // Escala manual (ADR-0068): quem está livre fica em destaque, esperando o jogador escolher o cartão.
             else if (d.IsFree && !team.IsAuto(Column)) w.Set(Pose.Idle, GameText.Get("quadro.column_view_team.livre_atribuir"), Theme.Safety);
-            else if (team.Def.weekly && !d.IsFree) w.Set(WorkPose(d), GameText.Format("quadro.week.slots_short", d.AssignedCount, team.AssignmentLimit(d)), Theme.Text);
+            else if (team.Def.weekly && !d.IsFree) w.Set(WorkPose(d), GameText.Format(shownIds.Count >= 4 ? "quadro.week.slots_compact" : "quadro.week.slots_short", d.AssignedCount, team.AssignmentLimit(d)), Theme.Text);
             else if (!d.IsFree && !team.IsAuto(Column)) w.Set(WorkPose(d), (GameText.Get("quadro.column_view_team.em") + " ") + d.CardId + " · " + team.PerformancePercentOf(d) + "%", Theme.Text);
+            else if (team.Def.weekly && shownIds.Count >= 4) w.Set(Pose.Idle, GameText.Get("quadro.week.crew_free"), Theme.TextMuted);
             else if (d.LastCardId != null) w.Set(WorkPose(d), LastWork(d, team.PerformancePercentOf(d) + "%"), Theme.Text);
             else w.Set(Pose.Idle, (GameText.Get("quadro.column_view_team.sem_cartao") + " ") + team.PerformancePercentOf(d) + "%", Theme.TextMuted);
         }

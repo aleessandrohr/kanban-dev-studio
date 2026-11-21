@@ -14,7 +14,7 @@ namespace KanbanFactory.Gameplay
         {
             var risk = Def.risk;
             // No modo com equipe, quem desenvolveu muda a chance (BugModifier); no clássico ele é sempre 1.
-            if (risk == null || origin.Def.kind == CardKind.Defeito || newBugs >= risk.maxBugs) return null;
+            if (!CanAddContractCard || risk == null || origin.Def.kind == CardKind.Defeito || newBugs >= risk.maxBugs) return null;
 
             var tools = ActiveTools;
             int prevented = ToolStats.BugsPrevented;
@@ -112,7 +112,7 @@ namespace KanbanFactory.Gameplay
                     Budget += budget;
                     break;
                 case SetbackKind.NewBug:
-                    if (Def.bugCards == null || nextBug >= Def.bugCards.Length) return null;
+                    if (!CanAddContractCard || Def.bugCards == null || nextBug >= Def.bugCards.Length) return null;
                     card = Board.Add(Def.bugCards[nextBug++], 0);
                     break;
                 default:
@@ -120,6 +120,8 @@ namespace KanbanFactory.Gameplay
             }
 
             var text = card != null ? d.text.Replace("{card}", card.Title) : d.text;
+            if (Def.progressiveContracts && d.kind == SetbackKind.TestRegression)
+                text = GameText.Format("quadro.week.qa_setback", card.Title);
             Log.Add(new LogEntry { Day = Day, Kind = LogKind.Setback, CardId = card?.Id, Title = d.title, Message = text, BudgetDelta = budget });
             return new SetbackResult { Title = d.title, Text = text, Card = card };
         }
@@ -133,12 +135,21 @@ namespace KanbanFactory.Gameplay
                 if (col.Kind != ColumnKind.Work) continue;
                 if (d.kind == SetbackKind.TestRegression && col != Board.LastWorkColumn) continue;
 
-                pool.AddRange(col.Cards);
+                foreach (var candidate in col.Cards)
+                    if (!Def.progressiveContracts || d.kind != SetbackKind.TestRegression || candidate.Rejections < MaxRejections)
+                        pool.Add(candidate);
             }
             if (pool.Count == 0) return null;
 
             var card = pool[rng.Next(pool.Count)];
-            card.AddWork(Board.Columns[card.ColumnIndex].WorkStage, d.amount);
+            if (Def.progressiveContracts && d.kind == SetbackKind.TestRegression)
+            {
+                card.Rejections++;
+                card.ReturnPending = true;
+                Team.ReleaseAll(card);
+                ReturnRejected(null);
+            }
+            else card.AddWork(Board.Columns[card.ColumnIndex].WorkStage, d.amount);
             return card;
         }
 

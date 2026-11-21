@@ -172,13 +172,14 @@ namespace KanbanFactory.Gameplay
 
         public CampaignSettings Settings => CampaignRules.For(Data.difficulty);
         public int Cash => Data.cash;
+        public int OperatingCash => Active?.Progressive == true ? ResumeProject()?.Budget ?? Cash : Cash;
         public bool HasActive => Data.hasActive;
         public bool IsBankrupt => Data.bankrupt;
         public ProjectOffer Active => Data.hasActive ? Data.active : null;
         public ContractSettlement Last => Data.hasLast ? Data.last : null;
 
         public List<ProjectOffer> Offers =>
-            OfficeContent.OffersFor(Data.Contracts, Data.reputation, Data.difficulty, BuildTeamDef(), Tiers.TemplateFor(Data.tier));
+            OfficeContent.OffersFor(Data.Contracts, Data.reputation, Data.difficulty, BuildTeamDef(), Tiers.TemplateFor(Data.tier), Data.tier);
 
         // ---- Porte da empresa (ADR-0055) ---------------------------------------------------------
 

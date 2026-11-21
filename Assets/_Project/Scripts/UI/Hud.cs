@@ -12,6 +12,7 @@ namespace KanbanFactory.UI
     public class Hud : MonoBehaviour
     {
         public const float TopHeight = 72f, MetricsHeight = 48f;
+        public const float MilestoneHeight = 38f;
         const float BackWidth = 290f;
 
         GameState state;
@@ -19,7 +20,8 @@ namespace KanbanFactory.UI
         Text delivered, streak, help;
         Text[] wip;
         Column[] wipColumns;
-        Ui.UiButton hint, back;
+        Ui.UiButton hint, back, milestone;
+        bool milestoneHighlighted;
         int shownScore, shownTier;
 
         /// <param name="title">Nome no canto: a empresa na Campanha, o jogo fora dela.</param>
@@ -144,9 +146,31 @@ namespace KanbanFactory.UI
             hint.Label.text = (GameText.Get("quadro.hud.dica") + " ") + state.HintsUsed;
 
             int tier = state.StreakTier;
-            streak.text = state.HasMilestones ? MilestoneText() : M(GameText.Get("quadro.hud.ritmo"), state.Streak.ToString(), tier > 0 ? "#F2B705" : "#E9E6DF");
+            streak.text = state.HasMilestones && !state.Def.progressiveContracts ? MilestoneText() : M(GameText.Get("quadro.hud.ritmo"), state.Streak.ToString(), tier > 0 ? "#F2B705" : "#E9E6DF");
             if (tier > shownTier) Tween.Pop(streak.transform, 1.3f, 0.3f);
             shownTier = tier;
+            if (milestone != null)
+            {
+                var m = state.Milestones[0];
+                var cards = state.CardsOf(m);
+                string amount = Theme.Money(m.Closed ? m.Paid : MilestoneRules.PaidOf(m.Def, false));
+                milestone.Label.text = m.Closed
+                    ? GameText.Format("quadro.week.milestone_received", m.Def.name, amount)
+                    : GameText.Format("quadro.week.milestone_button", m.Def.name, cards.FindAll(state.IsAcceptedForContract).Count, cards.Count, amount, m.Def.dueDay);
+                milestone.Background.color = milestoneHighlighted ? Theme.PanelRaised : Theme.Panel;
+            }
+        }
+
+        public void EnableWeeklyMilestone(System.Action<bool> highlight)
+        {
+            milestone = Ui.Button("Milestone", transform, "", Ui.ButtonStyle.Ghost, () =>
+            {
+                milestoneHighlighted = !milestoneHighlighted;
+                highlight(milestoneHighlighted);
+                Refresh();
+            }, 17);
+            milestone.Rect.HBand(true, TopHeight + MetricsHeight, MilestoneHeight, Theme.Gutter, Theme.Gutter);
+            Refresh();
         }
 
         /// <summary>Com equipe, a ponta da faixa mostra moral e rendimento médios (ADR-0063) e o custo do próximo dia (ADR-0035).</summary>

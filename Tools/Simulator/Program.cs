@@ -50,7 +50,7 @@ namespace KanbanFactory.Simulator
                 }
                 var team = company.BuildTeamDef().WithoutTools();
                 foreach (var offer in Gameplay.OfficeContent.OffersFor(tier.Level * 4, difficulty: difficulty,
-                    team: team, maxTemplate: Gameplay.Tiers.TemplateFor(tier.Level)))
+                    team: team, maxTemplate: Gameplay.Tiers.TemplateFor(tier.Level), tier: tier.Level))
                 {
                     int cash = company.Cash + offer.Deposit + company.Payroll * tier.Level * 2;
                     var f = Gameplay.Forecast.Of(offer, cash, runs, difficulty, team, company.CreateCredit);

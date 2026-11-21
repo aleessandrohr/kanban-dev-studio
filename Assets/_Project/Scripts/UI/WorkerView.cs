@@ -90,6 +90,20 @@ namespace KanbanFactory.UI
             if (nameLabel != null) nameLabel.text = text;
         }
 
+        public void FitLabelsToSlot()
+        {
+            nameLabel.rectTransform.HBand(false, 16, 16, 0, 0);
+            stateLabel.rectTransform.HBand(false, 0, 16, 0, 0);
+            foreach (var label in new[] { nameLabel, stateLabel })
+            {
+                label.horizontalOverflow = HorizontalWrapMode.Wrap;
+                label.verticalOverflow = VerticalWrapMode.Truncate;
+                label.resizeTextForBestFit = true;
+                label.resizeTextMinSize = 9;
+                label.resizeTextMaxSize = 12;
+            }
+        }
+
         public void SetClickable(bool on) => hitArea.raycastTarget = on;
 
         /// <summary>Barras curtas sob o boneco (ADR-0063): stamina em cima, moral embaixo; só no modo com equipe.</summary>

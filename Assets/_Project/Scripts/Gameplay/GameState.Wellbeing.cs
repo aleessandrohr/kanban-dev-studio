@@ -41,7 +41,20 @@ namespace KanbanFactory.Gameplay
 
         /// <summary>Custo do próximo dia: salários com equipe (ADR-0035), <c>dailyCost</c> no modo clássico.</summary>
         public int DailyCost => (HasTeam ? Team.DailyCost() : Def.dailyCost) +
-            (IsWeekly && Credit != null ? Credit.InstallmentAt(DaysPlayed) : 0);
+            (IsWeekly && Credit != null ? Credit.InstallmentAt(DaysPlayed) : 0) + WeeklyOvertimeCost;
+
+        int WeeklyOvertimeCost
+        {
+            get
+            {
+                if (!Def.progressiveContracts || !HasTeam) return 0;
+                int cost = 0;
+                foreach (var person in Team.Members)
+                    if (person.Overtime && !person.IsFree && Team.CanWorkThisTurn(person) && !person.Resting)
+                        cost += Team.SalaryOf(person) / 4;
+                return cost;
+            }
+        }
 
         /// <summary>
         /// Folga hoje (a única ação sobre a pessoa, ADR-0063): ela não trabalha, recupera stamina e moral e volta amanhã.

@@ -129,6 +129,36 @@ namespace KanbanFactory.Tests
             Assert.AreEqual(GameSession.GameScene, SceneManager.GetActiveScene().name);
         }
 
+        [UnityTest]
+        public IEnumerator WeeklyLargeContract_ShowsTheMilestoneInTheBoard()
+        {
+            CompanyStore.StartNew(Difficulty.Normal);
+            var company = CompanyStore.Current;
+            company.Data.tier = Tiers.Giant;
+            company.Data.completed = 12;
+            company.Data.cash = 1000000;
+            var offer = company.Offers[2];
+            Assert.IsTrue(company.Accept(offer.id));
+            GameSession.OfficeRun = true;
+            SceneManager.LoadScene(GameSession.GameScene);
+            yield return null;
+            yield return null;
+
+            var board = Object.FindFirstObjectByType<UI.BoardView>();
+            Assert.IsTrue(board.State.HasMilestones);
+            Assert.AreEqual(10, board.State.TotalCards);
+            Assert.IsFalse(IsActive("Map"));
+            var cards = board.State.CardsOf(board.State.Milestones[0]);
+            Assert.That(cards.Count, Is.InRange(2, 3));
+            var milestone = GameObject.Find("Milestone");
+            StringAssert.Contains(UI.Theme.Money(MilestoneRules.PaidOf(board.State.Milestones[0].Def, false)),
+                milestone.GetComponentInChildren<Text>().text);
+            Click("Milestone");
+            Assert.IsTrue(board.MilestoneHighlighted);
+            var stripe = GameObject.Find("Card " + cards[0].Id).transform.Find("Body/MilestoneStripe");
+            Assert.IsTrue(stripe.GetComponent<Image>().enabled);
+        }
+
         static void Click(string buttonName)
         {
             foreach (var b in Object.FindObjectsByType<Button>(FindObjectsInactive.Exclude))

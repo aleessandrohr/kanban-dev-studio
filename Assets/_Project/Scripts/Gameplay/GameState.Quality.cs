@@ -62,7 +62,7 @@ namespace KanbanFactory.Gameplay
             card.ReturnPending = true;
             Team.ReleaseAll(card);
             string text = Names(qas) + (qas.Count > 1 ? (" " + GameText.Get("quadro.game_state_quality.reprovaram")) : (" " + GameText.Get("quadro.game_state_quality.reprovou"))) + " \"" + card.Title + (GameText.Get("quadro.game_state_quality.nos_testes_o_defeito_foi") + " ") +
-                          GameText.Get("quadro.game_state_quality.o_cartao_volta_para_desenvolvimento");
+                          GameText.Get(Def.progressiveContracts ? "quadro.week.qa_return" : "quadro.game_state_quality.o_cartao_volta_para_desenvolvimento");
             // Não é erro de quem joga: não entra na nota dos conceitos.
             Log.Add(new LogEntry { Day = Day, Kind = LogKind.Setback, CardId = card.Id, Title = GameText.Get("quadro.game_state_quality.reprovado_no_qa"), Message = text });
             report.Rejected.Add(card);
@@ -89,14 +89,15 @@ namespace KanbanFactory.Gameplay
                 for (int s = dev.WorkStage; s <= fromStage; s++)
                 {
                     int original = card.Def.work != null && s < card.Def.work.Length ? card.Def.work[s] : 0;
-                    if (original > 0) card.AddWork(s, Math.Max(1, (original * ReworkPercent + 99) / 100));
+                    if (Def.progressiveContracts) card.Remaining[s] = card.TotalWork(s);
+                    else if (original > 0) card.AddWork(s, Math.Max(1, (original * ReworkPercent + 99) / 100));
                     card.Points[s] = 0;
                 }
                 card.ReturnPending = false;
                 card.QaCatchPercent = 0;
                 // O conserto é feito de novo por quem pegar: o risco de bug é recalculado.
                 card.BugModifier = 1.0;
-                if (!dev.IsFull) Board.Move(card, dev.Index);
+                if (!Def.progressiveContracts && !dev.IsFull) Board.Move(card, dev.Index);
                 else Board.MoveToTop(card, QueueBefore(dev));
                 report?.Returned.Add(card);
             }

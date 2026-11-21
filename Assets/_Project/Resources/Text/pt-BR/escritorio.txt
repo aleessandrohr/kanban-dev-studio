@@ -133,13 +133,20 @@ escritorio.office_panels.porte	PORTE
 
 # ---- offers_panel ----
 escritorio.offers_panel.mural_de_propostas	MURAL DE PROPOSTAS
-escritorio.offers_panel.ao_aceitar_o_cliente_paga	Ao aceitar, o cliente paga 30% de sinal. A folha e as licenças são cobradas a cada semana de projeto. Do portal em diante, fechar um marco paga uma parcela. O que faltar entregar tem multa de 30%.
+escritorio.offers_panel.ao_aceitar_o_cliente_paga	Ao aceitar, o cliente paga 30% de sinal. A folha e as licenças são cobradas a cada semana de projeto. Contratos longos podem liberar uma parcela durante o projeto. A taxa da multa incide sobre o valor que ficar sem entrega.
 escritorio.offers_panel.fechar	FECHAR
 escritorio.offers_panel.cartoes_em	cartões em
 escritorio.offers_panel.dias	sem.
 escritorio.offers_panel.valor	VALOR
 escritorio.offers_panel.sinal_ao_aceitar	SINAL AO ACEITAR
 escritorio.offers_panel.multa_se_falhar	MULTA MÁXIMA
+escritorio.week.offer_fine	MULTA · {0}%
+escritorio.week.offer_milestone	MARCO INTERMEDIÁRIO  +{0}
+escritorio.week.contract_cash	CAIXA DO CONTRATO ATIVO
+escritorio.week.cash_open	Saldo atual do quadro: {0}. Sinal recebido no aceite: {1}.
+escritorio.week.milestone_received	{0} · Semana {1} · +{2} no caixa
+escritorio.week.milestone_due	{0} · +{1} quando todos os cartões do marco estiverem em Pronto.
+escritorio.week.milestone_history	Marco na semana {0} · {1}
 escritorio.offers_panel.aceitar_contrato	ACEITAR CONTRATO
 escritorio.offers_panel.baixo	BAIXO
 escritorio.offers_panel.medio	MÉDIO

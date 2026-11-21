@@ -11,7 +11,8 @@ namespace KanbanFactory.Gameplay
         SkippedStage,
         WorkUnfinished,
         WipExceeded,
-        CriticalFirst
+        CriticalFirst,
+        DependencyPending
     }
 
     /// <summary>Resultado da validação de um movimento: acerto ou erro, com o conceito e a explicação (Q1, Q3).</summary>
@@ -30,7 +31,7 @@ namespace KanbanFactory.Gameplay
     /// <summary>Regras do Kanban: ordem das colunas, limite de WIP, definição de pronto e efeitos de eventos.</summary>
     public class RuleEngine
     {
-        public MoveCheck Validate(Board board, Card card, int to)
+        public MoveCheck Validate(Board board, Card card, int to, bool checkDependencies = false)
         {
             if (card == null || to < 0 || to >= board.Columns.Count)
                 return new MoveCheck { Error = MoveError.UnknownCard };
@@ -65,6 +66,11 @@ namespace KanbanFactory.Gameplay
                     GameText.Get("quadro.rule_engine.a_politica_da_coluna_diz"));
             }
 
+            if (checkDependencies && src.Kind == ColumnKind.Queue && dst == board.FirstWorkColumn
+                && board.Find(card.Def.dependsOn) is Card prerequisite && prerequisite.Remaining[0] > 0)
+                return Fail(MoveError.DependencyPending, Concept.Impedimentos, GameText.Get("quadro.week.dependency_title"),
+                    GameText.Format("quadro.week.dependency_error", card.Title, prerequisite.Title, prerequisite.Id));
+
             if (dst.IsFull)
                 return Fail(MoveError.WipExceeded, Concept.LimiteWip, GameText.Get("quadro.rule_engine.limite_de_wip_estourado"),
                     (GameText.Format("quadro.rule_engine.n_ja_tem_n_n", dst.Title, dst.Count, dst.WipLimit) + " ") +
@@ -72,7 +78,7 @@ namespace KanbanFactory.Gameplay
 
             if (src.Kind == ColumnKind.Queue && dst.Kind == ColumnKind.Work && !card.IsCritical)
             {
-                var critical = board.CriticalInQueue;
+                var critical = board.FindCriticalInQueue(checkDependencies);
                 if (critical != null)
                     return Fail(MoveError.CriticalFirst, Concept.Priorizacao, GameText.Get("quadro.rule_engine.prioridade_ignorada"),
                         (GameText.Format("quadro.rule_engine.n_e_critico_e_esta", critical.Title, dst.Title) + " ") +
