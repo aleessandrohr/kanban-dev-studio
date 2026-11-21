@@ -99,3 +99,4 @@ Cada decisão estrutural vira um arquivo `ADR-NNNN-<titulo>.md` com o [template]
 | [0083](ADR-0083-campanha-semanal.md) | Campanha semanal, folha, custos e atribuições por senioridade | usuário | Ajustes 7 |
 | [0084](ADR-0084-escopo-e-marco-no-kanban.md) | Escopo por porte, retrabalho, dependências e caixa do marco no Kanban | usuário | Ajustes 7 |
 | [0085](ADR-0085-previsao-e-fases-jogaveis.md) | Previsão de semanas, dependências e duas fases com retorno ao escritório | usuário | Ajustes 7 |
+| [0086](ADR-0086-escala-no-rodape-e-calibracao.md) | Atribuição pela equipe no rodapé e recalibração de propostas | usuário | Ajustes 7 |

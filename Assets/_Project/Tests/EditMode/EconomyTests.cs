@@ -91,6 +91,54 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
+        public void WeeklyStaffing_ReplacesAndClearsOneCardWithoutDiscardingProgress()
+        {
+            var company = Company.New(Difficulty.Normal);
+            company.Data.team[0].seniority = Seniority.Pleno;
+            var def = OfficeContent.ProjectFor(company.Offers[0], company.Cash, Difficulty.Normal, company.BuildTeamDef());
+            def.cards = new[]
+            {
+                new CardDef("A", "Tarefa grande", "", CardKind.Funcionalidade, 14, 1),
+                new CardDef("B", "Outra tarefa", "", CardKind.Funcionalidade, 14, 1)
+            };
+            def.risk = new RiskDef(0, 0, 0);
+            def.setbackChance = 0;
+            def.team.absenceChance = def.team.vacationChance = 0;
+            var state = new GameState(def);
+            state.Begin();
+            foreach (var id in new[] { "A", "B" })
+            {
+                Assert.IsTrue(state.TryMove(id, 1).Check.Ok);
+                Assert.IsTrue(state.TryMove(id, 2).Check.Ok);
+            }
+            var first = state.Team.Members[0];
+            var second = state.Team.Members[1];
+            var qa = state.Team.Members[2];
+            var a = state.Board.Find("A");
+            Assert.IsTrue(state.SetWeeklyAssignee("A", first.Id));
+            Assert.IsTrue(state.SetWeeklyAssignee("B", first.Id));
+            Assert.IsTrue(state.SetWeeklyAssignee("A", first.Id));
+            Assert.IsFalse(state.SetWeeklyAssignee("A", qa.Id));
+            state.EndDay();
+            int remaining = state.WorkPointsRemaining(a, 0);
+            Assert.That(remaining, Is.InRange(1, state.WorkPointsTotal(a, 0) - 1));
+            Assert.IsTrue(state.SetWeeklyAssignee("A", second.Id));
+            Assert.IsFalse(state.SetWeeklyAssignee("B", second.Id));
+            Assert.AreEqual(remaining, state.WorkPointsRemaining(a, 0));
+            Assert.IsTrue(second.HasCard("A"));
+            Assert.IsTrue(first.HasCard("B"));
+            Assert.IsFalse(first.HasCard("A"));
+            Assert.IsTrue(state.ClearWeeklyAssignee("A"));
+
+            var restored = new GameState(def);
+            restored.Replay(state.Journal);
+            Assert.AreEqual(remaining, restored.WorkPointsRemaining(restored.Board.Find("A"), 0));
+            Assert.IsEmpty(restored.Team.On(restored.Board.Find("A")));
+            Assert.IsTrue(restored.Team.Find(first.Id).HasCard("B"));
+            Assert.AreEqual(state.Budget, restored.Budget);
+        }
+
+        [Test]
         public void WeeklyContract_FinesOnlyTheUndeliveredValue()
         {
             var offer = new ProjectOffer { value = 20000 };

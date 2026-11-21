@@ -66,6 +66,28 @@ namespace KanbanFactory.UI
                 ShowDeveloper(workers[i], shown[i]);
         }
 
+        public Developer DeveloperAt(Vector2 screen, Camera cam)
+        {
+            for (int i = 0; i < shownIds.Count; i++)
+                if (RectTransformUtility.RectangleContainsScreenPoint(workers[i].Rect, screen, cam))
+                    return team.Find(shownIds[i]);
+            return null;
+        }
+
+        public void RefreshStaffTargets(GameState state, Card card)
+        {
+            for (int i = 0; i < shownIds.Count; i++)
+            {
+                var dev = team.Find(shownIds[i]);
+                var worker = workers[i];
+                ShowDeveloper(worker, dev);
+                bool relevant = card != null && state.Board.Columns[card.ColumnIndex] == Column;
+                var option = relevant ? state.WeeklyStaffOption(card, dev) : AssignOption.Unavailable;
+                bool eligible = option == AssignOption.Free || option == AssignOption.Replace;
+                worker.SetStaffCue(relevant ? BoardView.StaffOptionText(option) : null, eligible, option == AssignOption.OnCard);
+            }
+        }
+
         /// <summary>Cada pessoa fica sempre na coluna da própria área (ADR-0063): ninguém troca de área.</summary>
         bool IsShownHere(Developer d) => team.HomeColumn(d, board) == Column;
 
@@ -182,7 +204,7 @@ namespace KanbanFactory.UI
         /// </summary>
         int TeamMemberOf(Card card)
         {
-            var dev = team.Members.Find(d => d.CardId == card.Id);
+            var dev = team.Members.Find(d => d.HasCard(card.Id));
             return dev != null ? dev.Def.appearance : -1;
         }
 

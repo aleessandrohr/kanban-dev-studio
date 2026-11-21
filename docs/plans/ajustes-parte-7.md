@@ -125,6 +125,18 @@ Na Garagem, a proposta Segura abriu um quadro com três cartões e quatro semana
 
 Os builds finais de Windows e WebGL foram gerados no Editor aberto via Unity CLI. Na WebGL final, o rótulo Entrega final ficou separado do orçamento em 1280 × 720 e o briefing de Matrícula online mostrou o texto completo em 1920 × 1080.
 
+## Escala no rodapé e calibração — beta.57
+
+Atribuição pelo + e por arrasto iluminam as pessoas elegíveis na faixa de Desenvolvimento ou Testes. Troca e remoção preservam pontos e usam o diário. Corrigida a identificação do avatar no segundo cartão de uma pessoa com múltiplas atribuições e o reaproveitamento da estimativa entre equipes com traços diferentes. [ADR-0086](../decisions/ADR-0086-escala-no-rodape-e-calibracao.md).
+
+Foram 9.216 simulações, 72 combinações com duas amostras de 64. A Ambiciosa da Gigante no Pesadelo passou de 14 para 27 entregas em 64 ao usar 26 semanas. Na segunda amostra, foram 44 de 64. Entre as duas amostras, 70 das 72 combinações ficaram nas faixas de entrega planejadas. As Ambiciosas de Micro e Pequena no Fácil ficaram em 65,6% e 73,4%. Manteve-se a ordem de prazos das propostas. As duas estratégias automáticas levaram 15 de 16 empresas a Gigante em até 30 contratos, sem falências.
+
+O Unity Editor aprovou 414 testes EditMode, 16 PlayMode e o simulador manteve 33/33 resultados de referência. A revisão com a pessoa que relatou a dificuldade com o menu segue pendente.
+
+Na WebGL, o + destacou Ana e Beto para Desenvolvimento em 1280 × 720. O clique atribuiu Ana e o arrasto trocou para Beto, com o cartão na mesma coluna. Em 1920 × 1080, o cartão em Testes destacou Duda e foi atribuído a ela por arrasto. Soltar sobre uma pessoa de Desenvolvimento preservou Duda, o saldo e a semana. Remover o responsável de outro cartão funcionou e o clique normal abriu o perfil. A recarga preservou a atribuição e a remoção. [Captura do destaque](beta57-escala-webgl.jpg). Os builds finais de Windows e WebGL foram gerados no Editor via Unity CLI.
+
+Na revisão do perfil no quadro, o texto de rendimento base ainda menciona pontos por dia na campanha semanal. Pendência para revisão de textos do perfil.
+
 ## Retomada
 
 Continuar a calibração da curva e revisar fila, movimento e WIP com o turno semanal. Em cada rodada, atualizar os achados correspondentes com resultado, plataforma, resolução e cenário. Fechar a decisão da mecânica e dos controles antes de planejar a integração. Alterações no jogo seguem ADR, versão, changelog, testes, builds e validação pelo navegador conforme a [definição de pronto](../development/definition-of-done.md).

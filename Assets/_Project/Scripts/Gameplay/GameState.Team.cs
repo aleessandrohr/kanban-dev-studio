@@ -91,6 +91,46 @@ namespace KanbanFactory.Gameplay
             return AssignCore(developerId, cardId);
         }
 
+        /// <summary>Escolha de uma pessoa para a etapa semanal, usada pelo clique e pelo arrasto.</summary>
+        public bool CanSelectWeeklyAssignee(Card card) => IsWeekly && CanStaffCard(card)
+            && !IsFinalWeekDelivery && !Board.Columns[card.ColumnIndex].Stopped;
+
+        public AssignOption WeeklyStaffOption(Card card, Developer dev)
+        {
+            if (card == null || dev == null) return AssignOption.Unavailable;
+            var col = Board.Columns[card.ColumnIndex];
+            if (!Team.IsHome(dev, col)) return AssignOption.WrongArea;
+            if (Team.IsAuto(col)) return AssignOption.Automatic;
+            if (!CanSelectWeeklyAssignee(card)) return AssignOption.Unavailable;
+            return Team.OptionFor(dev, card, Board);
+        }
+
+        public bool SetWeeklyAssignee(string cardId, string developerId)
+        {
+            if (!IsWeekly || !HasTeam) return false;
+            var card = Board.Find(cardId);
+            var dev = Team.Find(developerId);
+            var option = WeeklyStaffOption(card, dev);
+            if (option == AssignOption.OnCard) return true;
+            if (option != AssignOption.Free && option != AssignOption.Replace) return false;
+
+            Team.ReplaceAssignee(card, dev);
+            Record("weekly-assignee", cardId, developerId);
+            Changed?.Invoke();
+            return true;
+        }
+
+        public bool ClearWeeklyAssignee(string cardId)
+        {
+            var card = Board.Find(cardId);
+            if (!IsWeekly || !CanStaffCard(card) || IsFinalWeekDelivery || Team.On(card).Count == 0) return false;
+
+            Team.ReleaseAll(card);
+            Record("weekly-assignee-clear", cardId);
+            Changed?.Invoke();
+            return true;
+        }
+
         /// <summary>Liga ou desliga a escala automática do papel da coluna; ligar pede a melhoria "Automação da escala".</summary>
         public bool SetAutoStaffing(int columnIndex, bool on)
         {

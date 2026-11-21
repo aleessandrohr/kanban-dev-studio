@@ -62,6 +62,7 @@ namespace KanbanFactory.UI
             foreach (Transform child in rect) Destroy(child.gameObject);
             columns.Clear();
             cards.Clear();
+            selectedStaffCard = draggedStaffCard = null;
 
             int n = State.Board.Columns.Count;
             int member = 0;
@@ -104,6 +105,7 @@ namespace KanbanFactory.UI
 
         void LateUpdate()
         {
+            CheckStaffCancel();
             if (!layoutDirty || State == null || columns.Count == 0) return;
             layoutDirty = false;
             SyncCards(animate: false);
@@ -114,6 +116,7 @@ namespace KanbanFactory.UI
             ShowCardDetail(null);
             blocker.gameObject.SetActive(State.Phase == GamePhase.Event);
             blocker.transform.SetSiblingIndex(columns.Count);
+            if (selectedStaffCard != null && !State.CanSelectWeeklyAssignee(selectedStaffCard.Card)) CancelStaffSelection();
             SyncCards(animate: true);
         }
 
@@ -162,6 +165,7 @@ namespace KanbanFactory.UI
                     view.SetWorker(col.MemberOf(card));
                 }
             }
+            if (selectedStaffCard != null || draggedStaffCard != null) RefreshStaffTargets();
         }
 
         // ---- Arrasto --------------------------------------------------------------------------
@@ -175,11 +179,15 @@ namespace KanbanFactory.UI
             ShowCardDetail(null);
             view.Rect.SetParent(dragLayer, true);
             view.Rect.SetAsLastSibling();
+            draggedStaffCard = State.Def.weeklyPlanning && State.CanSelectWeeklyAssignee(view.Card) ? view : null;
+            CancelStaffSelection();
+            draggedStaffCard?.SetStaffSelected(true);
         }
 
         public void DragOver(CardView view, Vector2 screen, Camera cam)
         {
             var col = ColumnAt(screen, cam);
+            if (State.Def.weeklyPlanning && StaffTargetAt(screen, cam) != null) col = null;
             if (col == hovered) return;
             hovered?.SetDropState(false, false);
             hovered = col;
@@ -192,6 +200,16 @@ namespace KanbanFactory.UI
         {
             hovered?.SetDropState(false, false);
             hovered = null;
+            draggedStaffCard?.SetStaffSelected(false);
+            draggedStaffCard = null;
+            if (State.Def.weeklyPlanning) RefreshStaffTargets();
+            var dev = State.Def.weeklyPlanning ? StaffTargetAt(screen, cam) : null;
+            if (dev != null)
+            {
+                SnapBack(view);
+                ChooseAssignee(view, dev);
+                return;
+            }
             var col = ColumnAt(screen, cam);
             // Mesma fila (Backlog ou A Fazer): soltar muda a ordem, que é a prioridade (ADR-0082).
             if (col != null && col.Column.Index == view.Card.ColumnIndex && col.Column.Kind == ColumnKind.Queue && State.CanAct)
@@ -328,7 +346,7 @@ namespace KanbanFactory.UI
         public void ShowCardDetail(CardView view)
         {
             if (tooltip == null) return;
-            if (view == null) { tooltip.gameObject.SetActive(false); return; }
+            if (view == null || selectedStaffCard != null || draggedStaffCard != null) { tooltip.gameObject.SetActive(false); return; }
             var card = view.Card;
             string work = (GameText.Get("quadro.board_view.dev") + " ") + card.TotalWork(0) + (GameText.Get("quadro.board_view.d_testes") + " ") + card.TotalWork(1) + "d";
             if (State.IsWeekly) work = GameText.Format("quadro.week.card_effort", card.TotalWork(0) * State.Team.Def.pointsPerDay, card.TotalWork(1) * State.Team.Def.pointsPerDay);

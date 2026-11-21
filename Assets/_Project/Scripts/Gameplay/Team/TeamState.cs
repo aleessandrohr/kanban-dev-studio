@@ -107,6 +107,9 @@ namespace KanbanFactory.Gameplay
         /// <summary>De folga, de férias ou faltou: não trabalha hoje.</summary>
         Away,
         Full,
+        WrongArea,
+        Automatic,
+        Unavailable,
     }
 
     /// <summary>
@@ -335,6 +338,12 @@ namespace KanbanFactory.Gameplay
             Put(d, card);
             d.Helping = pair;
             return true;
+        }
+
+        internal void ReplaceAssignee(Card card, Developer owner)
+        {
+            ReleaseAll(card);
+            Put(owner, card);
         }
 
         /// <summary>A pessoa pode trabalhar no cartão na escala manual, deixando de lado o limite por cartão.</summary>

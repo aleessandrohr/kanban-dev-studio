@@ -1,5 +1,10 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## Versão 2.0.0-beta.57 — Escala no rodapé e equilíbrio de contratos
+
+- Clicar no + ou arrastar um cartão de Desenvolvimento ou Testes destaca quem pode assumir na equipe do rodapé. Trocar ou remover mantém os pontos já feitos.
+- A Ambiciosa da Gigante no Pesadelo passa a 26 semanas. Outros prazos foram recalibrados com duas amostras. A estimativa distingue traços e efeitos da equipe. [ADR-0086](decisions/ADR-0086-escala-no-rodape-e-calibracao.md)
+
 ## Versão 2.0.0-beta.56 — Previsão semanal e fases jogáveis
 
 - Os quadrados mostram semanas previstas com a escala atual. Progresso em pontos, avisos e calendário ficam identificados no quadro.

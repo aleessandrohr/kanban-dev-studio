@@ -4,7 +4,7 @@
 # ---- game_screen ----
 quadro.game_screen.contrato	CONTRATO
 quadro.game_screen.contrato_2	CONTRATO ·
-quadro.game_screen.entregue_tudo_no_prazo_para	Entregue tudo no prazo para receber o valor cheio. A escala é sua: clique no avatar do cartão e escolha quem trabalha nele. Cartão sem ninguém não anda; a escala automática é uma melhoria.
+quadro.game_screen.entregue_tudo_no_prazo_para	Entregue tudo no prazo para receber o valor cheio. A escala é sua: clique no + do cartão e escolha alguém no rodapé, ou arraste o cartão até a pessoa. Cartão sem ninguém não anda; a escala automática é uma melhoria.
 quadro.game_screen.equipe	EQUIPE
 quadro.game_screen.como_jogar_com_equipe	COMO JOGAR COM EQUIPE
 quadro.game_screen.cada_coluna_cabe_tantos_cartoes	Cada coluna cabe tantos cartões quanto as pessoas da área. Clique no avatar do cartão para escolher quem trabalha nele; clique numa pessoa para ver stamina e moral e dar folga. Cartão sem ninguém não anda.
@@ -447,7 +447,7 @@ quadro.week.finish	FECHAR CONTRATO
 quadro.week.finish_help	PUXE AS ENTREGAS PRONTAS ANTES DE FECHAR
 quadro.week.start	COMEÇAR SEMANA 1
 quadro.week.label	SEMANA
-quadro.week.briefing	Escolha quem trabalha em cada cartão. Encerrar a semana custa {0}. Você move os cartões que terminaram a etapa.
+quadro.week.briefing	Use o + do cartão ou arraste sobre a pessoa no rodapé. Encerrar a semana custa {0}. Você move os cartões que terminaram a etapa.
 quadro.week.budget	SEM. · ORÇAMENTO
 quadro.week.unit_plural	SEM.
 quadro.week.resume	O quadro voltou como você deixou, na semana {0}. As pausas marcadas no escritório valem para esta semana.
@@ -521,4 +521,20 @@ quadro.phase.accepted_body	O cliente aceitou a entrega. Entraram {0}. Caixa disp
 quadro.phase.accepted_summary	{0} semanas usadas · {1} restantes · Próxima fase: {2}
 quadro.phase.accepted_tip	Volte ao escritório para preparar a equipe. O prazo continua da mesma semana.
 quadro.phase.paid	{0} aceita. Entrou R$ {1} no caixa.
+quadro.staff.select	{0} · {1}\nEscolha uma pessoa destacada no rodapé.
+quadro.staff.drag	{0} · {1}\nSolte sobre uma pessoa destacada para atribuir.
+quadro.staff.ready	ATRIBUIR
+quadro.staff.replace	TROCAR
+quadro.staff.current	RESPONSÁVEL
+quadro.staff.full	SEM VAGA
+quadro.staff.away	INDISPONÍVEL
+quadro.staff.wrong_area	pessoa de outra área
+quadro.staff.auto	escala automática
+quadro.staff.unavailable	etapa indisponível
+quadro.staff.remove	REMOVER RESPONSÁVEL
+quadro.staff.cancel	CANCELAR
+quadro.staff.rejected	{0} · {1}.
+quadro.staff.assigned	Responsável: {0}
+quadro.staff.replaced	{0} → {1}
+quadro.staff.removed	Responsável removido. O trabalho feito foi mantido.
 quadro.week.briefing_ready	Cada quadrado vale uma semana de esforço. Só avance etapas concluídas. Confira os pré-requisitos no cartão.

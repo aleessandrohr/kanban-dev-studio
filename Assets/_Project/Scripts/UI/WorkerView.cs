@@ -20,7 +20,7 @@ namespace KanbanFactory.UI
         /// <summary>Clique no boneco; só chega quando <see cref="SetClickable"/> está ligado.</summary>
         public event Action Clicked;
 
-        Image figure, hitArea, selection, staminaBar, moraleBar;
+        Image figure, hitArea, selection, staminaBar, moraleBar, staffTint;
         Text nameLabel, stateLabel;
         Pose pose = Pose.Idle;
         int frame = -1;
@@ -142,6 +142,21 @@ namespace KanbanFactory.UI
         {
             selection.gameObject.SetActive(on);
             if (nameLabel != null) nameLabel.color = on ? Theme.Safety : Theme.Text;
+        }
+
+        public void SetStaffCue(string hint, bool eligible, bool current)
+        {
+            if (eligible && staffTint == null)
+            {
+                staffTint = Ui.Box("EligibleStaff", Rect, Color.Lerp(Theme.Floor, Theme.Safety, 0.23f));
+                staffTint.rectTransform.Fill();
+                staffTint.transform.SetAsFirstSibling();
+            }
+            if (staffTint != null) staffTint.gameObject.SetActive(eligible);
+            SetSelected(eligible);
+            if (hint == null || stateLabel == null) return;
+            stateLabel.text = hint;
+            stateLabel.color = current ? Theme.Ok : eligible ? Theme.Safety : Theme.TextMuted;
         }
 
         public void Pulse() => Tween.Pop(figure.transform, 1.1f, 0.22f);

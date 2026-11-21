@@ -114,5 +114,12 @@ Ver [ADR-0083](../decisions/ADR-0083-campanha-semanal.md) para os valores e as h
 | RF-SEM-09 | Dependência pendente mantém o cartão na fila. A tentativa deduz 25 pontos e registra Impedimentos sem cobrar dinheiro ou tempo. | Teste de dependência |
 | RF-SEM-10 | Nos contratos em duas fases, a primeira entrega paga uma vez e leva ao escritório. A Sala do Projeto abre o segundo quadro na mesma semana e com o mesmo caixa. | Teste do diário e percurso no Unity |
 
+## Escala semanal no rodapé (beta.57)
+
+| ID | Requisito | Verificação |
+|---|---|---|
+| RF-SEM-11 | Selecionar o responsável ou arrastar um cartão manual de Desenvolvimento ou Testes destaca as pessoas elegíveis na área. Em repouso, clicar na pessoa abre o perfil. | PlayMode e WebGL |
+| RF-SEM-12 | Atribuição por clique ou arrasto respeita disponibilidade e capacidade. A troca e a remoção preservam pontos; a atribuição é reconstituída pelo diário e atualiza a previsão. | EditMode, PlayMode e WebGL |
+
 ## Fora do escopo (Fase 1)
 Novas fases, áudio elaborado, menus de opções, salvamento de progresso entre sessões, versão mobile. *(Fases 5 a 11 da reformulação trouxeram fases novas, save e opções; áudio elaborado e mobile continuam fora.)*

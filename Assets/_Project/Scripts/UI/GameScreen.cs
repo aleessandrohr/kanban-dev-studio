@@ -182,6 +182,8 @@ namespace KanbanFactory.UI
 
         void Wire()
         {
+            bottom.BindStaffPrompt(board.RemoveSelectedAssignee, board.CancelStaffSelection);
+            board.StaffPromptChanged += bottom.SetStaffPrompt;
             board.Feedback += (stamp, color, head, body) => bottom.ShowFeedback(stamp, color, head, body);
             board.DeveloperClicked += OpenDevMenu;
             state.Changed += RefreshChrome;

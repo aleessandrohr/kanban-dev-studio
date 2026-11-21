@@ -23,7 +23,7 @@ namespace KanbanFactory.UI
         BoardView board;
         Image shadow, body, stripe, readyEdge, face, ghost, plus, slot;
         Text idLabel, kindLabel, title, status;
-        Image milestoneUnderline;
+        Image milestoneUnderline, staffUnderline;
         List<Image>[] blocks;
         Text[] stageLabels, stageCounts;
         int stageCount;
@@ -119,7 +119,13 @@ namespace KanbanFactory.UI
             slot.rectTransform.Place(new Vector2(1, 1), new Vector2(-4, -26), new Vector2(50, 56));
             var pick = slot.gameObject.AddComponent<Button>();
             pick.transition = Selectable.Transition.None;
-            pick.onClick.AddListener(OpenAssignMenu);
+            pick.onClick.AddListener(ChooseAssignee);
+            if (board.State.Def.weeklyPlanning)
+            {
+                staffUnderline = Ui.Box("SelectedForStaffing", body.transform, Theme.Safety);
+                staffUnderline.rectTransform.HBand(true, 0, 4);
+                staffUnderline.gameObject.SetActive(false);
+            }
             Refresh();
         }
 
@@ -344,7 +350,7 @@ namespace KanbanFactory.UI
         void RefreshAssignee()
         {
             var s = board.State;
-            bool canStaff = s.HasTeam && !Dragging && s.CanStaffCard(Card);
+            bool canStaff = !Dragging && (s.Def.weeklyPlanning ? s.CanSelectWeeklyAssignee(Card) : s.CanStaffCard(Card));
             var people = s.HasTeam && !Dragging ? s.Team.On(Card) : null;
             bool empty = people == null || people.Count == 0;
             ghost.enabled = plus.enabled = canStaff && empty;
@@ -356,9 +362,19 @@ namespace KanbanFactory.UI
             r.offsetMax = new Vector2(face.enabled || ghost.enabled ? -56 : -14, r.offsetMax.y);
         }
 
-        void OpenAssignMenu()
+        public void SetStaffSelected(bool value)
+        {
+            if (staffUnderline != null) staffUnderline.gameObject.SetActive(value);
+        }
+
+        void ChooseAssignee()
         {
             if (Dragging || !board.State.CanStaffCard(Card)) return;
+            if (board.State.Def.weeklyPlanning)
+            {
+                board.SelectAssignee(this);
+                return;
+            }
 
             Core.SynthAudioService.Instance.Play(Core.Sfx.Click);
             board.ShowCardDetail(null);

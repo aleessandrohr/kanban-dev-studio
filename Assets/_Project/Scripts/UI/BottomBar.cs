@@ -34,7 +34,9 @@ namespace KanbanFactory.UI
         public const float EndDayWidth = 360f;
         const int MaxNotices = 40;
 
-        RectTransform feedback;
+        RectTransform feedback, staffPrompt;
+        Text staffMessage;
+        Ui.UiButton removeStaff;
         Image stamp;
         Text stampText, heading, message, counter;
         Ui.UiButton previous, next;
@@ -84,6 +86,32 @@ namespace KanbanFactory.UI
             endDayCaption = Ui.Label("Caption", endDay.Background.transform, "", Theme.MonoBold, 14, Theme.Ink, TextAnchor.MiddleCenter);
             endDayCaption.rectTransform.HBand(false, 12, 18);
             RefreshPager();
+        }
+
+        public void BindStaffPrompt(Action remove, Action cancel)
+        {
+            staffPrompt = Ui.Rect("StaffPrompt", transform);
+            staffPrompt.Anchor(0, 0, 1, 1, Theme.Gutter, 16, EndDayWidth + Theme.Gutter * 2, 18);
+            staffMessage = Ui.Label("StaffInstruction", staffPrompt, "", Theme.Body, 22, Theme.Text, TextAnchor.UpperLeft, wrap: true);
+            staffMessage.rectTransform.HBand(true, 6, 62);
+            staffMessage.resizeTextForBestFit = true;
+            staffMessage.resizeTextMinSize = 14;
+            staffMessage.resizeTextMaxSize = 22;
+            staffMessage.verticalOverflow = VerticalWrapMode.Truncate;
+            removeStaff = Ui.Button("RemoveAssignee", staffPrompt, GameText.Get("quadro.staff.remove"), Ui.ButtonStyle.Secondary, remove, 19);
+            removeStaff.Rect.Place(new Vector2(0, 0), new Vector2(0, 2), new Vector2(230, 40));
+            var dismiss = Ui.Button("CancelAssignee", staffPrompt, GameText.Get("quadro.staff.cancel"), Ui.ButtonStyle.Ghost, cancel, 19);
+            dismiss.Rect.Place(new Vector2(1, 0), new Vector2(0, 2), new Vector2(112, 40));
+            SetStaffPrompt(null, false);
+        }
+
+        public void SetStaffPrompt(string instruction, bool canRemove)
+        {
+            bool open = instruction != null;
+            staffPrompt.gameObject.SetActive(open);
+            feedback.gameObject.SetActive(!open);
+            staffMessage.text = instruction ?? "";
+            removeStaff.Rect.gameObject.SetActive(canRemove);
         }
 
         public void SetDayInfo(int day, int cost, bool enabled, bool weekly, bool finalDelivery)

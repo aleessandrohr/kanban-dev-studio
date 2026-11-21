@@ -53,6 +53,64 @@ namespace KanbanFactory.Tests
             Assert.IsFalse(IsActive("DevMenu"), "Fechar o menu volta ao quadro.");
         }
 
+        [UnityTest]
+        public IEnumerator WeeklyBoard_HighlightsTheExistingCrewOnClickAndDrag()
+        {
+            CompanyStore.ResetCache();
+            CompanyStore.StartNew(Gameplay.Difficulty.Normal);
+            var company = CompanyStore.Current;
+            Assert.IsTrue(company.Accept(company.Offers[0].id));
+            GameSession.OfficeRun = true;
+            SceneManager.LoadScene(GameSession.GameScene);
+            yield return null;
+            yield return null;
+
+            var board = Object.FindAnyObjectByType<BoardView>();
+            var state = board.State;
+            state.Begin();
+            var card = state.Board.Columns[0].Cards[0];
+            state.TryMove(card.Id, 1);
+            state.TryMove(card.Id, 2);
+            yield return null;
+
+            var view = board.ViewOf(card.Id);
+            view.GetComponentInChildren<Button>().onClick.Invoke();
+            Assert.IsTrue(IsActive("StaffPrompt"));
+            Assert.IsFalse(IsActive("AssignMenu"));
+            var workers = Object.FindObjectsByType<WorkerView>(FindObjectsInactive.Exclude);
+            int highlighted = 0;
+            foreach (var worker in workers)
+                if (worker.transform.Find("EligibleStaff")?.gameObject.activeInHierarchy == true)
+                {
+                    Assert.AreEqual(Gameplay.Skill.Development, worker.Area);
+                    highlighted++;
+                }
+            Assert.AreEqual(2, highlighted);
+            var owner = state.Team.Members[0];
+            var workerA = System.Array.Find(workers, w => w.Area == owner.Def.skill && w.Member == owner.Def.appearance);
+            ExecuteEvents.Execute(workerA.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerClickHandler);
+            Assert.IsFalse(IsActive("StaffPrompt"));
+            Assert.IsTrue(owner.HasCard(card.Id));
+
+            var substitute = state.Team.Members[1];
+            var workerB = System.Array.Find(workers, w => w.Area == substitute.Def.skill && w.Member == substitute.Def.appearance);
+            Vector2 position = RectTransformUtility.WorldToScreenPoint(null, workerB.Rect.TransformPoint(workerB.Rect.rect.center));
+            var pointer = new PointerEventData(EventSystem.current) { position = position };
+            view.OnBeginDrag(pointer);
+            Assert.IsTrue(workerB.transform.Find("EligibleStaff").gameObject.activeInHierarchy);
+            view.OnEndDrag(pointer);
+            Assert.AreEqual(2, card.ColumnIndex);
+            Assert.IsTrue(substitute.HasCard(card.Id));
+            Assert.IsFalse(owner.HasCard(card.Id));
+
+            view.GetComponentInChildren<Button>().onClick.Invoke();
+            Click("RemoveAssignee");
+            Assert.IsEmpty(state.Team.On(card));
+            Assert.IsFalse(IsActive("StaffPrompt"));
+            GameSession.OfficeRun = false;
+            CompanyStore.ResetCache();
+        }
+
         static void Click(string buttonName)
         {
             foreach (var b in Object.FindObjectsByType<Button>(FindObjectsInactive.Exclude))
