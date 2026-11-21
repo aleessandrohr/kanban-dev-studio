@@ -27,7 +27,7 @@ Você dirige uma pequena empresa de software. Escolhe projetos, monta a equipe e
 ## Core loop
 **Partida (um projeto):** ler o quadro → atribuir devs e puxar cartões respeitando o WIP → encerrar o dia (a equipe trabalha, custos e riscos acontecem) → decidir eventos → ver o retorno (acerto/erro + conceito) → entregar.
 
-**Campanha (meta loop):** escritório → escolher proposta no mural → jogar o projeto → receber (ou devolver) → pagar dívida, contratar, subir no ranking → próximo projeto ([ADR-0021](../decisions/ADR-0021-campanha-de-projetos.md)).
+**Campanha (meta loop):** escritório → escolher proposta no mural → conferir o aceite no briefing → jogar o projeto → receber a parcela no aceite de fase, quando houver → fechar o projeto → gerenciar caixa, equipe e posição no ranking ([ADR-0021](../decisions/ADR-0021-campanha-de-projetos.md), [ADR-0088](../decisions/ADR-0088-aceite-acerto-e-reputacao.md)).
 
 ## Curva de conceitos
 | Projeto | Conceito novo | Mecânica que o cobra |

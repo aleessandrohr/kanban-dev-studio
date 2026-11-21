@@ -127,7 +127,15 @@ Ver [ADR-0083](../decisions/ADR-0083-campanha-semanal.md) para os valores e as h
 |---|---|---|
 | RF-SEM-13 | O arrasto indica a posição de inserção. Retornos manuais liberam a atribuição e preservam o progresso. | EditMode e WebGL |
 | RF-SEM-14 | Uma dependência exige entrega aceita. Tentar fechar a semana com trabalho dependente pendente registra impedimento sem avançar a semana. | Testes de aceite, retorno e fechamento |
-| RF-SEM-15 | O contrato inclui reserva variável para imprevistos e mostra plano, reserva e prazo. | Simulador e mural |
+| RF-SEM-15 | O contrato inclui reserva variável para imprevistos. O mural informa o prazo total em semanas. | Simulador e mural |
+
+## Aceite, acerto e reputação (beta.59)
+
+| ID | Requisito | Verificação |
+|---|---|---|
+| RF-SEM-16 | Antes de aceitar, é possível comparar escopo, prazo, risco, valor, sinal e multa. O briefing detalha o aceite pelas tarefas efetivas em Pronto e pelos ajustes vinculados. | Mural e briefing do build |
+| RF-SEM-17 | Aceite de fase e acerto final usam a mesma tela. O aceite mostra a parcela recebida e permite voltar ao escritório. O resultado final mostra caixa real após o acerto, multa explícita e detalhes pedagógicos. | Teste de percurso e conferência do resultado |
+| RF-SEM-18 | Pontuação de projeto concluído converte para pontos no ranking de reputação, de 0 a 100. Duas ou três estrelas concedem bônus uma vez no fechamento completo. | Testes de reputação, acerto e progressão |
 
 ## Fora do escopo (Fase 1)
 Novas fases, áudio elaborado, menus de opções, salvamento de progresso entre sessões, versão mobile. *(Fases 5 a 11 da reformulação trouxeram fases novas, save e opções; áudio elaborado e mobile continuam fora.)*

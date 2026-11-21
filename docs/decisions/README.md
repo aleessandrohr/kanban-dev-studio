@@ -101,3 +101,4 @@ Cada decisão estrutural vira um arquivo `ADR-NNNN-<titulo>.md` com o [template]
 | [0085](ADR-0085-previsao-e-fases-jogaveis.md) | Previsão de semanas, dependências e duas fases com retorno ao escritório | usuário | Ajustes 7 |
 | [0086](ADR-0086-escala-no-rodape-e-calibracao.md) | Atribuição pela equipe no rodapé e recalibração de propostas | usuário | Ajustes 7 |
 | [0087](ADR-0087-retornos-e-reserva.md) | Retorno manual, impedimento semanal e reserva por contrato | usuário | Ajustes 7 |
+| [0088](ADR-0088-aceite-acerto-e-reputacao.md) | Aceite por fase, acerto final e reputação | usuário | Ajustes 7 |

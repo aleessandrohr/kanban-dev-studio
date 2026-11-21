@@ -20,6 +20,14 @@ Vale para todo texto que o jogador lê: botões, legendas, avisos, painéis e fa
 - Diga o fato e a consequência para o jogador. Exemplo: "A dívida cobra R$ 120 de juros por dia de projeto. Quando sobrar caixa, pague no banco."
 - Texto de painel cabe em duas ou três frases. Se precisar de mais, o assunto vai para o mentor ou para o tutorial.
 
+## Informação de jogo por tela
+
+- Mostre primeiro o que a pessoa precisa decidir, fazer ou entender naquela tela. Cada dado precisa ter uma função. Evite repetir título, botão ou regra em outro bloco.
+- Use termos da situação de jogo. No contrato, mostre um prazo em semanas e as condições de entrega, pagamento e multa. Reserva de planejamento, percentuais de sorteio e caminho de salvamento ficam internos.
+- Mostre valores efetivamente cobrados ou recebidos com o motivo e o saldo correspondente. Projeções devem aparecer como estimativa. Exiba impactos de ferramentas e IA só quando forem relevantes e no detalhe apropriado.
+- Preserve o retorno educativo. Explique no log qual pré-requisito bloqueou a ação e como resolver. No resultado, o resumo mostra a consequência e **Detalhes** ensina pelos acertos e erros que aconteceram.
+- Aplique a mesma ordem ao revisar qualquer tela. Consulte o [mapa da campanha no ADR-0088](../decisions/ADR-0088-aceite-acerto-e-reputacao.md).
+
 ## O que evitar
 Lista baseada na skill humanizer (padrões de "Signs of AI writing", Wikipedia):
 - Contraste armado ("não é X, é Y") quando ninguém disse X.

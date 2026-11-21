@@ -147,6 +147,18 @@ A validação automatizada passou em 417 EditMode, 16 PlayMode e 33 resultados d
 
 Na WebGL, a ordem vertical mudou, a linha de inserção apareceu na troca de coluna e o retorno manual ficou salvo após recarga. Recuperação de senha ficou em A Fazer enquanto Login estava em Testes, com aviso de −25 pontos e R$ 0 ao tentar puxar. Quando Login chegou a Pronto, o cartão entrou em Desenvolvimento. Conferi o destaque em 1280 × 720 e 1920 × 1080, com atribuição por arrasto em Desenvolvimento e Testes. O Unity gerou as versões Windows e WebGL. [Captura do quadro](beta58-quadro-webgl.jpg).
 
+## Propostas, resultado e reputação — beta.59
+
+O mural apresenta um prazo contratual em semanas. O briefing explica o aceite com o número de cartões da fase, o fluxo pelo quadro e os ajustes requisitados pelo cliente. O aceite parcial e o acerto final agora usam o mesmo painel de resumo e detalhes. O saldo final vem do caixa da empresa depois do acerto. Multa, parcela já recebida e bônus aparecem quando se aplicam. [ADR-0088](../decisions/ADR-0088-aceite-acerto-e-reputacao.md).
+
+A pontuação de execução por cartão original resulta em ganho de 2 a 12 pontos na escala de reputação. Um contrato incompleto custa 8. A qualidade do fluxo determina estrelas. Duas estrelas acrescentam 2% ao pagamento final e três acrescentam 5%.
+
+O Unity passou em 421 testes EditMode e 16 PlayMode, incluindo a volta ao escritório após o primeiro aceite e o fechamento da fase final. O simulador preservou 33/33 resultados de referência. A estratégia automática No tamanho levou 16/16 empresas à Gigante entre 21 e 29 contratos.
+
+Os builds beta.59 de Windows e WebGL foram gerados pela CLI no Editor aberto. Na WebGL em 1280 × 720, o contrato de R$ 25.900 terminou com três estrelas, R$ 1.295 de bônus, R$ 37.195 no caixa e 12 pontos ganhos. O escritório e Finanças refletiram o acerto. No teste sem entregas, a tela destacou multa de R$ 5.180, débito de R$ 12.950 e perda de 8 pontos. [Captura do resultado](beta59-resultado-webgl.jpg).
+
+Em 1920 × 1080, a fase Consulta de turmas mostrou R$ 281.050 de parcela e a reputação ficou em 10. Matrícula online abriu pelo escritório na semana 8, com o mesmo saldo e briefing de sete cartões. [Captura do aceite](beta59-aceite-webgl.jpg). A avaliação da clareza com jogadores segue pendente.
+
 ## Retomada
 
 Continuar a calibração da curva e revisar fila, movimento e WIP com o turno semanal. Em cada rodada, atualizar os achados correspondentes com resultado, plataforma, resolução e cenário. Fechar a decisão da mecânica e dos controles antes de planejar a integração. Alterações no jogo seguem ADR, versão, changelog, testes, builds e validação pelo navegador conforme a [definição de pronto](../development/definition-of-done.md).

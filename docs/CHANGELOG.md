@@ -1,5 +1,11 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## Versão 2.0.0-beta.59 — Aceite, acerto e reputação
+
+- O mural compara propostas com um prazo por projeto, risco, custo, sinal e multa. O briefing apresenta os critérios de aceite do quadro.
+- Aceite parcial e acerto final usam a mesma tela. O final mostra caixa atualizado, multa, bônus e efeito no ranking. Medalhas e feedback Kanban ficam em Detalhes.
+- A pontuação do projeto gera pontos de reputação proporcionais ao desempenho por entrega. Duas ou três estrelas rendem bônus no acerto de projetos concluídos. [ADR-0088](decisions/ADR-0088-aceite-acerto-e-reputacao.md)
+
 ## Versão 2.0.0-beta.58 — Arrasto, dependências e reserva
 
 - O arrasto mostra a posição de destino e rola a coluna perto das bordas. O rodapé indica as pessoas elegíveis com um contorno no retrato.
