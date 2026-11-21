@@ -20,7 +20,7 @@ namespace KanbanFactory.Simulator
 
             if (command == "write") return Write(dir);
             if (command == "check") return Check(dir);
-            if (command == "weekly") return WeeklyBalance();
+            if (command == "weekly") return WeeklyBalance(args);
             if (command == "forecast") return PrintForecasts();
             if (command == "diag") return Diagnose(args.Length > 1 ? args[1] : "Pesadelo");
             if (command == "trace") return Trace();
@@ -32,12 +32,15 @@ namespace KanbanFactory.Simulator
         }
 
         /// <summary>Compara os três contratos semanais em cada porte e dificuldade.</summary>
-        static int WeeklyBalance()
+        static int WeeklyBalance(string[] args)
         {
             const int runs = 64;
+            int seed = args.Length > 1 ? int.Parse(args[1]) : Gameplay.Forecast.SeedBase;
+            bool deadlineProbe = args.Length > 2 && args[2] == "gigante";
             foreach (var difficulty in Gameplay.Difficulties.All)
             foreach (var tier in Gameplay.Tiers.All)
             {
+                if (deadlineProbe && (difficulty != Gameplay.Difficulty.Pesadelo || tier.Level != Gameplay.Tiers.Giant)) continue;
                 var company = Gameplay.Company.New(difficulty);
                 company.Data.tier = tier.Level;
                 int count = 3 + tier.Level;
@@ -52,9 +55,16 @@ namespace KanbanFactory.Simulator
                 foreach (var offer in Gameplay.OfficeContent.OffersFor(tier.Level * 4, difficulty: difficulty,
                     team: team, maxTemplate: Gameplay.Tiers.TemplateFor(tier.Level), tier: tier.Level))
                 {
-                    int cash = company.Cash + offer.Deposit + company.Payroll * tier.Level * 2;
-                    var f = Gameplay.Forecast.Of(offer, cash, runs, difficulty, team, company.CreateCredit);
-                    Console.WriteLine($"{difficulty,-9} porte {tier.Level} {offer.fit,-10}: {offer.days,2} sem. | {f.OnTime,2}/{runs} | lucro {f.AverageProfit,8} | valor {offer.value}");
+                    if (deadlineProbe && offer.fit != Gameplay.OfferFit.Ambiciosa) continue;
+                    int first = deadlineProbe ? 24 : offer.days;
+                    int last = deadlineProbe ? 28 : offer.days;
+                    for (int weeks = first; weeks <= last; weeks++)
+                    {
+                        offer.days = weeks;
+                        int cash = company.Cash + offer.Deposit + company.Payroll * tier.Level * 2;
+                        var f = Gameplay.Forecast.Of(offer, cash, runs, difficulty, team, company.CreateCredit, seed);
+                        Console.WriteLine($"{difficulty,-9} porte {tier.Level} {offer.fit,-10}: {offer.days,2} sem. | {f.OnTime,2}/{runs} | lucro {f.AverageProfit,8} | valor {offer.value}");
+                    }
                 }
             }
             return 0;

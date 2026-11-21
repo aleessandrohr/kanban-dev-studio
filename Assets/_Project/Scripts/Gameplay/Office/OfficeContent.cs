@@ -236,7 +236,7 @@ namespace KanbanFactory.Gameplay
             bool legacyMilestone = def.progressiveContracts && !def.weeklyPlanning && offer.days >= 10 && offer.tier >= Tiers.Micro;
             if (def.sequentialDelivery && difficulty == Difficulty.Pesadelo && offer.tier >= Tiers.Large)
             {
-                // O teto de 24 semanas já é apertado com o trabalho sequencial em dois quadros.
+                // Contratos grandes em dois quadros preservam margem para retrabalho sequencial.
                 def.setbackChance *= 0.70;
                 def.clientReviewChance *= 0.75;
                 if (def.risk != null) def.risk.bugChance *= 0.80;
@@ -285,12 +285,14 @@ namespace KanbanFactory.Gameplay
             {
                 int reference = weeklyReference[tier, (int)fit];
                 int floor = Math.Max(3, reference - 3);
-                int ceiling = MaxProjectWeeks - (2 - (int)fit);
+                bool giantNightmare = tier == Tiers.Giant && fit == OfferFit.Ambiciosa && difficulty == Difficulty.Pesadelo;
+                int ceiling = giantNightmare ? 26 : MaxProjectWeeks - (2 - (int)fit);
+                if (giantNightmare) floor = ceiling;
                 offer.days = Math.Min(ceiling, Math.Max(Math.Max(floor, previous + 1), offer.days));
                 if (offer.tier >= Tiers.Micro && offer.days >= 10)
                 {
                     offer.sequentialDelivery = true;
-                    estimate = EstimateDays(offer, difficulty, team);
+                    estimate = EstimateDays(offer, difficulty, team) + WeeklyDeadlineAdjustment(offer, difficulty);
                     offer.days = Math.Min(ceiling, Math.Max(10, Math.Max(Math.Max(floor, previous + 1), estimate)));
                 }
             }
@@ -307,12 +309,32 @@ namespace KanbanFactory.Gameplay
             return offer;
         }
 
+        static int WeeklyDeadlineAdjustment(ProjectOffer offer, Difficulty difficulty)
+        {
+            if (difficulty == Difficulty.Dificil && offer.tier == Tiers.Medium && offer.fit == OfferFit.NoTamanho) return 1;
+            if (offer.fit != OfferFit.Ambiciosa) return 0;
+            if (difficulty == Difficulty.Normal && offer.tier == Tiers.Giant) return 1;
+            if (difficulty == Difficulty.Dificil && offer.tier == Tiers.Micro) return 1;
+            if (difficulty == Difficulty.Facil && offer.tier == Tiers.Micro) return -1;
+            return 0;
+        }
+
         static string KeyOf(ProjectOffer o, Difficulty difficulty, TeamDef team)
         {
             var sb = new System.Text.StringBuilder();
             sb.Append(team.weekly).Append('|').Append(o.weeklyPlanning).Append('|').Append(o.sequentialDelivery).Append('|').Append(o.finePercent).Append('|').Append(o.tier).Append('|').Append(o.template).Append('|').Append(o.stage).Append('|').Append(o.cards).Append('|').Append((int)o.fit).Append('|').Append((int)difficulty);
-            foreach (var m in team.members) sb.Append('|').Append((int)m.seniority).Append((int)m.skill);
+            foreach (var m in team.members)
+                sb.Append('|').Append((int)m.seniority).Append(':').Append((int)m.skill).Append(':').Append((int)m.trait);
             sb.Append('|').Append(team.aiAvailable).Append('|').Append(team.testToolPercent);
+            if (team.aiAvailable)
+                sb.Append('|').Append(team.aiDevPercent).Append('|').Append(team.aiTestPercent)
+                    .Append('|').Append(team.aiUnreviewedBugModifier).Append('|').Append(team.aiReviewedBugModifier);
+            var tools = team.tools;
+            if (tools != null)
+                sb.Append('|').Append(tools.devPercent).Append('|').Append(tools.testPercent)
+                    .Append('|').Append(tools.bugPercent).Append('|').Append(tools.clientReviewPercent).Append('|').Append(tools.delayPercent)
+                    .Append('|').Append(tools.staminaCostPercent).Append('|').Append(tools.moraleStartBonus).Append('|').Append(tools.restGainBonus)
+                    .Append('|').Append(tools.codeReview).Append('|').Append(tools.smallBugs).Append('|').Append(tools.aiRiskPercent);
             return sb.ToString();
         }
 

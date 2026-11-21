@@ -24,13 +24,13 @@ namespace KanbanFactory.Gameplay
     public static class Forecast
     {
         public const int DefaultRuns = 5;
-        const int SeedBase = 7100;
+        public const int SeedBase = 7100;
 
         /// <param name="budget">Verba do quadro (caixa da empresa com o sinal); 0 usa a da dificuldade.</param>
         /// <param name="team">Equipe atual da empresa; null usa a equipe inicial.</param>
         /// <param name="credit">Cria o crédito do banco para cada simulação (campanha); null joga sem banco.</param>
         public static OfferForecast Of(ProjectOffer offer, int budget = 0, int runs = DefaultRuns,
-            Difficulty difficulty = Difficulty.Normal, TeamDef team = null, System.Func<CreditLine> credit = null)
+            Difficulty difficulty = Difficulty.Normal, TeamDef team = null, System.Func<CreditLine> credit = null, int seedBase = SeedBase)
         {
             var f = new OfferForecast { Runs = runs };
             if (runs <= 0) return f;
@@ -40,7 +40,7 @@ namespace KanbanFactory.Gameplay
             for (int i = 0; i < runs; i++)
             {
                 var def = OfficeContent.ProjectFor(offer, budget, difficulty, team);
-                def.seed = SeedBase + i;
+                def.seed = seedBase + i;
                 f.TotalDays = def.totalDays;
                 var state = new GameState(def);
                 var line = credit?.Invoke();
