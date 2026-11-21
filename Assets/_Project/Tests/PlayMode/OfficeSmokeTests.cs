@@ -130,13 +130,18 @@ namespace KanbanFactory.Tests
         }
 
         [UnityTest]
-        public IEnumerator WeeklyLargeContract_ShowsTheMilestoneInTheBoard()
+        public IEnumerator WeeklyLargeContract_ReturnsToOfficeThenOpensItsSecondPhase()
         {
             CompanyStore.StartNew(Difficulty.Normal);
             var company = CompanyStore.Current;
             company.Data.tier = Tiers.Giant;
             company.Data.completed = 12;
             company.Data.cash = 1000000;
+            company.Data.upgrades.Add(Tools.AutoDev);
+            company.Data.upgrades.Add(Tools.AutoQa);
+            for (int i = 0; i < 5; i++)
+                company.Data.team.Add(new DeveloperDef("phase-test-" + i, "Pessoa " + i, Seniority.Senior,
+                    i % 2 == 0 ? Skill.Testing : Skill.Development, 0));
             var offer = company.Offers[2];
             Assert.IsTrue(company.Accept(offer.id));
             GameSession.OfficeRun = true;
@@ -145,18 +150,41 @@ namespace KanbanFactory.Tests
             yield return null;
 
             var board = Object.FindFirstObjectByType<UI.BoardView>();
-            Assert.IsTrue(board.State.HasMilestones);
-            Assert.AreEqual(10, board.State.TotalCards);
+            var state = board.State;
+            Assert.IsTrue(state.Def.sequentialDelivery);
+            Assert.AreEqual(10, state.TotalCards);
+            Assert.That(state.Board.CardCount, Is.InRange(2, 3));
             Assert.IsFalse(IsActive("Map"));
-            var cards = board.State.CardsOf(board.State.Milestones[0]);
-            Assert.That(cards.Count, Is.InRange(2, 3));
-            var milestone = GameObject.Find("Milestone");
-            StringAssert.Contains(UI.Theme.Money(MilestoneRules.PaidOf(board.State.Milestones[0].Def, false)),
-                milestone.GetComponentInChildren<Text>().text);
-            Click("Milestone");
-            Assert.IsTrue(board.MilestoneHighlighted);
-            var stripe = GameObject.Find("Card " + cards[0].Id).transform.Find("Body/MilestoneStripe");
-            Assert.IsTrue(stripe.GetComponent<Image>().enabled);
+            Assert.IsFalse(IsActive("Milestone"));
+
+            Click("Start");
+            Assert.IsTrue(state.SetAutoStaffing(2, true));
+            Assert.IsTrue(state.SetAutoStaffing(3, true));
+            for (int i = 0; i < 200 && (state.Phase == GamePhase.Playing || state.Phase == GamePhase.Event); i++)
+                AutoPlayer.Step(state, true);
+            Assert.AreEqual(GamePhase.PhaseAccepted, state.Phase);
+            int week = state.Day;
+            int cash = state.Budget;
+            Click("Start");
+            yield return null;
+            yield return null;
+            Assert.AreEqual(GameSession.OfficeScene, SceneManager.GetActiveScene().name);
+            Assert.AreEqual(GamePhase.BetweenPhases, company.ResumeProject().Phase);
+            // A porta só aceita cliques depois que a equipe volta às mesas.
+            yield return new WaitForSeconds(3);
+            Click("Enter");
+            for (float time = 0; time < 8 && SceneManager.GetActiveScene().name != GameSession.GameScene; time += Time.unscaledDeltaTime)
+                yield return null;
+            yield return null;
+            yield return null;
+
+            Assert.AreEqual(GameSession.GameScene, SceneManager.GetActiveScene().name);
+            var next = Object.FindFirstObjectByType<UI.BoardView>().State;
+            Assert.AreEqual(2, next.ContractPhaseIndex);
+            Assert.AreEqual(GamePhase.Briefing, next.Phase);
+            Assert.AreEqual(week, next.Day);
+            Assert.AreEqual(cash, next.Budget);
+            Assert.AreEqual(0, next.Board.DoneColumn.Count);
         }
 
         static void Click(string buttonName)

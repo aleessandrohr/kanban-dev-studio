@@ -24,6 +24,7 @@ Referências que o projeto segue:
 | Visualizar o fluxo | Quadro e colunas | Escritório (ideia 6) mostrando quem trabalha no quê; bloqueios visíveis |
 | Limitar o WIP | Limite por coluna | Capacidade por dev e senioridade (ideia 9) |
 | Gerenciar o fluxo | Puxar cartão pronto | WIP pelo tamanho da equipe: o gargalo aparece na área com menos gente; a equipe se escala sozinha e quem sobra ajuda em par (ADR-0062) |
+| Gerenciar impedimentos | Verificar pré-requisitos antes de puxar o cartão | A tentativa bloqueada retira 25 pontos e o log indica a tarefa necessária. A semana e o caixa seguem iguais (ADR-0085). |
 | Políticas explícitas | Regras no briefing | Definição de pronto por coluna, colunas novas (Code Review, Deploy) |
 | Ciclos de feedback (cadências) | Fim do dia, tela final | Resumo do fim do dia nos dias com problema (ADR-0062); reunião de reabastecimento = mural; revisão de entrega = fim de projeto; retrospectiva = resultado por conceito |
 | Melhorar em colaboração | Jogar de novo | Entre projetos: mudar políticas, contratar, treinar |

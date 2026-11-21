@@ -40,8 +40,11 @@ namespace KanbanFactory.Gameplay
             if (Def.progressiveContracts) CheckMilestones();
             if (IsBroke()) Finish(EndReason.OutOfBudget);
             // Revisão do cliente recusada no último cartão: agora sim a partida fecha (ADR-0049).
-            else if (Board.AllDelivered) Finish(EndReason.AllDelivered);
-            else CheckEvents();
+            else
+            {
+                CheckContractCompletion();
+                if (CanAct) CheckEvents();
+            }
             Changed?.Invoke();
             return res;
         }

@@ -106,5 +106,13 @@ Ver [ADR-0083](../decisions/ADR-0083-campanha-semanal.md) para os valores e as h
 | RF-SEM-06 | Puxar um cartão cujo pré-requisito não terminou Desenvolvimento é erro. Reprovar no QA devolve o cartão a A Fazer e reinicia as duas etapas. | Testes de marco e qualidade |
 | RF-SEM-07 | O marco intermediário paga uma vez quando seus cartões são aceitos. O destaque e o saldo ficam no quadro. Finanças mostra a entrada na semana correspondente. | Testes de acerto, diário e PlayMode |
 
+## Previsão e fases jogáveis (beta.56)
+
+| ID | Requisito | Verificação |
+|---|---|---|
+| RF-SEM-08 | A previsão de prazo muda com a atribuição e reaproveita a capacidade de Encerrar semana. O esforço acumulado fica em pontos. | Teste de alocação e quadro |
+| RF-SEM-09 | Dependência pendente mantém o cartão na fila. A tentativa deduz 25 pontos e registra Impedimentos sem cobrar dinheiro ou tempo. | Teste de dependência |
+| RF-SEM-10 | Nos contratos em duas fases, a primeira entrega paga uma vez e leva ao escritório. A Sala do Projeto abre o segundo quadro na mesma semana e com o mesmo caixa. | Teste do diário e percurso no Unity |
+
 ## Fora do escopo (Fase 1)
 Novas fases, áudio elaborado, menus de opções, salvamento de progresso entre sessões, versão mobile. *(Fases 5 a 11 da reformulação trouxeram fases novas, save e opções; áudio elaborado e mobile continuam fora.)*

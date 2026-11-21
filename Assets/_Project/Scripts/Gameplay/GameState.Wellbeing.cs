@@ -63,8 +63,9 @@ namespace KanbanFactory.Gameplay
         public bool SetRest(string developerId, bool on)
         {
             Record("rest", developerId, on ? 1 : 0);
-            var dev = EditableDeveloper(developerId);
-            if (dev == null) return false;
+            if (!HasTeam || !CanPlanRest) return false;
+            var dev = Team.Find(developerId);
+            if (dev == null || dev.Absent || dev.OnVacation) return false;
 
             dev.Resting = on;
             // Escala automática na hora (ADR-0069): quem folga sai do cartão, e outra pessoa livre da área assume.

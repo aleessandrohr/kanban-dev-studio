@@ -120,6 +120,7 @@ namespace KanbanFactory.UI
         /// <summary>Garante uma view por cartão e leva cada uma ao seu lugar.</summary>
         void SyncCards(bool animate)
         {
+            if (State.Def.weeklyPlanning) weeklyForecast = State.ForecastWeeks();
             foreach (var col in columns)
             {
                 col.Refresh();
@@ -278,6 +279,38 @@ namespace KanbanFactory.UI
                 }
         }
 
+        IReadOnlyDictionary<string, int> weeklyForecast;
+
+        public int? WeeksFor(Card card, int stage)
+        {
+            if (State.WorkPointsRemaining(card, stage) == 0) return 0;
+            var column = State.Board.Columns[card.ColumnIndex];
+            return column.WorkStage == stage && weeklyForecast != null && weeklyForecast.TryGetValue(card.Id, out int weeks)
+                ? weeks : (int?)null;
+        }
+
+        public string UnavailableReason(Card card, int stage)
+        {
+            var column = State.Board.Columns[card.ColumnIndex];
+            if (column.WorkStage != stage) return GameText.Get("quadro.week.awaiting_assignee");
+            if (column.Stopped) return GameText.Get("quadro.week.environment_stopped");
+            var owners = State.Team.On(card);
+            if (owners.Count == 0) return GameText.Get("quadro.week.awaiting_assignee");
+            return GameText.Get(State.Team.CanWorkThisTurn(owners[0]) ? "quadro.week.no_capacity" : "quadro.week.assignee_unavailable");
+        }
+
+        string WeeklyStageDetail(Card card, int stage)
+        {
+            int total = State.WorkPointsTotal(card, stage);
+            int done = total - State.WorkPointsRemaining(card, stage);
+            var weeks = WeeksFor(card, stage);
+            string estimate = weeks == 0 ? GameText.Get("quadro.week.stage_complete") :
+                weeks.HasValue ? GameText.Format("quadro.week.estimate_weeks", weeks.Value > GameState.ForecastLimit
+                    ? ">" + GameState.ForecastLimit : weeks.Value.ToString()) :
+                UnavailableReason(card, stage);
+            return GameText.Format("quadro.week.stage_detail", done, total, estimate);
+        }
+
         string WeeklyEstimate(Card card, int stage)
         {
             int weeks = State.EstimatedWeeksRemaining(card, stage);
@@ -301,7 +334,17 @@ namespace KanbanFactory.UI
             if (State.IsWeekly) work = GameText.Format("quadro.week.card_effort", card.TotalWork(0) * State.Team.Def.pointsPerDay, card.TotalWork(1) * State.Team.Def.pointsPerDay);
             if (card.DueDay >= 0) work += " " + GameText.Get(State.IsWeekly ? "quadro.week.deadline" : "quadro.board_view.prazo_dia") + " " + card.DueDay;
             if (card.DependencyKnown) work += (GameText.Get("quadro.board_view.ndepende_de") + " ") + card.Def.dependsOn + (card.IsBlocked ? (" " + GameText.Get("quadro.board_view.travado")) : (" " + GameText.Get("quadro.board_view.liberado")));
-            if (State.Def.progressiveContracts)
+            if (State.Def.weeklyPlanning)
+            {
+                work = GameText.Format("quadro.week.plan_detail", WeeklyStageDetail(card, 0), WeeklyStageDetail(card, 1));
+                var dependency = State.Board.Find(card.Def.dependsOn);
+                if (dependency != null && State.WaitsForDependency(card))
+                    work += "\n" + GameText.Format("quadro.week.depends_detail", dependency.Title, dependency.Id);
+                if (State.Team.On(card).Count > 0 && State.Board.Columns[card.ColumnIndex].Area == Skill.Development)
+                    work += "\n" + GameText.Format("quadro.week.bug_risk", Theme.Number(State.Team.GetBugModifier(State.Team.On(card), card, State.Board)));
+                tooltip.sizeDelta = new Vector2(390, 186);
+            }
+            else if (State.Def.progressiveContracts)
             {
                 string dev = WeeklyEstimate(card, 0);
                 string qa = WeeklyEstimate(card, 1);

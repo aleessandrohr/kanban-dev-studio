@@ -55,6 +55,12 @@ namespace KanbanFactory.UI
 
         static Notice DelayNotice(GameState state, Card card, DayReport r)
         {
+            if (state.Def.weeklyPlanning)
+            {
+                var column = state.Board.Columns[card.ColumnIndex];
+                return new Notice(GameText.Get("quadro.day_notices.atraso"), Theme.Error, card.Title,
+                    GameText.Format("quadro.week.delay_detail", column.Title, state.WorkPointsRemaining(card, column.WorkStage)));
+            }
             var devs = r.Overtime.FindAll(d => d.LastCardId == card.Id);
             string who = devs.Count == 0 ? "" : " " + GameStateNames(devs) + (devs.Count > 1 ? (" " + GameText.Get("quadro.day_notices.fazem")) : (" " + GameText.Get("quadro.day_notices.faz"))) +
                          (" " + GameText.Get("quadro.day_notices.hora_extra_amanha_para_terminar") + " ") + -MoraleDeltas.Delayed + (" " + GameText.Get("quadro.day_notices.com_o_atraso"));

@@ -26,6 +26,8 @@ namespace KanbanFactory.Gameplay
         public int value;
         public int tier;
         public int finePercent;
+        public bool weeklyPlanning;
+        public bool sequentialDelivery;
         public bool Progressive => finePercent > 0;
         /// <summary>Contratos já feitos quando a proposta apareceu: decide as colunas do quadro (ADR-0049).</summary>
         public int stage;
@@ -62,6 +64,7 @@ namespace KanbanFactory.Gameplay
         public int milestonePaid;
         public int milestonePaidWeek;
         public string milestoneName;
+        public bool phased;
         /// <summary>Dias usados e prazo do contrato, para o histórico mostrar o atraso.</summary>
         public int days;
         public int deadline;
@@ -121,6 +124,7 @@ namespace KanbanFactory.Gameplay
                 s.milestonePaid = r.MilestonePaid;
                 s.milestonePaidWeek = r.MilestonePaidWeek;
                 s.milestoneName = r.MilestoneName;
+                s.phased = offer.sequentialDelivery && r.HasMilestones;
                 if (r.ContractCards > 0 && !s.completed)
                 {
                     int milestoneValue = r.HasMilestones ? MilestoneRules.WeeklyEntitlement(offer.value) : 0;

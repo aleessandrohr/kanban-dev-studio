@@ -759,7 +759,7 @@ namespace KanbanFactory.Gameplay
         public bool SendToCoffee(string developerId)
         {
             var state = ResumeProject();
-            if (state == null || !state.CanAct) return false;
+            if (state == null || !state.CanPlanRest) return false;
             var dev = state.HasTeam ? state.Team.Find(developerId) : null;
             if (dev == null || dev.Resting) return false;
             if (!state.SetRest(developerId, true)) return false;

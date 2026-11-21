@@ -158,6 +158,7 @@ namespace KanbanFactory.Gameplay
             def.id = PhaseId;
             def.weekly = team != null && team.weekly;
             def.progressiveContracts = def.weekly && offer.Progressive;
+            def.weeklyPlanning = def.progressiveContracts && offer.weeklyPlanning;
             if (def.progressiveContracts) def.dependencyMap = false;
             if (def.weekly)
             {
@@ -223,7 +224,24 @@ namespace KanbanFactory.Gameplay
                     }
                 }
             }
-            MilestoneRules.Build(def, offer.value, def.progressiveContracts && offer.days >= 10 && offer.tier >= Tiers.Micro);
+            bool hasSplit = Array.Exists(def.cards, c => c.milestone == 1)
+                && Array.Exists(def.cards, c => c.milestone == 0)
+                && !Array.Exists(def.cards, c => c.milestone == 1 && !string.IsNullOrEmpty(c.dependsOn)
+                    && Array.Exists(def.cards, other => other.id == c.dependsOn && other.milestone != 1));
+            def.sequentialDelivery = def.weeklyPlanning && offer.sequentialDelivery && hasSplit;
+            if (def.sequentialDelivery)
+            {
+                def.finalDeliveryName = GameText.Get(offer.template == ProjectTemplates.App ? "quadro.phase.app_final" : "quadro.phase.portal_final");
+            }
+            bool legacyMilestone = def.progressiveContracts && !def.weeklyPlanning && offer.days >= 10 && offer.tier >= Tiers.Micro;
+            if (def.sequentialDelivery && difficulty == Difficulty.Pesadelo && offer.tier >= Tiers.Large)
+            {
+                // O teto de 24 semanas já é apertado com o trabalho sequencial em dois quadros.
+                def.setbackChance *= 0.70;
+                def.clientReviewChance *= 0.75;
+                if (def.risk != null) def.risk.bugChance *= 0.80;
+            }
+            MilestoneRules.Build(def, offer.value, def.sequentialDelivery || legacyMilestone);
             if (budget > 0) def.startBudget = budget;
             // O nome do cliente vai no briefing: no topo do quadro só cabe o nome curto do projeto.
             def.briefing = (GameText.Get("escritorio.office_content.contrato_com") + " ") + Titled(offer.client) + ". " + def.briefing;
@@ -253,7 +271,8 @@ namespace KanbanFactory.Gameplay
                 cards = cards,
                 stage = contracts,
                 tier = Math.Max(0, tier),
-                finePercent = tier < 0 ? 0 : 20 + (int)fit * 10
+                finePercent = tier < 0 ? 0 : 20 + (int)fit * 10,
+                weeklyPlanning = team.weekly && tier >= 0
             };
             // A primeira proposta segura reserva uma semana para desenvolver e três passagens pelo QA.
             int estimate = team.weekly && contracts == 0 && fit == OfferFit.Segura
@@ -268,6 +287,12 @@ namespace KanbanFactory.Gameplay
                 int floor = Math.Max(3, reference - 3);
                 int ceiling = MaxProjectWeeks - (2 - (int)fit);
                 offer.days = Math.Min(ceiling, Math.Max(Math.Max(floor, previous + 1), offer.days));
+                if (offer.tier >= Tiers.Micro && offer.days >= 10)
+                {
+                    offer.sequentialDelivery = true;
+                    estimate = EstimateDays(offer, difficulty, team);
+                    offer.days = Math.Min(ceiling, Math.Max(10, Math.Max(Math.Max(floor, previous + 1), estimate)));
+                }
             }
             if (maxDays > 0 && offer.days > maxDays)
             {
@@ -285,7 +310,7 @@ namespace KanbanFactory.Gameplay
         static string KeyOf(ProjectOffer o, Difficulty difficulty, TeamDef team)
         {
             var sb = new System.Text.StringBuilder();
-            sb.Append(team.weekly).Append('|').Append(o.finePercent).Append('|').Append(o.tier).Append('|').Append(o.template).Append('|').Append(o.stage).Append('|').Append(o.cards).Append('|').Append((int)o.fit).Append('|').Append((int)difficulty);
+            sb.Append(team.weekly).Append('|').Append(o.weeklyPlanning).Append('|').Append(o.sequentialDelivery).Append('|').Append(o.finePercent).Append('|').Append(o.tier).Append('|').Append(o.template).Append('|').Append(o.stage).Append('|').Append(o.cards).Append('|').Append((int)o.fit).Append('|').Append((int)difficulty);
             foreach (var m in team.members) sb.Append('|').Append((int)m.seniority).Append((int)m.skill);
             sb.Append('|').Append(team.aiAvailable).Append('|').Append(team.testToolPercent);
             return sb.ToString();

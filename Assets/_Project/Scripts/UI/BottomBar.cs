@@ -72,9 +72,9 @@ namespace KanbanFactory.UI
 
             // Páginas dos avisos
             previous = Ui.Button("NoticePrev", feedback, "<", Ui.ButtonStyle.Ghost, () => Page(-1), 26);
-            previous.Rect.Place(new Vector2(1, 1), new Vector2(-132, 0), new Vector2(48, 40));
+            previous.Rect.Place(new Vector2(1, 1), new Vector2(-186, 0), new Vector2(40, 40));
             counter = Ui.Label("NoticeCount", feedback, "", Theme.MonoBold, 15, Theme.TextMuted, TextAnchor.MiddleCenter);
-            counter.rectTransform.Place(new Vector2(1, 1), new Vector2(-52, 0), new Vector2(80, 40));
+            counter.rectTransform.Place(new Vector2(1, 1), new Vector2(-52, 0), new Vector2(132, 40));
             next = Ui.Button("NoticeNext", feedback, ">", Ui.ButtonStyle.Ghost, () => Page(1), 26);
             next.Rect.Place(new Vector2(1, 1), Vector2.zero, new Vector2(48, 40));
 
@@ -150,7 +150,7 @@ namespace KanbanFactory.UI
             bool any = notices.Count > 1;
             previous.Rect.gameObject.SetActive(any);
             next.Rect.gameObject.SetActive(any);
-            counter.text = any ? (current + 1) + "/" + notices.Count : "";
+            counter.text = any ? GameText.Format("quadro.week.notice_index", current + 1, notices.Count) : "";
             previous.Button.interactable = current > 0;
             next.Button.interactable = current < notices.Count - 1;
             // Ainda há aviso novo do dia para ler: o contador fica amarelo.

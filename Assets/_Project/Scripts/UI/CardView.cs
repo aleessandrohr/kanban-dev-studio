@@ -79,7 +79,7 @@ namespace KanbanFactory.UI
             title.resizeTextMinSize = 14;
             title.resizeTextMaxSize = 19;
 
-            if (board.State.Def.progressiveContracts && card.Def.milestone > 0 && board.State.HasMilestones)
+            if (board.State.Def.progressiveContracts && !board.State.Def.weeklyPlanning && card.Def.milestone > 0 && board.State.HasMilestones)
             {
                 idLabel.text = GameText.Format("quadro.week.card_milestone_short", card.Id);
                 milestoneUnderline = Ui.Box("MilestoneStripe", body.transform, Theme.Safety);
@@ -90,6 +90,14 @@ namespace KanbanFactory.UI
 
             status = Ui.Label("Status", body.transform, "", Theme.MonoBold, 13, Theme.Ok, TextAnchor.MiddleRight);
             status.rectTransform.HBand(true, 8, 18, 0, 16, 0.4f, 1);
+            if (board.State.Def.weeklyPlanning)
+            {
+                status.horizontalOverflow = HorizontalWrapMode.Wrap;
+                status.verticalOverflow = VerticalWrapMode.Truncate;
+                status.resizeTextForBestFit = true;
+                status.resizeTextMinSize = 9;
+                status.resizeTextMaxSize = 13;
+            }
 
             // Rosto de quem está trabalhando no cartão (o mesmo boneco da base da coluna).
             face = Ui.Rect("Face", body.transform).gameObject.AddComponent<Image>();
@@ -192,6 +200,11 @@ namespace KanbanFactory.UI
                 int done = Card.WorkDone(s);
                 bool active = col.WorkStage == s;
                 float partDone = active ? PartialDay(s) : 0;
+                if (board.State.Def.weeklyPlanning)
+                {
+                    RefreshWeeklyStage(s, active);
+                    continue;
+                }
                 if (board.State.Def.progressiveContracts)
                 {
                     int unit = GameState.WorkUnitsPerWeek;
@@ -233,7 +246,7 @@ namespace KanbanFactory.UI
             else if (IsUnassigned(col))
             {
                 // Escala manual (ADR-0068): sem ninguém, o cartão não anda ao encerrar o dia.
-                status.text = GameText.Get("quadro.card_view.sem_responsavel");
+                status.text = GameText.Get(board.State.Def.weeklyPlanning ? "quadro.week.awaiting_assignee" : "quadro.card_view.sem_responsavel");
                 status.color = Theme.Partial;
             }
             else if (Card.Rejections > 0 && col.Kind == ColumnKind.Queue)
@@ -279,6 +292,14 @@ namespace KanbanFactory.UI
             }
             else if (col.Kind == ColumnKind.Work)
             {
+                if (board.State.Def.weeklyPlanning && !board.WeeksFor(Card, col.WorkStage).HasValue)
+                {
+                    status.text = board.UnavailableReason(Card, col.WorkStage);
+                    status.color = Theme.Partial;
+                    kindLabel.enabled = false;
+                    RefreshAssignee();
+                    return;
+                }
                 int left = Card.Remaining[col.WorkStage];
                 // Com equipe, o atraso põe quem estava no cartão em hora extra no dia seguinte (ADR-0063).
                 status.text = Card.Delayed && board.State.HasTeam ? GameText.Get("quadro.card_view.atrasou_hora_extra") : (Card.Delayed ? (GameText.Get("quadro.card_view.atrasou") + " ") : "") + GameText.Get("quadro.card_view.falta") + (left > 1 ? "M " : " ") + left + "D";
@@ -300,6 +321,26 @@ namespace KanbanFactory.UI
 
 
         /// <summary>Avatar fantasma e o clique do menu de responsável (ADR-0074).</summary>
+        void RefreshWeeklyStage(int stage, bool active)
+        {
+            int? weeks = board.WeeksFor(Card, stage);
+            bool drawn = weeks.HasValue && weeks.Value > 0 && weeks.Value <= MaxBlocks;
+            for (int index = 0; index < blocks[stage].Count; index++)
+            {
+                var block = blocks[stage][index];
+                block.gameObject.SetActive(drawn && index < weeks.GetValueOrDefault());
+                block.color = new Color(Theme.Ink.r, Theme.Ink.g, Theme.Ink.b, 0.55f);
+                var partial = block.transform.Find("Part");
+                partial.gameObject.SetActive(false);
+            }
+            int remaining = board.State.WorkPointsRemaining(Card, stage);
+            stageCounts[stage].text = drawn ? "" : weeks == 0 ? "✓" : weeks.HasValue
+                ? GameText.Format("quadro.week.estimate_weeks_short", weeks.Value > GameState.ForecastLimit ? ">" + GameState.ForecastLimit : weeks.Value.ToString())
+                : GameText.Format("quadro.week.points_short", remaining);
+            stageCounts[stage].color = weeks == 0 ? Theme.Ok : Theme.Ink;
+            stageLabels[stage].color = active ? Theme.Ink : Theme.InkMuted;
+        }
+
         void RefreshAssignee()
         {
             var s = board.State;

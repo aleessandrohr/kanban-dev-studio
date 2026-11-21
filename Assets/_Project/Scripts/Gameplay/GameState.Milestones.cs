@@ -45,6 +45,51 @@ namespace KanbanFactory.Gameplay
             return true;
         }
 
+        public int ContractPhaseIndex { get; private set; }
+        public string ContractPhaseName => !Def.sequentialDelivery ? Def.projectName
+            : ContractPhaseIndex == 1 ? milestones[0].Def.name : Def.finalDeliveryName;
+        public int PhaseCards => Board.CardCount - (Def.sequentialDelivery && ContractPhaseIndex == 2
+            ? Board.DeliveredCount - Board.DoneColumn.Count : 0);
+
+        public bool ConfirmPhaseDelivery()
+        {
+            if (Phase != GamePhase.PhaseAccepted) return false;
+            Record("phase-close");
+            Phase = GamePhase.BetweenPhases;
+            Changed?.Invoke();
+            return true;
+        }
+
+        public bool OpenNextPhase()
+        {
+            if (Phase != GamePhase.BetweenPhases || IsFinalWeekDelivery) return false;
+            Record("phase-open");
+            ContractPhaseIndex = 2;
+            Board.DoneColumn.Cards.Clear();
+            foreach (var column in Board.Columns) column.Stopped = false;
+            foreach (var definition in Def.cards)
+                if (definition.milestone == 0)
+                {
+                    var card = Board.Add(definition, 0);
+                    card.DependencyKnown = Board.Find(definition.dependsOn) != null;
+                    if (definition.dueDays > 0) card.DueDay = Day + definition.dueDays - 1;
+                }
+            Phase = GamePhase.Briefing;
+            Changed?.Invoke();
+            return true;
+        }
+
+        void CheckContractCompletion()
+        {
+            if (!Board.AllDelivered) return;
+            if (!Def.sequentialDelivery || ContractPhaseIndex == 2)
+                Finish(EndReason.AllDelivered);
+            else if (IsFinalWeekDelivery)
+                Finish(EndReason.OutOfDays);
+            else if (milestones[0].Closed)
+                Phase = GamePhase.PhaseAccepted;
+        }
+
         void ResetMilestones()
         {
             milestones.Clear();
@@ -61,7 +106,7 @@ namespace KanbanFactory.Gameplay
         {
             foreach (var m in milestones)
             {
-                if (m.Closed) continue;
+                if (m.Closed || (Def.sequentialDelivery && !Board.AllDelivered)) continue;
 
                 var cards = CardsOf(m);
                 if (cards.Count == 0 || !cards.TrueForAll(IsAcceptedForContract)) continue;
@@ -75,7 +120,8 @@ namespace KanbanFactory.Gameplay
                 Budget += m.Paid;
                 string text = (GameText.Get("quadro.game_state_milestones.marco") + " ") + m.Def.index + " (" + m.Def.name + GameText.Get("quadro.game_state_milestones.entregue") + (m.Late ? (" " + GameText.Get("quadro.game_state_milestones.depois_do_prazo_do_dia") + " ") + m.Def.dueDay + (GameText.Get("quadro.game_state_milestones.o_cliente_pagou") + " ") + MilestoneRules.LatePercent + GameText.Get("quadro.game_state_milestones.da_parcela") : (" " + GameText.Get("quadro.game_state_milestones.no_prazo_o_cliente_pagou")));
                 if (Def.progressiveContracts)
-                    text = GameText.Format("quadro.week.milestone_paid_log", m.Def.name, m.Paid.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("pt-BR")));
+                    text = GameText.Format(Def.sequentialDelivery ? "quadro.phase.paid" : "quadro.week.milestone_paid_log",
+                        m.Def.name, m.Paid.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("pt-BR")));
                 Log.Add(new LogEntry { Day = Day, Kind = LogKind.Reward, Title = "Marco", Message = text, BudgetDelta = m.Paid });
                 MilestoneClosed?.Invoke(m);
             }

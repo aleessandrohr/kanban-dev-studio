@@ -46,7 +46,9 @@ namespace KanbanFactory.Gameplay
         bool CanAddContractCard => !Def.progressiveContracts || Board.CardCount - Board.DeliveredCount < OfficeContent.MaxActiveWeeklyCards;
 
         public bool IsFinalWeekDelivery => IsWeekly && DaysPlayed >= Def.totalDays;
-        public int TotalCards => Board.CardCount;
+        public int TotalCards => Board.CardCount + (Def.sequentialDelivery && ContractPhaseIndex == 1
+            ? Array.FindAll(Def.cards, card => card.milestone == 0).Length : 0);
+        public bool CanPlanRest => CanAct || Phase == GamePhase.BetweenPhases;
         public int HintsUsed => Log.HintsUsed;
 
         // Métricas para o HUD (Q5).
@@ -73,7 +75,9 @@ namespace KanbanFactory.Gameplay
         {
             journal.Clear();
             Board = new Board(Def.columns);
-            foreach (var c in Def.cards) Board.Add(c, 0);
+            ContractPhaseIndex = 1;
+            foreach (var c in Def.cards)
+                if (!Def.sequentialDelivery || c.milestone == 1) Board.Add(c, 0);
 
             Log = new FeedbackLog();
             Phase = GamePhase.Briefing;
@@ -148,17 +152,18 @@ namespace KanbanFactory.Gameplay
         {
             var s = Def.scoring;
             outcome.ScoreDelta = s.moveError;
-            outcome.BudgetDelta = s.moveErrorBudget;
-            Score += s.moveError;
-            Budget += s.moveErrorBudget;
+            bool dependency = Def.weeklyPlanning && outcome.Check.Error == MoveError.DependencyPending;
+            outcome.BudgetDelta = dependency ? 0 : s.moveErrorBudget;
+            Score += outcome.ScoreDelta;
+            Budget += outcome.BudgetDelta;
             Streak = 0;
             errorsToday++;
-            ChangeMorale(MoraleDeltas.MoveError);
+            if (!dependency) ChangeMorale(MoraleDeltas.MoveError);
             Log.Add(new LogEntry
             {
                 Day = Day, Kind = LogKind.Error, HasConcept = true, Concept = outcome.Check.Concept, Outcome = OutcomeKind.Wrong,
                 CardId = outcome.Card.Id, Title = outcome.Check.Title, Message = outcome.Check.Explanation,
-                ScoreDelta = s.moveError, BudgetDelta = s.moveErrorBudget
+                ScoreDelta = outcome.ScoreDelta, BudgetDelta = outcome.BudgetDelta
             });
 
             MoveResolved?.Invoke(outcome);
@@ -204,7 +209,7 @@ namespace KanbanFactory.Gameplay
             // Com a revisão aberta, a partida só pode fechar depois da decisão (ChooseOption).
             if (TryClientReview(card, dst)) return;
             CheckMilestones();
-            if (Board.AllDelivered) Finish(EndReason.AllDelivered);
+            CheckContractCompletion();
         }
 
         /// <summary>Marca a entrega e devolve os pontos dela (conserto de bug não vale entrega).</summary>

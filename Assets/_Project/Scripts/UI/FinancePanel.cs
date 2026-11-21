@@ -179,8 +179,8 @@ namespace KanbanFactory.UI
             {
                 var m = state.Milestones[0];
                 string line = m.Closed
-                    ? GameText.Format("escritorio.week.milestone_received", m.Def.name, m.ClosedDay, Theme.Money(m.Paid))
-                    : GameText.Format("escritorio.week.milestone_due", m.Def.name, Theme.Money(MilestoneRules.PaidOf(m.Def, false)));
+                    ? GameText.Format(state.Def.sequentialDelivery ? "escritorio.phase.received" : "escritorio.week.milestone_received", m.Def.name, m.ClosedDay, Theme.Money(m.Paid))
+                    : GameText.Format(state.Def.sequentialDelivery ? "escritorio.phase.due" : "escritorio.week.milestone_due", m.Def.name, Theme.Money(MilestoneRules.PaidOf(m.Def, false)));
                 Note(line, RightX, 74, 48);
             }
         }
@@ -199,7 +199,7 @@ namespace KanbanFactory.UI
             {
                 (GameText.Get("escritorio.finance_panel.valor_do_contrato") + s.client + ")", s.completed && s.milestonePaid == 0 ? s.value : s.earned, false),
                 // Marcos (ADR-0076): parte do valor já entrou no caixa durante o projeto.
-                (s.milestonePaidWeek > 0 ? GameText.Format("escritorio.week.milestone_history", s.milestonePaidWeek, s.milestoneName)
+                (s.milestonePaidWeek > 0 ? GameText.Format(s.phased ? "escritorio.phase.history" : "escritorio.week.milestone_history", s.milestonePaidWeek, s.milestoneName)
                     : "  " + GameText.Get("escritorio.finance_panel.dos_quais_recebidos_nos_marcos"), s.milestonePaid, false),
                 (GameText.Get("escritorio.finance_panel.multa_por_nao_concluir"), -s.fine, false),
                 (GameText.Get("escritorio.finance_panel.custo_do_projeto_salarios_e"), -s.cost, false),

@@ -113,6 +113,18 @@ O simulador executou 4.608 contratos em 72 combinações de porte, dificuldade e
 
 Na WebGL, a primeira Segura do Normal entregou os três cartões em quatro semanas por R$ 2.250 de lucro. No contrato de referência de porte Gigante, a marcação destacou três cartões. Uma tentativa fora da ordem deixou o cartão na fila e registrou a penalidade de R$ 200. Fechar o último cartão do marco na semana 7 fez o caixa passar de R$ 1.051.940 para R$ 1.266.070. Finanças mostrou a parcela de R$ 214.130 na semana 7. Após recarregar a WebGL final em 1280×720, o menu, o escritório, o quadro e Finanças mostraram o mesmo saldo de R$ 1.266.070. O fôlego foi recalculado para 57 semanas e a faixa da equipe comportou oito pessoas. [Captura da validação](beta55-marco-financas.jpg). Os builds de Windows e WebGL foram gerados pelo Unity Editor via CLI. O Editor confirmou 409/409 EditMode e 15/15 PlayMode. O golden master deu 33/33.
 
+## Previsão semanal e entregas em duas fases — beta.56
+
+Os quadrados passaram a estimar as semanas restantes na etapa, com a escala atual. Os pontos mostram o esforço e o progresso. A pontuação pedagógica de impedimento vale −25 e indica a tarefa que falta no log. Propostas curtas usam um único quadro. Em propostas elegíveis, a primeira entrega recebe 35% e volta ao escritório. O jogador abre o quadro da próxima fase pela porta, com o mesmo caixa e calendário. A decisão está no [ADR-0085](../decisions/ADR-0085-previsao-e-fases-jogaveis.md).
+
+O Unity Editor aprovou 413 testes EditMode e 15 PlayMode. O teste de campanha grande cobre aceite da primeira fase, retorno ao escritório, abertura da segunda e continuidade da semana e do saldo. O golden master manteve 33/33. A calibração fez 4.608 simulações em 72 combinações. A Garagem no Normal manteve 4, 8 e 10 semanas, com 56/64, 50/64 e 40/64 no prazo. A Ambiciosa da Gigante no Pesadelo ficou em 14/64 com 24 semanas. Em 15 de 16 campanhas simuladas por estratégia, a empresa chegou à Gigante em até 30 contratos. A legibilidade da previsão e o risco nas propostas finais ainda precisam de avaliação com jogadores.
+
+Na WebGL, em 1280 × 720, a primeira fase do cenário Universidade Atlas mostrou a parcela de R$ 254.275, também registrada em Finanças. A fase 2 abriu na semana 9 de 19, com o mesmo saldo de R$ 1.296.171 e sete cartões próprios. A semana, o saldo e o escopo conferiram após recarregar a página. Em 1920 × 1080, puxar AP-11 antes de AP-10 registrou −25 pontos, R$ 0 e a tarefa exigida. AP-10 mostrou dois quadrados para 140 pontos de desenvolvimento e passou a um quadrado com 50 pontos restantes após o fechamento. [Captura do aceite](beta56-fase-webgl.jpg).
+
+Na Garagem, a proposta Segura abriu um quadro com três cartões e quatro semanas. A primeira semana custou R$ 3.750 e terminou com duas etapas concluídas, ambas antes previstas em um quadrado. Um atraso em QA exigiu R$ 300 de hora extra. A janela Entrega final permitiu mover o cartão pronto depois da quarta cobrança. O acerto parcial pagou por dois dos três cartões e aplicou multa de R$ 1.150.
+
+Os builds finais de Windows e WebGL foram gerados no Editor aberto via Unity CLI. Na WebGL final, o rótulo Entrega final ficou separado do orçamento em 1280 × 720 e o briefing de Matrícula online mostrou o texto completo em 1920 × 1080.
+
 ## Retomada
 
 Continuar a calibração da curva e revisar fila, movimento e WIP com o turno semanal. Em cada rodada, atualizar os achados correspondentes com resultado, plataforma, resolução e cenário. Fechar a decisão da mecânica e dos controles antes de planejar a integração. Alterações no jogo seguem ADR, versão, changelog, testes, builds e validação pelo navegador conforme a [definição de pronto](../development/definition-of-done.md).

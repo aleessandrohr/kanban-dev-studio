@@ -199,6 +199,7 @@ namespace KanbanFactory.Gameplay
                 card.Remaining[stage]--;
             }
             report.Progressed++;
+            if (Def.weeklyPlanning && card.Remaining[stage] > 0) report.PartialWork.Add(card);
             // Quem desenvolve define o risco de bug; teste não acrescenta.
             if (col.Area == Skill.Development) card.BugModifier = System.Math.Max(card.BugModifier, Team.GetBugModifier(devs, card, Board));
             if (card.Remaining[stage] > 0) return;
@@ -348,7 +349,55 @@ namespace KanbanFactory.Gameplay
             return (need + capacity - 1) / capacity;
         }
 
-        public IReadOnlyDictionary<string, int> PreviewWeeklyWork()
+        public int WorkPointsRemaining(Card card, int stage) =>
+            System.Math.Max(0, card.Remaining[stage] * Team.Def.pointsPerDay - card.Points[stage]);
+
+        public int WorkPointsTotal(Card card, int stage) => card.TotalWork(stage) * Team.Def.pointsPerDay;
+
+        public const int ForecastLimit = 24;
+
+        /// <summary>Reaplica a distribuição semanal sobre o esforço restante, com equipe e rendimento atuais.</summary>
+        public IReadOnlyDictionary<string, int> ForecastWeeks()
+        {
+            var weeks = new Dictionary<string, int>();
+            if (!IsWeekly || !HasTeam || IsFinalWeekDelivery) return weeks;
+
+            var remaining = new Dictionary<string, int>();
+            foreach (var column in Board.Columns)
+            {
+                if (column.Kind != ColumnKind.Work || column.Stopped) continue;
+                foreach (var card in column.Cards)
+                {
+                    int points = WorkPointsRemaining(card, column.WorkStage);
+                    if (points <= 0 || card.IsBlocked || Team.WorkingOn(card).Count == 0) continue;
+                    remaining.Add(card.Id, points);
+                }
+            }
+
+            for (int week = 1; week <= ForecastLimit && remaining.Count > 0; week++)
+            {
+                var work = AllocateWeeklyWork(remaining);
+                if (work.Count == 0) break;
+                foreach (var item in work)
+                {
+                    int left = remaining[item.Key] - item.Value;
+                    if (left > 0) remaining[item.Key] = left;
+                    else
+                    {
+                        remaining.Remove(item.Key);
+                        weeks.Add(item.Key, week);
+                    }
+                }
+                if (week == ForecastLimit)
+                    foreach (var item in remaining)
+                        if (work.ContainsKey(item.Key)) weeks.Add(item.Key, ForecastLimit + 1);
+            }
+            return weeks;
+        }
+
+        public IReadOnlyDictionary<string, int> PreviewWeeklyWork() => AllocateWeeklyWork(null);
+
+        Dictionary<string, int> AllocateWeeklyWork(IReadOnlyDictionary<string, int> projected)
         {
             var work = new Dictionary<string, int>();
             if (!IsWeekly || !HasTeam || IsFinalWeekDelivery) return work;
@@ -369,7 +418,8 @@ namespace KanbanFactory.Gameplay
                         int available = capacity - (worked ? 10 : 0);
                         if (rate <= 0 || available <= 0) continue;
 
-                        int need = card.Remaining[stage] * Team.Def.pointsPerDay - card.Points[stage];
+                        int need = projected == null ? WorkPointsRemaining(card, stage)
+                            : projected.TryGetValue(card.Id, out int left) ? left : 0;
                         int points = System.Math.Min(need, rate * available / 100);
                         if (points <= 0) continue;
                         work.Add(card.Id, points);

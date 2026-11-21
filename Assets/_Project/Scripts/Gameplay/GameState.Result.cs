@@ -51,7 +51,7 @@ namespace KanbanFactory.Gameplay
                 Score = Score,
                 Stars = RuleEngine.Stars(Def, Score, EndReason),
                 Delivered = Board.DeliveredCount,
-                TotalCards = Board.CardCount,
+                TotalCards = TotalCards,
                 Weekly = IsWeekly,
                 DaysUsed = IsWeekly ? DaysPlayed : Math.Min(Day, Def.totalDays),
                 BudgetLeft = Budget,

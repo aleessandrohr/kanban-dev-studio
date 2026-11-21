@@ -14,6 +14,7 @@ namespace KanbanFactory.Gameplay
         public int dueDay;
         /// <summary>Parte do valor do contrato que o marco vale (o sinal já pagou 30% dela).</summary>
         public int value;
+        public int contractedPayout = -1;
     }
 
     /// <summary>Marco durante a partida: aberto, ou fechado no dia tal, no prazo ou atrasado.</summary>
@@ -58,7 +59,7 @@ namespace KanbanFactory.Gameplay
 
             if (def.progressiveContracts)
             {
-                if (!weeklyMilestone || value <= 0 || !Array.Exists(def.cards, card => card.milestone == 1))
+                if (!weeklyMilestone || (value <= 0 && !def.sequentialDelivery) || !Array.Exists(def.cards, card => card.milestone == 1))
                 {
                     foreach (var card in def.cards) card.milestone = 0;
                     def.milestones = Array.Empty<MilestoneDef>();
@@ -72,7 +73,8 @@ namespace KanbanFactory.Gameplay
                             index = 1,
                             name = GameText.Get(def.cards[0].id.StartsWith("AP-") ? "quadro.week.milestone_classes" : "quadro.week.milestone_portal"),
                             dueDay = (def.totalDays + 1) / 2,
-                            value = WeeklyEntitlement(value)
+                            value = WeeklyEntitlement(value),
+                            contractedPayout = def.sequentialDelivery ? (int)Math.Round(value * 0.35) : -1
                         }
                     };
                 }
@@ -133,6 +135,6 @@ namespace KanbanFactory.Gameplay
         public static int EarnedOf(MilestoneDef m, bool late) => late ? m.value * LatePercent / 100 : m.value;
 
         /// <summary>O que entra no caixa ao fechar: o rendido menos a parte do sinal que já tinha entrado.</summary>
-        public static int PaidOf(MilestoneDef m, bool late) => EarnedOf(m, late) - Contract.DepositOf(m.value);
+        public static int PaidOf(MilestoneDef m, bool late) => m.contractedPayout >= 0 ? m.contractedPayout : EarnedOf(m, late) - Contract.DepositOf(m.value);
     }
 }

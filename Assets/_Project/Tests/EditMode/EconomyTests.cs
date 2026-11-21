@@ -60,6 +60,37 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
+        public void WeeklyForecast_FollowsTheSameAllocationAsTheTurn()
+        {
+            var company = Company.New(Difficulty.Normal);
+            company.Data.team[0].seniority = Seniority.Pleno;
+            var def = OfficeContent.ProjectFor(company.Offers[0], company.Cash, Difficulty.Normal, company.BuildTeamDef());
+            def.cards = new[]
+            {
+                new CardDef("A", "Primeira tarefa", "", CardKind.Funcionalidade, 8, 1),
+                new CardDef("B", "Segunda tarefa", "", CardKind.Funcionalidade, 2, 1)
+            };
+            def.risk = new RiskDef(0, 0, 0);
+            def.setbackChance = 0;
+            var state = new GameState(def);
+            state.Begin();
+            foreach (var id in new[] { "A", "B" })
+            {
+                state.TryMove(id, 1);
+                state.TryMove(id, 2);
+            }
+            var owner = state.Team.Members[0];
+            Assert.IsEmpty(state.ForecastWeeks());
+            Assert.IsTrue(state.ToggleAssignee(owner.Id, "B"));
+            Assert.AreEqual(1, state.ForecastWeeks()["B"]);
+            Assert.IsTrue(state.ToggleAssignee(owner.Id, "A"));
+            Assert.Greater(state.ForecastWeeks()["B"], 1);
+            int mayDo = state.PreviewWeeklyWork()["A"];
+            state.EndDay();
+            Assert.AreEqual(80 - mayDo, state.WorkPointsRemaining(state.Board.Find("A"), 0));
+        }
+
+        [Test]
         public void WeeklyContract_FinesOnlyTheUndeliveredValue()
         {
             var offer = new ProjectOffer { value = 20000 };

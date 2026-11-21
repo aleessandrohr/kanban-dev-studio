@@ -41,13 +41,14 @@ namespace KanbanFactory.UI
             var resumed = IsOfficeRun ? CompanyStore.Current.ResumeProject() : null;
             var def = resumed != null ? resumed.Def : CreateDefinition();
             state = resumed ?? new GameState(def);
+            if (IsOfficeRun && state.Phase == GamePhase.BetweenPhases) state.OpenNextPhase();
 
             BuildUi();
             Wire();
             board.Bind(state);
             hud.Bind(state);
-            briefing.Bind(def);
-            if (def.progressiveContracts && state.HasMilestones)
+            briefing.Bind(def, state);
+            if (def.progressiveContracts && state.HasMilestones && !def.sequentialDelivery)
                 hud.EnableWeeklyMilestone(board.HighlightMilestone);
             else if (def.dependencyMap)
             {
@@ -63,7 +64,7 @@ namespace KanbanFactory.UI
                 bottom.ShowFeedback(GameText.Get("quadro.game_screen.contrato"), Theme.Rule, GameText.Format("quadro.resume.title", CompanyStore.Current.Active.client),
                     GameText.Format(state.IsWeekly ? "quadro.week.resume" : "quadro.resume.body", Mathf.Min(state.Day, state.Def.totalDays)));
                 if (state.PendingEvent != null) OnEventRaised(state.PendingEvent);
-                ShowBoardMentor();
+                if (state.CanAct) ShowBoardMentor();
                 return;
             }
             if (Lesson != null)
@@ -153,7 +154,7 @@ namespace KanbanFactory.UI
             board = BoardView.Create(root, audioService);
             ((RectTransform)board.transform).Anchor(0, 0, 1, 1, Theme.Gutter, BottomBar.Height + Theme.Gap,
                 Theme.Gutter, Hud.TopHeight + Hud.MetricsHeight + Theme.Gap +
-                (state.Def.progressiveContracts && state.HasMilestones ? Hud.MilestoneHeight : 0));
+                (state.Def.progressiveContracts && state.HasMilestones && !state.Def.sequentialDelivery ? Hud.MilestoneHeight : 0));
 
             hud = Hud.Create(root, OnHint, GoToMenu, IsOfficeRun ? CompanyStore.Current.Data.name.ToUpperInvariant() : GameText.Get("game.name"),
                 GameSession.OfficeRun ? GameText.Get("quadro.game_screen.voltar_ao_escritorio") : GameText.Get("quadro.game_screen.voltar_ao_menu"));
@@ -237,6 +238,8 @@ namespace KanbanFactory.UI
         void RefreshChrome()
         {
             if (state.IsWeekly) SaveBoard();
+            if (state.Phase == GamePhase.PhaseAccepted && !briefing.gameObject.activeSelf)
+                briefing.ShowAcceptedPhase(state);
             UpdateMusic();
             hud.Refresh();
             bottom.SetDayInfo(Mathf.Min(state.Day, state.Def.totalDays), state.DailyCost, state.CanAct, state.IsWeekly, state.IsFinalWeekDelivery);
@@ -246,6 +249,11 @@ namespace KanbanFactory.UI
 
         void OnBegin()
         {
+            if (state.ConfirmPhaseDelivery())
+            {
+                GoToOffice();
+                return;
+            }
             briefing.Hide();
             state.Begin();
             ShowBoardMentor();
@@ -425,6 +433,15 @@ namespace KanbanFactory.UI
             audioService.Play(Sfx.Day);
             hud.PulseDay();
             var batch = new System.Collections.Generic.List<Notice> { DayNotice(report) };
+            foreach (var card in report.PartialWork)
+            {
+                var col = state.Board.Columns[card.ColumnIndex];
+                if (col.WorkStage < 0) continue;
+                int total = state.WorkPointsTotal(card, col.WorkStage);
+                int done = total - state.WorkPointsRemaining(card, col.WorkStage);
+                batch.Add(new Notice(GameText.Get("quadro.week.progress_stamp"), Theme.Steel, card.Title,
+                    GameText.Format("quadro.week.progress_card", col.Title, done, total)));
+            }
             batch.AddRange(DayNotices.Build(state, report));
             if (report.Setbacks.Count > 0 || report.Delayed.Count > 0 || report.Absent.Count > 0) audioService.Play(Sfx.Error);
             bottom.ShowBatch(batch);
@@ -436,7 +453,9 @@ namespace KanbanFactory.UI
                 return new Notice(GameText.Format("quadro.week.report_stamp", report.Day),
                     report.Organized ? Theme.Ok : Theme.Rule,
                     GameText.Format("quadro.week.report_cost", Theme.Money(report.Cost)),
-                    GameText.Format("quadro.week.report_body", report.Progressed, report.Finished.Count, report.Waiting.Count) + ToolNotes());
+                    (state.Def.weeklyPlanning
+                        ? GameText.Format("quadro.week.report_plan", report.Finished.Count, report.PartialWork.Count, report.Waiting.Count)
+                        : GameText.Format("quadro.week.report_body", report.Progressed, report.Finished.Count, report.Waiting.Count)) + ToolNotes());
 
             string text = report.Progressed + report.Delayed.Count == 0
                 ? GameText.Get("quadro.game_screen.ninguem_trabalhou_porque_nao_havia")

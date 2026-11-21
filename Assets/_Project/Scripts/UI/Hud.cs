@@ -52,6 +52,10 @@ namespace KanbanFactory.UI
             float x = 330;
             project = Segment(top.transform, ref x, 270, GameText.Get("quadro.hud.projeto"), "");
             day = Segment(top.transform, ref x, 130, GameText.Get("quadro.hud.dia"), "");
+            day.horizontalOverflow = HorizontalWrapMode.Wrap;
+            day.verticalOverflow = VerticalWrapMode.Truncate;
+            project.horizontalOverflow = HorizontalWrapMode.Wrap;
+            project.verticalOverflow = VerticalWrapMode.Truncate;
             budget = Segment(top.transform, ref x, 200, GameText.Get("quadro.hud.orcamento"), "");
             score = Segment(top.transform, ref x, 200, GameText.Get("quadro.hud.pontuacao"), "");
 
@@ -123,7 +127,17 @@ namespace KanbanFactory.UI
             if (state == null) return;
             var d = state.Def;
             day.transform.parent.GetChild(day.transform.GetSiblingIndex() - 1).GetComponent<Text>().text = GameText.Get(state.IsWeekly ? "quadro.week.label" : "quadro.hud.dia");
-            day.text = Mathf.Min(state.Day, d.totalDays).ToString("00") + "/" + d.totalDays.ToString("00");
+            int currentWeek = Mathf.Min(state.Day, d.totalDays);
+            day.text = d.weekly ? (state.IsFinalWeekDelivery ? GameText.Get("quadro.week.final_label")
+                : GameText.Format("quadro.week.count", currentWeek, d.totalDays))
+                : currentWeek.ToString("00") + "/" + d.totalDays.ToString("00");
+            day.resizeTextForBestFit = true;
+            day.resizeTextMinSize = 14;
+            day.resizeTextMaxSize = 24;
+            project.text = state.ContractPhaseName;
+            project.resizeTextForBestFit = true;
+            project.resizeTextMinSize = 15;
+            project.resizeTextMaxSize = 24;
             day.color = d.totalDays - state.Day < 4 ? Theme.Safety : Theme.Text;
             budget.text = Theme.Money(state.Budget);
             budget.color = state.Budget < 3000 ? Theme.Error : Theme.Text;
@@ -135,7 +149,8 @@ namespace KanbanFactory.UI
                 Tween.Pop(score.transform, 1.12f, 0.25f);
             }
 
-            delivered.text = M(GameText.Get("quadro.hud.concluidos"), state.Delivered + "/" + state.TotalCards);
+            delivered.text = M(GameText.Get(state.Def.sequentialDelivery ? "quadro.phase.delivered" : "quadro.hud.concluidos"),
+                state.Def.sequentialDelivery ? state.Board.DoneColumn.Count + "/" + state.PhaseCards : state.Delivered + "/" + state.TotalCards);
             for (int i = 0; i < 2; i++)
             {
                 var c = wipColumns[i];
@@ -146,7 +161,8 @@ namespace KanbanFactory.UI
             hint.Label.text = (GameText.Get("quadro.hud.dica") + " ") + state.HintsUsed;
 
             int tier = state.StreakTier;
-            streak.text = state.HasMilestones && !state.Def.progressiveContracts ? MilestoneText() : M(GameText.Get("quadro.hud.ritmo"), state.Streak.ToString(), tier > 0 ? "#F2B705" : "#E9E6DF");
+            streak.text = state.Def.sequentialDelivery ? M(GameText.Get("quadro.phase.caption"), state.ContractPhaseIndex + "/2")
+                : state.HasMilestones && !state.Def.progressiveContracts ? MilestoneText() : M(GameText.Get("quadro.hud.ritmo"), state.Streak.ToString(), tier > 0 ? "#F2B705" : "#E9E6DF");
             if (tier > shownTier) Tween.Pop(streak.transform, 1.3f, 0.3f);
             shownTier = tier;
             if (milestone != null)

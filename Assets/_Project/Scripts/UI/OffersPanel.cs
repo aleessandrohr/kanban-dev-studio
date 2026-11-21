@@ -105,7 +105,7 @@ namespace KanbanFactory.UI
             bool hasMilestone = offer.Progressive && def.milestones.Length > 0;
             BuildForecast(card, offer, hasMilestone);
             if (hasMilestone)
-                Ui.Label("MilestoneAdvance", card, GameText.Format("escritorio.week.offer_milestone", Theme.Money(MilestoneRules.PaidOf(def.milestones[0], false))),
+                Ui.Label("MilestoneAdvance", card, GameText.Format(def.sequentialDelivery ? "escritorio.phase.offer" : "escritorio.week.offer_milestone", Theme.Money(MilestoneRules.PaidOf(def.milestones[0], false))),
                     Theme.MonoBold, 12, Theme.Ink).rectTransform.HBand(true, 366, 17, 28, 28);
             Ui.Label("Risk", card, Theme.RiskShort(def.risk), Theme.Mono, 13, Theme.InkMuted, TextAnchor.MiddleLeft, wrap: true)
                 .rectTransform.HBand(true, 342, 18, 28, 28);

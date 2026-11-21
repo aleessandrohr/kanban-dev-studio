@@ -122,6 +122,80 @@ namespace KanbanFactory.Tests
             Assert.AreEqual(3500, replay.Result.MilestonePaid);
         }
 
+        [Test]
+        public void TwoPhaseContract_UsesOneClockAndPaysOnlyOnceAcrossTheOffice()
+        {
+            var def = Mapped(18, Card("A", 1), Card("B", 0, "A"));
+            def.weekly = def.weeklyPlanning = def.progressiveContracts = def.sequentialDelivery = def.team.weekly = true;
+            def.dependencyMap = false;
+            MilestoneRules.Build(def, Value, weeklyMilestone: true);
+            var state = new GameState(def);
+            Assert.IsNull(state.Board.Find("B"));
+
+            for (int i = 0; i < 80 && state.Phase != GamePhase.PhaseAccepted; i++) AutoPlayer.Step(state, true);
+            Assert.AreEqual(GamePhase.PhaseAccepted, state.Phase);
+            Assert.AreEqual(3500, state.Milestones[0].Paid);
+            int week = state.Day;
+            int cash = state.Budget;
+            Assert.IsTrue(state.ConfirmPhaseDelivery());
+            Assert.IsFalse(state.ConfirmPhaseDelivery());
+
+            var replay = new GameState(def);
+            replay.Replay(state.Journal);
+            Assert.AreEqual(GamePhase.BetweenPhases, replay.Phase);
+            Assert.AreEqual(cash, replay.Budget);
+            Assert.IsTrue(replay.OpenNextPhase());
+            Assert.IsFalse(replay.OpenNextPhase());
+            Assert.AreEqual(week, replay.Day);
+            Assert.AreEqual(cash, replay.Budget);
+            Assert.AreEqual(0, replay.Board.DoneColumn.Count);
+            Assert.IsTrue(replay.Board.Find("A").IsDelivered);
+            Assert.IsFalse(replay.WaitsForDependency(replay.Board.Find("B")));
+            Assert.AreEqual(1, replay.PhaseCards);
+
+            var result = AutoPlayer.PlayToEnd(replay, true);
+            Assert.AreEqual(EndReason.AllDelivered, result.Reason);
+            Assert.AreEqual(3500, result.MilestonePaid);
+            var contract = new ProjectOffer { value = Value, finePercent = 30, sequentialDelivery = true };
+            Assert.AreEqual(3500, Contract.Settle(contract, result, def.startBudget).Payment);
+        }
+
+        [Test]
+        public void ExpiredFirstPhase_IncludesTheSecondPhaseInTheUnacceptedScope()
+        {
+            var def = Mapped(1, Card("A", 1), Card("B", 0));
+            def.weekly = def.weeklyPlanning = def.progressiveContracts = def.sequentialDelivery = def.team.weekly = true;
+            MilestoneRules.Build(def, Value, weeklyMilestone: true);
+            var state = new GameState(def);
+            state.Begin();
+            state.EndDay();
+            state.EndDay();
+            Assert.AreEqual(EndReason.OutOfDays, state.Result.Reason);
+            Assert.AreEqual(2, state.Result.TotalCards);
+            Assert.AreEqual(2, state.Result.ContractCards);
+            Assert.AreEqual(0, state.Result.MilestonePaid);
+            Assert.IsFalse(state.OpenNextPhase());
+        }
+
+        [Test]
+        public void WeeklyDependencyAttempt_LosesPointsWithoutChangingMoneyOrWeek()
+        {
+            var def = Mapped(12, Card("A", 0), Card("B", 0, "A"));
+            def.weekly = def.weeklyPlanning = def.progressiveContracts = def.team.weekly = true;
+            var state = new GameState(def);
+            state.Begin();
+            state.TryMove("B", 1);
+            int score = state.Score;
+            int cash = state.Budget;
+            var outcome = state.TryMove("B", 2);
+            Assert.AreEqual(MoveError.DependencyPending, outcome.Check.Error);
+            Assert.AreEqual(Concept.Impedimentos, outcome.Check.Concept);
+            Assert.AreEqual(score - 25, state.Score);
+            Assert.AreEqual(cash, state.Budget);
+            Assert.AreEqual(0, state.DaysPlayed);
+            Assert.AreEqual(1, state.Board.Find("B").ColumnIndex);
+        }
+
         [TestCase(20, 5000)]
         [TestCase(30, 7500)]
         [TestCase(40, 10000)]

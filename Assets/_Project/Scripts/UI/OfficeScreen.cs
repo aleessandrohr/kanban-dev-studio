@@ -35,7 +35,7 @@ namespace KanbanFactory.UI
 
         Company company;
         RectTransform root, crew;
-        Text caption, cashLabel, statsLabel, lastLabel, rankingLabel, message;
+        Text caption, cashLabel, statsLabel, lastLabel, rankingLabel, message, doorActionLabel;
         Ui.UiButton reputationTab, valueTab;
         RankingKind rankingKind = RankingKind.Reputation;
         RectTransform doorAction, noProject, muralNotes;
@@ -427,6 +427,7 @@ namespace KanbanFactory.UI
             var enter = Ui.Button("Enter", leaf, GameText.Get("office.door.enter"), Ui.ButtonStyle.Primary, EnterProject, 22);
             enter.Rect.HBand(false, 24, 56, 50, 50);
             doorAction = enter.Rect;
+            doorActionLabel = enter.Label;
             noProject = Ui.Label("NoProject", leaf, GameText.Get("office.door.none"), Theme.MonoBold, 14, Theme.TextMuted, TextAnchor.MiddleCenter, wrap: true).rectTransform;
             noProject.HBand(false, 30, 60, 30, 30);
         }
@@ -596,7 +597,8 @@ namespace KanbanFactory.UI
         {
             var d = company.Data;
             caption.text = GameText.Format("office.caption", Difficulties.Name(d.difficulty).ToUpperInvariant());
-            int cash = company.OperatingCash;
+            var contract = company.Active?.Progressive == true ? company.ResumeProject() : null;
+            int cash = contract?.Budget ?? company.Cash;
             int weekly = company.WeeklyOperatingCost;
             cashLabel.text = Theme.Money(cash);
             cashLabel.color = cash < 0 ? Theme.Error : Theme.Text;
@@ -610,7 +612,9 @@ namespace KanbanFactory.UI
             doorAction.gameObject.SetActive(company.HasActive);
             doorButton.interactable = company.HasActive;
             noProject.gameObject.SetActive(!company.HasActive);
-            doorClient.text = company.HasActive ? company.Active.client : "";
+            bool nextPhase = contract?.Phase == GamePhase.BetweenPhases;
+            doorClient.text = nextPhase ? contract.Def.finalDeliveryName : company.HasActive ? company.Active.client : "";
+            doorActionLabel.text = GameText.Get(nextPhase ? "escritorio.phase.enter" : "office.door.enter");
             RefreshNotes();
             RefreshLast();
             RefreshRanking();

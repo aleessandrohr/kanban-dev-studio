@@ -7,7 +7,9 @@ namespace KanbanFactory.Gameplay
         Briefing,
         Playing,
         Event,
-        Result
+        Result,
+        PhaseAccepted,
+        BetweenPhases
     }
 
     public enum EndReason
@@ -62,6 +64,7 @@ namespace KanbanFactory.Gameplay
         /// <summary>Cartões que terminaram o trabalho de uma coluna neste dia.</summary>
         public readonly List<Card> Finished = new List<Card>();
         public int Progressed;
+        public readonly List<Card> PartialWork = new List<Card>();
         /// <summary>Cartões que já tinham terminado a etapa e podiam avançar, mas ficaram parados.</summary>
         public readonly List<Card> Waiting = new List<Card>();
         /// <summary>Cartões que deviam terminar a etapa hoje e não terminaram.</summary>

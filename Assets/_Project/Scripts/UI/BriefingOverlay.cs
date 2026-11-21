@@ -10,7 +10,7 @@ namespace KanbanFactory.UI
     /// <summary>Início da fase: objetivo curto e as regras do quadro, geradas a partir da configuração.</summary>
     public class BriefingOverlay : Overlay
     {
-        Text title, intro, meta;
+        Text title, intro, meta, caption, tip;
         RectTransform rules;
         Text startLabel;
         Action onStart;
@@ -27,10 +27,14 @@ namespace KanbanFactory.UI
         void Build(Transform parent)
         {
             BuildFrame(parent, new Vector2(1040, 760));
-            Caption(GameText.Get("quadro.briefing_overlay.briefing_ordem_de_producao"), 44);
+            caption = Caption(GameText.Get("quadro.briefing_overlay.briefing_ordem_de_producao"), 44);
             title = Ui.Label("Title", Panel, "", Theme.Display, 76, Theme.Text);
             title.rectTransform.HBand(true, 70, 84, 56, 56);
             intro = Ui.Label("Intro", Panel, "", Theme.Body, 22, Theme.Text, TextAnchor.UpperLeft, wrap: true);
+            intro.resizeTextForBestFit = true;
+            intro.resizeTextMinSize = 17;
+            intro.resizeTextMaxSize = 22;
+            intro.verticalOverflow = VerticalWrapMode.Truncate;
             intro.rectTransform.HBand(true, 166, 64, 56, 56);
             rules = Ui.Rect("Rules", Panel);
             rules.HBand(true, 246, 330, 56, 56);
@@ -39,7 +43,7 @@ namespace KanbanFactory.UI
             var start = Ui.Button("Start", Panel, GameText.Get("quadro.briefing_overlay.comecar_o_dia_1"), Ui.ButtonStyle.Primary, () => onStart?.Invoke(), 32);
             startLabel = start.Label;
             start.Rect.Place(new Vector2(0, 0), new Vector2(56, 48), new Vector2(340, 68));
-            var tip = Ui.Label("Tip", Panel, GameText.Get("quadro.briefing_overlay.se_travar_o_botao_dica"),
+            tip = Ui.Label("Tip", Panel, GameText.Get("quadro.briefing_overlay.se_travar_o_botao_dica"),
                 Theme.Body, 17, Theme.TextMuted, TextAnchor.MiddleLeft, wrap: true);
             tip.rectTransform.HBand(false, 48, 68, 420, 56);
         }
@@ -53,20 +57,31 @@ namespace KanbanFactory.UI
             map.Rect.Place(new Vector2(1, 1), new Vector2(-56, -36), new Vector2(200, 52));
         }
 
-        public void Bind(PhaseDefinition def)
+        public void Bind(PhaseDefinition def, GameState state = null)
         {
-            startLabel.text =
-                GameText.Get(def.weekly ? "quadro.week.start" : "quadro.briefing_overlay.comecar_o_dia_1");
-            title.text = def.projectName.ToUpperInvariant();
+            rules.gameObject.SetActive(true);
+            tip.text = GameText.Get("quadro.briefing_overlay.se_travar_o_botao_dica");
+            caption.text = state != null && def.sequentialDelivery
+                ? GameText.Format("quadro.phase.briefing_heading", state.ContractPhaseIndex, def.projectName)
+                : GameText.Get("quadro.briefing_overlay.briefing_ordem_de_producao");
+            startLabel.text = def.sequentialDelivery && state != null
+                ? GameText.Format("quadro.phase.start_week", state.Day)
+                : GameText.Get(def.weekly ? "quadro.week.start" : "quadro.briefing_overlay.comecar_o_dia_1");
+            title.text = (state?.ContractPhaseName ?? def.projectName).ToUpperInvariant();
+            title.resizeTextForBestFit = true;
+            title.resizeTextMinSize = 38;
+            title.resizeTextMaxSize = 76;
             var lines = (def.briefing ?? "").Split('\n');
             intro.text = lines.Length > 0 ? lines[0] : "";
+            if (state != null && def.sequentialDelivery)
+                intro.text = GameText.Format("quadro.phase.briefing_intro", state.ContractPhaseName, intro.text);
 
             foreach (Transform c in rules) Destroy(c.gameObject);
             var items = new List<(string tag, string text)>
             {
                 (GameText.Get("quadro.briefing_overlay.fluxo"), GameText.Get("quadro.briefing_overlay.arraste_cada_cartao_uma_coluna")),
                 (GameText.Get("quadro.briefing_overlay.wip"), WipText(def)),
-                (GameText.Get("quadro.briefing_overlay.pronto"), GameText.Get(def.progressiveContracts ? "quadro.week.briefing_ready" : "quadro.briefing_overlay.so_avanca_o_cartao_que")),
+                (GameText.Get("quadro.briefing_overlay.pronto"), GameText.Get(def.weeklyPlanning ? "quadro.week.briefing_forecast" : def.progressiveContracts ? "quadro.week.briefing_ready" : "quadro.briefing_overlay.so_avanca_o_cartao_que")),
                 (GameText.Get(def.weekly ? "quadro.week.label" : "quadro.briefing_overlay.dia"), def.weekly
                     ? GameText.Format("quadro.week.briefing", Theme.Money(new TeamState(def.team).DailyCost()))
                     : def.HasTeam
@@ -92,8 +107,21 @@ namespace KanbanFactory.UI
                 text.lineSpacing = 0.95f;
                 text.rectTransform.Anchor(0, 0, 1, 1, 140, 0, 0, 0);
             }
-            meta.text = (GameText.Get("quadro.briefing_overlay.dificuldade") + " ") + Difficulties.Name(def.difficulty).ToUpperInvariant() + " · " + def.totalDays + (" " + GameText.Get(def.weekly ? "quadro.week.budget" : "quadro.briefing_overlay.dias_orcamento") + " ") + Theme.Money(def.startBudget) + " · " + def.cards.Length +
+            meta.text = (GameText.Get("quadro.briefing_overlay.dificuldade") + " ") + Difficulties.Name(def.difficulty).ToUpperInvariant() + " · " + def.totalDays + (" " + GameText.Get(def.weekly ? "quadro.week.budget" : "quadro.briefing_overlay.dias_orcamento") + " ") + Theme.Money(state?.Budget ?? def.startBudget) + " · " + (state?.PhaseCards ?? def.cards.Length) +
                         (" " + GameText.Get("quadro.briefing_overlay.cartoes_no_backlog_meta_de") + " ") + def.targetCycleTime + (" " + GameText.Get(def.weekly ? "quadro.week.unit_plural" : "quadro.briefing_overlay.dias"));
+        }
+
+        public void ShowAcceptedPhase(GameState state)
+        {
+            var delivery = state.Milestones[0];
+            caption.text = GameText.Get("quadro.phase.accepted_heading");
+            title.text = delivery.Def.name.ToUpperInvariant();
+            rules.gameObject.SetActive(false);
+            intro.text = GameText.Format("quadro.phase.accepted_body", Theme.Money(delivery.Paid), Theme.Money(state.Budget));
+            meta.text = GameText.Format("quadro.phase.accepted_summary", state.DaysPlayed, state.Def.totalDays - state.DaysPlayed, state.Def.finalDeliveryName);
+            startLabel.text = GameText.Get("quadro.game_screen.voltar_ao_escritorio");
+            tip.text = GameText.Get("quadro.phase.accepted_tip");
+            Show();
         }
 
         static string WipText(PhaseDefinition def)

@@ -490,4 +490,35 @@ quadro.week.card_weeks_detail	Previsão restante · DEV {0} sem. · QA {1} sem.
 quadro.week.card_unit	 SEM.
 quadro.week.depends_detail	Depende de {0} ({1}).
 quadro.week.est_unavailable	—
+quadro.week.count	{0} de {1}
+quadro.week.final_label	ENTREGA FINAL
+quadro.week.notice_index	Aviso {0} de {1}
+quadro.week.estimate_weeks	{0} sem. previstas
+quadro.week.estimate_weeks_short	{0} sem.
+quadro.week.points_short	{0} pts
+quadro.week.stage_complete	Concluído
+quadro.week.awaiting_assignee	Aguardando responsável
+quadro.week.no_capacity	Sem capacidade nesta semana
+quadro.week.environment_stopped	Ambiente indisponível
+quadro.week.assignee_unavailable	Responsável indisponível
+quadro.week.delay_detail	Um imprevisto atrasou {0}. Restam {1} pontos. Veja a previsão atualizada no cartão.
+quadro.week.stage_detail	{0}/{1} pts · {2}
+quadro.week.plan_detail	DEV: {0}\nQA: {1}
+quadro.week.bug_risk	Risco de bug da equipe: {0}× a taxa-base.
+quadro.week.briefing_forecast	Os quadrados estimam as semanas com a escala atual. Só avance etapas concluídas e confira os pré-requisitos.
+quadro.week.report_plan	Etapas concluídas: {0}. Avanços parciais: {1}. Prontos sem mover: {2}.
+quadro.week.progress_stamp	EM ANDAMENTO
+quadro.week.progress_card	{0}: {1} de {2} pontos. O cartão continua nesta etapa.
+quadro.phase.caption	FASE
+quadro.phase.delivered	ENTREGUES NA FASE
+quadro.phase.app_final	Matrícula online
+quadro.phase.portal_final	Serviços acadêmicos
+quadro.phase.briefing_heading	FASE {0} DE 2 · {1}
+quadro.phase.briefing_intro	Entrega desta fase: {0}. {1}
+quadro.phase.start_week	COMEÇAR SEMANA {0}
+quadro.phase.accepted_heading	FASE 1 DE 2 · ENTREGA ACEITA
+quadro.phase.accepted_body	O cliente aceitou a entrega. Entraram {0}. Caixa disponível: {1}.
+quadro.phase.accepted_summary	{0} semanas usadas · {1} restantes · Próxima fase: {2}
+quadro.phase.accepted_tip	Volte ao escritório para preparar a equipe. O prazo continua da mesma semana.
+quadro.phase.paid	{0} aceita. Entrou R$ {1} no caixa.
 quadro.week.briefing_ready	Cada quadrado vale uma semana de esforço. Só avance etapas concluídas. Confira os pré-requisitos no cartão.

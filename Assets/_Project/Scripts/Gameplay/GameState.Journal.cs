@@ -32,6 +32,8 @@ namespace KanbanFactory.Gameplay
                 switch (p[0])
                 {
                     case "begin": Begin(); break;
+                    case "phase-close": ConfirmPhaseDelivery(); break;
+                    case "phase-open": OpenNextPhase(); break;
                     case "move": TryMove(p[1], Int(p[2])); break;
                     case "end": EndDay(); break;
                     case "choose": ChooseOption(Int(p[1])); break;

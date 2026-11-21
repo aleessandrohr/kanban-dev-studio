@@ -311,6 +311,9 @@ namespace KanbanFactory.Gameplay
         /// <summary>Mapa do projeto (ADR-0076): as dependências aparecem desde o começo, no cartão e no MAPA.</summary>
         public bool dependencyMap;
         public bool progressiveContracts;
+        public bool weeklyPlanning;
+        public bool sequentialDelivery;
+        public string finalDeliveryName;
         /// <summary>Campanha (ADR-0082): a folga é a pausa para o café no escritório, e os textos do quadro apontam para lá.</summary>
         public bool restInOffice;
         /// <summary>Marcos de entrega (ADR-0076): cada um paga a parcela dele quando todos os cartões chegam em Pronto.</summary>

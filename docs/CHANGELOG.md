@@ -1,5 +1,11 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## Versão 2.0.0-beta.56 — Previsão semanal e fases jogáveis
+
+- Os quadrados mostram semanas previstas com a escala atual. Progresso em pontos, avisos e calendário ficam identificados no quadro.
+- Tentar iniciar uma tarefa com dependência pendente tira 25 pontos e registra o impedimento. O saldo e a semana não mudam.
+- Contratos longos podem ter duas fases separadas por uma volta ao escritório. A primeira entrega libera uma parcela. [ADR-0085](decisions/ADR-0085-previsao-e-fases-jogaveis.md)
+
 ## 2026-11-20 — Versão 2.0.0-beta.55 — Contratos por porte
 
 - Contratos crescem de 3 a 10 cartões iniciais. As propostas passam a cobrar 20%, 30% ou 40% sobre o valor sem aceite.
