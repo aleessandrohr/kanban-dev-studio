@@ -33,6 +33,11 @@ namespace KanbanFactory.Gameplay
             }
 
             var board = s.Board;
+            if (s.Def.weeklyFlow && s.WorkWaitingForDependency() is Card waiting)
+            {
+                s.TryMove(waiting.Id, board.FirstWorkColumn.Index - 1);
+                return true;
+            }
             // Da direita para a esquerda: puxar libera espaço para quem vem atrás.
             for (int i = board.Columns.Count - 2; i >= 0; i--)
             {
@@ -44,7 +49,8 @@ namespace KanbanFactory.Gameplay
                     // Travado por dependência só volta ao trabalho depois de destravar.
                     if (card.IsBlocked && board.Columns[i + 1].Kind == ColumnKind.Work) continue;
                     // Não abastecer demais a fila: A Fazer com até 3 cartões.
-                    if (col.Kind == ColumnKind.Queue && board.Columns[i + 1].Kind == ColumnKind.Queue && board.Columns[i + 1].Count >= 3) continue;
+                    if (col.Kind == ColumnKind.Queue && board.Columns[i + 1].Kind == ColumnKind.Queue && board.Columns[i + 1].Count >= 3
+                        && (!s.Def.weeklyFlow || s.WaitsForDependency(card) || HasRunnableQueueCard(s, board.Columns[i + 1]))) continue;
                     s.TryMove(card.Id, i + 1);
                     return true;
                 }
@@ -55,6 +61,13 @@ namespace KanbanFactory.Gameplay
             if (s.HasTeam && careful) RestTheExhausted(s);
             s.EndDay();
             return s.Phase != GamePhase.Result;
+        }
+
+        static bool HasRunnableQueueCard(GameState s, Column queue)
+        {
+            foreach (var card in queue.Cards)
+                if (!s.WaitsForDependency(card)) return true;
+            return false;
         }
 
         /// <summary>Coluna de trabalho cheia com cartão travado: ele volta para a fila e libera a vaga para a dependência.</summary>

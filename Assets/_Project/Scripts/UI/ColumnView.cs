@@ -23,6 +23,7 @@ namespace KanbanFactory.UI
         readonly Image[] frame = new Image[4];
         Image dropTint;
         ScrollRect scroll;
+        Image insertionLine;
         readonly List<WorkerView> workers = new List<WorkerView>();
         /// <summary>Cartão com cada pessoa (estado só da tela; o modelo não sabe quem trabalha em quê).</summary>
         string[] slotCard = new string[0];
@@ -90,6 +91,8 @@ namespace KanbanFactory.UI
             CardArea.pivot = new Vector2(0.5f, 1);
             CardArea.offsetMin = CardArea.offsetMax = Vector2.zero;
 
+            insertionLine = Ui.Box("InsertionLine", CardArea, Theme.Safety);
+            insertionLine.gameObject.SetActive(false);
             scroll = viewport.gameObject.AddComponent<ScrollRect>();
             scroll.viewport = viewport;
             scroll.content = CardArea;
@@ -268,6 +271,35 @@ namespace KanbanFactory.UI
         public void SetContentCount(int count)
         {
             CardArea.sizeDelta = new Vector2(0, count == 0 ? 0 : count * (CardView.Height + CardGap));
+        }
+
+        public bool ContainsCardArea(Vector2 screen, Camera cam) =>
+            RectTransformUtility.RectangleContainsScreenPoint(scroll.viewport, screen, cam);
+
+        public int InsertionAt(Vector2 screen, Camera cam)
+        {
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(CardArea, screen, cam, out var local)) return 0;
+            float step = CardView.Height + CardGap;
+            return Mathf.Clamp(Mathf.FloorToInt((-local.y + step * 0.5f) / step), 0, Column.Count);
+        }
+
+        public void ShowInsertion(int index)
+        {
+            insertionLine.gameObject.SetActive(index >= 0);
+            if (index < 0) return;
+            insertionLine.rectTransform.HBand(true, Mathf.Max(0, -SlotPosition(index).y - CardGap / 2), 3, 8, 12);
+            insertionLine.transform.SetAsLastSibling();
+        }
+
+        public void ScrollWhileDragging(Vector2 screen, Camera cam)
+        {
+            var viewport = scroll.viewport;
+            float hidden = CardArea.rect.height - viewport.rect.height;
+            if (hidden <= 0 || !RectTransformUtility.ScreenPointToLocalPointInRectangle(viewport, screen, cam, out var local)) return;
+            const float edge = 42f;
+            float up = Mathf.Clamp01(1f - (viewport.rect.yMax - local.y) / edge);
+            float down = Mathf.Clamp01(1f - (local.y - viewport.rect.yMin) / edge);
+            scroll.verticalNormalizedPosition = Mathf.Clamp01(scroll.verticalNormalizedPosition + (up - down) * 430f * Time.unscaledDeltaTime / hidden);
         }
 
         public void ScrollToTop() => scroll.verticalNormalizedPosition = 1f;

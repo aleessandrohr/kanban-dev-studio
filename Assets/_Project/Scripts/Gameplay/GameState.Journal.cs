@@ -34,7 +34,7 @@ namespace KanbanFactory.Gameplay
                     case "begin": Begin(); break;
                     case "phase-close": ConfirmPhaseDelivery(); break;
                     case "phase-open": OpenNextPhase(); break;
-                    case "move": TryMove(p[1], Int(p[2])); break;
+                    case "move": TryMove(p[1], Int(p[2]), p.Length > 3 ? Int(p[3]) : -1); break;
                     case "end": EndDay(); break;
                     case "choose": ChooseOption(Int(p[1])); break;
                     case "hint": RequestHint(); break;
@@ -58,7 +58,7 @@ namespace KanbanFactory.Gameplay
         {
             Record("order", cardId, index);
             var card = Board.Find(cardId);
-            if (!CanAct || card == null || Board.Columns[card.ColumnIndex].Kind != ColumnKind.Queue) return false;
+            if (!CanAct || card == null || (Board.Columns[card.ColumnIndex].Kind != ColumnKind.Queue && !(Def.weeklyFlow && Board.Columns[card.ColumnIndex].Kind == ColumnKind.Work))) return false;
             if (!Board.Reorder(card, index)) return false;
             Changed?.Invoke();
             return true;

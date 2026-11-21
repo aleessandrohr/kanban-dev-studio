@@ -328,7 +328,7 @@ namespace KanbanFactory.Gameplay
         bool IsDependencyMet(Card card)
         {
             var dep = Board.Find(card.Def.dependsOn);
-            return dep == null || dep.Remaining[0] == 0;
+            return dep == null || (Def.weeklyFlow ? IsAcceptedForContract(dep) : dep.Remaining[0] == 0);
         }
 
         /// <summary>Depois do dia de trabalho, destrava quem já pode terminar.</summary>

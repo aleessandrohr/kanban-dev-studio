@@ -93,6 +93,7 @@ namespace KanbanFactory.Gameplay
                     else if (original > 0) card.AddWork(s, Math.Max(1, (original * ReworkPercent + 99) / 100));
                     card.Points[s] = 0;
                 }
+                if (Def.weeklyFlow) card.FurthestColumn = dev.Index - 1;
                 card.ReturnPending = false;
                 card.QaCatchPercent = 0;
                 // O conserto é feito de novo por quem pegar: o risco de bug é recalculado.

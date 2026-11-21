@@ -53,7 +53,12 @@ namespace KanbanFactory.Gameplay
                 }
             }
 
-            var critical = board.CriticalInQueue;
+            if (state.Def.weeklyFlow && state.WorkWaitingForDependency() is Card blocked)
+            {
+                var required = board.Find(blocked.Def.dependsOn);
+                return GameText.Format("quadro.flow.week_dependency", blocked.Title, required.Title, required.Id);
+            }
+            var critical = state.Def.weeklyFlow ? board.FindCriticalInQueue(true, card => !state.WaitsForDependency(card)) : board.CriticalInQueue;
             if (critical != null)
             {
                 var work = board.FirstWorkColumn;

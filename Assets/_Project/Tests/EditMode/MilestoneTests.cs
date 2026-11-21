@@ -196,6 +196,82 @@ namespace KanbanFactory.Tests
             Assert.AreEqual(1, state.Board.Find("B").ColumnIndex);
         }
 
+        [Test]
+        public void WeeklyFlow_DependencyRequiresAcceptedDelivery()
+        {
+            var def = Mapped(12, Card("A", 0), Card("B", 0, "A"));
+            def.weekly = def.weeklyPlanning = def.weeklyFlow = def.progressiveContracts = def.team.weekly = true;
+            var state = new GameState(def);
+            state.Begin();
+            Assert.IsTrue(state.TryMove("A", 1).Check.Ok);
+            Assert.IsTrue(state.TryMove("A", 2).Check.Ok);
+            Assert.IsTrue(state.TryMove("B", 1).Check.Ok);
+            state.EndDay();
+            Assert.IsTrue(state.TryMove("A", 3).Check.Ok);
+            Assert.IsFalse(state.Preview("B", 2).Ok);
+            state.EndDay();
+            Assert.IsFalse(state.Preview("B", 2).Ok);
+            Assert.IsTrue(state.TryMove("A", 4).Check.Ok);
+            var adjustment = Card("AJ", 0);
+            adjustment.acceptanceFor = "A";
+            state.Board.Add(adjustment, 0);
+            Assert.AreEqual(MoveError.DependencyPending, state.Preview("B", 2).Error);
+            Assert.IsTrue(state.TryMove("AJ", 1).Check.Ok);
+            Assert.IsTrue(state.TryMove("AJ", 2).Check.Ok);
+            state.EndDay();
+            Assert.IsTrue(state.TryMove("AJ", 3).Check.Ok);
+            state.EndDay();
+            Assert.IsTrue(state.TryMove("AJ", 4).Check.Ok);
+            Assert.IsTrue(state.Preview("B", 2).Ok);
+        }
+
+        [Test]
+        public void WeeklyFlow_ClosingWithBlockedWorkCostsPointsOnceAndPreservesTheWeek()
+        {
+            var def = Mapped(12, Card("A", 0), Card("B", 0, "A"));
+            def.weekly = def.weeklyPlanning = def.weeklyFlow = def.progressiveContracts = def.team.weekly = true;
+            var state = new GameState(def);
+            state.Begin();
+            // Simula um pré-requisito que voltou a estar pendente enquanto o dependente já estava no quadro.
+            var dependent = state.Board.Find("B");
+            state.Board.Move(dependent, 3);
+            int cash = state.Budget;
+            int score = state.Score;
+            Assert.IsNull(state.EndDay());
+            Assert.IsNull(state.EndDay());
+            Assert.AreEqual(score - 25, state.Score);
+            Assert.AreEqual(cash, state.Budget);
+            Assert.Zero(state.DaysPlayed);
+            Assert.IsTrue(state.TryMove("B", 1).Check.Ok);
+            Assert.AreEqual(1, dependent.ColumnIndex);
+            Assert.NotNull(state.EndDay());
+        }
+
+        [Test]
+        public void WeeklyFlow_ReturnAndReorderPreserveWorkAndReplayTheOrder()
+        {
+            var def = Mapped(12, Card("A", 0), Card("B", 0));
+            def.weekly = def.weeklyPlanning = def.weeklyFlow = def.progressiveContracts = def.team.weekly = true;
+            var state = new GameState(def);
+            state.Begin();
+            foreach (string id in new[] { "A", "B" })
+            {
+                Assert.IsTrue(state.TryMove(id, 1).Check.Ok);
+                Assert.IsTrue(state.TryMove(id, 2).Check.Ok);
+            }
+            state.EndDay();
+            int score = state.Score;
+            Assert.IsTrue(state.TryMove("A", 1).Check.Ok);
+            Assert.IsTrue(state.TryMove("A", 2, 0).Check.Ok);
+            Assert.Zero(state.Board.Find("A").Remaining[0]);
+            Assert.AreEqual(score, state.Score);
+            Assert.IsTrue(state.Reorder("A", 1));
+            var replay = new GameState(def);
+            replay.Replay(state.Journal);
+            CollectionAssert.AreEqual(new[] { "B", "A" }, replay.Board.Columns[2].Cards.Select(c => c.Id));
+            Assert.AreEqual(score, replay.Score);
+        }
+
         [TestCase(20, 5000)]
         [TestCase(30, 7500)]
         [TestCase(40, 10000)]

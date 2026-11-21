@@ -31,7 +31,7 @@ namespace KanbanFactory.Gameplay
     /// <summary>Regras do Kanban: ordem das colunas, limite de WIP, definição de pronto e efeitos de eventos.</summary>
     public class RuleEngine
     {
-        public MoveCheck Validate(Board board, Card card, int to, bool checkDependencies = false)
+        public MoveCheck Validate(Board board, Card card, int to, bool checkDependencies = false, Func<Card, bool> canStart = null)
         {
             if (card == null || to < 0 || to >= board.Columns.Count)
                 return new MoveCheck { Error = MoveError.UnknownCard };
@@ -42,6 +42,13 @@ namespace KanbanFactory.Gameplay
 
             if (to == from)
                 return new MoveCheck { Error = MoveError.SameColumn };
+
+            if (to < from && canStart != null && !card.IsDelivered && src.Kind != ColumnKind.Done
+                && (to == from - 1 || (src.Kind == ColumnKind.Work && dst.Kind == ColumnKind.Queue && to == board.FirstWorkColumn.Index - 1 && !canStart(card))))
+            {
+                if (dst.IsFull) return WipFailure(dst);
+                return Pass(Concept.Fluxo, GameText.Get("quadro.flow.returned"), GameText.Format("quadro.flow.returned_to", card.Title, dst.Title));
+            }
 
             // Cartão travado por dependência pode voltar uma coluna, para a fila (ADR-0062): libera a vaga sem perder o feito.
             if (to == from - 1 && card.IsBlocked && src.Kind == ColumnKind.Work && dst.Kind == ColumnKind.Queue)
@@ -67,18 +74,16 @@ namespace KanbanFactory.Gameplay
             }
 
             if (checkDependencies && src.Kind == ColumnKind.Queue && dst == board.FirstWorkColumn
-                && board.Find(card.Def.dependsOn) is Card prerequisite && prerequisite.Remaining[0] > 0)
+                && board.Find(card.Def.dependsOn) is Card prerequisite && !(canStart?.Invoke(card) ?? prerequisite.Remaining[0] == 0))
                 return Fail(MoveError.DependencyPending, Concept.Impedimentos, GameText.Get("quadro.week.dependency_title"),
-                    GameText.Format("quadro.week.dependency_error", card.Title, prerequisite.Title, prerequisite.Id));
+                    GameText.Format(canStart != null ? "quadro.flow.dependency_error" : "quadro.week.dependency_error", card.Title, prerequisite.Title, prerequisite.Id));
 
             if (dst.IsFull)
-                return Fail(MoveError.WipExceeded, Concept.LimiteWip, GameText.Get("quadro.rule_engine.limite_de_wip_estourado"),
-                    (GameText.Format("quadro.rule_engine.n_ja_tem_n_n", dst.Title, dst.Count, dst.WipLimit) + " ") +
-                    GameText.Get("quadro.rule_engine.pare_de_comecar_comece_a"));
+                return WipFailure(dst);
 
             if (src.Kind == ColumnKind.Queue && dst.Kind == ColumnKind.Work && !card.IsCritical)
             {
-                var critical = board.FindCriticalInQueue(checkDependencies);
+                var critical = board.FindCriticalInQueue(checkDependencies, canStart);
                 if (critical != null)
                     return Fail(MoveError.CriticalFirst, Concept.Priorizacao, GameText.Get("quadro.rule_engine.prioridade_ignorada"),
                         (GameText.Format("quadro.rule_engine.n_e_critico_e_esta", critical.Title, dst.Title) + " ") +
@@ -94,6 +99,11 @@ namespace KanbanFactory.Gameplay
                 return Pass(Concept.LimiteWip, GameText.Get("quadro.rule_engine.dentro_do_limite"), GameText.Format("quadro.rule_engine.n_agora_tem_n_n", dst.Title, dst.Count + 1, dst.WipLimit));
             return Pass(Concept.Fluxo, GameText.Get("quadro.rule_engine.fila_abastecida"), GameText.Format("quadro.rule_engine.n_entrou_em_n_pronto", card.Title, dst.Title));
         }
+
+        static MoveCheck WipFailure(Column dst) => Fail(MoveError.WipExceeded, Concept.LimiteWip,
+            GameText.Get("quadro.rule_engine.limite_de_wip_estourado"),
+            GameText.Format("quadro.rule_engine.n_ja_tem_n_n", dst.Title, dst.Count, dst.WipLimit) + " " +
+            GameText.Get("quadro.rule_engine.pare_de_comecar_comece_a"));
 
         static string SkippedNames(Board board, int from, int to)
         {

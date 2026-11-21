@@ -6,6 +6,7 @@ namespace KanbanFactory.Gameplay
     /// <summary>Cartão em jogo. O modelo é a fonte da verdade; a UI só lê.</summary>
     public class Card
     {
+        internal int FurthestColumn;
         public readonly CardDef Def;
         /// <summary>Dias de trabalho que faltam em cada coluna de trabalho.</summary>
         public readonly int[] Remaining;
@@ -151,13 +152,13 @@ namespace KanbanFactory.Gameplay
         /// <summary>Cartão crítico ainda na fila; enquanto existir, nada mais entra em trabalho.</summary>
         public Card CriticalInQueue => FindCriticalInQueue(false);
 
-        public Card FindCriticalInQueue(bool skipWaitingDependencies)
+        public Card FindCriticalInQueue(bool skipWaitingDependencies, Func<Card, bool> canStart = null)
         {
             foreach (var col in Columns)
             {
                 if (col.Kind != ColumnKind.Queue) continue;
                 foreach (var c in col.Cards)
-                    if (c.IsCritical && (!skipWaitingDependencies || !(Find(c.Def.dependsOn) is Card dep) || dep.Remaining[0] == 0))
+                    if (c.IsCritical && (canStart?.Invoke(c) ?? (!skipWaitingDependencies || !(Find(c.Def.dependsOn) is Card dep) || dep.Remaining[0] == 0)))
                         return c;
             }
             return null;
@@ -187,11 +188,12 @@ namespace KanbanFactory.Gameplay
             return true;
         }
 
-        public void Move(Card card, int toColumn)
+        public void Move(Card card, int toColumn, int index = -1)
         {
             Columns[card.ColumnIndex].Cards.Remove(card);
             card.ColumnIndex = toColumn;
-            Columns[toColumn].Cards.Add(card);
+            var target = Columns[toColumn].Cards;
+            target.Insert(index < 0 ? target.Count : Math.Min(index, target.Count), card);
         }
 
         /// <summary>Move para o topo da coluna, sem validar (reprovado no QA voltando à fila).</summary>

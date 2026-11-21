@@ -188,6 +188,7 @@ namespace KanbanFactory.UI
             board.DeveloperClicked += OpenDevMenu;
             state.Changed += RefreshChrome;
             state.MoveResolved += OnMoveResolved;
+            state.WeekDependencyBlocked += OnWeekDependencyBlocked;
             state.EventRaised += OnEventRaised;
             state.EventResolved += OnEventResolved;
             state.DayEnded += OnDayEnded;
@@ -229,6 +230,7 @@ namespace KanbanFactory.UI
             if (state == null) return;
             state.Changed -= RefreshChrome;
             state.MoveResolved -= OnMoveResolved;
+            state.WeekDependencyBlocked -= OnWeekDependencyBlocked;
             state.EventRaised -= OnEventRaised;
             state.EventResolved -= OnEventResolved;
             state.DayEnded -= OnDayEnded;
@@ -365,9 +367,21 @@ namespace KanbanFactory.UI
             return s;
         }
 
+        void OnWeekDependencyBlocked(Card card, Card prerequisite, int penalty)
+        {
+            string heading = GameText.Get("quadro.flow.week_blocked") + (penalty == 0 ? "" : GameText.Format("quadro.flow.week_penalty", penalty));
+            bottom.ShowFeedback(GameText.Get("quadro.game_screen.erro"), Theme.Error, heading,
+                GameText.Format("quadro.flow.week_dependency", card.Title, prerequisite.Title, prerequisite.Id), shake: true);
+        }
+
         void OnMoveResolved(MoveOutcome o)
         {
             var c = o.Check;
+            if (c.Ok && state.Def.weeklyFlow && o.ScoreDelta == 0 && !o.Delivered)
+            {
+                bottom.ShowFeedback(GameText.Get("quadro.flow.moved"), Theme.Steel, c.Title, c.Explanation);
+                return;
+            }
             if (c.Ok)
             {
                 string body = c.Explanation;

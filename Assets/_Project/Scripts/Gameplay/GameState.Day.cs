@@ -5,11 +5,48 @@ namespace KanbanFactory.Gameplay
     // Fim do dia: a equipe trabalha, o custo é pago e os imprevistos do dia seguinte são sorteados.
     public partial class GameState
     {
+        readonly HashSet<string> weekDependencyWarnings = new HashSet<string>();
+        public event System.Action<Card, Card, int> WeekDependencyBlocked;
+
+        internal Card WorkWaitingForDependency()
+        {
+            foreach (var column in Board.Columns)
+                if (column.Kind == ColumnKind.Work)
+                    foreach (var card in column.Cards)
+                        if (!IsDependencyMet(card)) return card;
+            return null;
+        }
+
+        bool BlockWeekForDependency()
+        {
+            var card = WorkWaitingForDependency();
+            if (card == null) return false;
+            var prerequisite = Board.Find(card.Def.dependsOn);
+            int penalty = 0;
+            if (weekDependencyWarnings.Add(card.Id))
+            {
+                penalty = -25;
+                Score += penalty;
+                errorsToday++;
+                Streak = 0;
+                Log.Add(new LogEntry
+                {
+                    Day = Day, Kind = LogKind.Error, HasConcept = true, Concept = Concept.Impedimentos,
+                    Outcome = OutcomeKind.Wrong, CardId = card.Id, ScoreDelta = penalty,
+                    Title = GameText.Get("quadro.flow.week_blocked"),
+                    Message = GameText.Format("quadro.flow.week_dependency", card.Title, prerequisite.Title, prerequisite.Id)
+                });
+            }
+            WeekDependencyBlocked?.Invoke(card, prerequisite, penalty);
+            Changed?.Invoke();
+            return true;
+        }
+
         /// <summary>Encerra o dia: a equipe trabalha nos cartões das colunas de trabalho, o custo diário é pago.</summary>
         public DayReport EndDay()
         {
             Record("end");
-            if (!CanAct) return null;
+            if (!CanAct || (Def.weeklyFlow && BlockWeekForDependency())) return null;
             if (IsFinalWeekDelivery)
             {
                 Finish(EndReason.OutOfDays);
@@ -44,6 +81,7 @@ namespace KanbanFactory.Gameplay
             DaysPlayed++;
             ScoreOrganizedDay(report);
             errorsToday = 0;
+            weekDependencyWarnings.Clear();
             EndDayForTeam(report);
             RecordFlow();
             if (!IsFinalWeekDelivery) Day++;

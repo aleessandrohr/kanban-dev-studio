@@ -73,6 +73,7 @@ namespace KanbanFactory.Gameplay
         /// <summary>Recomeça a fase do zero ("Jogar de novo").</summary>
         public void Reset()
         {
+            weekDependencyWarnings.Clear();
             journal.Clear();
             Board = new Board(Def.columns);
             ContractPhaseIndex = 1;
@@ -115,19 +116,20 @@ namespace KanbanFactory.Gameplay
         }
 
         /// <summary>Valida sem aplicar: usada para destacar a coluna durante o arrasto.</summary>
-        public MoveCheck Preview(string cardId, int to) => Rules.Validate(Board, Board.Find(cardId), to, Def.progressiveContracts);
+        public MoveCheck Preview(string cardId, int to) => Rules.Validate(Board, Board.Find(cardId), to, Def.progressiveContracts, Def.weeklyFlow ? IsDependencyMet : (Func<Card, bool>)null);
 
-        public MoveOutcome TryMove(string cardId, int to)
+        public MoveOutcome TryMove(string cardId, int to, int index = -1)
         {
-            Record("move", cardId, to);
+            if (index < 0) Record("move", cardId, to);
+            else Record("move", cardId, to, index);
             if (!CanAct) return null;
 
             var card = Board.Find(cardId);
-            var check = Rules.Validate(Board, card, to, Def.progressiveContracts);
+            var check = Preview(cardId, to);
             var outcome = new MoveOutcome { Card = card, From = card?.ColumnIndex ?? -1, To = to, Check = check };
             if (check.IsNeutral) return outcome;
 
-            if (check.Ok) ApplyValidMove(outcome);
+            if (check.Ok) ApplyValidMove(outcome, index);
             else ApplyMoveError(outcome);
 
             Changed?.Invoke();
@@ -170,15 +172,25 @@ namespace KanbanFactory.Gameplay
             if (IsBroke()) Finish(EndReason.OutOfBudget);
         }
 
-        void ApplyValidMove(MoveOutcome outcome)
+        void ApplyValidMove(MoveOutcome outcome, int index)
         {
             // Movimento
             var card = outcome.Card;
-            Board.Move(card, outcome.To);
+            bool reorganizing = Def.weeklyFlow && (outcome.To < outcome.From || outcome.To <= card.FurthestColumn);
+            Board.Move(card, outcome.To, index);
+            card.FurthestColumn = System.Math.Max(card.FurthestColumn, outcome.To);
             var dst = Board.Columns[outcome.To];
             if (dst.Kind == ColumnKind.Work && card.StartDay < 0) card.StartDay = Day;
             UpdateStaffing(card, Board.Columns[outcome.From]);
             StaffNow();
+
+            if (reorganizing)
+            {
+                outcome.Streak = Streak;
+                Log.Add(new LogEntry { Day = Day, Kind = LogKind.Info, CardId = card.Id, Title = outcome.Check.Title, Message = outcome.Check.Explanation });
+                MoveResolved?.Invoke(outcome);
+                return;
+            }
 
             // Pontos
             int delta = Def.scoring.validMove;

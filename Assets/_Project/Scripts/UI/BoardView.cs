@@ -21,6 +21,9 @@ namespace KanbanFactory.UI
         RectTransform tooltip;
         Text tooltipText;
         ColumnView hovered;
+        CardView activeDrag;
+        Vector2 dragScreen;
+        Camera dragCamera;
         IAudioService audioService;
         bool layoutDirty;
 
@@ -106,6 +109,7 @@ namespace KanbanFactory.UI
         void LateUpdate()
         {
             CheckStaffCancel();
+            if (activeDrag != null && State.Def.weeklyFlow) UpdateDragTarget(activeDrag, dragScreen, dragCamera, scroll: true);
             if (!layoutDirty || State == null || columns.Count == 0) return;
             layoutDirty = false;
             SyncCards(animate: false);
@@ -186,19 +190,43 @@ namespace KanbanFactory.UI
 
         public void DragOver(CardView view, Vector2 screen, Camera cam)
         {
+            activeDrag = view;
+            dragScreen = screen;
+            dragCamera = cam;
+            UpdateDragTarget(view, screen, cam, scroll: false);
+        }
+
+        bool CanReorder(Column column) => column.Kind == ColumnKind.Queue || (State.Def.weeklyFlow && column.Kind == ColumnKind.Work);
+
+        ColumnView DropColumnAt(Vector2 screen, Camera cam)
+        {
             var col = ColumnAt(screen, cam);
-            if (State.Def.weeklyPlanning && StaffTargetAt(screen, cam) != null) col = null;
-            if (col == hovered) return;
-            hovered?.SetDropState(false, false);
-            hovered = col;
-            if (col == null || col.Column.Index == view.Card.ColumnIndex) return;
-            var check = State.Preview(view.Card.Id, col.Column.Index);
-            col.SetDropState(true, check.Ok);
+            return State.Def.weeklyFlow && col != null && !col.ContainsCardArea(screen, cam) ? null : col;
+        }
+
+        void UpdateDragTarget(CardView view, Vector2 screen, Camera cam, bool scroll)
+        {
+            var col = State.Def.weeklyPlanning && StaffTargetAt(screen, cam) != null ? null : DropColumnAt(screen, cam);
+            if (col != hovered)
+            {
+                hovered?.SetDropState(false, false);
+                hovered?.ShowInsertion(-1);
+                hovered = col;
+            }
+            if (col == null) return;
+            bool sameColumn = col.Column.Index == view.Card.ColumnIndex;
+            bool valid = sameColumn ? CanReorder(col.Column) : State.Preview(view.Card.Id, col.Column.Index).Ok;
+            col.SetDropState(!sameColumn, valid);
+            if (!State.Def.weeklyFlow) return;
+            if (scroll) col.ScrollWhileDragging(screen, cam);
+            col.ShowInsertion(valid && col.Column.Kind != ColumnKind.Done ? col.InsertionAt(screen, cam) : -1);
         }
 
         public void Drop(CardView view, Vector2 screen, Camera cam)
         {
+            activeDrag = null;
             hovered?.SetDropState(false, false);
+            hovered?.ShowInsertion(-1);
             hovered = null;
             draggedStaffCard?.SetStaffSelected(false);
             draggedStaffCard = null;
@@ -210,11 +238,12 @@ namespace KanbanFactory.UI
                 ChooseAssignee(view, dev);
                 return;
             }
-            var col = ColumnAt(screen, cam);
-            // Mesma fila (Backlog ou A Fazer): soltar muda a ordem, que é a prioridade (ADR-0082).
-            if (col != null && col.Column.Index == view.Card.ColumnIndex && col.Column.Kind == ColumnKind.Queue && State.CanAct)
+            var col = DropColumnAt(screen, cam);
+            if (col != null && col.Column.Index == view.Card.ColumnIndex && CanReorder(col.Column) && State.CanAct)
             {
-                if (!State.Reorder(view.Card.Id, col.SlotAt(screen, cam))) SnapBack(view);
+                int index = State.Def.weeklyFlow ? col.InsertionAt(screen, cam) : col.SlotAt(screen, cam);
+                if (State.Def.weeklyFlow && index > col.Column.Cards.IndexOf(view.Card)) index--;
+                if (!State.Reorder(view.Card.Id, index)) SnapBack(view);
                 return;
             }
             if (col == null || col.Column.Index == view.Card.ColumnIndex || !State.CanAct)
@@ -222,7 +251,8 @@ namespace KanbanFactory.UI
                 SnapBack(view);
                 return;
             }
-            State.TryMove(view.Card.Id, col.Column.Index);
+            State.TryMove(view.Card.Id, col.Column.Index,
+                State.Def.weeklyFlow && col.Column.Kind != ColumnKind.Done ? col.InsertionAt(screen, cam) : -1);
         }
 
         public void PullNext(CardView view)
