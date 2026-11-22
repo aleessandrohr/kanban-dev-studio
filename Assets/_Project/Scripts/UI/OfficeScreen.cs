@@ -125,7 +125,7 @@ namespace KanbanFactory.UI
             vacancy = VacancyPanel.Create(root, company, OnChanged, profile);
             campaign = CampaignPanel.Create(root, company, NewCompany, GoToMenu);
             tierUp = TierUpPanel.Create(root, company);
-            dev = DevPanel.Create(root, company, OnDevChanged);
+            dev = DevPanel.Create(root, company, OnDevChanged, this);
 
 
         }
@@ -596,7 +596,8 @@ namespace KanbanFactory.UI
         void Refresh()
         {
             var d = company.Data;
-            caption.text = GameText.Format("office.caption", Difficulties.Name(d.difficulty).ToUpperInvariant());
+            caption.text = CompanyStore.IsScenario ? GameText.Format("office.scenario.caption", Difficulties.Name(d.difficulty).ToUpperInvariant())
+                : GameText.Format("office.caption", Difficulties.Name(d.difficulty).ToUpperInvariant());
             var contract = company.Active?.Progressive == true ? company.ResumeProject() : null;
             activeCrew = contract?.Team;
             int cash = contract?.Budget ?? company.Cash;

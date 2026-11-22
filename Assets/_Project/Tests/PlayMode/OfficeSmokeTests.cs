@@ -208,6 +208,50 @@ namespace KanbanFactory.Tests
             Assert.IsTrue(IsActive("ProjectMedals"));
         }
 
+        [UnityTest]
+        public IEnumerator DeveloperScenario_PlaysToSmallAndReturnsToTheOriginalCampaign()
+        {
+            var original = CompanyStore.StartNew("Campanha original", Gameplay.Difficulty.Normal);
+            Assert.IsTrue(original.Accept(original.Offers[0].id));
+            Assert.IsTrue(CompanyStore.Save());
+            string originalId = original.Data.id;
+            var storage = Storage.Current;
+            string snapshot = storage.Read(CompanyStore.SlotKey(originalId));
+            SceneManager.LoadScene(GameSession.OfficeScene);
+            yield return null;
+            yield return null;
+
+            GameObject.Find("OfficeCanvas").transform.Find("DevPanel").gameObject.SetActive(true);
+            Click("Tier2");
+            float timeout = Time.realtimeSinceStartup + 60;
+            while (!CompanyStore.IsScenario && Time.realtimeSinceStartup < timeout) yield return null;
+            Assert.IsTrue(CompanyStore.IsScenario);
+            yield return null;
+            yield return null;
+
+            var preview = CompanyStore.Current;
+            Assert.AreEqual(Tiers.Small, preview.Tier);
+            Assert.GreaterOrEqual(preview.Data.completed, 5);
+            Assert.AreEqual(5, preview.Data.team.Count);
+            Assert.IsTrue(preview.Data.team.Exists(d => d.seniority > Seniority.Junior));
+            Assert.IsTrue(preview.HasUpgrade(Tools.Backup));
+            Assert.IsNotNull(preview.Last);
+            Assert.Greater(preview.Data.campaignWeeksPlayed, 0);
+            Assert.IsFalse(preview.HasActive);
+            Assert.IsTrue(CompanyStore.Save());
+            Assert.AreEqual(originalId, CompanyStore.LastId(storage));
+            Assert.AreEqual(snapshot, storage.Read(CompanyStore.SlotKey(originalId)));
+
+            GameObject.Find("OfficeCanvas").transform.Find("DevPanel").gameObject.SetActive(true);
+            Click("LeaveScenario");
+            yield return null;
+            yield return null;
+            Assert.IsFalse(CompanyStore.IsScenario);
+            Assert.AreSame(original, CompanyStore.Current);
+            Assert.IsTrue(original.HasActive);
+            Assert.AreEqual(snapshot, storage.Read(CompanyStore.SlotKey(originalId)));
+        }
+
         static void Click(string buttonName)
         {
             foreach (var b in Object.FindObjectsByType<Button>(FindObjectsInactive.Exclude))

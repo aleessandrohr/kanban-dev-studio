@@ -61,6 +61,16 @@ tier.up.title	A EMPRESA CRESCEU
 tier.up.body	Agora vocês são uma {0}. Bônus de {1} no caixa.
 tier.up.ok	VER O ESCRITÓRIO NOVO
 tools.note.active	Durante o contrato a stack fica como está. Mudanças voltam quando o projeto terminar.
+office.scenario.caption	SIMULAÇÃO TEMPORÁRIA · {0}
+office.scenario.select_tier	SIMULAR A CAMPANHA ATÉ O PORTE
+office.scenario.return	VOLTAR À CAMPANHA
+office.scenario.notice	Cenário temporário. Voltar à campanha encerra a simulação.
+office.scenario.original_notice	Os cenários de porte abrem em uma campanha temporária. Os demais atalhos atuam na empresa aberta.
+office.scenario.progress	Simulando até {0}\n{1} · {2} contratos jogados
+office.scenario.cancelled	Simulação cancelada.
+office.scenario.failed	A simulação não chegou a {0}. A empresa atual continua aberta.
+office.scenario.bankrupt	Empresa falida: abra um cenário para testar outro porte.
+office.scenario.summary	Melhorias {0} · folha {1}/sem.
 office.chat.shelf.0	Vou guardar a documentação da entrega.
 office.chat.shelf.1	O guia de testes estava aqui.
 office.chat.plant.0	Já regaram a planta esta semana?

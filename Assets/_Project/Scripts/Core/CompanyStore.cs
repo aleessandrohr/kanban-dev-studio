@@ -20,15 +20,20 @@ namespace KanbanFactory.Core
         public static bool HasPreviousCampaign => !string.IsNullOrEmpty(Storage.Current.Read(PreviousIndexKey))
             || !string.IsNullOrEmpty(Storage.Current.Read(LegacyKey));
 
-        static Company cached;
+        static Company cached, scenario;
+        /// <summary>Campanha temporária em memória, sem slot no armazenamento.</summary>
+        public static bool IsScenario => scenario != null;
+
+        public static void UseScenario(Company company) => scenario = company;
+        public static void LeaveScenario() => scenario = null;
 
         public static string SlotKey(string id) => "companies/weekly/" + id;
 
         /// <summary>A empresa aberta agora: a última jogada, ou uma empresa nova (ainda sem save) se não houver nenhuma.</summary>
-        public static Company Current => cached ?? (cached = Load(Storage.Current));
+        public static Company Current => scenario ?? cached ?? (cached = Load(Storage.Current));
 
         /// <summary>Existe pelo menos uma campanha salva.</summary>
-        public static bool HasCampaign => LastId(Storage.Current) != null;
+        public static bool HasCampaign => IsScenario || LastId(Storage.Current) != null;
 
         // ---- Leitura ---------------------------------------------------------------------
 
@@ -93,6 +98,7 @@ namespace KanbanFactory.Core
             var c = Load(Storage.Current, id);
             if (c == null) return null;
 
+            LeaveScenario();
             cached = c;
             Storage.Current.Write(LastKey, id);
             return c;
@@ -101,6 +107,7 @@ namespace KanbanFactory.Core
         /// <summary>Funda uma empresa nova, salva e passa a jogar com ela. As outras empresas continuam salvas.</summary>
         public static Company StartNew(string name, Difficulty difficulty)
         {
+            LeaveScenario();
             cached = Company.New(name, difficulty);
             Save();
             return cached;
@@ -108,7 +115,7 @@ namespace KanbanFactory.Core
 
         public static Company StartNew(Difficulty difficulty) => StartNew(Company.DefaultName, difficulty);
 
-        public static bool Save() => Save(Storage.Current, Current);
+        public static bool Save() => IsScenario || Save(Storage.Current, Current);
 
         /// <summary>Grava a empresa no slot dela (cria o slot na primeira vez) e a marca como a mais recente.</summary>
         public static bool Save(IStorage storage, Company company)
@@ -139,7 +146,11 @@ namespace KanbanFactory.Core
         }
 
         /// <summary>Esquece a empresa em memória (testes e "apagar dados").</summary>
-        public static void ResetCache() => cached = null;
+        public static void ResetCache()
+        {
+            cached = null;
+            LeaveScenario();
+        }
 
         // ---- Interno ---------------------------------------------------------------------
 

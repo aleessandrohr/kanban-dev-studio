@@ -102,7 +102,7 @@ namespace KanbanFactory.UI
             menu.Rect.Place(new Vector2(0, 0), new Vector2(56 + 330 + 16, 44), new Vector2(180, 68));
             achievementLine = Ui.Label("Saved", Panel, "", Theme.Mono, 13, Theme.TextMuted, TextAnchor.MiddleRight, wrap: true);
             achievementLine.rectTransform.HBand(false, 44, 68, 604, 284);
-            if (SessionExporter.IsWeb)
+            if (SessionExporter.IsWeb && !(GameSession.OfficeRun && CompanyStore.IsScenario))
             {
                 download = Ui.Button("Download", Panel, GameText.Get("resultado.result_overlay.baixar_registro_json"),
                     Ui.ButtonStyle.Ghost, SessionExporter.DownloadLast, 18);

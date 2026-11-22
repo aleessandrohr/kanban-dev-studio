@@ -47,6 +47,76 @@ namespace KanbanFactory.Gameplay
             }
         }
 
+        public const int ScenarioSeed = 6100;
+        public const int ScenarioContractLimit = 36;
+
+        static readonly string[] ScenarioUpgrades =
+        {
+            Tools.Backup, Tools.Erp, Tools.Pantry, Tools.TestKit, Tools.Ergonomics,
+            Tools.Lint, Tools.Mentoring, Tools.Pipeline, Tools.StalledUpgrade, Tools.FlowDiagram,
+            Tools.ForecastUpgrade, Tools.Dojo, Tools.Staging, Tools.Monitoring, Tools.Platform
+        };
+
+        public static Company NewScenario(Difficulty difficulty) => Company.New("Cenário de teste", difficulty);
+
+        public static bool AdvanceScenario(Company company, int targetTier, int seed)
+        {
+            if (company.IsBankrupt || company.Data.Contracts >= ScenarioContractLimit) return false;
+
+            PrepareScenario(company);
+            if (ScenarioReady(company, targetTier)) return false;
+
+            bool chooseSafe = company.Data.completed < 2 || company.Cash < 12 * company.WeeklyOperatingCost
+                || company.Tier == Tiers.Giant - 1 && company.Data.onTimeStreak < 3 && company.Data.completed >= 18;
+            return PlayContract(company, chooseSafe ? 0 : 1, seed + company.Data.Contracts + 1) != null;
+        }
+
+        public static bool ScenarioReady(Company company, int targetTier) =>
+            !company.IsBankrupt && company.Tier == targetTier && company.Data.completed > 0;
+
+        public static void PrepareScenario(Company company)
+        {
+            if (!company.CanChangeTeam || company.Data.Contracts == 0) return;
+
+            for (int i = company.Data.loans.Count - 1; i >= 0; i--)
+                if (company.Cash - company.Data.loans[i].Remaining >= 8 * company.WeeklyOperatingCost)
+                    company.PayOffLoan(i);
+
+            int spending = company.Cash - 8 * company.WeeklyOperatingCost;
+            if (company.Data.debt > 0 && spending > 0)
+                company.Repay(Math.Min(company.Data.debt, spending));
+
+            int targetPeople = 3 + company.Tier;
+            if (company.Data.team.Count < targetPeople)
+            {
+                int testers = company.Data.team.FindAll(d => d.skill == Skill.Testing).Count;
+                var area = testers < (targetPeople + 1) / 3 ? Skill.Testing : Skill.Development;
+                var candidate = company.Candidates.Find(d => d.skill == area
+                    && company.Cash >= company.RecruitCost + Hiring.HireCost(d, company.Settings) + 10 * company.WeeklyOperatingCost);
+                if (candidate != null && (company.IsRecruiting || company.OpenVacancy())) company.Hire(candidate.id);
+            }
+
+            var promotion = company.Data.team.Find(d => company.CanPromote(d)
+                && company.Cash >= Hiring.PromoteCost(d, company.Settings) + 9 * company.WeeklyOperatingCost);
+            if (promotion != null) company.Promote(promotion.id);
+
+            foreach (var id in ScenarioUpgrades)
+            {
+                var tool = Tools.Upgrade(id);
+                if (!company.HasUpgrade(id) && company.CanTakeLevel(tool)
+                    && company.Cash >= Tools.UpgradePrice(tool, company.Settings) + 8 * company.WeeklyOperatingCost)
+                {
+                    company.BuyUpgrade(id);
+                    break;
+                }
+            }
+
+            var nextAi = company.Data.aiPlan + 1;
+            if (nextAi <= AiPlan.Squad && company.CanBuyAiPlan(nextAi)
+                && company.Cash >= Tools.AiPrice(nextAi, company.Settings) + 10 * company.WeeklyOperatingCost)
+                company.BuyAiPlan(nextAi);
+        }
+
         public static void AddCash(Company c, int amount) => c.Data.cash += amount;
 
         public static void AddReputation(Company c, int amount) => c.SetReputationPoints(c.ReputationPoints + amount);

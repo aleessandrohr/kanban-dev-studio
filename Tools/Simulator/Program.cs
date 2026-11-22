@@ -25,6 +25,7 @@ namespace KanbanFactory.Simulator
             if (command == "diag") return Diagnose(args.Length > 1 ? args[1] : "Pesadelo");
             if (command == "trace") return Trace();
             if (command == "profiles") return Profiles();
+            if (command == "scenario") return Scenarios();
             if (command == "tiers") return Tiers(args.Length > 1 && args[1] == "segura-no-inicio");
             if (command == "tools") return ToolsReport(args.Length > 1 ? int.Parse(args[1]) : 40);
 
@@ -120,6 +121,21 @@ namespace KanbanFactory.Simulator
                 Console.WriteLine(sb);
             }
             return 0;
+        }
+
+        static int Scenarios()
+        {
+            int failures = 0;
+            foreach (var difficulty in Gameplay.Difficulties.All)
+            foreach (var target in Gameplay.Tiers.All)
+            {
+                var company = Gameplay.DevTools.NewScenario(difficulty);
+                while (Gameplay.DevTools.AdvanceScenario(company, target.Level, Gameplay.DevTools.ScenarioSeed)) { }
+                bool ready = Gameplay.DevTools.ScenarioReady(company, target.Level);
+                if (!ready) failures++;
+                Console.WriteLine($"{difficulty} | {target.Short} | {ready} | {company.Data.completed}/{company.Data.Contracts} contratos | {company.Data.team.Count} pessoas | {company.Data.promotions} promoções | {company.Data.upgrades.Count} melhorias | {company.Data.aiPlan} | caixa {company.Cash}");
+            }
+            return failures == 0 ? 0 : 1;
         }
 
         /// <summary>Registra a aprendizagem inicial e a corrida por reputação em campanhas com ritmos diferentes.</summary>

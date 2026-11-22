@@ -516,7 +516,8 @@ namespace KanbanFactory.UI
             if (Lesson != null) return;
 
             string mode = IsOfficeRun ? ProgressStore.OfficeMode : state.HasTeam ? ProgressStore.TeamMode : ProgressStore.ClassicMode;
-            lastJson = SessionExporter.Save(state, mode);
+            bool isScenario = IsOfficeRun && CompanyStore.IsScenario;
+            lastJson = isScenario ? null : SessionExporter.Save(state, mode);
             // A demonstração automática não entra no histórico de quem joga.
             bool isDemo = GameSession.AutoPlay || GameSession.AutoShotDir != null;
             if (IsOfficeRun)
@@ -524,7 +525,7 @@ namespace KanbanFactory.UI
                 settlement = CompanyStore.Current.Settle(r, state.Credit);
                 CompanyStore.Save();
             }
-            newAchievements = isDemo ? null : ProgressStore.RecordMatch(r, mode);
+            newAchievements = isDemo || isScenario ? null : ProgressStore.RecordMatch(r, mode);
             StartCoroutine(ShowResultSoon(r));
         }
 
