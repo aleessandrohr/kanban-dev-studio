@@ -107,3 +107,4 @@ Cada decisão estrutural vira um arquivo `ADR-NNNN-<titulo>.md` com o [template]
 | [0091](ADR-0091-cenarios-de-campanha.md) | Cenários de campanha no modo desenvolvedor | usuário | Ajustes 7 |
 | [0092](ADR-0092-escopo-das-fases.md) | Escopo das fases no Kanban | usuário | Ajustes 7 |
 | [0093](ADR-0093-prorrogacao-de-contrato.md) | Entrada por fase e prorrogação de contrato | usuário | Ajustes 7 |
+| [0094](ADR-0094-mentor-e-ritmo-dos-eventos.md) | Dependências no primeiro contato e ritmo dos eventos | usuário | Ajustes 7 |

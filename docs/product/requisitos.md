@@ -164,5 +164,12 @@ Ver [ADR-0083](../decisions/ADR-0083-campanha-semanal.md) para os valores e as h
 | RF-SEM-27 | O encerramento do prazo original com pendências oferece uma prorrogação de uma a quatro semanas. A multa sobre o saldo pendente é fixada no vencimento e entra uma vez no acerto. | Testes de prazo, acerto e diário |
 | RF-SEM-28 | A prorrogação segue o relógio do projeto entre as fases. Entrega completa em atraso conserva a receita das entregas e perde os incentivos de pontualidade. | Testes de fase e campanha |
 
+## Mentor e eventos (beta.65)
+
+| ID | Regra da campanha semanal | Verificação |
+|---|---|---|
+| RF-SEM-29 | Téo explica **PRECISA DE** uma vez por empresa, na primeira entrada em um quadro com pré-requisito visível e pendente. | Teste do primeiro contrato acadêmico |
+| RF-SEM-30 | Eventos de decisão e revisões do cliente deixam ao menos uma semana inteira sem nova interrupção desse tipo. Eventos programados continuam sujeitos ao contexto do quadro e à semana mínima prevista. | Testes de sequência, revisão e diário |
+
 ## Fora do escopo (Fase 1)
 Novas fases, áudio elaborado, menus de opções, salvamento de progresso entre sessões, versão mobile. *(Fases 5 a 11 da reformulação trouxeram fases novas, save e opções; áudio elaborado e mobile continuam fora.)*

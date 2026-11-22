@@ -40,6 +40,7 @@ Na campanha semanal, o botão **Fluxo** reúne as quatro métricas no quadro. WI
 ## Tutoriais e regras
 
 - Cada conceito entra uma vez, no projeto que o apresenta: 1 tela curta de explicação, 1 ação guiada, depois jogo livre com erro explicado. Nada de tutorial longo no começo (preserva Q3).
+- Na campanha, Téo explica **PRECISA DE** quando o quadro mostra a primeira dependência pendente. A fala orienta a puxar outro cartão enquanto o pré-requisito não chega a Pronto. Eventos com escolha deixam uma semana livre para aplicar o feedback no quadro. [ADR-0094](../decisions/ADR-0094-mentor-e-ritmo-dos-eventos.md).
 - Quem explica é um personagem fixo, em caixa de diálogo estilo RPG (ideia 4). É a peculiaridade do jogo e o mesmo formato serve para eventos.
 - As políticas ficam sempre visíveis no quadro (cabeçalho da coluna), não só no briefing.
 - Tutorial pode ser pulado e reaberto pelo menu.

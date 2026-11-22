@@ -1,5 +1,10 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## Versão 2.0.0-beta.65 — Dependências e ritmo da campanha
+
+- Téo explica **PRECISA DE** no primeiro quadro em que existe um cartão visivelmente esperando outro chegar a Pronto. A explicação entra uma vez por empresa.
+- Eventos de decisão e pedidos de ajuste do cliente compartilham uma semana de intervalo livre. Quando há mais de um evento elegível, a ordem de prioridade varia entre contratos. [ADR-0094](decisions/ADR-0094-mentor-e-ritmo-dos-eventos.md)
+
 ## Versão 2.0.0-beta.64 — Entrada por fase e prorrogação
 
 - A sala do projeto indica se o jogador vai abrir ou retomar a Fase I ou a Fase II.

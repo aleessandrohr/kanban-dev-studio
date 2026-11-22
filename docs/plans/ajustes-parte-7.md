@@ -203,6 +203,12 @@ Passaram 432 testes EditMode, 18 PlayMode e 33 cenários de referência. Os test
 
 Builds Windows e WebGL gerados. No Edge, a WebGL exibiu `ENTRAR NA FASE I` no escritório, abriu a negociação ao retomar o cenário de teste no vencimento e mostrou `PRORROGAÇÃO 2 de 2` após aceitar. A passagem para a fase II durante a extensão foi verificada na suíte automatizada.
 
+## Mentor e ritmo dos eventos — beta.65
+
+A explicação de dependência acompanha o primeiro cartão com **PRECISA DE** e a campanha deixa uma semana inteira entre eventos de decisão, incluindo revisão do cliente. [ADR-0094](../decisions/ADR-0094-mentor-e-ritmo-dos-eventos.md).
+
+Passaram 435 testes EditMode, incluindo os 33 cenários de referência, e 18 PlayMode. Os testes novos cobrem a primeira dependência acadêmica, a retomada pelo diário e o intervalo compartilhado com a revisão do cliente. Builds Windows e WebGL gerados. No Edge, em 1874 × 922, Téo explicou **PRECISA DE** na semana 1 do primeiro Sistema Acadêmico, com a dependência KF-02 → KF-03 visível. A introdução anterior ainda diz «Encerrar dia» ao apontar para «Encerrar semana»; incluir essa fala na revisão de textos do tour. O intervalo entre eventos foi conferido nos testes automatizados.
+
 ## Retomada
 
 Continuar a calibração da curva e revisar fila, movimento e WIP com o turno semanal. Em cada rodada, atualizar os achados correspondentes com resultado, plataforma, resolução e cenário. Fechar a decisão da mecânica e dos controles antes de planejar a integração. Alterações no jogo seguem ADR, versão, changelog, testes, builds e validação pelo navegador conforme a [definição de pronto](../development/definition-of-done.md).
