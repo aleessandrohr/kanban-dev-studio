@@ -152,12 +152,30 @@ namespace KanbanFactory.Tests
             Assert.IsTrue(replay.Board.Find("A").IsDelivered);
             Assert.IsFalse(replay.WaitsForDependency(replay.Board.Find("B")));
             Assert.AreEqual(1, replay.PhaseCards);
+            Assert.AreEqual((0, 1, 1), replay.ContractProgress());
 
             var result = AutoPlayer.PlayToEnd(replay, true);
             Assert.AreEqual(EndReason.AllDelivered, result.Reason);
             Assert.AreEqual(3500, result.MilestonePaid);
             var contract = new ProjectOffer { value = Value, finePercent = 30, sequentialDelivery = true };
             Assert.AreEqual(3500, Contract.Settle(contract, result, def.startBudget).Payment);
+        }
+
+        [TestCase(ProjectTemplates.App)]
+        [TestCase(ProjectTemplates.Portal)]
+        public void LargeOffers_BalanceTheFirstPhaseAndKeepItsPrerequisites(int template)
+        {
+            var offer = new ProjectOffer
+            {
+                cards = 10, tier = Tiers.Giant, fit = OfferFit.Ambiciosa, template = template
+            };
+            var scope = ProjectTemplates.WeeklyScope(offer, ProjectTemplates.Create(template).cards);
+            var first = System.Array.FindAll(scope, c => c.milestone == 1);
+            Assert.AreEqual(10, scope.Length);
+            Assert.AreEqual(5, first.Length);
+            Assert.That(System.Array.FindAll(first, c => string.IsNullOrEmpty(c.dependsOn)).Length, Is.GreaterThanOrEqualTo(3));
+            Assert.IsTrue(System.Array.TrueForAll(first, c => string.IsNullOrEmpty(c.dependsOn)
+                || System.Array.Exists(first, prerequisite => prerequisite.id == c.dependsOn)));
         }
 
         [Test]

@@ -537,6 +537,8 @@ quadro.project.scope	ESCOPO
 quadro.project.acceptance	Entregue {0} cartões do contrato em Pronto. Se o cliente pedir um ajuste, conclua o cartão de ajuste para obter o aceite.
 quadro.project.workflow	Atribua o trabalho em Desenvolvimento e em Testes. Mova o cartão quando a etapa terminar.
 quadro.project.dependencies	O pré-requisito precisa estar em Pronto e aceito. Tentar encerrar a semana com trabalho bloqueado custa pontos.
+quadro.phase.project_progress	PROJETO
+quadro.project.briefing_phased_summary	Projeto: {0} entregas em {1} semanas · caixa atual: {2}
 quadro.project.briefing_summary	Prazo do projeto: {0} semanas · caixa atual: {1}
 
 quadro.week.delayed_work	{0} segue no quadro. Encerre a próxima semana com a tarefa atribuída para retomar o trabalho.

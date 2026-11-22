@@ -51,6 +51,20 @@ namespace KanbanFactory.Gameplay
         public int PhaseCards => Board.CardCount - (Def.sequentialDelivery && ContractPhaseIndex == 2
             ? Board.DeliveredCount - Board.DoneColumn.Count : 0);
 
+        public (int PhaseAccepted, int PhaseTotal, int ProjectAccepted) ContractProgress()
+        {
+            int phaseAccepted = 0, phaseTotal = 0, projectAccepted = 0;
+            foreach (var definition in Def.cards)
+            {
+                bool accepted = IsAcceptedForContract(Board.Find(definition.id));
+                if (accepted) projectAccepted++;
+                if ((definition.milestone == 1) != (ContractPhaseIndex == 1)) continue;
+                phaseTotal++;
+                if (accepted) phaseAccepted++;
+            }
+            return (phaseAccepted, phaseTotal, projectAccepted);
+        }
+
         public bool ConfirmPhaseDelivery()
         {
             if (Phase != GamePhase.PhaseAccepted) return false;

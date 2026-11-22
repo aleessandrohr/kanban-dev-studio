@@ -157,8 +157,9 @@ namespace KanbanFactory.UI
                 Tween.Pop(score.transform, 1.12f, 0.25f);
             }
 
+            var contract = state.Def.sequentialDelivery ? state.ContractProgress() : default;
             delivered.text = M(GameText.Get(state.Def.sequentialDelivery ? "quadro.phase.delivered" : "quadro.hud.concluidos"),
-                state.Def.sequentialDelivery ? state.Board.DoneColumn.Count + "/" + state.PhaseCards : state.Delivered + "/" + state.TotalCards);
+                state.Def.sequentialDelivery ? contract.PhaseAccepted + "/" + contract.PhaseTotal : state.Delivered + "/" + state.TotalCards);
             for (int i = 0; i < 2; i++)
             {
                 var c = wipColumns[i];
@@ -170,6 +171,7 @@ namespace KanbanFactory.UI
 
             int tier = state.StreakTier;
             streak.text = state.Def.sequentialDelivery ? M(GameText.Get("quadro.phase.caption"), state.ContractPhaseIndex + "/2")
+                + "  " + M(GameText.Get("quadro.phase.project_progress"), contract.ProjectAccepted + "/" + d.cards.Length)
                 : state.HasMilestones && !state.Def.progressiveContracts ? MilestoneText() : M(GameText.Get("quadro.hud.ritmo"), state.Streak.ToString(), tier > 0 ? "#F2B705" : "#E9E6DF");
             if (tier > shownTier) Tween.Pop(streak.transform, 1.3f, 0.3f);
             shownTier = tier;

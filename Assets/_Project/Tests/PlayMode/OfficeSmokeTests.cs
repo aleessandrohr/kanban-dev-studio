@@ -154,7 +154,8 @@ namespace KanbanFactory.Tests
             var state = board.State;
             Assert.IsTrue(state.Def.sequentialDelivery);
             Assert.AreEqual(10, state.TotalCards);
-            Assert.That(state.Board.CardCount, Is.InRange(2, 3));
+            Assert.AreEqual(5, state.Board.CardCount);
+            Assert.AreEqual((0, 5, 0), state.ContractProgress());
             Assert.IsFalse(IsActive("Map"));
             Assert.IsFalse(IsActive("Milestone"));
 
@@ -190,6 +191,7 @@ namespace KanbanFactory.Tests
             Assert.AreEqual(week, next.Day);
             Assert.AreEqual(cash, next.Budget);
             Assert.AreEqual(0, next.Board.DoneColumn.Count);
+            Assert.AreEqual((0, 5, 5), next.ContractProgress());
             Assert.AreEqual(reputation, company.ReputationPoints);
             Assert.IsNull(company.Last);
 

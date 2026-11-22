@@ -85,7 +85,25 @@ namespace KanbanFactory.Gameplay
             }
             if (app) Layer(scope, 1, "AP-01", "AP-02", "AP-03");
             else if (offer.template == Portal) Layer(scope, 1, "PA-01", "PA-03", "PA-05");
+            if (scope.Length >= 8) BalanceFirstPhase(scope);
             return scope;
+        }
+
+        static void BalanceFirstPhase(CardDef[] scope)
+        {
+            int target = (scope.Length + 1) / 2;
+            int firstPhase = System.Array.FindAll(scope, card => card.milestone == 1).Length;
+            while (firstPhase < target)
+            {
+                // Prefira o que a equipe pode começar em paralelo. Se não houver, puxe
+                // apenas o que já tem seu pré-requisito na mesma entrega.
+                var next = System.Array.Find(scope, c => c.milestone == 0 && string.IsNullOrEmpty(c.dependsOn))
+                    ?? System.Array.Find(scope, c => c.milestone == 0 &&
+                        System.Array.Exists(scope, prerequisite => prerequisite.id == c.dependsOn && prerequisite.milestone == 1));
+                if (next == null) break;
+                next.milestone = 1;
+                firstPhase++;
+            }
         }
 
         static string BriefingOf(int template, bool clientReview)

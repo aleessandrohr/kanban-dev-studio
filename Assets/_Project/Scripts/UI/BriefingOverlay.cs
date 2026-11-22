@@ -124,7 +124,12 @@ namespace KanbanFactory.UI
             meta.text = (GameText.Get("quadro.briefing_overlay.dificuldade") + " ") + Difficulties.Name(def.difficulty).ToUpperInvariant() + " · " + def.totalDays + (" " + GameText.Get(def.weekly ? "quadro.week.budget" : "quadro.briefing_overlay.dias_orcamento") + " ") + Theme.Money(state?.Budget ?? def.startBudget) + " · " + (state?.PhaseCards ?? def.cards.Length) +
                         (" " + GameText.Get("quadro.briefing_overlay.cartoes_no_backlog_meta_de") + " ") + def.targetCycleTime + (" " + GameText.Get(def.weekly ? "quadro.week.unit_plural" : "quadro.briefing_overlay.dias"));
             if (def.progressiveContracts)
-                meta.text = GameText.Format("quadro.project.briefing_summary", def.totalDays, Theme.Money(state?.Budget ?? def.startBudget));
+            {
+                string budget = Theme.Money(state?.Budget ?? def.startBudget);
+                meta.text = def.sequentialDelivery
+                    ? GameText.Format("quadro.project.briefing_phased_summary", def.cards.Length, def.totalDays, budget)
+                    : GameText.Format("quadro.project.briefing_summary", def.totalDays, budget);
+            }
         }
 
         static string WipText(PhaseDefinition def)
