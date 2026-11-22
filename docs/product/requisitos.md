@@ -156,5 +156,13 @@ Ver [ADR-0083](../decisions/ADR-0083-campanha-semanal.md) para os valores e as h
 | RF-SEM-22 | O quadro distingue trabalho em andamento, espera e disponibilidade. O café é visual. O painel Fluxo mostra WIP, vazão, idade do trabalho e ciclo. | WebGL com e sem redução de movimento |
 | RF-SEM-23 | Uma semana trabalhada com energia abaixo de 50 custa moral. Exaustão abaixo de 25 impede atribuição e avanço, sem perder progresso, até a recuperação. | Testes de exaustão e retomada |
 
+## Prazo contratual e prorrogação (beta.64)
+
+| ID | Regra da campanha semanal | Verificação |
+|---|---|---|
+| RF-SEM-26 | O escritório identifica a fase I ou II no acesso ao quadro. O contrato de fase única mantém a entrada do projeto. | Teste do escritório |
+| RF-SEM-27 | O encerramento do prazo original com pendências oferece uma prorrogação de uma a quatro semanas. A multa sobre o saldo pendente é fixada no vencimento e entra uma vez no acerto. | Testes de prazo, acerto e diário |
+| RF-SEM-28 | A prorrogação segue o relógio do projeto entre as fases. Entrega completa em atraso conserva a receita das entregas e perde os incentivos de pontualidade. | Testes de fase e campanha |
+
 ## Fora do escopo (Fase 1)
 Novas fases, áudio elaborado, menus de opções, salvamento de progresso entre sessões, versão mobile. *(Fases 5 a 11 da reformulação trouxeram fases novas, save e opções; áudio elaborado e mobile continuam fora.)*

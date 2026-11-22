@@ -1,5 +1,10 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## Versão 2.0.0-beta.64 — Entrada por fase e prorrogação
+
+- A sala do projeto indica se o jogador vai abrir ou retomar a Fase I ou a Fase II.
+- Ao encerrar um contrato com entregas pendentes no prazo original, o cliente oferece uma única prorrogação. A multa é calculada sobre o que atrasou e cobrada no acerto, inclusive quando todo o escopo é aceito depois. [ADR-0093](decisions/ADR-0093-prorrogacao-de-contrato.md)
+
 ## Versão 2.0.0-beta.63 — Escopo das fases no Kanban
 
 - Projetos em duas fases com pelo menos oito cartões distribuem melhor o trabalho. Um projeto com dez cartões abre com cinco e libera os outros cinco na fase seguinte.

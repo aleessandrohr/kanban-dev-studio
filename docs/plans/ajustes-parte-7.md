@@ -195,6 +195,14 @@ No cenário Gigante, a fase Consulta de turmas exibia três cartões enquanto o 
 
 Passaram 428 testes EditMode, 17 PlayMode e os 33 cenários de referência. Os testes verificam os pré-requisitos na primeira fase, o aceite parcial, a retomada do escritório e o progresso acumulado. O simulador recalculou as propostas com a nova distribuição, e os 24 cenários de porte e dificuldade continuaram alcançáveis. Na reprodução do cenário Gigante no Normal, a Ambiciosa de App de matrícula ficou com 10 cartões em 20 semanas, divididos em duas fases de cinco. Builds Windows e WebGL gerados pelo Unity. A conferência desta versão foi feita pelo Editor e pelo simulador.
 
+## Entrada por fase e prorrogação — beta.64
+
+O escritório distingue o acesso às fases I e II. Ao encerrar o prazo original com pendências, o cliente oferece uma extensão única e mostra a multa, o custo operacional estimado e a data final. A multa é calculada sobre o saldo pendente no vencimento e cobrada uma vez no acerto. [ADR-0093](../decisions/ADR-0093-prorrogacao-de-contrato.md).
+
+Passaram 432 testes EditMode, 18 PlayMode e 33 cenários de referência. Os testes cobrem aceite pontual, atraso com entrega integral, encerramento parcial, limite da extensão, retorno à negociação pelo diário e transição de fase durante a prorrogação.
+
+Builds Windows e WebGL gerados. No Edge, a WebGL exibiu `ENTRAR NA FASE I` no escritório, abriu a negociação ao retomar o cenário de teste no vencimento e mostrou `PRORROGAÇÃO 2 de 2` após aceitar. A passagem para a fase II durante a extensão foi verificada na suíte automatizada.
+
 ## Retomada
 
 Continuar a calibração da curva e revisar fila, movimento e WIP com o turno semanal. Em cada rodada, atualizar os achados correspondentes com resultado, plataforma, resolução e cenário. Fechar a decisão da mecânica e dos controles antes de planejar a integração. Alterações no jogo seguem ADR, versão, changelog, testes, builds e validação pelo navegador conforme a [definição de pronto](../development/definition-of-done.md).

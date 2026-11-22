@@ -28,7 +28,7 @@ Referências que o projeto segue:
 | Políticas explícitas | Regras no briefing | Definição de pronto por coluna, colunas novas (Code Review, Deploy) |
 | Ciclos de feedback (cadências) | Fim do dia, tela final | Resumo do fim do dia nos dias com problema (ADR-0062); reunião de reabastecimento = mural; revisão de entrega = fim de projeto; retrospectiva = resultado por conceito |
 | Melhorar em colaboração | Jogar de novo | Entre projetos: mudar políticas, contratar, treinar |
-| Classes de serviço | Urgente e crítico | Expedite, data fixa, padrão, intangível (dívida técnica) |
+| Classes de serviço | Urgente, crítico e data fixa | O prazo original fixa a multa pelas entregas pendentes. A prorrogação tem um limite final e custo de operação. [ADR-0093](../decisions/ADR-0093-prorrogacao-de-contrato.md) |
 | Métricas e previsão | Ciclo, vazão | Previsão pelo throughput no mural ([ADR-0023](../decisions/ADR-0023-mural-de-propostas.md)), lei de Little, custo do atraso em reais (salários, juros) |
 | Ritmo sustentável | Energia e moral atravessam contratos | O aviso de férias e a exaustão ajudam a planejar capacidade semanal sem depender de hora extra na campanha (ADR-0090). |
 | Qualidade embutida | Bugs por risco | IA (ideia 8): acelera, mas sem revisão e teste gera retrabalho; o QA reprova o cartão com defeito e ele volta com retrabalho, mais barato que o bug em produção (ADR-0064) |
