@@ -189,6 +189,12 @@ O comando `dotnet run --project Tools/Simulator -- scenario` alcançou os 24 par
 
 No WebGL, o seletor abriu por F2 em 1280 × 720 e mostrou o progresso entre contratos. Em 1920 × 1080, o cenário Gigante abriu com 20 entregas, duas falhas e 51.850 de reputação. O mural ofereceu 6, 8 e 10 entregas. Foi possível aceitar a proposta No tamanho, iniciar o Kanban em duas fases, voltar ao escritório e recuperar a empresa original na Garagem, com três pessoas e R$ 25.000. A passagem também expôs dois problemas na campanha em porte alto: o RH pode contratar pessoas com o mesmo nome, e o valor e o sinal da oferta Ambiciosa encostaram quando o contrato passou de R$ 1 milhão. [Painel do cenário](beta62-cenario-webgl.jpg).
 
+## Distribuição do escopo entre fases — beta.63
+
+No cenário Gigante, a fase Consulta de turmas exibia três cartões enquanto o cabeçalho mostrava o prazo completo. A atualização reparte as propostas em duas fases com oito ou mais cartões. Dez cartões ficam em dois grupos de cinco. O cabeçalho distingue as entregas aceitas da fase e do projeto. [ADR-0092](../decisions/ADR-0092-escopo-das-fases.md).
+
+Passaram 428 testes EditMode, 17 PlayMode e os 33 cenários de referência. Os testes verificam os pré-requisitos na primeira fase, o aceite parcial, a retomada do escritório e o progresso acumulado. O simulador recalculou as propostas com a nova distribuição, e os 24 cenários de porte e dificuldade continuaram alcançáveis. Na reprodução do cenário Gigante no Normal, a Ambiciosa de App de matrícula ficou com 10 cartões em 20 semanas, divididos em duas fases de cinco. Builds Windows e WebGL gerados pelo Unity. A conferência desta versão foi feita pelo Editor e pelo simulador.
+
 ## Retomada
 
 Continuar a calibração da curva e revisar fila, movimento e WIP com o turno semanal. Em cada rodada, atualizar os achados correspondentes com resultado, plataforma, resolução e cenário. Fechar a decisão da mecânica e dos controles antes de planejar a integração. Alterações no jogo seguem ADR, versão, changelog, testes, builds e validação pelo navegador conforme a [definição de pronto](../development/definition-of-done.md).

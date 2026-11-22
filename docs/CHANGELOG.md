@@ -1,5 +1,10 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## Versão 2.0.0-beta.63 — Escopo das fases no Kanban
+
+- Projetos em duas fases com pelo menos oito cartões distribuem melhor o trabalho. Um projeto com dez cartões abre com cinco e libera os outros cinco na fase seguinte.
+- O quadro mostra o progresso aceito da fase e do projeto. O briefing indica o escopo total e o prazo único do contrato. [ADR-0092](decisions/ADR-0092-escopo-das-fases.md)
+
 ## Versão 2.0.0-beta.62 — Cenários no modo desenvolvedor
 
 - O seletor de porte joga uma campanha com as regras reais até chegar ao ponto escolhido. A empresa simulada ganha histórico, reputação, XP e caixa pelas entregas. Entre contratos, contrata, promove e investe em melhorias.
