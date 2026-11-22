@@ -1,5 +1,11 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## Versão 2.0.0-beta.61 — Mercado, prazos e equipe
+
+- A empresa começa com zero de reputação. Rivais estabelecidos avançam em ritmos diferentes após contratos entregues, e a pontuação assinada continua entrando no ranking no acerto final.
+- As propostas seguras dão mais tempo para aprender. Um atraso preserva o cartão na etapa atual com o progresso acumulado e continua no fechamento seguinte no ritmo normal. Dependências são explicadas no cartão e no tour.
+- O cansaço semanal ficou mais perceptível entre contratos. Férias recomendadas e faltas recentes aparecem nos personagens. A equipe dá retorno visual ao receber um cartão e interage com mais objetos conforme o escritório cresce. [ADR-0090](decisions/ADR-0090-mercado-prazos-e-cansaco.md)
+
 ## Versão 2.0.0-beta.60 — Pontuação, equipe e fluxo semanal
 
 - O acerto do contrato agora mostra pontuação, estrelas, quatro medalhas e feedback por conceito em uma tela. A pontuação soma diretamente à reputação do ranking.

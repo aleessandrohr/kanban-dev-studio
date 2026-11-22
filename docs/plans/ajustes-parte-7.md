@@ -173,6 +173,14 @@ Na WebGL, em 1280 × 720, a entrega curta terminou com 1.210 pontos, quatro meda
 
 Os builds de Windows e WebGL foram gerados no Unity Editor aberto pela CLI.
 
+## Mercado, prazos e cansaço — beta.61
+
+A reputação começa em zero e os seis concorrentes crescem após as entregas. A campanha ganhou folga proporcional ao tipo de proposta. Atrasos retomam no fechamento da semana em ritmo normal. O tour explica as dependências pelo cartão. Cansaço, recomendação de férias e falta recente ficam visíveis na equipe. O WIP conserva a contagem por coluna. [ADR-0090](../decisions/ADR-0090-mercado-prazos-e-cansaco.md).
+
+Passaram 426 testes EditMode, 16 PlayMode e 33 cenários de referência. Em 9.216 simulações de referência, foram entregues no prazo 3.008/3.072 propostas Seguras (97,9%), 2.439/3.072 No tamanho (79,4%) e 2.051/3.072 Ambiciosas (66,8%). Em 48 campanhas com perfis iniciante, regular e consistente, as quatro iniciantes no Normal concluíram o primeiro contrato em seis semanas após duas semanas improdutivas. As 16 consistentes atingiram o primeiro lugar entre os contratos 11 e 13, sempre antes de Gigante. Os resultados descrevem as políticas do simulador. A dificuldade observada por jogadores continua pendente de avaliação.
+
+Os builds Windows e WebGL foram gerados no Unity Editor pela CLI. No navegador, 1280 × 720 confirmou a reputação inicial em zero e a leitura dos avisos compactos no escritório. Em 1920 × 1080, a dica de dependência apontou para o cartão. O clique atribuiu Ana, e o arrasto reassociou o cartão a Beto, preservando os 40 pontos de esforço e o WIP de Desenvolvimento em 1/2. A previsão passou de três para duas semanas. Os estados foram preparados em uma empresa de teste. [Escritório](beta61-escritorio-webgl.jpg) · [Atribuição no Kanban](beta61-atribuicao-webgl.jpg).
+
 ## Retomada
 
 Continuar a calibração da curva e revisar fila, movimento e WIP com o turno semanal. Em cada rodada, atualizar os achados correspondentes com resultado, plataforma, resolução e cenário. Fechar a decisão da mecânica e dos controles antes de planejar a integração. Alterações no jogo seguem ADR, versão, changelog, testes, builds e validação pelo navegador conforme a [definição de pronto](../development/definition-of-done.md).

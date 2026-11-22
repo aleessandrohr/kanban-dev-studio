@@ -255,8 +255,8 @@ pessoas.salary.asks_weekly	Pede {0}/semana
 pessoas.salary.per_week	/semana
 pessoas.salary.weekly_status	{0}/{1} cartões atribuídos · {2} pontos feitos na semana anterior.
 
-pessoas.availability.vacation_recommended	Férias recomendadas
-pessoas.availability.absence_short	Faltou na semana anterior
+pessoas.availability.vacation_recommended	Tirar férias
+pessoas.availability.absence_short	Falta recente
 pessoas.availability.absence_details	Faltou parte da semana anterior. Trabalhou com 80% da capacidade e fez {0} pontos.
 pessoas.availability.no_output	Fora da escala nesta semana.
 pessoas.availability.output_factors	Energia e moral afetam o ritmo de trabalho.

@@ -144,6 +144,15 @@ Ver [ADR-0083](../decisions/ADR-0083-campanha-semanal.md) para os valores e as h
 | RF-SEM-19 | Uma tela reúne o acerto, quatro medalhas e devolutiva por conceito observado. Três estrelas exigem meta de pontuação e todas as medalhas. | EditMode, PlayMode e WebGL |
 | RF-SEM-20 | A pontuação final soma diretamente ao ranking. A falta de aceite de cartão original desconta 200 pontos. O aceite de fase não altera reputação. | Testes de acerto e campanha |
 | RF-SEM-21 | Faltas parciais reduzem a capacidade a 80% durante o fechamento. Férias agendadas duram uma semana e mantêm salário e progresso. | Testes de diário e de capacidade |
+
+## Mercado, prazos e cansaço (beta.61)
+
+| ID | Regra da campanha semanal | Verificação |
+|---|---|---|
+| RF-SEM-22 | A reputação começa em zero e recebe a pontuação assinada no acerto. Os concorrentes crescem após contratos entregues. | Testes de campanha e simulador de progressão |
+| RF-SEM-23 | Atraso preserva o progresso e adia a conclusão da etapa, com capacidade normal na próxima semana em que puder avançar. O prazo único varia com escopo, porte e risco. | Testes de diário e simulador semanal |
+| RF-SEM-24 | Energia e moral atravessam contratos. Férias recomendadas aparecem abaixo de 60. A falta reduz a capacidade e fica visível até o próximo fechamento. | Testes de diário, capacidade e interface |
+| RF-SEM-25 | Pré-requisitos precisam chegar a Pronto e são exibidos no cartão. Um cartão que aguarda a próxima etapa continua contando no WIP da coluna atual. | Testes de impedimentos, WIP e tour |
 | RF-SEM-22 | O quadro distingue trabalho em andamento, espera e disponibilidade. O café é visual. O painel Fluxo mostra WIP, vazão, idade do trabalho e ciclo. | WebGL com e sem redução de movimento |
 | RF-SEM-23 | Uma semana trabalhada com energia abaixo de 50 custa moral. Exaustão abaixo de 25 impede atribuição e avanço, sem perder progresso, até a recuperação. | Testes de exaustão e retomada |
 

@@ -103,3 +103,4 @@ Cada decisão estrutural vira um arquivo `ADR-NNNN-<titulo>.md` com o [template]
 | [0087](ADR-0087-retornos-e-reserva.md) | Retorno manual, impedimento semanal e reserva por contrato | usuário | Ajustes 7 |
 | [0088](ADR-0088-aceite-acerto-e-reputacao.md) | Aceite por fase, acerto final e reputação | usuário | Ajustes 7 |
 | [0089](ADR-0089-pontuacao-e-equipe-semanal.md) | Pontuação, equipe e fluxo semanal | usuário | Ajustes 7 |
+| [0090](ADR-0090-mercado-prazos-e-cansaco.md) | Mercado, prazos e cansaço semanal | usuário | Ajustes 7 |

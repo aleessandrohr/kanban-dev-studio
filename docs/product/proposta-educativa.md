@@ -24,13 +24,13 @@ Referências que o projeto segue:
 | Visualizar o fluxo | Quadro e colunas | Escritório (ideia 6) mostrando quem trabalha no quê; bloqueios visíveis |
 | Limitar o WIP | Limite por coluna | Capacidade por dev e senioridade (ideia 9) |
 | Gerenciar o fluxo | Puxar cartão pronto | WIP pelo tamanho da equipe: o gargalo aparece na área com menos gente; a equipe se escala sozinha e quem sobra ajuda em par (ADR-0062) |
-| Gerenciar impedimentos | Verificar pré-requisitos antes de puxar o cartão | A tentativa bloqueada retira 25 pontos e o log indica a tarefa necessária. A semana e o caixa seguem iguais (ADR-0085). |
+| Gerenciar impedimentos | Ler a dependência no cartão e esperar o pré-requisito chegar a Pronto | A tentativa bloqueada retira 25 pontos e o log indica a tarefa necessária. A semana e o caixa seguem iguais (ADR-0085 e ADR-0090). |
 | Políticas explícitas | Regras no briefing | Definição de pronto por coluna, colunas novas (Code Review, Deploy) |
 | Ciclos de feedback (cadências) | Fim do dia, tela final | Resumo do fim do dia nos dias com problema (ADR-0062); reunião de reabastecimento = mural; revisão de entrega = fim de projeto; retrospectiva = resultado por conceito |
 | Melhorar em colaboração | Jogar de novo | Entre projetos: mudar políticas, contratar, treinar |
 | Classes de serviço | Urgente e crítico | Expedite, data fixa, padrão, intangível (dívida técnica) |
 | Métricas e previsão | Ciclo, vazão | Previsão pelo throughput no mural ([ADR-0023](../decisions/ADR-0023-mural-de-propostas.md)), lei de Little, custo do atraso em reais (salários, juros) |
-| Ritmo sustentável | Não existe | Stamina (ideia 12) e moral (ideia 10) |
+| Ritmo sustentável | Energia e moral atravessam contratos | O aviso de férias e a exaustão ajudam a planejar capacidade semanal sem depender de hora extra na campanha (ADR-0090). |
 | Qualidade embutida | Bugs por risco | IA (ideia 8): acelera, mas sem revisão e teste gera retrabalho; o QA reprova o cartão com defeito e ele volta com retrabalho, mais barato que o bug em produção (ADR-0064) |
 
 Regra para aceitar uma mecânica nova: ela precisa aparecer numa linha desta tabela. Se não ensina nada de fluxo, fica para depois ou sai.
