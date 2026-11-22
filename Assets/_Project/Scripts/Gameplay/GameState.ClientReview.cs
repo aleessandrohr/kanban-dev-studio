@@ -15,7 +15,7 @@ namespace KanbanFactory.Gameplay
         /// </summary>
         bool TryClientReview(Card card, Column dst)
         {
-            if (!dst.Def.clientReview || Def.clientReviewChance <= 0 || clientReviews >= Def.maxClientReviews) return false;
+            if (!dst.Def.clientReview || Def.clientReviewChance <= 0 || clientReviews >= Def.maxClientReviews || !CanRaiseDecisionEvent) return false;
             if (card.Def.rework || card.Def.kind == CardKind.Defeito) return false;
             int prevented = ToolStats.ReviewsPrevented;
             bool hit = Hit(rng.NextDouble(), Def.clientReviewChance * card.BugModifier, ActiveTools.clientReviewPercent, ref prevented);
@@ -33,11 +33,8 @@ namespace KanbanFactory.Gameplay
                 ev.injectCard.acceptanceFor = card.Id;
                 ev.injectCard.milestone = card.Def.milestone;
             }
-            firedEvents.Add(ev.id);
-            PendingEvent = new ActiveEvent { Def = ev, Target = card };
-            Phase = GamePhase.Event;
             Log.Add(new LogEntry { Day = Day, Kind = LogKind.Event, CardId = card.Id, Title = ev.title, Message = ev.description });
-            EventRaised?.Invoke(PendingEvent);
+            RaiseDecisionEvent(ev, card);
             return true;
         }
     }

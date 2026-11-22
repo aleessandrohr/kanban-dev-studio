@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace KanbanFactory.Gameplay
 {
@@ -45,6 +46,7 @@ namespace KanbanFactory.Gameplay
         public MentorPlace Place;
         public MentorStep[] Steps;
         public Func<Company, bool> When;
+        public Func<GameState, bool> OnBoard;
 
         /// <summary>Todas as falas do tópico, na ordem (passos e detalhes).</summary>
         public string[] Lines
@@ -96,8 +98,14 @@ namespace KanbanFactory.Gameplay
                 Say(GameText.Get("mentor.mentor_guide.o_qa_pode_reprovar_o"), "Column test"),
                 Say(GameText.Get("mentor.mentor_guide.encerrar_dia_faz_a_equipe"), "EndDay")),
 
-            Board("dependencias", c => c.HasActive && c.Active.template != ProjectTemplates.Academic,
-                Say(GameText.Get("mentor.dependencies.ready"), "Column backlog")),
+            new MentorTopic
+            {
+                Id = "dependencias",
+                Place = MentorPlace.Board,
+                When = c => true,
+                OnBoard = state => state.Board.AllCards.Any(card => card.DependencyKnown && state.WaitsForDependency(card)),
+                Steps = new[] { Say(GameText.Get("mentor.dependencies.ready"), "Column backlog") }
+            },
 
             Office("escala-dev", c => c.HasUpgrade(Tools.AutoDev),
                 Say(GameText.Get("mentor.mentor_guide.agora_a_escala_de_dev")),
@@ -140,22 +148,25 @@ namespace KanbanFactory.Gameplay
 
         /// <summary>A próxima fala ainda não vista neste lugar, ou null.</summary>
         /// <summary>PULAR TOUR (ADR-0080): marca como vistas todas as falas que estão na fila deste lugar agora.</summary>
-        public static void SkipAll(Company c, MentorPlace place)
+        public static void SkipAll(Company c, MentorPlace place, GameState state = null)
         {
             for (int i = 0; i < 64; i++)
             {
-                var t = Next(c, place);
+                var t = Next(c, place, state);
                 if (t == null) return;
                 c.MarkMentorSeen(t.Id);
             }
         }
 
-        public static MentorTopic Next(Company c, MentorPlace place)
+        public static MentorTopic Next(Company c, MentorPlace place, GameState state = null)
         {
             if (c == null) return null;
 
             foreach (var t in Topics)
-                if (t.Place == place && !c.HasSeenMentor(t.Id) && t.When(c)) return t;
+            {
+                if (t.Place != place || c.HasSeenMentor(t.Id) || !t.When(c)) continue;
+                if (t.OnBoard == null || (state != null && t.OnBoard(state))) return t;
+            }
             return null;
         }
     }

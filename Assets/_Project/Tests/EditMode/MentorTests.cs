@@ -67,6 +67,30 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
+        public void FirstAcademicContract_ExplainsTheVisibleDependencyOnce()
+        {
+            var company = Company.New(Difficulty.Normal);
+            var offer = company.Offers.Find(o => o.fit == OfferFit.NoTamanho);
+            Assert.AreEqual(ProjectTemplates.Academic, offer.template);
+            Assert.AreEqual(0, offer.stage);
+            Assert.IsTrue(company.Accept(offer.id));
+            var state = company.ResumeProject();
+            Assert.IsTrue(state.Board.Find("KF-02").DependencyKnown);
+            Assert.AreEqual(MentorGuide.BoardIntro, MentorGuide.Next(company, MentorPlace.Board, state).Id);
+
+            company.MarkMentorSeen(MentorGuide.BoardIntro);
+            state.Board.Find("KF-02").DependencyKnown = false;
+            Assert.IsNull(MentorGuide.Next(company, MentorPlace.Board, state), "O cartão ainda não mostra a dependência.");
+
+            state.Board.Find("KF-02").DependencyKnown = true;
+            Assert.AreEqual("dependencias", MentorGuide.Next(company, MentorPlace.Board, state).Id);
+
+            MentorGuide.SkipAll(company, MentorPlace.Board, state);
+            Assert.IsTrue(company.HasSeenMentor("dependencias"));
+            Assert.IsNull(MentorGuide.Next(company, MentorPlace.Board, state));
+        }
+
+        [Test]
         public void SeenTopics_SurviveTheSave()
         {
             var c = Company.New(Difficulty.Normal);

@@ -3,6 +3,20 @@ namespace KanbanFactory.Gameplay
     // Eventos de decisão: disparo pelo dia e escolha de uma opção.
     public partial class GameState
     {
+        const int DecisionEventIntervalWeeks = 2;
+        int nextDecisionEventWeek;
+
+        bool CanRaiseDecisionEvent => !IsWeekly || Day >= nextDecisionEventWeek;
+
+        void RaiseDecisionEvent(EventDef ev, Card target)
+        {
+            if (IsWeekly) nextDecisionEventWeek = Day + DecisionEventIntervalWeeks;
+            firedEvents.Add(ev.id);
+            PendingEvent = new ActiveEvent { Def = ev, Target = target };
+            Phase = GamePhase.Event;
+            EventRaised?.Invoke(PendingEvent);
+        }
+
         public EventResolution ChooseOption(int index)
         {
             Record("choose", index);
@@ -43,7 +57,7 @@ namespace KanbanFactory.Gameplay
             else
             {
                 CheckContractCompletion();
-                if (CanAct) CheckEvents();
+                if (!IsWeekly && CanAct) CheckEvents();
             }
             Changed?.Invoke();
             return res;
@@ -59,7 +73,7 @@ namespace KanbanFactory.Gameplay
 
         void CheckEvents()
         {
-            if (Def.events == null || Phase != GamePhase.Playing) return;
+            if (Def.events == null || Phase != GamePhase.Playing || !CanRaiseDecisionEvent) return;
 
             foreach (var ev in Def.events)
             {
@@ -72,10 +86,7 @@ namespace KanbanFactory.Gameplay
                     && (target == null || Board.Columns[target.ColumnIndex] != Board.LastWorkColumn)) continue;
                 if (ev.target != EventTarget.None && target == null) continue; // espera haver um cartão afetado
 
-                firedEvents.Add(ev.id);
-                PendingEvent = new ActiveEvent { Def = ev, Target = target };
-                Phase = GamePhase.Event;
-                EventRaised?.Invoke(PendingEvent);
+                RaiseDecisionEvent(ev, target);
                 return;
             }
         }

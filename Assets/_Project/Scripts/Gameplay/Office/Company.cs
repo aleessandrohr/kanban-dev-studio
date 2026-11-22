@@ -620,7 +620,7 @@ namespace KanbanFactory.Gameplay
 
             var c = new Company(d);
             foreach (var t in MentorGuide.Topics)
-                if (t.When(c) && !d.mentorSeen.Contains(t.Id)) d.mentorSeen.Add(t.Id);
+                if (t.OnBoard == null && t.When(c) && !d.mentorSeen.Contains(t.Id)) d.mentorSeen.Add(t.Id);
         }
 
         /// <summary>A fala do mentor já apareceu nesta empresa.</summary>

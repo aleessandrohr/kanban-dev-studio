@@ -198,7 +198,11 @@ namespace KanbanFactory.Gameplay
                         ev.injectCard.dueDays = 3;
                     scheduled.Add(ev);
                 }
-                def.events = scheduled.ToArray();
+                // Alterna a prioridade de eventos elegíveis ao mesmo tempo entre contratos.
+                int first = scheduled.Count == 0 ? 0 : offer.stage % scheduled.Count;
+                var ordered = scheduled.GetRange(first, scheduled.Count - first);
+                ordered.AddRange(scheduled.GetRange(0, first));
+                def.events = ordered.ToArray();
                 def.setbackRolls = 1;
             }
             def.setbackChance = def.setbackChance * CampaignRules.For(difficulty).setbackPercent / 100;

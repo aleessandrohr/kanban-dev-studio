@@ -105,6 +105,68 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
+        public void WeeklyDecisions_LeaveAQuietWeekAndKeepTheirSpacingOnReplay()
+        {
+            var def = ProjectTemplates.Create(ProjectTemplates.Academic);
+            def.weekly = true;
+            def.totalDays = 8;
+            def.seed = 3;
+            def.cards = new[] { Quick("A") };
+            var option = new EventOptionDef { label = "Resolver" };
+            def.events = new[]
+            {
+                new EventDef { id = "first", day = 2, options = new[] { option } },
+                new EventDef { id = "second", day = 2, options = new[] { option } }
+            };
+
+            var state = new GameState(def);
+            state.Begin();
+            state.EndDay();
+            Assert.AreEqual("first", state.PendingEvent?.Def.id);
+            state.ChooseOption(0);
+            Assert.IsNull(state.PendingEvent, "Resolver um evento devolve o controle ao jogador.");
+
+            var resumed = new GameState(def);
+            resumed.Replay(state.Journal);
+            resumed.EndDay();
+            Assert.AreEqual(3, resumed.Day);
+            Assert.IsNull(resumed.PendingEvent, "A semana seguinte fica livre de decisões.");
+
+            resumed.EndDay();
+            Assert.AreEqual(4, resumed.Day);
+            Assert.AreEqual("second", resumed.PendingEvent?.Def.id);
+        }
+
+        [Test]
+        public void WeeklyClientReviews_ShareTheIntervalWithScheduledEvents()
+        {
+            var def = ProjectTemplates.Create(ProjectTemplates.Academic, ProjectTemplates.ClientReviewFrom);
+            def.weekly = true;
+            def.totalDays = 8;
+            var state = Start(def, 1, Quick("A"), Quick("B"), Quick("C"), Quick("D"));
+            def.events = new[] { new EventDef { id = "scheduled", day = 2, options = new[] { new EventOptionDef() } } };
+
+            Walk(state, "A");
+            Assert.AreEqual(1, state.ClientReviews);
+            state.ChooseOption(0);
+            Walk(state, "B");
+            Assert.IsTrue(state.Board.Find("B").IsDelivered);
+            Assert.AreEqual(1, state.ClientReviews);
+
+            state.EndDay();
+            Walk(state, "C");
+            Assert.IsTrue(state.Board.Find("C").IsDelivered);
+            Assert.IsNull(state.PendingEvent);
+
+            state.EndDay();
+            Assert.AreEqual("scheduled", state.PendingEvent?.Def.id);
+            state.ChooseOption(0);
+            Walk(state, "D");
+            Assert.IsTrue(state.Board.Find("D").IsDelivered);
+            Assert.AreEqual(1, state.ClientReviews);
+        }
+
+        [Test]
         public void ClassicBoard_NeverHasClientReview()
         {
             var def = TeamContent.Create();

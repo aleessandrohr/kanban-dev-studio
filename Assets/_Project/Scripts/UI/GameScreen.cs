@@ -67,7 +67,6 @@ namespace KanbanFactory.UI
                 bottom.ShowFeedback(GameText.Get("quadro.game_screen.contrato"), Theme.Rule, GameText.Format("quadro.resume.title", CompanyStore.Current.Active.client),
                     GameText.Format(state.IsWeekly ? "quadro.week.resume" : "quadro.resume.body", Mathf.Min(state.Day, state.FinalDeadline)));
                 if (state.PendingEvent != null) OnEventRaised(state.PendingEvent);
-                if (state.CanAct) ShowBoardMentor();
                 return;
             }
             if (Lesson != null)
@@ -263,6 +262,7 @@ namespace KanbanFactory.UI
                     deadlineOverlay.Hide();
             }
             bottom.SetDayInfo(Mathf.Min(state.Day, state.FinalDeadline), state.DailyCost, state.CanAct, state.IsWeekly, state.IsFinalWeekDelivery);
+            ShowBoardMentor();
         }
 
         // ---- Intenções do jogador ------------------------------------------------------------
@@ -277,16 +277,15 @@ namespace KanbanFactory.UI
         {
             briefing.Hide();
             state.Begin();
-            ShowBoardMentor();
         }
 
         /// <summary>Téo no primeiro quadro da campanha (ADR-0072): explica o Kanban do projeto, uma vez por empresa.</summary>
         void ShowBoardMentor()
         {
-            if (!IsOfficeRun || Lesson != null) return;
+            if (!IsOfficeRun || Lesson != null || !state.CanAct || MentorTour.IsRunning) return;
 
             var company = CompanyStore.Current;
-            var topic = MentorGuide.Next(company, MentorPlace.Board);
+            var topic = MentorGuide.Next(company, MentorPlace.Board, state);
             if (topic == null) return;
 
             // Tour guiado (ADR-0075) sobre o quadro: cada fala destaca a parte que explica.
@@ -294,7 +293,7 @@ namespace KanbanFactory.UI
             {
                 company.MarkMentorSeen(topic.Id);
                 // PULAR TOUR pula tudo o que estava na fila desta tela, e não só a apresentação aberta.
-                if (MentorTour.LastSkipped) MentorGuide.SkipAll(company, MentorPlace.Board);
+                if (MentorTour.LastSkipped) MentorGuide.SkipAll(company, MentorPlace.Board, state);
                 CompanyStore.Save();
                 if (!MentorTour.LastSkipped) ShowBoardMentor();
             });

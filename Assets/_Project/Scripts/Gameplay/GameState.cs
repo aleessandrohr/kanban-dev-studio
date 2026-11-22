@@ -98,6 +98,7 @@ namespace KanbanFactory.Gameplay
             nextBug = newBugs = clientReviews = 0;
             AiBugs = 0;
             firedEvents.Clear();
+            nextDecisionEventWeek = 1;
             CreateTeam();
             ResetMilestones();
 
