@@ -53,6 +53,8 @@ Os objetos novos são de pixel art desenhada no código e ficam na faixa do meio
 Junto com essa mudança, banco e RH foram para o canto esquerdo. Servidor, estante, planta e café ficaram no canto direito.
 
 ### Modo desenvolvedor
+A beta.62 atualiza o seletor de porte em [ADR-0091](ADR-0091-cenarios-de-campanha.md).
+
 O modo abre com **F2** ou **Ctrl+Shift+D** no escritório. A lógica fica em `Gameplay/Office/DevTools.cs` e tem testes. Ações:
 - ir para qualquer porte, com os números que as metas pedem;
 - somar R$ 10 mil, 10 de reputação ou 100 de XP;

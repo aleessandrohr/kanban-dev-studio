@@ -181,6 +181,14 @@ Passaram 426 testes EditMode, 16 PlayMode e 33 cenários de referência. Em 9.21
 
 Os builds Windows e WebGL foram gerados no Unity Editor pela CLI. No navegador, 1280 × 720 confirmou a reputação inicial em zero e a leitura dos avisos compactos no escritório. Em 1920 × 1080, a dica de dependência apontou para o cartão. O clique atribuiu Ana, e o arrasto reassociou o cartão a Beto, preservando os 40 pontos de esforço e o WIP de Desenvolvimento em 1/2. A previsão passou de três para duas semanas. Os estados foram preparados em uma empresa de teste. [Escritório](beta61-escritorio-webgl.jpg) · [Atribuição no Kanban](beta61-atribuicao-webgl.jpg).
 
+## Cenários de campanha — beta.62
+
+Os botões de porte no modo desenvolvedor passam a simular uma empresa da Garagem até as metas do porte escolhido. O estado abre entre contratos. A empresa pode explorar o escritório, o mural, as ferramentas e o Kanban com histórico, equipe e finanças produzidos pela simulação. O cenário fica em memória e o botão **Voltar à campanha** restaura a empresa original. [ADR-0091](../decisions/ADR-0091-cenarios-de-campanha.md).
+
+O comando `dotnet run --project Tools/Simulator -- scenario` alcançou os 24 pares de porte e dificuldade. No Normal, Pequena levou 5 contratos e ficou com 5 pessoas, 4 promoções e 5 melhorias. Gigante levou 22 contratos, com 20 entregas, 8 pessoas, 15 promoções e 11 melhorias. Passaram 426 testes EditMode, 17 PlayMode e os 33 cenários de referência. O teste do escritório abriu Pequena e voltou ao contrato da empresa original com o mesmo save.
+
+No WebGL, o seletor abriu por F2 em 1280 × 720 e mostrou o progresso entre contratos. Em 1920 × 1080, o cenário Gigante abriu com 20 entregas, duas falhas e 51.850 de reputação. O mural ofereceu 6, 8 e 10 entregas. Foi possível aceitar a proposta No tamanho, iniciar o Kanban em duas fases, voltar ao escritório e recuperar a empresa original na Garagem, com três pessoas e R$ 25.000. A passagem também expôs dois problemas na campanha em porte alto: o RH pode contratar pessoas com o mesmo nome, e o valor e o sinal da oferta Ambiciosa encostaram quando o contrato passou de R$ 1 milhão. [Painel do cenário](beta62-cenario-webgl.jpg).
+
 ## Retomada
 
 Continuar a calibração da curva e revisar fila, movimento e WIP com o turno semanal. Em cada rodada, atualizar os achados correspondentes com resultado, plataforma, resolução e cenário. Fechar a decisão da mecânica e dos controles antes de planejar a integração. Alterações no jogo seguem ADR, versão, changelog, testes, builds e validação pelo navegador conforme a [definição de pronto](../development/definition-of-done.md).

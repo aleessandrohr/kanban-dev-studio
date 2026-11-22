@@ -1,5 +1,10 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## Versão 2.0.0-beta.62 — Cenários no modo desenvolvedor
+
+- O seletor de porte joga uma campanha com as regras reais até chegar ao ponto escolhido. A empresa simulada ganha histórico, reputação, XP e caixa pelas entregas. Entre contratos, contrata, promove e investe em melhorias.
+- O cenário fica em memória e pode ser jogado no escritório e no Kanban. **Voltar à campanha** restaura a empresa original. [ADR-0091](decisions/ADR-0091-cenarios-de-campanha.md)
+
 ## Versão 2.0.0-beta.61 — Mercado, prazos e equipe
 
 - A empresa começa com zero de reputação. Rivais estabelecidos avançam em ritmos diferentes após contratos entregues, e a pontuação assinada continua entrando no ranking no acerto final.
