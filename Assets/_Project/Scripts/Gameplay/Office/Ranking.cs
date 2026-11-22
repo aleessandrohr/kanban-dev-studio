@@ -60,6 +60,32 @@ namespace KanbanFactory.Gameplay
             new Competitor(GameText.Get("escritorio.ranking.totvz"), 24, 100000)
         };
 
+        public static List<Competitor> StartCampaign()
+        {
+            var list = Start();
+            int[] openingReputation = { 185, 135, 95, 65, 40, 24 };
+            for (int i = 0; i < list.Count; i++) list[i].reputation = openingReputation[i];
+            return list;
+        }
+
+        public static void EvolveCampaign(List<Competitor> competitors, int deliveredContracts, int scope)
+        {
+            for (int i = 0; i < competitors.Count; i++)
+            {
+                var rival = competitors[i];
+                int strength = competitors.Count - i;
+                rival.reputation += 2 + strength / 2 + scope / 3 + (deliveredContracts + i) % 2;
+                GrowValue(rival, deliveredContracts, i);
+            }
+        }
+
+        static void GrowValue(Competitor rival, int contracts, int index)
+        {
+            int percent = (contracts * 3 + index * 5) % 4 + 2;
+            long growth = (long)rival.value * percent / 100;
+            rival.value = (int)Math.Min(int.MaxValue, rival.value + growth);
+        }
+
         /// <summary>Valor de mercado da empresa: caixa menos dívida, mais a reputação.</summary>
         public static int MarketValue(int cash, int debt, int reputation) => cash - debt + ValuePerReputation * reputation;
 
@@ -74,8 +100,7 @@ namespace KanbanFactory.Gameplay
                 int step = (contracts * 7 + i * 13) % 5 + 1;
                 int gain = list[i].reputation >= 60 ? (step + 1) / 2 : step;
                 list[i].reputation = Math.Min(100, list[i].reputation + gain);
-                int percent = (contracts * 3 + i * 5) % 4 + 2;
-                list[i].value += list[i].value * percent / 100;
+                GrowValue(list[i], contracts, i);
             }
         }
 

@@ -129,6 +129,10 @@ namespace KanbanFactory.Tests
             Assert.IsTrue(company.Accept(company.Offers[0].id));
             var def = company.CreateProject();
             def.team.absenceChance = 1;
+            def.team.campaignWeeksPlayed = 2;
+            var ownerId = company.Data.team.First(d => d.skill == Skill.Development).id;
+            def.team.initialWellbeing = company.Data.team.Where(d => d.id != ownerId).Select(d =>
+                new DeveloperWellbeing { id = d.id, stamina = 80, morale = 80, vacationWeeksLeft = 1 }).ToArray();
             def.events = System.Array.Empty<EventDef>();
             var board = new GameState(def);
             board.Begin();
@@ -142,6 +146,8 @@ namespace KanbanFactory.Tests
             var report = board.EndDay();
 
             Assert.Contains(dev, report.Absent);
+            Assert.AreEqual(1, report.Absent.Count);
+            Assert.IsTrue(dev.AbsentLastWeek);
             Assert.AreEqual(nominal * 80 / 100, dev.LastPoints);
             Assert.IsTrue(dev.HasCard(card.Id));
             Assert.IsTrue(board.Team.CanWorkThisTurn(dev));
@@ -151,6 +157,7 @@ namespace KanbanFactory.Tests
             replay.Board.Find(card.Id).Remaining[0] = 30;
             replay.EndDay();
             Assert.AreEqual(Snapshot(board), Snapshot(replay));
+            Assert.IsTrue(replay.Team.Find(dev.Id).AbsentLastWeek);
         }
 
         [Test]
@@ -184,8 +191,43 @@ namespace KanbanFactory.Tests
 
             board.EndDay();
             Assert.AreEqual(remaining, board.WorkPointsRemaining(card, 0));
+            Assert.IsFalse(board.Team.CanWorkThisTurn(dev));
+            while (dev.IsExhausted) board.EndDay();
+            Assert.AreEqual(remaining, board.WorkPointsRemaining(card, 0));
             Assert.IsTrue(board.Team.CanWorkThisTurn(dev));
             Assert.IsTrue(board.SetWeeklyAssignee(card.Id, id));
+        }
+
+        [Test]
+        public void WeeklyDelay_PreservesProgressWithoutOvertimeAndOnlyDefersOnce()
+        {
+            var company = Company.New(Difficulty.Normal);
+            Assert.IsTrue(company.Accept(company.Offers[0].id));
+            var def = company.CreateProject();
+            def.team.absenceChance = 0;
+            def.risk.delayChance = 1;
+            def.events = System.Array.Empty<EventDef>();
+            var state = new GameState(def);
+            state.Begin();
+            var card = state.Board.Columns[0].Cards.First(c => string.IsNullOrEmpty(c.Def.dependsOn));
+            var dev = state.Team.Members.First(d => d.Def.skill == Skill.Development);
+            state.TryMove(card.Id, 1);
+            state.TryMove(card.Id, 2);
+            Assert.IsTrue(state.SetWeeklyAssignee(card.Id, dev.Id));
+            card.Remaining[0] = 1;
+            int weeklyCost = state.DailyCost;
+            var first = state.EndDay();
+
+            Assert.Contains(card, first.Delayed);
+            Assert.AreEqual(1, state.WorkPointsRemaining(card, 0));
+            Assert.IsTrue(dev.HasCard(card.Id));
+            Assert.IsFalse(dev.Overtime);
+            Assert.AreEqual(0, first.Overtime.Count);
+            Assert.AreEqual(weeklyCost, state.DailyCost);
+
+            var next = state.EndDay();
+            Assert.Contains(card, next.Finished);
+            Assert.IsFalse(card.Delayed);
         }
 
         [Test]

@@ -25,6 +25,7 @@ namespace KanbanFactory.Gameplay
         public int interestPaid;
         public bool bankrupt;
         public int completed;
+        public int campaignWeeksPlayed;
         public int failed;
         public bool hasActive;
         public ProjectOffer active = new ProjectOffer();
@@ -171,7 +172,8 @@ namespace KanbanFactory.Gameplay
             tiersReady = true,
             traitsReady = true,
             cashHistory = new List<int> { CampaignRules.For(difficulty).startCash },
-            competitors = Gameplay.Ranking.Start()
+            reputation = 0,
+            competitors = Gameplay.Ranking.StartCampaign()
         };
 
         public CampaignSettings Settings => CampaignRules.For(Data.difficulty);
@@ -236,6 +238,8 @@ namespace KanbanFactory.Gameplay
             {
                 members = Data.team.ToArray(),
                 initialWellbeing = Data.wellbeing.ToArray(),
+                campaignWeeksPlayed = Data.campaignWeeksPlayed,
+                absenceChance = 0.12,
                 weekly = true,
                 salaryPercent = Settings.salaryPercent,
                 recurringPerWeek = Tools.WeeklyCost(Data.upgrades, Data.aiPlan, Data.team),
@@ -632,7 +636,7 @@ namespace KanbanFactory.Gameplay
         // ---- Banco -------------------------------------------------------------------------
 
         /// <summary>Limite de crédito pela reputação (ADR-0025).</summary>
-        public int CreditLimit => Settings.creditBase + Data.reputation * Settings.creditPerReputation;
+        public int CreditLimit => Settings.creditBase + Math.Max(CampaignRules.StartReputation, Data.reputation) * Settings.creditPerReputation;
 
         /// <summary>O que falta pagar dos empréstimos parcelados.</summary>
         public int LoanBalance => Loans.Balance(Data.loans);
@@ -826,7 +830,13 @@ namespace KanbanFactory.Gameplay
             GrantXp(result, s.completed);
             if (Data.active.projectResults && result.Wellbeing.Count > 0)
                 Data.wellbeing = new List<DeveloperWellbeing>(result.Wellbeing);
-            Gameplay.Ranking.Evolve(Data.competitors, Data.Contracts);
+            if (Data.active.projectResults)
+            {
+                Data.campaignWeeksPlayed += result.DaysPlayed;
+                int scope = result.ContractCards > 0 ? result.ContractCards : result.TotalCards;
+                if (s.completed) Gameplay.Ranking.EvolveCampaign(Data.competitors, Data.completed, scope);
+            }
+            else Gameplay.Ranking.Evolve(Data.competitors, Data.Contracts);
             s.positionAfter = Position;
             s.cashAfter = Data.cash;
 

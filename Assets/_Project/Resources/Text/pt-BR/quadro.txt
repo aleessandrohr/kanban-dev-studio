@@ -539,6 +539,9 @@ quadro.project.workflow	Atribua o trabalho em Desenvolvimento e em Testes. Mova 
 quadro.project.dependencies	O pré-requisito precisa estar em Pronto e aceito. Tentar encerrar a semana com trabalho bloqueado custa pontos.
 quadro.project.briefing_summary	Prazo do projeto: {0} semanas · caixa atual: {1}
 
+quadro.week.delayed_work	{0} segue no quadro. Encerre a próxima semana com a tarefa atribuída para retomar o trabalho.
+quadro.week.delayed_card	{0} atrasou em {1}. O progresso foi mantido.
+quadro.staff.confirmed	Atribuído
 quadro.availability.partial_absence	{0} faltou parte da semana {1} e trabalhou com 80% da capacidade.
 quadro.availability.exhausted	{0} ficou fora da escala até recuperar energia. Você pode reatribuir os cartões e agendar férias.
 quadro.availability.vacation_started	{0} está de férias na semana {1}. As tarefas preservam o progresso e o salário foi mantido.

@@ -91,7 +91,6 @@ pessoas.dev_menu.pontos_um_dia_de_trabalho	pontos (um dia de trabalho são
 pessoas.dev_menu.energia_e_felicidade	ENERGIA E FELICIDADE
 pessoas.dev_menu.stamina	STAMINA
 pessoas.dev_menu.moral	MORAL
-pessoas.dev_menu.rendimento_media_de_stamina_e	Rendimento = média de stamina e moral: (
 pessoas.dev_menu.rendimento_2	RENDIMENTO
 pessoas.dev_menu.traco	TRAÇO
 pessoas.dev_menu.no_quadro	NO QUADRO
@@ -256,6 +255,11 @@ pessoas.salary.asks_weekly	Pede {0}/semana
 pessoas.salary.per_week	/semana
 pessoas.salary.weekly_status	{0}/{1} cartões atribuídos · {2} pontos feitos na semana anterior.
 
+pessoas.availability.vacation_recommended	Férias recomendadas
+pessoas.availability.absence_short	Faltou na semana anterior
+pessoas.availability.absence_details	Faltou parte da semana anterior. Trabalhou com 80% da capacidade e fez {0} pontos.
+pessoas.availability.no_output	Fora da escala nesta semana.
+pessoas.availability.output_factors	Energia e moral afetam o ritmo de trabalho.
 pessoas.availability.vacation_now	Em férias nesta semana
 pessoas.availability.vacation_next	Férias na próxima semana
 pessoas.availability.cancel_vacation	Cancelar férias

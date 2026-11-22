@@ -24,6 +24,7 @@ namespace KanbanFactory.Simulator
             if (command == "forecast") return PrintForecasts();
             if (command == "diag") return Diagnose(args.Length > 1 ? args[1] : "Pesadelo");
             if (command == "trace") return Trace();
+            if (command == "profiles") return Profiles();
             if (command == "tiers") return Tiers(args.Length > 1 && args[1] == "segura-no-inicio");
             if (command == "tools") return ToolsReport(args.Length > 1 ? int.Parse(args[1]) : 40);
 
@@ -117,6 +118,48 @@ namespace KanbanFactory.Simulator
                 }
                 foreach (var d in s.Team.Members) sb.Append($"{d.Name}@{d.CardId}/{d.Stamina} ");
                 Console.WriteLine(sb);
+            }
+            return 0;
+        }
+
+        /// <summary>Registra a aprendizagem inicial e a corrida por reputação em campanhas com ritmos diferentes.</summary>
+        static int Profiles()
+        {
+            var labels = new[] { "iniciante", "regular", "consistente" };
+            for (int profile = 0; profile < labels.Length; profile++)
+            foreach (var difficulty in Gameplay.Difficulties.All)
+            for (int seed = 0; seed < 4; seed++)
+            {
+                var company = Gameplay.Company.New(difficulty);
+                int topThree = 0, topOne = 0, giant = 0, first = 0;
+                for (int k = 1; k <= 24 && !company.IsBankrupt; k++)
+                {
+                    Prepare(company);
+                    var offers = company.Offers;
+                    int fit = k <= 2 || profile == 0 && company.Tier < Gameplay.Tiers.Small ? 0 : 1;
+                    if (profile == 2 && company.Tier >= Gameplay.Tiers.Small && k % 2 == 0) fit = 2;
+                    if (!company.Accept(offers[fit].id)) break;
+                    var def = company.CreateProject();
+                    def.seed = 6100 + seed * 100 + k;
+                    var state = new Gameplay.GameState(def);
+                    state.UseCredit(company.CreateCredit());
+
+                    if (profile == 0 && (k == 1 || k % 3 == 0))
+                    {
+                        state.Begin();
+                        for (int week = 0; week < (k == 1 ? 2 : 1) && state.CanAct; week++)
+                            state.EndDay();
+                    }
+
+                    var result = Gameplay.AutoPlayer.PlayToEnd(state, profile != 0);
+                    if (result == null) throw new InvalidOperationException("Campanha não terminou.");
+                    var settlement = company.Settle(result, state.Credit);
+                    if (k == 1 && settlement.completed) first = result.DaysUsed;
+                    if (topThree == 0 && company.Position <= 3) topThree = k;
+                    if (topOne == 0 && company.Position == 1) topOne = k;
+                    if (giant == 0 && company.Tier >= Gameplay.Tiers.Giant) giant = k;
+                }
+                Console.WriteLine($"{labels[profile]} | {difficulty} | semente {seed} | primeiro {first} | top3 {topThree} | top1 {topOne} | gigante {giant} | {company.Data.completed}/{company.Data.Contracts} | rep {company.ReputationPoints} | caixa {company.Cash} | falida {company.IsBankrupt}");
             }
             return 0;
         }

@@ -22,6 +22,7 @@ namespace KanbanFactory.UI
 
         Image figure, hitArea, selection, staminaBar, moraleBar, staffTint;
         Text nameLabel, stateLabel;
+        bool staffCueHovered;
         Pose pose = Pose.Idle;
         int frame = -1;
         float clock;
@@ -160,18 +161,34 @@ namespace KanbanFactory.UI
             if (eligible && staffTint == null)
             {
                 staffTint = Ui.Box("EligibleStaff", figure.transform, Color.clear);
-                staffTint.rectTransform.Fill(-3);
+                staffTint.rectTransform.Fill(-5);
+                staffTint.gameObject.AddComponent<CanvasGroup>().blocksRaycasts = false;
                 var frame = staffTint.transform;
                 Ui.Box("Top", frame, Theme.Safety).rectTransform.HBand(true, 0, 2);
                 Ui.Box("Bottom", frame, Theme.Safety).rectTransform.HBand(false, 0, 2);
                 Ui.Box("Left", frame, Theme.Safety).rectTransform.VBand(true, 0, 2);
                 Ui.Box("Right", frame, Theme.Safety).rectTransform.VBand(false, 0, 2);
             }
-            if (staffTint != null) staffTint.gameObject.SetActive(eligible);
+            if (staffTint != null && staffTint.gameObject.activeSelf != eligible)
+            {
+                if (!eligible) HoverStaff(false);
+                staffTint.gameObject.SetActive(eligible);
+                if (eligible && !Core.OptionsStore.Current.reduceMotion) Pulse();
+            }
             SetSelected(eligible);
             if (hint == null || stateLabel == null) return;
             stateLabel.text = hint;
             stateLabel.color = current ? Theme.Ok : eligible ? Theme.Safety : Theme.TextMuted;
+        }
+
+        public void HoverStaff(bool hovered)
+        {
+            if (staffTint == null || !staffTint.gameObject.activeSelf || staffCueHovered == hovered) return;
+            staffCueHovered = hovered;
+            foreach (Transform edge in staffTint.transform)
+                edge.GetComponent<Image>().color = hovered ? Theme.Text : Theme.Safety;
+            staffTint.color = hovered ? new Color(Theme.Safety.r, Theme.Safety.g, Theme.Safety.b, 0.18f) : Color.clear;
+            if (hovered) Pulse();
         }
 
         public void Pulse() => Tween.Pop(figure.transform, 1.1f, 0.22f);

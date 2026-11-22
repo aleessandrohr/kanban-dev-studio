@@ -39,8 +39,11 @@ namespace KanbanFactory.Gameplay
                 case GoalKind.Promotions: d.promotions = Math.Max(d.promotions, target); break;
                 case GoalKind.Cash: d.cash = Math.Max(d.cash, target); break;
                 case GoalKind.OnTimeStreak: d.onTimeStreak = Math.Max(d.onTimeStreak, target); break;
-                // No empate, a empresa do jogador fica na frente: reputação 100 garante o topo dos dois rankings de reputação.
-                default: c.SetReputationPoints(Math.Max(c.ReputationPoints, 100 * CampaignRules.PointsPerReputation)); break;
+                case GoalKind.RankingTop:
+                    var rivals = c.Ranking.FindAll(entry => !entry.IsPlayer);
+                    if (target <= rivals.Count)
+                        c.SetReputationPoints(Math.Max(c.ReputationPoints, rivals[target - 1].Reputation));
+                    break;
             }
         }
 

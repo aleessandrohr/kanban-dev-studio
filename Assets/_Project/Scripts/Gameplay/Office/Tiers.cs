@@ -76,7 +76,7 @@ namespace KanbanFactory.Gameplay
             new TierDef
             {
                 Level = Small, Name = GameText.Get("escritorio.tiers.pequena_empresa"), Short = "Pequena", Bonus = 5000,
-                Goals = new[] { new GoalDef(GoalKind.Delivered, 5), new GoalDef(GoalKind.Reputation, 30), new GoalDef(GoalKind.NoDebt, 0) },
+                Goals = new[] { new GoalDef(GoalKind.Delivered, 5), new GoalDef(GoalKind.Reputation, 25), new GoalDef(GoalKind.NoDebt, 0) },
                 Unlocks = new[] { GameText.Get("escritorio.tiers.app_de_matricula"), GameText.Get("escritorio.tiers.n6_estacoes"), GameText.Get("escritorio.tiers.testes_automatizados_analise_estatica_e"), GameText.Get("escritorio.tiers.ci_cd_mesas_ergonomicas_retrospectiva") }
             },
             new TierDef
@@ -88,7 +88,7 @@ namespace KanbanFactory.Gameplay
             new TierDef
             {
                 Level = Large, Name = GameText.Get("escritorio.tiers.grande_empresa"), Short = "Grande", Bonus = 12500,
-                Goals = new[] { new GoalDef(GoalKind.Delivered, 14), new GoalDef(GoalKind.Reputation, 70), new GoalDef(GoalKind.RankingTop, 3) },
+                Goals = new[] { new GoalDef(GoalKind.Delivered, 14), new GoalDef(GoalKind.Reputation, 65), new GoalDef(GoalKind.RankingTop, 3) },
                 Unlocks = new[] { GameText.Get("escritorio.tiers.promocao_a_tech_lead"), GameText.Get("escritorio.tiers.n8_estacoes"), GameText.Get("escritorio.tiers.monitoramento_e_ia_treinada_no"), GameText.Get("escritorio.tiers.deploy_canario_e_dojo_de") }
             },
             new TierDef

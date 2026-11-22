@@ -83,6 +83,8 @@ namespace KanbanFactory.Gameplay
         public bool IsFree => CardId == null;
         public bool OnVacation => VacationDaysLeft > 0;
         public bool WorksToday => !Resting && !Absent && !OnVacation;
+        public bool AbsentLastWeek { get; internal set; }
+        public bool NeedsVacation => Stamina < TeamState.VacationRecommendedBelow && !OnVacation && VacationStartsIn == 0;
         public bool IsTired => Stamina < TeamState.TiredBelow;
         public bool IsExhausted => Stamina < TeamState.ExhaustedBelow;
         public bool IsUnhappy => Morale < TeamState.LowMoraleBelow;
@@ -124,7 +126,7 @@ namespace KanbanFactory.Gameplay
     {
         /// <summary>Uma pessoa por cartão (ajustes, parte 6): trabalho em par saiu.</summary>
         public const int MaxPerCard = 1;
-        public const int TiredBelow = 50, ExhaustedBelow = 25;
+        public const int VacationRecommendedBelow = 60, TiredBelow = 50, ExhaustedBelow = 25;
         public const int HighMoraleAbove = 75, LowMoraleBelow = 40, CrisisMoraleBelow = 20;
 
         public readonly TeamDef Def;

@@ -28,6 +28,7 @@ namespace KanbanFactory.Gameplay
                     d.VacationStartsIn = saved.vacationStartsIn;
                     d.VacationDaysLeft = saved.vacationWeeksLeft;
                     d.BugCount = saved.bugs;
+                    d.AbsentLastWeek = saved.absentLastWeek;
                 }
 
             // WIP = pessoas da área (ADR-0062).
@@ -236,14 +237,20 @@ namespace KanbanFactory.Gameplay
                 : card.Remaining[stage] == 1 && card.Points[stage] + points >= perDay;
             if (finishesToday && TryBlock(card, col, devs, report)) return;
             // Quem está em hora extra veio justamente terminar o cartão: não atrasa de novo.
-            if (finishesToday && !devs.Exists(d => d.Overtime) && RollDelay(card, col))
+            bool canDelay = UsesWeeklyAvailability ? !card.Delayed : !devs.Exists(d => d.Overtime);
+            if (finishesToday && canDelay && RollDelay(card, col))
             {
                 report.Delayed.Add(card);
-                PutInOvertime(devs, report);
+                if (UsesWeeklyAvailability)
+                {
+                    card.Remaining[stage] = 1;
+                    card.Points[stage] = perDay - 1;
+                }
+                else PutInOvertime(devs, report);
                 return;
             }
 
-            card.Delayed = false;
+            if (!UsesWeeklyAvailability || finishesToday) card.Delayed = false;
             card.Points[stage] += points;
             while (card.Points[stage] >= perDay && card.Remaining[stage] > 0)
             {

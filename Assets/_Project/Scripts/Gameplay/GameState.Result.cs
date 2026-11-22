@@ -131,7 +131,8 @@ namespace KanbanFactory.Gameplay
                     if (UsesWeeklyAvailability) r.Wellbeing.Add(new DeveloperWellbeing
                     {
                         id = d.Id, stamina = d.Stamina, morale = d.Morale,
-                        vacationStartsIn = d.VacationStartsIn, vacationWeeksLeft = d.VacationDaysLeft, bugs = d.BugCount
+                        vacationStartsIn = d.VacationStartsIn, vacationWeeksLeft = d.VacationDaysLeft, bugs = d.BugCount,
+                        absentLastWeek = d.AbsentLastWeek
                     });
                 }
 

@@ -90,7 +90,13 @@ namespace KanbanFactory.Gameplay
 
             // Imprevistos
             if (report.Delayed.Count > 0)
-                report.Setbacks.Add(new SetbackResult { Title = GameText.Get("quadro.game_state_day.atraso"), Text = DelayText(report.Delayed) });
+                report.Setbacks.Add(new SetbackResult
+                {
+                    Title = GameText.Get("quadro.game_state_day.atraso"),
+                    Text = UsesWeeklyAvailability
+                        ? GameText.Format("quadro.week.delayed_work", string.Join(", ", report.Delayed.ConvertAll(card => card.Id)))
+                        : DelayText(report.Delayed)
+                });
             CheckCriticalDeadlines(report);
             RollSetbacks(report);
             if (HasTeam) report.MoraleAfter = Team.Morale;
@@ -180,7 +186,7 @@ namespace KanbanFactory.Gameplay
             if (!hit) return false;
 
             card.Delayed = true;
-            Log.Add(new LogEntry { Day = Day, Kind = LogKind.Delay, CardId = card.Id, Title = "Atraso", Message = GameText.Format("quadro.game_state_day.n_nao_terminou_n_no", card.Title, col.Title) });
+            Log.Add(new LogEntry { Day = Day, Kind = LogKind.Delay, CardId = card.Id, Title = "Atraso", Message = GameText.Format(UsesWeeklyAvailability ? "quadro.week.delayed_card" : "quadro.game_state_day.n_nao_terminou_n_no", card.Title, col.Title) });
             return true;
         }
 

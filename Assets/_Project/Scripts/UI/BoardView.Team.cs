@@ -60,10 +60,21 @@ namespace KanbanFactory.UI
             return null;
         }
 
+        void HoverStaffTargets(Vector2 screen, Camera cam)
+        {
+            var target = StaffTargetAt(screen, cam);
+            foreach (var col in columns) col.HoverStaff(target);
+        }
+
         void CheckStaffCancel()
         {
             if (selectedStaffCard == null) return;
             var mouse = UnityEngine.InputSystem.Mouse.current;
+            if (mouse != null)
+            {
+                var canvas = GetComponentInParent<Canvas>();
+                HoverStaffTargets(mouse.position.ReadValue(), canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null);
+            }
             if (UnityEngine.InputSystem.Keyboard.current?.escapeKey.wasPressedThisFrame == true)
                 CancelStaffSelection();
             else if (mouse?.leftButton.wasReleasedThisFrame == true)
@@ -96,6 +107,8 @@ namespace KanbanFactory.UI
                 : UnavailableReason(card, col.WorkStage);
             string result = option == AssignOption.Replace ? GameText.Format("quadro.staff.replaced", previous, dev.Name)
                 : GameText.Format("quadro.staff.assigned", dev.Name);
+            columns[card.ColumnIndex].ConfirmStaff(dev);
+            view.ConfirmStaff();
             audioService.Play(Sfx.Click);
             Feedback?.Invoke(stamp, Theme.Ok, card.Title, result + " · " + estimate);
         }

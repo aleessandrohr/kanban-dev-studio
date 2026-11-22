@@ -186,6 +186,7 @@ namespace KanbanFactory.Gameplay
         public double absenceChance = 0.01;
         /// <summary>Chance, por dia sem férias marcadas, de alguém marcar férias (com aviso de <see cref="vacationNotice"/> dias).</summary>
         public double vacationChance = 0.04;
+        public int campaignWeeksPlayed;
         public DeveloperWellbeing[] initialWellbeing = Array.Empty<DeveloperWellbeing>();
         public int vacationDays = 3;
         public int vacationNotice = 2;

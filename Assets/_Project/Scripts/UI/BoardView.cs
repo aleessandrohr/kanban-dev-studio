@@ -206,6 +206,7 @@ namespace KanbanFactory.UI
 
         void UpdateDragTarget(CardView view, Vector2 screen, Camera cam, bool scroll)
         {
+            if (draggedStaffCard != null) HoverStaffTargets(screen, cam);
             var col = State.Def.weeklyPlanning && StaffTargetAt(screen, cam) != null ? null : DropColumnAt(screen, cam);
             if (col != hovered)
             {

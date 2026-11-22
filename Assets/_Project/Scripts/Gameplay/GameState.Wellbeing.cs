@@ -59,18 +59,18 @@ namespace KanbanFactory.Gameplay
 
         void RollPartialAbsences(DayReport report)
         {
-            if (!HasTeam) return;
-            foreach (var dev in Team.Members)
+            if (!HasTeam || Team.Def.campaignWeeksPlayed + DaysPlayed < 2 || Team.Def.absenceChance <= 0) return;
+            if (leaveRng.NextDouble() >= Team.Def.absenceChance) return;
+            var available = Team.Members.FindAll(Team.CanWorkThisTurn);
+            if (available.Count == 0) return;
+            var dev = available[leaveRng.Next(available.Count)];
+            dev.PartialAbsence = true;
+            report.Absent.Add(dev);
+            Log.Add(new LogEntry
             {
-                if (!Team.CanWorkThisTurn(dev) || leaveRng.NextDouble() >= AbsenceChance(dev)) continue;
-                dev.PartialAbsence = true;
-                report.Absent.Add(dev);
-                Log.Add(new LogEntry
-                {
-                    Day = Day, Kind = LogKind.Setback, Title = GameText.Get("quadro.day_notices.falta"),
-                    Message = GameText.Format("quadro.availability.partial_absence", dev.Name, Day)
-                });
-            }
+                Day = Day, Kind = LogKind.Setback, Title = GameText.Get("quadro.day_notices.falta"),
+                Message = GameText.Format("quadro.availability.partial_absence", dev.Name, Day)
+            });
         }
 
         double AbsenceChance(Developer dev) => Team.Def.absenceChance *
@@ -84,7 +84,7 @@ namespace KanbanFactory.Gameplay
         {
             get
             {
-                if (!Def.progressiveContracts || !HasTeam) return 0;
+                if (!Def.progressiveContracts || !HasTeam || UsesWeeklyAvailability) return 0;
                 int cost = 0;
                 foreach (var person in Team.Members)
                     if (person.Overtime && !person.IsFree && Team.CanWorkThisTurn(person) && !person.Resting)
@@ -165,6 +165,7 @@ namespace KanbanFactory.Gameplay
                 RecoverOrTire(d);
                 if (d.IsExhausted && !wasExhausted) report.Exhausted.Add(d);
 
+                if (UsesWeeklyAvailability) d.AbsentLastWeek = d.PartialAbsence;
                 d.Resting = d.Absent = d.PartialAbsence = false;
                 d.Overtime = d.OvertimeNext;
                 d.OvertimeNext = false;
@@ -184,7 +185,9 @@ namespace KanbanFactory.Gameplay
             if (workedToday.Contains(d))
             {
                 if (UsesWeeklyAvailability && d.IsTired) TeamState.ChangeMorale(d, MoraleDeltas.TiredWork);
-                int cost = d.Overtime ? def.staminaOvertimeCost : def.staminaWorkCost;
+                int cost = UsesWeeklyAvailability
+                    ? 8 + Math.Min(4, 4 * d.LastPoints / Math.Max(1, def.pointsPerDay * WorkUnitsPerWeek))
+                    : d.Overtime ? def.staminaOvertimeCost : def.staminaWorkCost;
                 d.Stamina = TeamState.Clamp(d.Stamina - cost * Team.Tools.staminaCostPercent / 100 * Traits.Get(d.Def.trait).StaminaPercent / 100);
                 if (d.Overtime) TeamState.ChangeMorale(d, MoraleDeltas.OvertimePerPerson);
                 if (IsWeekly && d.Resting)
@@ -198,6 +201,12 @@ namespace KanbanFactory.Gameplay
             if (UsesWeeklyAvailability && d.OnVacation)
             {
                 d.Stamina = Math.Max(80, d.Stamina);
+                return;
+            }
+
+            if (UsesWeeklyAvailability)
+            {
+                d.Stamina = TeamState.Clamp(d.Stamina + 4);
                 return;
             }
 

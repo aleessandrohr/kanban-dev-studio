@@ -34,6 +34,7 @@ namespace KanbanFactory.UI
         static readonly string[] ServerLines = { "office.chat.server.0", "office.chat.server.1" };
 
         Company company;
+        TeamState activeCrew;
         RectTransform root, crew;
         Text caption, cashLabel, statsLabel, lastLabel, rankingLabel, message, doorActionLabel;
         Ui.UiButton reputationTab, valueTab;
@@ -597,6 +598,7 @@ namespace KanbanFactory.UI
             var d = company.Data;
             caption.text = GameText.Format("office.caption", Difficulties.Name(d.difficulty).ToUpperInvariant());
             var contract = company.Active?.Progressive == true ? company.ResumeProject() : null;
+            activeCrew = contract?.Team;
             int cash = contract?.Budget ?? company.Cash;
             int weekly = company.WeeklyOperatingCost;
             cashLabel.text = Theme.Money(cash);
@@ -768,12 +770,14 @@ namespace KanbanFactory.UI
             Coffee,
             Mural,
             Desk,
-            Server
+            Server,
+            Shelf,
+            Plant
         }
 
         /// <summary>
         /// Entre projetos, uma pessoa por vez levanta da mesa e vai ao café, ao mural, à mesa de um colega ou ao
-        /// servidor, fala uma frase curta num balão e volta. Durante um projeto a visita é ao café, só como animação.
+        /// servidor. As visitas acompanham o porte e mostram uma fala curta no destino.
         /// </summary>
         IEnumerator Errands()
         {
@@ -788,9 +792,17 @@ namespace KanbanFactory.UI
                 if (parading || company.IsBankrupt || workers.Count == 0 || OptionsStore.Current.reduceMotion) continue;
 
                 int n = nextErrand++;
-                var errand = company.HasActive ? Errand.Coffee : (Errand)(n % 4);
+                int index = n % workers.Count;
+                var member = workerDefs[index];
+                var current = activeCrew?.Find(member.id);
+                var saved = company.Data.wellbeing.Find(d => d.id == member.id);
+                if (current != null ? current.OnVacation || current.IsExhausted
+                    : saved != null && (saved.vacationWeeksLeft > 0 || saved.stamina < TeamState.ExhaustedBelow)) continue;
+
+                int destinations = Mathf.Min(6, 2 + company.Tier);
+                var errand = (Errand)((n / workers.Count + n) % destinations);
                 if (errand == Errand.Desk && workers.Count < 2) errand = Errand.Coffee;
-                yield return Trip(n % workers.Count, errand, n, crewVersion);
+                yield return Trip(index, errand, n / destinations, crewVersion);
             }
         }
 
@@ -838,6 +850,8 @@ namespace KanbanFactory.UI
             switch (errand)
             {
                 case Errand.Mural: return LocalOf(muralRect, new Vector2(0.5f, 0)).x;
+                case Errand.Shelf: return LocalOf(shelf, new Vector2(0.5f, 0)).x;
+                case Errand.Plant: return LocalOf(plant, new Vector2(0.5f, 0)).x;
                 case Errand.Server: return LocalOf(server, new Vector2(0.5f, 0)).x;
                 case Errand.Desk:
                     var mate = workers[(index + 1) % workers.Count];
@@ -846,10 +860,14 @@ namespace KanbanFactory.UI
             }
         }
 
-        static string LineOf(Errand errand, int n)
+        string LineOf(Errand errand, int n)
         {
+            if (errand == Errand.Shelf) return n % 2 == 0 ? "office.chat.shelf.0" : "office.chat.shelf.1";
+            if (errand == Errand.Plant) return n % 2 == 0 ? "office.chat.plant.0" : "office.chat.plant.1";
+            if (company.HasActive && errand == Errand.Desk) return "office.chat.active.desk";
+            if (company.HasActive && errand == Errand.Mural) return "office.chat.active.mural";
             var lines = errand == Errand.Mural ? MuralLines : errand == Errand.Desk ? DeskLines : errand == Errand.Server ? ServerLines : CoffeeLines;
-            return lines[(n / 4) % lines.Length];
+            return lines[n % lines.Length];
         }
 
         /// <summary>Balão de fala em papel acima da cabeça, com a ponta para baixo.</summary>
@@ -893,7 +911,18 @@ namespace KanbanFactory.UI
         {
             var last = company.Last;
             string area = GameText.Get(m.skill == Skill.Development ? "office.area.dev" : "office.area.test");
+            var current = activeCrew?.Find(m.id);
+            var saved = company.Data.wellbeing.Find(d => d.id == m.id);
+            int stamina = current?.Stamina ?? saved?.stamina ?? 100;
+            bool onVacation = current?.OnVacation ?? (saved?.vacationWeeksLeft > 0);
+            bool vacationBooked = (current?.VacationStartsIn ?? saved?.vacationStartsIn ?? 0) > 0;
+            bool absentLastWeek = current?.AbsentLastWeek ?? saved?.absentLastWeek ?? false;
             if (company.IsBankrupt) w.Set(Pose.Absent, GameText.Get("office.state.bankrupt"), Theme.Error);
+            else if (onVacation) w.Set(Pose.Absent, GameText.Get("quadro.column_view_team.ferias"), Theme.Steel);
+            else if (stamina < TeamState.ExhaustedBelow) w.Set(Pose.Tired, GameText.Get("crew.exhausted"), Theme.Error);
+            else if (vacationBooked) w.Set(Pose.Idle, GameText.Get("pessoas.availability.vacation_next"), Theme.Partial);
+            else if (absentLastWeek) w.Set(Pose.Idle, GameText.Get("pessoas.availability.absence_short"), Theme.Partial);
+            else if (stamina < TeamState.VacationRecommendedBelow) w.Set(Pose.Tired, GameText.Get("pessoas.availability.vacation_recommended"), Theme.Partial);
             else if (company.HasActive) w.Set(Pose.Work, GameText.Get("office.state.project"), Theme.Safety);
             else if (Hiring.CanPromote(m)) w.Set(Pose.Happy, GameText.Get("office.state.promote"), Theme.Safety);
             else if (last != null && last.completed) w.Set(Pose.Happy, GameText.Get("office.state.delivered"), Theme.Ok);

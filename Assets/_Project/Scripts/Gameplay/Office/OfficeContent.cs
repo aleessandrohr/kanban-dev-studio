@@ -136,7 +136,7 @@ namespace KanbanFactory.Gameplay
             }
             days.Sort();
             int median = draft.weeklyFlow && !withoutDisruptions
-                ? days[(int)Math.Ceiling(days.Count * (draft.fit == OfferFit.Segura ? 0.90 : draft.fit == OfferFit.NoTamanho ? 0.75 : 0.60)) - 1]
+                ? days[(int)Math.Ceiling(days.Count * (draft.fit == OfferFit.Segura ? 0.94 : draft.fit == OfferFit.NoTamanho ? 0.78 : 0.59)) - 1]
                 : team.weekly && !withoutDisruptions ? WeeklyDeadline(days, draft.fit) : days[days.Count / 2];
             if (estimates.Count > 200) estimates.Clear();
             estimates[key] = median;
@@ -300,7 +300,9 @@ namespace KanbanFactory.Gameplay
                     offer.plannedWeeks = EstimateDays(offer, difficulty, team, true);
                 }
                 int riskWeeks = EstimateDays(offer, difficulty, team);
-                int minimumReserve = Math.Max(2, (offer.plannedWeeks + 7) / 8);
+                int minimumReserve = fit == OfferFit.Segura ? 3 + offer.plannedWeeks / 6
+                    : fit == OfferFit.NoTamanho ? 2 + offer.plannedWeeks / 8 : 1 + offer.plannedWeeks / 12;
+                if (contracts == 0 && tier == Tiers.Garage && fit == OfferFit.Segura) riskWeeks += 2;
                 offer.days = Math.Max(Math.Max(previous + 1, offer.plannedWeeks + minimumReserve), riskWeeks);
                 pricingWeeks = offer.days;
             }
@@ -336,6 +338,7 @@ namespace KanbanFactory.Gameplay
             foreach (var member in team.initialWellbeing)
                 sb.Append('|').Append(member.id).Append(':').Append(member.stamina).Append(':').Append(member.morale)
                     .Append(':').Append(member.vacationStartsIn).Append(':').Append(member.vacationWeeksLeft).Append(':').Append(member.bugs);
+            sb.Append('|').Append(Math.Min(2, team.campaignWeeksPlayed)).Append('|').Append(team.absenceChance);
             sb.Append('|').Append(team.aiAvailable).Append('|').Append(team.testToolPercent);
             if (team.aiAvailable)
                 sb.Append('|').Append(team.aiDevPercent).Append('|').Append(team.aiTestPercent)

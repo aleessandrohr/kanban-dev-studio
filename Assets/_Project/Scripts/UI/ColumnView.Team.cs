@@ -99,6 +99,20 @@ namespace KanbanFactory.UI
             }
         }
 
+        public void HoverStaff(Developer hovered)
+        {
+            for (int i = 0; i < shownIds.Count; i++)
+                workers[i].HoverStaff(hovered?.Id == shownIds[i]);
+        }
+
+        public void ConfirmStaff(Developer dev)
+        {
+            int index = shownIds.IndexOf(dev.Id);
+            if (index < 0) return;
+            workers[index].Pulse();
+            workers[index].FloatText(GameText.Get("quadro.staff.confirmed"), Theme.Ok, size: 13);
+        }
+
         /// <summary>Cada pessoa fica sempre na coluna da própria área (ADR-0063): ninguém troca de área.</summary>
         bool IsShownHere(Developer d) => team.HomeColumn(d, board) == Column;
 
@@ -218,6 +232,16 @@ namespace KanbanFactory.UI
             var assigned = Column.Cards.FindAll(card => d.HasCard(card.Id));
             bool active = assigned.Exists(card => !card.IsBlocked && !crewState.WaitsForDependency(card)
                 && card.Remaining[Column.WorkStage] > 0);
+            if (d.AbsentLastWeek && d.VacationStartsIn == 0)
+            {
+                w.Set(active ? WorkPose(d) : Pose.Idle, GameText.Get("pessoas.availability.absence_short"), Theme.Partial);
+                return;
+            }
+            if (d.NeedsVacation)
+            {
+                w.Set(active ? WorkPose(d) : Pose.Tired, GameText.Get("pessoas.availability.vacation_recommended"), Theme.Partial);
+                return;
+            }
             if (!active && assigned.Count > 0)
             {
                 bool blocked = assigned.Exists(card => card.IsBlocked || crewState.WaitsForDependency(card));
@@ -228,7 +252,6 @@ namespace KanbanFactory.UI
 
             var pose = active ? WorkPose(d) : Pose.Idle;
             if (d.VacationStartsIn > 0) w.Set(pose, GameText.Get("pessoas.availability.vacation_next"), Theme.Partial);
-            else if (d.Overtime && active) w.Set(pose, GameText.Get("quadro.column_view_team.hora_extra"), Theme.Safety);
             else if (d.IsTired || d.IsUnhappy) w.Set(pose, GameText.Get(d.IsExhausted ? "crew.exhausted"
                 : d.IsTired ? "crew.tired" : "quadro.column_view_team.desanimado"), Theme.Partial);
             else if (active) w.Set(pose, GameText.Format("quadro.week.slots_compact", d.AssignedCount, team.AssignmentLimit(d)), Theme.Text);

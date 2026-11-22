@@ -97,12 +97,20 @@ namespace KanbanFactory.Gameplay
 
         static void RestTheExhausted(GameState s)
         {
+            if (s.UsesWeeklyAvailability)
+            {
+                if (s.Team.Members.Exists(d => d.OnVacation || d.VacationStartsIn > 0)) return;
+                Developer candidate = null;
+                foreach (var d in s.Team.Members)
+                    if (d.NeedsVacation && d.Stamina < 48 && (candidate == null || d.Stamina < candidate.Stamina))
+                        candidate = d;
+
+                if (candidate != null) s.SetVacation(candidate.Id, true);
+                return;
+            }
+
             foreach (var d in s.Team.Members)
-                if (d.Stamina < RestBelow && d.WorksToday)
-                {
-                    if (s.UsesWeeklyAvailability) s.SetVacation(d.Id, true);
-                    else s.SetRest(d.Id, true);
-                }
+                if (d.Stamina < RestBelow && d.WorksToday) s.SetRest(d.Id, true);
         }
     }
 }

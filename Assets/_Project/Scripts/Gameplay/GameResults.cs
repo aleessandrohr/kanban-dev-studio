@@ -63,6 +63,7 @@ namespace KanbanFactory.Gameplay
         public int morale;
         public int vacationStartsIn;
         public int vacationWeeksLeft;
+        public bool absentLastWeek;
         public int bugs;
     }
 

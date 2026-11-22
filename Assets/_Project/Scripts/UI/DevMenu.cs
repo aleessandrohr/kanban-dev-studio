@@ -125,6 +125,7 @@ namespace KanbanFactory.UI
             if (state.UsesWeeklyAvailability && dev.OnVacation) return (GameText.Get("pessoas.availability.vacation_now"), Theme.Steel);
             if (state.UsesWeeklyAvailability && dev.IsExhausted) return (GameText.Get("pessoas.availability.exhausted"), Theme.Error);
             if (state.UsesWeeklyAvailability && dev.VacationStartsIn > 0) return (GameText.Get("pessoas.availability.vacation_next"), Theme.Partial);
+            if (state.UsesWeeklyAvailability && dev.NeedsVacation) return (GameText.Get("pessoas.availability.vacation_recommended"), Theme.Partial);
             if (dev.OnVacation) return ((GameText.Get("pessoas.dev_menu.de_ferias_ate_o_dia") + " ") + state.VacationEndDay(dev).ToString("00"), Theme.Steel);
             if (dev.Absent) return (GameText.Get("pessoas.dev_menu.faltou_hoje"), Theme.Error);
             if (dev.Resting) return (GameText.Get("pessoas.dev_menu.de_folga_hoje"), Theme.Ok);
@@ -136,7 +137,8 @@ namespace KanbanFactory.UI
         string LastDayText()
         {
             if (state.IsWeekly)
-                return GameText.Format("pessoas.salary.weekly_status", dev.AssignedCount, state.Team.AssignmentLimit(dev), dev.LastPoints);
+                return dev.AbsentLastWeek ? GameText.Format("pessoas.availability.absence_details", dev.LastPoints)
+                    : GameText.Format("pessoas.salary.weekly_status", dev.AssignedCount, state.Team.AssignmentLimit(dev), dev.LastPoints);
             if (dev.LastCardId == null) return GameText.Get("pessoas.dev_menu.no_ultimo_dia_nao_trabalhou") + (state.Team.IsAuto(state.Team.HomeColumn(dev, state.Board)) ? (" " + GameText.Get("pessoas.dev_menu.ao_encerrar_o_dia_a")) : (" " + GameText.Get("pessoas.dev_menu.escolha_o_cartao_abaixo")));
 
             var card = state.Board.Find(dev.LastCardId);
@@ -152,10 +154,11 @@ namespace KanbanFactory.UI
             Label("WellCaption", GameText.Get("pessoas.dev_menu.energia_e_felicidade"), Theme.MonoBold, 13, Theme.Safety, 150, 18);
             Bar("Stamina", GameText.Get("pessoas.dev_menu.stamina"), dev.Stamina, WorkerView.StaminaColor(dev.Stamina), 176);
             Bar("Morale", GameText.Get("pessoas.dev_menu.moral"), dev.Morale, WorkerView.MoraleColor(dev.Morale), 214);
-            Label("PerformanceWhy", GameText.Get("pessoas.dev_menu.rendimento_media_de_stamina_e") + dev.Stamina + " + " + dev.Morale + ") ÷ 2.", Theme.Mono, 14, Theme.TextMuted, 240, 20)
+            bool unavailable = state.UsesWeeklyAvailability && !team.CanWorkThisTurn(dev);
+            Label("PerformanceWhy", GameText.Get(unavailable ? "pessoas.availability.no_output" : "pessoas.availability.output_factors"), Theme.Mono, 14, Theme.TextMuted, 240, 20)
                 .rectTransform.sizeDelta = new Vector2(InfoW - 220, 20);
 
-            int performance = team.PerformancePercentOf(dev);
+            int performance = unavailable ? 0 : team.PerformancePercentOf(dev);
             var box = Ui.Box("Performance", content, Theme.PanelRaised).rectTransform;
             box.Place(new Vector2(1, 1), new Vector2(-Side, -170), new Vector2(200, 82));
             Ui.Label("Caption", box, GameText.Get("pessoas.dev_menu.rendimento_2"), Theme.MonoBold, 12, Theme.TextMuted, TextAnchor.MiddleCenter).rectTransform.HBand(true, 8, 16);

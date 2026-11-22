@@ -362,9 +362,26 @@ namespace KanbanFactory.UI
             r.offsetMax = new Vector2(face.enabled || ghost.enabled ? -56 : -14, r.offsetMax.y);
         }
 
+        bool staffSelected;
+
         public void SetStaffSelected(bool value)
         {
+            staffSelected = value;
+            if (value && staffUnderline != null) staffUnderline.color = Theme.Safety;
             if (staffUnderline != null) staffUnderline.gameObject.SetActive(value);
+        }
+
+        public void ConfirmStaff()
+        {
+            if (staffUnderline == null) return;
+            staffUnderline.color = Theme.Ok;
+            staffUnderline.gameObject.SetActive(true);
+            Tween.Run(staffUnderline, 12, 0.55f, Ease.Linear, _ => { }, () =>
+            {
+                if (staffUnderline == null) return;
+                staffUnderline.color = Theme.Safety;
+                staffUnderline.gameObject.SetActive(staffSelected);
+            });
         }
 
         void ChooseAssignee()

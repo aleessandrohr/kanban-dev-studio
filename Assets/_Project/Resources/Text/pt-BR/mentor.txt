@@ -28,9 +28,7 @@ mentor.mentor_guide.arraste_o_cartao_uma_coluna	Arraste um cartão de cada vez, 
 mentor.mentor_guide.a_escala_e_sua_no	Quem trabalha em quê é decisão sua. No cartão em Desenvolvimento, clique no + e escolha alguém em destaque no rodapé. Você também pode arrastar o cartão até a pessoa. Cartão sem ninguém fica parado.
 mentor.mentor_guide.o_qa_pode_reprovar_o	O QA não deixa passar defeito: o cartão volta para Desenvolvimento com retrabalho. E toda etapa terminada dá XP para quem fez.
 mentor.mentor_guide.encerrar_dia_faz_a_equipe	ENCERRAR DIA põe a equipe para trabalhar e paga a folha. Borda verde é cartão pronto para seguir. Agora é com você!
-mentor.mentor_guide.este_projeto_tem_mapa_os	Esse cliente mandou mapa: os cartões vêm em camadas, como um diagrama de classes. Primeiro a base, depois o que se apoia nela.
-mentor.mentor_guide.cartao_com_precisa_de_so	PRECISA DE quer dizer que o cartão só termina depois do outro. Puxar antes da hora deixa ele travado, ocupando vaga de WIP.
-mentor.mentor_guide.cada_camada_e_um_marco	Cada camada é um marco. Fechou a camada inteira, o cliente paga a parcela na hora; se o marco atrasar, ele paga 80%.
+mentor.dependencies.ready	Se o cartão diz PRECISA DE, espere a outra tarefa chegar a Pronto. Enquanto isso, puxe um cartão que a equipe já pode começar.
 mentor.mentor_guide.agora_a_escala_de_dev	Novidade: a escala de Dev pode rodar sozinha. No canto da coluna, MANUAL vira AUTO, e quem estiver livre pega o cartão que chegar.
 mentor.mentor_guide.automatico_poupa_cliques_mas_voce	Poupa clique, mas quem escolhe passa a ser o quadro. Para pôr a pessoa sênior no cartão cabeludo, volte para o manual.
 mentor.mentor_guide.a_escala_dos_testes_tambem	Os testes também podem se escalar sozinhos agora. O botão fica no canto da coluna de Testes.

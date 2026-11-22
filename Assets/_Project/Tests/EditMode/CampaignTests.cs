@@ -39,8 +39,11 @@ namespace KanbanFactory.Tests
             var c = Company.New(Difficulty.Normal);
             int before = c.CreditLimit;
 
-            c.Data.reputation += 20;
+            Assert.AreEqual(0, c.ReputationPoints);
+            c.Data.reputation = CampaignRules.StartReputation;
+            Assert.AreEqual(before, c.CreditLimit);
 
+            c.Data.reputation += 20;
             Assert.AreEqual(before + 20 * c.Settings.creditPerReputation, c.CreditLimit);
         }
 
@@ -186,9 +189,9 @@ namespace KanbanFactory.Tests
             failed.Score = -1200;
             var settled = bad.Settle(failed);
 
-            Assert.AreEqual(2800, good.ReputationPoints);
-            Assert.AreEqual(2800, good.Ranking.Find(e => e.IsPlayer).Reputation);
-            Assert.AreEqual(-200, bad.ReputationPoints);
+            Assert.AreEqual(1800, good.ReputationPoints);
+            Assert.AreEqual(1800, good.Ranking.Find(e => e.IsPlayer).Reputation);
+            Assert.AreEqual(-1200, bad.ReputationPoints);
             Assert.AreEqual(-1200, settled.reputationAfter - settled.reputationBefore);
             Assert.AreEqual(0, bad.Data.reputation);
         }
@@ -232,8 +235,33 @@ namespace KanbanFactory.Tests
             Assert.AreEqual(ranking.Count, c.Position, "A empresa nova começa em último.");
 
             int before = c.Data.competitors[0].reputation;
-            Ranking.Evolve(c.Data.competitors, 1);
+            Assert.AreEqual(0, c.ReputationPoints);
+            Ranking.EvolveCampaign(c.Data.competitors, 1, 3);
             Assert.Greater(c.Data.competitors[0].reputation, before);
+        }
+
+        [Test]
+        public void CampaignRivals_CanBeCaughtWithoutReachingGiantFirst()
+        {
+            var c = Company.New(Difficulty.Normal);
+            var rivals = c.Data.competitors;
+            int leaderStart = rivals[0].reputation;
+            for (int k = 1; k <= 7; k++)
+            {
+                Ranking.EvolveCampaign(rivals, k, 8);
+                DevTools.AddReputation(c, 2500);
+            }
+
+            Assert.Greater(rivals[0].reputation, leaderStart);
+            Assert.Greater(rivals[0].reputation, 100);
+            Assert.Greater(c.Position, 1, "Uma sequência curta ainda não alcança os líderes.");
+            for (int k = 8; k <= 15; k++)
+            {
+                Ranking.EvolveCampaign(rivals, k, 8);
+                DevTools.AddReputation(c, 2500);
+            }
+            Assert.AreEqual(1, c.Position);
+            Assert.Less(c.Tier, Tiers.Giant);
         }
 
         /// <summary>ADR-0048: valor de mercado = caixa − dívida + R$ 1.250 × reputação (ADR-0079), num ranking à parte.</summary>

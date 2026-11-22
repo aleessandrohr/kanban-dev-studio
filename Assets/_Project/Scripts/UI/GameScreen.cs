@@ -52,7 +52,7 @@ namespace KanbanFactory.UI
             briefing.Bind(def, state);
             if (def.progressiveContracts && state.HasMilestones && !def.sequentialDelivery)
                 hud.EnableWeeklyMilestone(board.HighlightMilestone);
-            else if (def.dependencyMap)
+            else if (!IsOfficeRun && def.dependencyMap)
             {
                 hud.EnableMap(() => map.Open(state));
                 briefing.EnableMap(() => map.Open(state));
@@ -163,7 +163,7 @@ namespace KanbanFactory.UI
             bottom = BottomBar.Create(root, OnEndDay);
 
             briefing = BriefingOverlay.Create(root, OnBegin);
-            if (state.Def.dependencyMap) map = ProjectMap.Create(root);
+            if (!IsOfficeRun && state.Def.dependencyMap) map = ProjectMap.Create(root);
             devMenu = DevMenu.Create(root, CloseDevMenu);
             devMenu.Hide();
             eventOverlay = EventOverlay.Create(root, OnOption, OnHint);

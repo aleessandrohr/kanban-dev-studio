@@ -61,6 +61,12 @@ tier.up.title	A EMPRESA CRESCEU
 tier.up.body	Agora vocês são uma {0}. Bônus de {1} no caixa.
 tier.up.ok	VER O ESCRITÓRIO NOVO
 tools.note.active	Durante o contrato a stack fica como está. Mudanças voltam quando o projeto terminar.
+office.chat.shelf.0	Vou guardar a documentação da entrega.
+office.chat.shelf.1	O guia de testes estava aqui.
+office.chat.plant.0	Já regaram a planta esta semana?
+office.chat.plant.1	Essa planta já viu muito projeto sair.
+office.chat.active.desk	Tem algo esperando revisão?
+office.chat.active.mural	Depois da entrega, a gente olha as propostas.
 office.chat.coffee.0	Café e já volto.
 office.chat.coffee.1	Alguém viu minha caneca?
 office.chat.coffee.2	Cinco minutos e eu destravo.

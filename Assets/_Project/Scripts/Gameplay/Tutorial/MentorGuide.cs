@@ -96,10 +96,8 @@ namespace KanbanFactory.Gameplay
                 Say(GameText.Get("mentor.mentor_guide.o_qa_pode_reprovar_o"), "Column test"),
                 Say(GameText.Get("mentor.mentor_guide.encerrar_dia_faz_a_equipe"), "EndDay")),
 
-            Board("mapa", c => c.HasActive && c.Active.template != ProjectTemplates.Academic,
-                Say(GameText.Get("mentor.mentor_guide.este_projeto_tem_mapa_os"), "Map"),
-                Say(GameText.Get("mentor.mentor_guide.cartao_com_precisa_de_so"), "Column backlog"),
-                Say(GameText.Get("mentor.mentor_guide.cada_camada_e_um_marco"), "Metrics")),
+            Board("dependencias", c => c.HasActive && c.Active.template != ProjectTemplates.Academic,
+                Say(GameText.Get("mentor.dependencies.ready"), "Column backlog")),
 
             Office("escala-dev", c => c.HasUpgrade(Tools.AutoDev),
                 Say(GameText.Get("mentor.mentor_guide.agora_a_escala_de_dev")),
