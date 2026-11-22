@@ -161,6 +161,117 @@ namespace KanbanFactory.Tests
             Assert.AreEqual(3500, Contract.Settle(contract, result, def.startBudget).Payment);
         }
 
+        static PhaseDefinition Negotiable(params CardDef[] cards)
+        {
+            var def = Mapped(3, cards);
+            def.weekly = def.weeklyPlanning = def.progressiveContracts = def.projectResults = def.team.weekly = true;
+            def.dependencyMap = false;
+            def.milestones = System.Array.Empty<MilestoneDef>();
+            def.contractValue = Value;
+            def.contractFinePercent = 20;
+            return def;
+        }
+
+        [Test]
+        public void Extension_KeepsTheOriginalFineAfterLateAcceptanceAndReplays()
+        {
+            var def = Negotiable(Card("A", 0), Card("B", 0));
+            var state = new GameState(def);
+            state.UseAutomaticStaffing();
+            state.Begin();
+            state.TryMove("A", 1);
+            state.TryMove("A", 2);
+            state.EndDay();
+            state.TryMove("A", 3);
+            state.EndDay();
+            Assert.IsTrue(state.TryMove("A", 4).Delivered);
+            state.TryMove("B", 1);
+            state.TryMove("B", 2);
+            state.EndDay();
+            state.TryMove("B", 3);
+            int cash = state.Budget;
+            state.EndDay();
+
+            Assert.AreEqual(GamePhase.DeadlineReview, state.Phase);
+            Assert.AreEqual(1000, state.DeadlineFine);
+            Assert.AreEqual(cash, state.Budget);
+            var replay = new GameState(def);
+            replay.UseAutomaticStaffing();
+            replay.Replay(state.Journal);
+            Assert.AreEqual(GamePhase.DeadlineReview, replay.Phase);
+            Assert.AreEqual(1000, replay.DeadlineFine);
+
+            Assert.IsTrue(state.ResolveDeadline(true));
+            Assert.IsFalse(state.ResolveDeadline(true));
+            Assert.AreEqual(4, state.FinalDeadline);
+            state.EndDay();
+            Assert.IsTrue(state.TryMove("B", 4).Delivered);
+            var offer = new ProjectOffer { value = Value, finePercent = 20, projectResults = true };
+            var settlement = Contract.Settle(offer, state.Result, def.startBudget);
+            Assert.IsTrue(settlement.deliveredLate);
+            Assert.AreEqual(Value, settlement.earned);
+            Assert.AreEqual(1000, settlement.fine);
+            Assert.AreEqual(0, settlement.performanceBonus);
+
+            replay = new GameState(def);
+            replay.UseAutomaticStaffing();
+            replay.Replay(state.Journal);
+            Assert.AreEqual(1, replay.ExtensionWeeks);
+            Assert.AreEqual(state.Budget, replay.Budget);
+            Assert.AreEqual(state.Result.Reason, replay.Result.Reason);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Extension_FinishesAtTheFinalLimitOrByDeclining(bool accept)
+        {
+            var state = new GameState(Negotiable(Card("A", 0)));
+            state.Begin();
+            for (int week = 0; week < 4; week++) state.EndDay();
+            Assert.AreEqual(GamePhase.DeadlineReview, state.Phase);
+            Assert.IsTrue(state.ResolveDeadline(accept));
+            if (accept)
+            {
+                state.EndDay();
+                state.EndDay();
+            }
+            Assert.AreEqual(EndReason.OutOfDays, state.Result.Reason);
+            Assert.AreEqual(2000, state.Result.DeadlineFine);
+            Assert.AreEqual(accept ? 4 : 3, state.DaysPlayed);
+        }
+
+        [Test]
+        public void Extension_CarriesTheClockAndTheFineAcrossPhases()
+        {
+            var def = Negotiable(Card("A", 1), Card("B", 0, "A"));
+            def.totalDays = 6;
+            def.sequentialDelivery = true;
+            MilestoneRules.Build(def, Value, weeklyMilestone: true);
+            var state = new GameState(def);
+            state.UseAutomaticStaffing();
+            state.Begin();
+            for (int week = 0; week < 5; week++) state.EndDay();
+            state.TryMove("A", 1);
+            state.TryMove("A", 2);
+            state.EndDay();
+            state.TryMove("A", 3);
+            state.EndDay();
+            Assert.AreEqual(GamePhase.DeadlineReview, state.Phase);
+            Assert.IsTrue(state.ResolveDeadline(true));
+
+            state.EndDay();
+            Assert.IsTrue(state.TryMove("A", 4).Delivered);
+            Assert.AreEqual(GamePhase.PhaseAccepted, state.Phase);
+            int cash = state.Budget;
+            Assert.IsTrue(state.ConfirmPhaseDelivery());
+            Assert.IsTrue(state.OpenNextPhase());
+            Assert.AreEqual(2, state.ContractPhaseIndex);
+            Assert.AreEqual(8, state.Day);
+            Assert.AreEqual(8, state.FinalDeadline);
+            Assert.AreEqual(cash, state.Budget);
+            Assert.AreEqual(2000, state.DeadlineFine);
+        }
+
         [TestCase(ProjectTemplates.App)]
         [TestCase(ProjectTemplates.Portal)]
         public void LargeOffers_BalanceTheFirstPhaseAndKeepItsPrerequisites(int template)

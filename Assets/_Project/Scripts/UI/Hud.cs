@@ -134,10 +134,10 @@ namespace KanbanFactory.UI
         {
             if (state == null) return;
             var d = state.Def;
-            day.transform.parent.GetChild(day.transform.GetSiblingIndex() - 1).GetComponent<Text>().text = GameText.Get(state.IsWeekly ? "quadro.week.label" : "quadro.hud.dia");
-            int currentWeek = Mathf.Min(state.Day, d.totalDays);
+            day.transform.parent.GetChild(day.transform.GetSiblingIndex() - 1).GetComponent<Text>().text = GameText.Get(state.ExtensionWeeks > 0 ? "quadro.deadline.extended" : state.IsWeekly ? "quadro.week.label" : "quadro.hud.dia");
+            int currentWeek = Mathf.Min(state.Day, state.FinalDeadline);
             day.text = d.weekly ? (state.IsFinalWeekDelivery ? GameText.Get("quadro.week.final_label")
-                : GameText.Format("quadro.week.count", currentWeek, d.totalDays))
+                : GameText.Format("quadro.week.count", currentWeek, state.FinalDeadline))
                 : currentWeek.ToString("00") + "/" + d.totalDays.ToString("00");
             day.resizeTextForBestFit = true;
             day.resizeTextMinSize = 14;
@@ -146,7 +146,7 @@ namespace KanbanFactory.UI
             project.resizeTextForBestFit = true;
             project.resizeTextMinSize = 15;
             project.resizeTextMaxSize = 24;
-            day.color = d.totalDays - state.Day < 4 ? Theme.Safety : Theme.Text;
+            day.color = state.FinalDeadline - state.Day < 4 ? Theme.Safety : Theme.Text;
             budget.text = Theme.Money(state.Budget);
             budget.color = state.Budget < 3000 ? Theme.Error : Theme.Text;
             if (state.Score != shownScore)

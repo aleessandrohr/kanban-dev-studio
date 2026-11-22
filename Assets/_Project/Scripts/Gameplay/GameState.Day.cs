@@ -45,13 +45,14 @@ namespace KanbanFactory.Gameplay
         /// <summary>Encerra o dia: a equipe trabalha nos cartões das colunas de trabalho, o custo diário é pago.</summary>
         public DayReport EndDay()
         {
+            if (!CanAct) return null;
             Record("end");
-            if (!CanAct || (Def.weeklyFlow && BlockWeekForDependency())) return null;
             if (IsFinalWeekDelivery)
             {
-                Finish(EndReason.OutOfDays);
+                CloseDeadline();
                 return null;
             }
+            if (Def.weeklyFlow && BlockWeekForDependency()) return null;
 
             // Com equipe, o custo do dia são os salários de hoje (com a hora extra de quem atrasou ontem).
             int cost = DailyCost;
@@ -104,7 +105,7 @@ namespace KanbanFactory.Gameplay
             // Avisos
             DayEnded?.Invoke(report);
             if (IsBroke()) Finish(EndReason.OutOfBudget);
-            else if (Day > Def.totalDays) Finish(EndReason.OutOfDays);
+            else if (Day > FinalDeadline) Finish(EndReason.OutOfDays);
             else if (!IsFinalWeekDelivery) CheckEvents();
             if (Phase == GamePhase.Playing) StaffNow();
             Changed?.Invoke();

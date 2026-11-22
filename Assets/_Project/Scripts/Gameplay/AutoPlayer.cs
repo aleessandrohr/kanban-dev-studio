@@ -20,6 +20,7 @@ namespace KanbanFactory.Gameplay
             s.UseAutomaticStaffing();
             if (s.Phase == GamePhase.Briefing) { s.Begin(); return true; }
             if (s.Phase == GamePhase.Result) return false;
+            if (s.Phase == GamePhase.DeadlineReview) return s.ResolveDeadline(false);
             if (s.Phase == GamePhase.PhaseAccepted) return s.ConfirmPhaseDelivery();
             if (s.Phase == GamePhase.BetweenPhases) return s.OpenNextPhase();
             if (s.Phase == GamePhase.Event)

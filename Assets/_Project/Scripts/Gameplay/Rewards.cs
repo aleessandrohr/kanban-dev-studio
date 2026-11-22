@@ -152,7 +152,7 @@ namespace KanbanFactory.Gameplay
                 }
             }
             else if (medal == Medal.QuadroOrganizado) earned &= Check(s, medal);
-            else earned &= s.DaysPlayed <= s.Def.totalDays;
+            else earned &= !s.OriginalDeadlineMissed && s.DaysPlayed <= s.Def.totalDays;
             return new MedalResult
             {
                 Medal = medal, Earned = earned, Bonus = Bonus(s.Def.scoring, medal),

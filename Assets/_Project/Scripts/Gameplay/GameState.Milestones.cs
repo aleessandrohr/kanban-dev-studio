@@ -65,6 +65,69 @@ namespace KanbanFactory.Gameplay
             return (phaseAccepted, phaseTotal, projectAccepted);
         }
 
+        public int FinalDeadline => Def.totalDays + ExtensionWeeks;
+        public int ExtensionWeeks { get; private set; }
+        public int DeadlineFine { get; private set; }
+        public bool OriginalDeadlineMissed { get; private set; }
+        public int AvailableExtensionWeeks => Math.Max(1, Math.Min(4, (Def.totalDays + 4) / 5));
+        bool CanNegotiateDeadline => IsWeekly && Def.projectResults && Def.contractValue > 0 && !OriginalDeadlineMissed;
+
+        int AcceptedContractValue()
+        {
+            var progress = ContractProgress();
+            if (!Def.sequentialDelivery)
+                return (int)Math.Round((double)Def.contractValue * progress.ProjectAccepted / Math.Max(1, Def.cards.Length));
+
+            int firstTotal = 0, firstAccepted = 0;
+            foreach (var item in Def.cards)
+                if (item.milestone == 1)
+                {
+                    firstTotal++;
+                    if (IsAcceptedForContract(Board.Find(item.id))) firstAccepted++;
+                }
+
+            int firstValue = MilestoneRules.WeeklyEntitlement(Def.contractValue);
+            int secondTotal = Def.cards.Length - firstTotal;
+            return (int)Math.Round((double)firstValue * firstAccepted / Math.Max(1, firstTotal))
+                + (int)Math.Round((double)(Def.contractValue - firstValue) * (progress.ProjectAccepted - firstAccepted) / Math.Max(1, secondTotal));
+        }
+
+        void CloseDeadline()
+        {
+            if (!CanNegotiateDeadline)
+            {
+                Finish(EndReason.OutOfDays);
+                return;
+            }
+
+            OriginalDeadlineMissed = true;
+            int pending = Def.contractValue - AcceptedContractValue();
+            DeadlineFine = (int)Math.Round((double)pending * Def.contractFinePercent / 100);
+            Phase = GamePhase.DeadlineReview;
+            Changed?.Invoke();
+        }
+
+        public bool ResolveDeadline(bool acceptExtension)
+        {
+            if (Phase != GamePhase.DeadlineReview) return false;
+            ExtensionWeeks = acceptExtension ? AvailableExtensionWeeks : 0;
+            Record("deadline", acceptExtension ? 1 : 0, ExtensionWeeks, DeadlineFine);
+            Log.Add(new LogEntry
+            {
+                Day = Day, Kind = LogKind.Info,
+                Message = GameText.Get(acceptExtension ? "quadro.deadline.accept" : "quadro.deadline.finish")
+            });
+            if (!acceptExtension) Finish(EndReason.OutOfDays);
+            else
+            {
+                Day = DaysPlayed + 1;
+                Phase = GamePhase.Playing;
+                StaffNow();
+            }
+            Changed?.Invoke();
+            return true;
+        }
+
         public bool ConfirmPhaseDelivery()
         {
             if (Phase != GamePhase.PhaseAccepted) return false;
@@ -76,7 +139,7 @@ namespace KanbanFactory.Gameplay
 
         public bool OpenNextPhase()
         {
-            if (Phase != GamePhase.BetweenPhases || IsFinalWeekDelivery) return false;
+            if (Phase != GamePhase.BetweenPhases || (IsFinalWeekDelivery && !CanNegotiateDeadline)) return false;
             Record("phase-open");
             ContractPhaseIndex = 2;
             Board.DoneColumn.Cards.Clear();
@@ -89,7 +152,8 @@ namespace KanbanFactory.Gameplay
                     if (definition.dueDays > 0) card.DueDay = Day + definition.dueDays - 1;
                 }
             Phase = GamePhase.Briefing;
-            Changed?.Invoke();
+            if (IsFinalWeekDelivery) CloseDeadline();
+            else Changed?.Invoke();
             return true;
         }
 
@@ -98,7 +162,7 @@ namespace KanbanFactory.Gameplay
             if (!Board.AllDelivered) return;
             if (!Def.sequentialDelivery || ContractPhaseIndex == 2)
                 Finish(EndReason.AllDelivered);
-            else if (IsFinalWeekDelivery)
+            else if (IsFinalWeekDelivery && !CanNegotiateDeadline)
                 Finish(EndReason.OutOfDays);
             else if (milestones[0].Closed)
                 Phase = GamePhase.PhaseAccepted;

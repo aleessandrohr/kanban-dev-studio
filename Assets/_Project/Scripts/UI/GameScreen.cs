@@ -26,6 +26,7 @@ namespace KanbanFactory.UI
         ProjectMap map;
         DevMenu devMenu;
         EventOverlay eventOverlay;
+        DeadlineOverlay deadlineOverlay;
         DialogueBox dialogue;
         TutorialRun tutorial;
         ResultOverlay result;
@@ -64,7 +65,7 @@ namespace KanbanFactory.UI
             if (continuing)
             {
                 bottom.ShowFeedback(GameText.Get("quadro.game_screen.contrato"), Theme.Rule, GameText.Format("quadro.resume.title", CompanyStore.Current.Active.client),
-                    GameText.Format(state.IsWeekly ? "quadro.week.resume" : "quadro.resume.body", Mathf.Min(state.Day, state.Def.totalDays)));
+                    GameText.Format(state.IsWeekly ? "quadro.week.resume" : "quadro.resume.body", Mathf.Min(state.Day, state.FinalDeadline)));
                 if (state.PendingEvent != null) OnEventRaised(state.PendingEvent);
                 if (state.CanAct) ShowBoardMentor();
                 return;
@@ -168,6 +169,7 @@ namespace KanbanFactory.UI
             devMenu.Hide();
             eventOverlay = EventOverlay.Create(root, OnOption, OnHint);
             eventOverlay.Hide();
+            if (IsOfficeRun) deadlineOverlay = DeadlineOverlay.Create(root, accept => state.ResolveDeadline(accept));
             // Sobre a área de retorno da barra inferior: o ENCERRAR DIA continua livre à direita.
             dialogue = DialogueBox.Create(root, BottomBar.EndDayWidth + Theme.Gutter * 2, BottomBar.Height);
             dialogue.Hide();
@@ -253,7 +255,14 @@ namespace KanbanFactory.UI
             }
             UpdateMusic();
             hud.Refresh();
-            bottom.SetDayInfo(Mathf.Min(state.Day, state.Def.totalDays), state.DailyCost, state.CanAct, state.IsWeekly, state.IsFinalWeekDelivery);
+            if (deadlineOverlay != null)
+            {
+                if (state.Phase == GamePhase.DeadlineReview && !deadlineOverlay.gameObject.activeSelf)
+                    deadlineOverlay.Open(state, CompanyStore.Current.Active.client);
+                else if (state.Phase != GamePhase.DeadlineReview)
+                    deadlineOverlay.Hide();
+            }
+            bottom.SetDayInfo(Mathf.Min(state.Day, state.FinalDeadline), state.DailyCost, state.CanAct, state.IsWeekly, state.IsFinalWeekDelivery);
         }
 
         // ---- Intenções do jogador ------------------------------------------------------------
@@ -544,7 +553,7 @@ namespace KanbanFactory.UI
         void UpdateMusic()
         {
             if (state.Phase == GamePhase.Result) MusicPlayer.Play(Track.None);
-            else MusicPlayer.Play(IsTense(state.Day, state.Def.totalDays) ? Track.Tension : Track.Board);
+            else MusicPlayer.Play(IsTense(state.Day, state.FinalDeadline) ? Track.Tension : Track.Board);
         }
 
         /// <summary>Faltam 3 dias ou menos, ou um quinto do prazo, o que for maior.</summary>

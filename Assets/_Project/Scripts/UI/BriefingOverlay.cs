@@ -127,7 +127,7 @@ namespace KanbanFactory.UI
             {
                 string budget = Theme.Money(state?.Budget ?? def.startBudget);
                 meta.text = def.sequentialDelivery
-                    ? GameText.Format("quadro.project.briefing_phased_summary", def.cards.Length, def.totalDays, budget)
+                    ? GameText.Format("quadro.project.briefing_phased_summary", def.cards.Length, state?.FinalDeadline ?? def.totalDays, budget)
                     : GameText.Format("quadro.project.briefing_summary", def.totalDays, budget);
             }
         }

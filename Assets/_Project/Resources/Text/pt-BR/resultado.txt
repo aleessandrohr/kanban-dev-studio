@@ -100,12 +100,14 @@ resultado.week_early_delivery	Tudo entregue antes da última semana.
 resultado.project.phase	ACEITE DA FASE 1/2 · {0}
 resultado.project.final	RESULTADO DO PROJETO · {0}
 resultado.project.accepted	Fase aceita pelo cliente
+resultado.project.completed_late	Entregue com atraso
 resultado.project.completed	Projeto entregue
 resultado.project.incomplete	Projeto encerrado com entregas pendentes
 resultado.project.bankrupt	Projeto encerrado por falta de caixa
 resultado.project.reputation	{0} pontos no projeto · reputação {1} · {2}º no ranking
 resultado.project.balance	CAIXA ATUAL
 resultado.project.errors	ERROS EVITÁVEIS
+resultado.project.next_phase_negotiate	O prazo original acabou. Ao entrar na fase II, converse com o cliente sobre a prorrogação.
 resultado.project.next_phase	Restam {0} semanas para o prazo do projeto. Volte ao escritório para abrir a próxima fase.
 resultado.project.receipt	ACERTO COM O CLIENTE
 resultado.project.phase_payment	Parcela recebida nesta fase

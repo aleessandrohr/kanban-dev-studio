@@ -537,6 +537,12 @@ quadro.project.scope	ESCOPO
 quadro.project.acceptance	Entregue {0} cartões do contrato em Pronto. Se o cliente pedir um ajuste, conclua o cartão de ajuste para obter o aceite.
 quadro.project.workflow	Atribua o trabalho em Desenvolvimento e em Testes. Mova o cartão quando a etapa terminar.
 quadro.project.dependencies	O pré-requisito precisa estar em Pronto e aceito. Tentar encerrar a semana com trabalho bloqueado custa pontos.
+quadro.deadline.title	Prazo do contrato encerrado
+quadro.deadline.details	O prazo original terminou na semana {0}. {1} de {2} entregas foram aceitas. A multa sobre o que ficou pendente é de {3}, cobrada no acerto.
+quadro.deadline.offer	O cliente oferece mais {1} sem. de trabalho, com custo operacional previsto de {2}. A semana {0} é o prazo final inadiável.
+quadro.deadline.accept	Aceitar prorrogação
+quadro.deadline.finish	Encerrar com o que foi aceito
+quadro.deadline.extended	PRORROGAÇÃO
 quadro.phase.project_progress	PROJETO
 quadro.project.briefing_phased_summary	Projeto: {0} entregas em {1} semanas · caixa atual: {2}
 quadro.project.briefing_summary	Prazo do projeto: {0} semanas · caixa atual: {1}

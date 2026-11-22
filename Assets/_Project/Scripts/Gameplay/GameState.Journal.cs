@@ -36,6 +36,7 @@ namespace KanbanFactory.Gameplay
                     case "phase-open": OpenNextPhase(); break;
                     case "move": TryMove(p[1], Int(p[2]), p.Length > 3 ? Int(p[3]) : -1); break;
                     case "end": EndDay(); break;
+                    case "deadline": ResolveDeadline(p[1] == "1"); break;
                     case "choose": ChooseOption(Int(p[1])); break;
                     case "hint": RequestHint(); break;
                     case "assign": Assign(p[1], p[2]); break;

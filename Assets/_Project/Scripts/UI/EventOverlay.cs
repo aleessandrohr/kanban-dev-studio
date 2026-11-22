@@ -131,4 +131,43 @@ namespace KanbanFactory.UI
             return order;
         }
     }
+
+    public sealed class DeadlineOverlay : Overlay
+    {
+        Text client, details, offer;
+
+        public static DeadlineOverlay Create(Transform root, System.Action<bool> choose)
+        {
+            var view = new GameObject("DeadlineReview", typeof(RectTransform)).AddComponent<DeadlineOverlay>();
+            view.BuildFrame(root, new Vector2(1040, 460));
+            view.client = view.Caption("", 35);
+            view.Line("Title", GameText.Get("quadro.deadline.title"), Theme.Display, 46, 68, 64);
+            view.details = view.Line("Details", "", Theme.Body, 22, 145, 88);
+            view.offer = view.Line("Offer", "", Theme.Body, 22, 243, 85);
+            Ui.Button("FinishContract", view.Panel, GameText.Get("quadro.deadline.finish"), Ui.ButtonStyle.Secondary,
+                () => choose(false), 24).Rect.Place(new Vector2(0, 0), new Vector2(56, 32), new Vector2(370, 60));
+            Ui.Button("ExtendContract", view.Panel, GameText.Get("quadro.deadline.accept"), Ui.ButtonStyle.Primary,
+                () => choose(true), 24).Rect.Place(new Vector2(1, 0), new Vector2(-56, 32), new Vector2(370, 60));
+            view.Hide();
+            return view;
+        }
+
+        Text Line(string name, string value, Font font, int size, int top, int height)
+        {
+            var text = Ui.Label(name, Panel, value, font, size, Theme.Text, TextAnchor.UpperLeft, wrap: true);
+            text.rectTransform.HBand(true, top, height, 56, 56);
+            return text;
+        }
+
+        public void Open(GameState state, string clientName)
+        {
+            int weeks = state.AvailableExtensionWeeks;
+            client.text = clientName.ToUpperInvariant();
+            details.text = GameText.Format("quadro.deadline.details", state.Def.totalDays,
+                state.ContractProgress().ProjectAccepted, state.Def.cards.Length, Theme.Money(state.DeadlineFine));
+            offer.text = GameText.Format("quadro.deadline.offer", state.Def.totalDays + weeks,
+                weeks, Theme.Money(weeks * (state.Team?.DailyCost() ?? state.Def.dailyCost)));
+            Show();
+        }
+    }
 }

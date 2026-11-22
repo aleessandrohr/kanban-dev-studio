@@ -826,7 +826,7 @@ namespace KanbanFactory.Gameplay
             s.reputationAfter = ReputationPoints;
             if (s.completed) Data.completed++;
             else Data.failed++;
-            Data.onTimeStreak = s.completed ? Data.onTimeStreak + 1 : 0;
+            Data.onTimeStreak = s.completed && !s.deliveredLate ? Data.onTimeStreak + 1 : 0;
             GrantXp(result, s.completed);
             if (Data.active.projectResults && result.Wellbeing.Count > 0)
                 Data.wellbeing = new List<DeveloperWellbeing>(result.Wellbeing);

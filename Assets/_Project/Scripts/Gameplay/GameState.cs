@@ -45,7 +45,7 @@ namespace KanbanFactory.Gameplay
         public bool IsWeekly => Def.weekly;
         bool CanAddContractCard => !Def.progressiveContracts || Board.CardCount - Board.DeliveredCount < OfficeContent.MaxActiveWeeklyCards;
 
-        public bool IsFinalWeekDelivery => IsWeekly && DaysPlayed >= Def.totalDays;
+        public bool IsFinalWeekDelivery => IsWeekly && DaysPlayed >= FinalDeadline;
         public int TotalCards => Board.CardCount + (Def.sequentialDelivery && ContractPhaseIndex == 1
             ? Array.FindAll(Def.cards, card => card.milestone == 0).Length : 0);
         public bool CanPlanRest => CanAct || Phase == GamePhase.BetweenPhases;
@@ -86,6 +86,8 @@ namespace KanbanFactory.Gameplay
             Budget = Def.startBudget;
             Score = 0;
             PendingEvent = null;
+            ExtensionWeeks = DeadlineFine = 0;
+            OriginalDeadlineMissed = false;
             EndReason = EndReason.None;
             Result = null;
             Streak = BestStreak = OrganizedDays = DaysPlayed = errorsToday = 0;

@@ -314,6 +314,7 @@ namespace KanbanFactory.Gameplay
         public bool weeklyPlanning;
         public bool weeklyFlow;
         public bool projectResults;
+        public int contractValue, contractFinePercent;
         public bool sequentialDelivery;
         public string finalDeliveryName;
         /// <summary>Campanha (ADR-0082): a folga é a pausa para o café no escritório, e os textos do quadro apontam para lá.</summary>

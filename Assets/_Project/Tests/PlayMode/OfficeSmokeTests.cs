@@ -254,6 +254,32 @@ namespace KanbanFactory.Tests
             Assert.AreEqual(snapshot, storage.Read(CompanyStore.SlotKey(originalId)));
         }
 
+        [UnityTest]
+        public IEnumerator WeeklyContract_ShowsTheClientOfferAndStartsAnExtraWeek()
+        {
+            var company = CompanyStore.StartNew(Difficulty.Normal);
+            Assert.IsTrue(company.Accept(company.Offers[0].id));
+            company.Active.days = 1;
+            GameSession.OfficeRun = true;
+            SceneManager.LoadScene(GameSession.GameScene);
+            yield return null;
+            yield return null;
+
+            Click("Start");
+            var state = Object.FindFirstObjectByType<UI.BoardView>().State;
+            state.EndDay();
+            state.EndDay();
+            Assert.AreEqual(GamePhase.DeadlineReview, state.Phase);
+            Assert.IsTrue(IsActive("DeadlineReview"));
+            int originalFine = state.DeadlineFine;
+            Assert.Greater(originalFine, 0);
+            Click("ExtendContract");
+            Assert.IsFalse(IsActive("DeadlineReview"));
+            Assert.AreEqual(2, state.Day);
+            Assert.AreEqual(2, state.FinalDeadline);
+            Assert.AreEqual(originalFine, company.ResumeProject().DeadlineFine);
+        }
+
         static void Click(string buttonName)
         {
             foreach (var b in Object.FindObjectsByType<Button>(FindObjectsInactive.Exclude))

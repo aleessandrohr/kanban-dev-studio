@@ -7,6 +7,7 @@ office.mural	MURAL DE PROPOSTAS
 office.mural.hint	CLIQUE PARA ABRIR
 office.last	ÚLTIMO CONTRATO
 office.last.none	Nenhum contrato ainda.\nNo mural, compare escopo, prazo e previsão com o tamanho da sua equipe.
+office.last.delivered_late	Entregue com atraso: {0} de {1} cartões
 office.last.delivered	Entregue: {0} de {1} cartões
 office.last.failed	Não concluído: {0} de {1} cartões
 office.last.revenue	Receita {0}
@@ -133,7 +134,7 @@ escritorio.office_screen.em_valor_n	º em valor\n
 escritorio.office_screen.color_e0533d_deve	<color=#E0533D>Deve
 escritorio.office_screen.folha	· folha
 escritorio.office_screen.entregas	entregas ·
-escritorio.office_screen.com_multa	com multa
+escritorio.office_screen.com_multa	incompletos
 escritorio.office_screen.metas	· METAS
 escritorio.office_screen.para	PARA
 
@@ -150,7 +151,8 @@ escritorio.offers_panel.mural_de_propostas	MURAL DE PROPOSTAS
 escritorio.offers_panel.fechar	FECHAR
 escritorio.offers_panel.valor	VALOR
 escritorio.offers_panel.sinal_ao_aceitar	SINAL AO ACEITAR
-escritorio.phase.enter	ENTRAR NA FASE 2
+escritorio.phase.enter_i	ENTRAR NA FASE I
+escritorio.phase.enter_ii	ENTRAR NA FASE II
 escritorio.phase.received	Primeira fase · {0} · Semana {1} · +{2}
 escritorio.phase.due	{0} · +{1} quando o cliente aceitar a primeira fase.
 escritorio.phase.history	Primeira fase · Semana {0} · {1}

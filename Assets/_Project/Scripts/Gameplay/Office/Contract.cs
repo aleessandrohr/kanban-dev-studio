@@ -48,6 +48,8 @@ namespace KanbanFactory.Gameplay
         public string client;
         public string projectName;
         public bool completed;
+        public bool deliveredLate;
+        public int extensionWeeks;
         public int delivered;
         public int total;
         public int value;
@@ -144,11 +146,19 @@ namespace KanbanFactory.Gameplay
             if (r.Weekly && !s.completed)
                 s.fine = offer.FineOn(Math.Max(0, offer.value - s.earned));
 
+            if (r.OriginalDeadlineMissed)
+            {
+                s.earned = r.AcceptedContractValue;
+                s.fine = r.DeadlineFine;
+                s.deliveredLate = s.completed;
+                s.extensionWeeks = r.ExtensionWeeks;
+            }
+
             if (offer.projectResults)
             {
                 s.delivered = r.ContractDelivered;
                 s.total = r.ContractCards;
-                if (s.completed)
+                if (s.completed && !s.deliveredLate)
                 {
                     int percent = r.Stars == 3 ? 5 : r.Stars == 2 ? 2 : 0;
                     s.performanceBonus = (int)Math.Round(offer.value * percent / 100.0);

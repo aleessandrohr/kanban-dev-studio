@@ -9,7 +9,8 @@ namespace KanbanFactory.Gameplay
         Event,
         Result,
         PhaseAccepted,
-        BetweenPhases
+        BetweenPhases,
+        DeadlineReview
     }
 
     public enum EndReason
@@ -158,6 +159,8 @@ namespace KanbanFactory.Gameplay
         public int MilestoneEarned;
         public int MilestonePaid;
         public int ContractCards, ContractDelivered, MilestoneCards, MilestoneDelivered;
+        public bool OriginalDeadlineMissed;
+        public int ExtensionWeeks, DeadlineFine, AcceptedContractValue;
         public int MilestonePaidWeek;
         public string MilestoneName;
         public double AverageCycleTime;

@@ -616,7 +616,9 @@ namespace KanbanFactory.UI
             noProject.gameObject.SetActive(!company.HasActive);
             bool nextPhase = contract?.Phase == GamePhase.BetweenPhases;
             doorClient.text = nextPhase ? contract.Def.finalDeliveryName : company.HasActive ? company.Active.client : "";
-            doorActionLabel.text = GameText.Get(nextPhase ? "escritorio.phase.enter" : "office.door.enter");
+            doorActionLabel.text = contract?.Def.sequentialDelivery == true
+                ? GameText.Get(nextPhase || contract.ContractPhaseIndex == 2 ? "escritorio.phase.enter_ii" : "escritorio.phase.enter_i")
+                : GameText.Get("office.door.enter");
             RefreshNotes();
             RefreshLast();
             RefreshRanking();
@@ -666,7 +668,7 @@ namespace KanbanFactory.UI
             }
 
             lastLabel.text = s.client + "\n" +
-                             GameText.Format(s.completed ? "office.last.delivered" : "office.last.failed", s.delivered, s.total) + "\n" +
+                             GameText.Format(s.deliveredLate ? "office.last.delivered_late" : s.completed ? "office.last.delivered" : "office.last.failed", s.delivered, s.total) + "\n" +
                              GameText.Format("office.last.revenue", Theme.Money(s.earned + s.performanceBonus)) + (s.fine > 0 ? GameText.Format("office.last.fine", Theme.Money(-s.fine)) : "") + "\n" +
                              GameText.Format("office.last.cost", Theme.Money(-s.cost)) + (s.interest > 0 ? GameText.Format("office.last.interest", Theme.Money(s.interest)) : "") + "\n" +
                              GameText.Format("office.last.profit", Theme.Money(s.Profit)) + (s.repaid > 0 ? GameText.Format("office.last.repaid", Theme.Money(s.repaid)) : "") +

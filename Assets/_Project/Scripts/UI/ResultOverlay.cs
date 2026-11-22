@@ -136,7 +136,7 @@ namespace KanbanFactory.UI
                 (GameText.Get("resultado.result_overlay.entregues"), partial ? r.MilestoneDelivered + "/" + r.MilestoneCards
                     : settlement != null ? settlement.delivered + "/" + settlement.total : r.Delivered + "/" + r.TotalCards),
                 (GameText.Get(r.Weekly ? "resultado.weeks_used" : "resultado.result_overlay.dias_usados"),
-                    officeResult ? r.DaysUsed + "/" + (phaseOffer?.days ?? settlement.deadline) : r.DaysUsed.ToString()),
+                    officeResult ? r.DaysUsed + "/" + ((phaseOffer?.days ?? settlement.deadline) + r.ExtensionWeeks) : r.DaysUsed.ToString()),
                 (GameText.Get(officeResult ? "resultado.project.balance" : "resultado.result_overlay.orcamento"),
                     Theme.Money(settlement?.cashAfter ?? r.BudgetLeft)),
                 (GameText.Get(officeResult ? "resultado.project.errors" : "resultado.result_overlay.erros"), r.Errors.ToString()),
@@ -208,8 +208,8 @@ namespace KanbanFactory.UI
         {
             bool partial = phaseOffer != null;
             var headline = Ui.Label("Status", statement, GameText.Get(partial ? "resultado.project.accepted"
-                : s.completed ? "resultado.project.completed" : s.cashAfter < 0 ? "resultado.project.bankrupt" : "resultado.project.incomplete"),
-                Theme.Display, 44, partial || s.completed ? Theme.Ok : Theme.Error);
+                : s.deliveredLate ? "resultado.project.completed_late" : s.completed ? "resultado.project.completed" : s.cashAfter < 0 ? "resultado.project.bankrupt" : "resultado.project.incomplete"),
+                Theme.Display, 44, partial ? Theme.Ok : s.deliveredLate ? Theme.Partial : s.completed ? Theme.Ok : Theme.Error);
             headline.rectTransform.HBand(true, 153, 58, 56, 56);
 
             var brief = Ui.Label("Outcome", statement,
@@ -224,8 +224,10 @@ namespace KanbanFactory.UI
             if (partial)
             {
                 rows.Add(("resultado.project.phase_payment", r.MilestonePaid, Theme.Ok));
-                var next = Ui.Label("Next", receipt, GameText.Format("resultado.project.next_phase",
-                    phaseOffer.days - r.DaysUsed), Theme.Body, 24, Theme.Text, TextAnchor.UpperLeft, wrap: true);
+                int weeksLeft = phaseOffer.days + r.ExtensionWeeks - r.DaysUsed;
+                string nextText = weeksLeft > 0 ? GameText.Format("resultado.project.next_phase", weeksLeft)
+                    : GameText.Get("resultado.project.next_phase_negotiate");
+                var next = Ui.Label("Next", receipt, nextText, Theme.Body, 24, Theme.Text, TextAnchor.UpperLeft, wrap: true);
                 next.rectTransform.HBand(true, 100, 47, 30, 30);
             }
             else

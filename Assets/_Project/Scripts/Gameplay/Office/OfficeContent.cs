@@ -172,6 +172,8 @@ namespace KanbanFactory.Gameplay
             def.weeklyPlanning = def.progressiveContracts && offer.weeklyPlanning;
             def.weeklyFlow = def.weeklyPlanning && offer.weeklyFlow;
             def.projectResults = def.progressiveContracts && offer.projectResults;
+            def.contractValue = offer.value;
+            def.contractFinePercent = offer.finePercent;
             if (def.progressiveContracts) def.dependencyMap = false;
             if (def.weekly)
             {

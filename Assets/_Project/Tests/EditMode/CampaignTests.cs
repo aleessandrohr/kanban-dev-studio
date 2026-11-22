@@ -165,6 +165,7 @@ namespace KanbanFactory.Tests
             while (board.Phase != GamePhase.Result)
             {
                 if (board.PendingEvent != null) board.ChooseOption(0);
+                else if (board.Phase == GamePhase.DeadlineReview) board.ResolveDeadline(false);
                 else board.EndDay();
             }
 

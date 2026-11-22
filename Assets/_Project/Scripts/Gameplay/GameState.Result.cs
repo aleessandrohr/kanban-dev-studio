@@ -12,7 +12,7 @@ namespace KanbanFactory.Gameplay
             // Bônus de prazo
             EndReason = reason;
             int bonus = 0;
-            if (reason == EndReason.AllDelivered)
+            if (reason == EndReason.AllDelivered && !OriginalDeadlineMissed)
             {
                 bonus = Math.Max(0, Def.scoring.bonusDeadlineDay - (IsWeekly ? DaysPlayed : Day)) * Def.scoring.dayLeftBonus;
                 Score += bonus;
@@ -72,6 +72,10 @@ namespace KanbanFactory.Gameplay
                 Delivered = Board.DeliveredCount,
                 TotalCards = TotalCards,
                 Weekly = IsWeekly,
+                OriginalDeadlineMissed = OriginalDeadlineMissed,
+                ExtensionWeeks = ExtensionWeeks,
+                DeadlineFine = DeadlineFine,
+                AcceptedContractValue = OriginalDeadlineMissed ? AcceptedContractValue() : 0,
                 DaysUsed = IsWeekly ? DaysPlayed : Math.Min(Day, Def.totalDays),
                 BudgetLeft = Budget,
                 AverageCycleTime = Board.AverageCycleTime,
