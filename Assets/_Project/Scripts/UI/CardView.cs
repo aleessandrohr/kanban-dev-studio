@@ -198,7 +198,7 @@ namespace KanbanFactory.UI
         bool IsUnassigned(Column col)
         {
             var s = board.State;
-            return s.HasTeam && col.Kind == ColumnKind.Work && !s.Team.IsAuto(col) && !Card.IsBlocked &&
+            return s.HasTeam && col.Kind == ColumnKind.Work && (!s.Team.IsAuto(col) || s.Def.revisedContractRules) && !Card.IsBlocked &&
                    Card.Remaining[col.WorkStage] > 0 && s.Team.On(Card).Count == 0;
         }
 
@@ -371,7 +371,7 @@ namespace KanbanFactory.UI
             plus.GetComponentInChildren<Text>().enabled = ghost.enabled;
 
             slot.raycastTarget = canStaff;
-            if (remove != null) remove.gameObject.SetActive(canStaff && !empty && s.Def.weeklyPlanning && !s.Team.IsAuto(s.Board.Columns[Card.ColumnIndex]));
+            if (remove != null) remove.gameObject.SetActive(canStaff && !empty && s.Def.weeklyPlanning);
 
             var r = title.rectTransform;
             r.offsetMax = new Vector2(face.enabled || ghost.enabled ? -56 : -14, r.offsetMax.y);

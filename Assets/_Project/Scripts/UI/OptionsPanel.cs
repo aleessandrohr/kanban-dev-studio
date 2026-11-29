@@ -7,8 +7,8 @@ using UnityEngine.UI;
 namespace KanbanFactory.UI
 {
     /// <summary>
-    /// Opções do jogo (Fase 11): volume, velocidade do texto, reduzir movimento, pular a daily, tela cheia no
-    /// desktop, política de privacidade e apagar os dados salvos. Tudo é gravado no aparelho na hora.
+    /// Opções do jogo: volume, velocidade do texto, reduzir movimento, idioma e tela cheia no desktop.
+    /// Tudo é gravado no aparelho na hora.
     /// </summary>
     public class OptionsPanel : MonoBehaviour
     {
@@ -16,26 +16,24 @@ namespace KanbanFactory.UI
 
         public RectTransform Rect { get; private set; }
 
-        Action onErased;
         Text volumeValue, musicValue;
-        Ui.UiButton motionButton, fullScreenButton, eraseButton;
+        Ui.UiButton motionButton, fullScreenButton;
         readonly Ui.UiButton[] speedButtons = new Ui.UiButton[3];
         readonly System.Collections.Generic.List<(string language, Ui.UiButton button)> languageButtons = new System.Collections.Generic.List<(string, Ui.UiButton)>();
-        RectTransform privacy;
-        bool confirmErase;
 
-        public static OptionsPanel Create(RectTransform root, Action onClose, Action onErased)
+        public static OptionsPanel Create(RectTransform root, Action onClose)
         {
-            var rect = MenuPanels.CreateLarge(root, GameText.Get("options.title"), onClose, out var summary);
+            int rows = Application.platform != RuntimePlatform.WebGLPlayer ? 6 : 5;
+            var size = new Vector2(1100, FirstRow + rows * RowHeight + 24);
+            var rect = MenuPanels.Create(root, GameText.Get("options.title"), size, onClose, out var summary);
             summary.text = GameText.Format("options.summary", GameVersion.Label);
             var panel = rect.gameObject.AddComponent<OptionsPanel>();
             panel.Rect = rect;
-            panel.onErased = onErased;
-            panel.Build(root);
+            panel.Build();
             return panel;
         }
 
-        void Build(RectTransform root)
+        void Build()
         {
             volumeValue = Stepper(0, "options.volume", "options.volume.hint", "Volume", ChangeVolume);
             musicValue = Stepper(1, "options.music", "options.music.hint", "Music", ChangeMusic);
@@ -45,7 +43,6 @@ namespace KanbanFactory.UI
             // O resumo do dia em janela saiu (ADR-0063): os avisos ficam na barra de baixo, sem opção de pular.
             if (Application.platform != RuntimePlatform.WebGLPlayer)
                 fullScreenButton = Toggle(5, "options.fullscreen", "options.fullscreen.hint", ToggleFullScreen);
-            BuildPrivacy(root);
             Refresh();
         }
 
@@ -53,9 +50,12 @@ namespace KanbanFactory.UI
         void RowLabel(int row, string key, string hintKey)
         {
             float y = FirstRow + row * RowHeight;
-            Ui.Label("Label " + key, Rect, GameText.Get(key), Theme.Display, 26, Theme.Text).rectTransform.HBand(true, y, 30, Label0, 0, 0, 0.36f);
+            float width = Control0 - Label0 - 14;
+            Ui.Label("Label " + key, Rect, GameText.Get(key), Theme.Display, 26, Theme.Text)
+                .rectTransform.Place(new Vector2(0, 1), new Vector2(Label0, -y), new Vector2(width, 30));
             if (hintKey != null)
-                Ui.Label("Hint " + key, Rect, GameText.Get(hintKey), Theme.Body, 15, Theme.TextMuted).rectTransform.HBand(true, y + 32, 22, Label0, 0, 0, 0.36f);
+                Ui.Label("Hint " + key, Rect, GameText.Get(hintKey), Theme.Body, 15, Theme.TextMuted)
+                    .rectTransform.Place(new Vector2(0, 1), new Vector2(Label0, -(y + 32)), new Vector2(width, 22));
         }
 
         /// <summary>Linha com menos, valor em % e mais (volume geral e da trilha).</summary>
@@ -115,32 +115,7 @@ namespace KanbanFactory.UI
             return b;
         }
 
-        /// <summary>Faixa de privacidade no pé do painel: resumo, política completa e apagar dados.</summary>
-        void BuildPrivacy(RectTransform root)
-        {
-            Ui.Box("PrivacyRule", Rect, Theme.Rule).rectTransform.HBand(false, 196, 2, Label0, Label0);
-            Ui.Label("PrivacyTitle", Rect, GameText.Get("privacy.title"), Theme.MonoBold, 14, Theme.Safety).rectTransform.HBand(false, 160, 20, Label0, Label0);
-            var body = Ui.Label("PrivacySummary", Rect, GameText.Get("privacy.summary"), Theme.Body, 18, Theme.Text, TextAnchor.UpperLeft, wrap: true);
-            body.rectTransform.HBand(false, 92, 64, Label0, 480);
-
-            var read = Ui.Button("ReadPolicy", Rect, GameText.Get("privacy.read"), Ui.ButtonStyle.Secondary, () => privacy.gameObject.SetActive(true), 20);
-            read.Rect.Place(new Vector2(1, 0), new Vector2(-Label0, 96), new Vector2(420, 52));
-            eraseButton = Ui.Button("Erase", Rect, "", Ui.ButtonStyle.Ghost, Erase, 20);
-            eraseButton.Rect.Place(new Vector2(1, 0), new Vector2(-Label0, 32), new Vector2(420, 52));
-
-            privacy = MenuPanels.CreateLarge(root, GameText.Get("privacy.title.full"), () => privacy.gameObject.SetActive(false), out var summary);
-            summary.text = GameText.Get("privacy.updated");
-            var policy = Ui.Label("Policy", privacy, GameText.Get("privacy.body"), Theme.Body, 19, Theme.Text, TextAnchor.UpperLeft, wrap: true);
-            policy.lineSpacing = 1.2f;
-            policy.rectTransform.HBand(true, 120, 640, Label0, Label0);
-        }
-
-        public void Show()
-        {
-            confirmErase = false;
-            privacy.gameObject.SetActive(false);
-            Refresh();
-        }
+        public void Show() => Refresh();
 
         void Refresh()
         {
@@ -152,8 +127,6 @@ namespace KanbanFactory.UI
             SetToggle(motionButton, o.reduceMotion);
             foreach (var (language, button) in languageButtons) button.Label.color = language == GameText.Language ? Theme.Safety : Theme.TextMuted;
             if (fullScreenButton != null) SetToggle(fullScreenButton, Screen.fullScreen);
-            eraseButton.Label.text = GameText.Get(confirmErase ? "privacy.erase.confirm" : "privacy.erase");
-            eraseButton.Label.color = confirmErase ? Theme.Error : Theme.Text;
         }
 
         static void SetToggle(Ui.UiButton b, bool on)
@@ -200,22 +173,6 @@ namespace KanbanFactory.UI
         {
             OptionsStore.Save();
             Refresh();
-        }
-
-        /// <summary>Dois cliques: o primeiro pede confirmação, o segundo apaga tudo o que o jogo salvou.</summary>
-        void Erase()
-        {
-            if (!confirmErase)
-            {
-                confirmErase = true;
-                Refresh();
-                return;
-            }
-
-            SavedData.EraseAll(Storage.Current);
-            OptionsStore.Apply();
-            confirmErase = false;
-            onErased?.Invoke();
         }
     }
 }

@@ -9,46 +9,12 @@ pessoas.people_panels.junior	Júnior
 pessoas.people_panels.senior	Sênior
 pessoas.people_panels.tech_lead	Tech Lead
 pessoas.people_panels.testes_qa	Testes (QA)
-pessoas.people_panels.promover_demitir_e_mudar_a	promover, demitir e mudar a equipe só entre projetos.
-pessoas.people_panels.perfil	PERFIL
-pessoas.people_panels.pede_abaixo_do_mercado	Pede abaixo do mercado.
-pessoas.people_panels.pede_acima_do_mercado	Pede acima do mercado.
-pessoas.people_panels.pede_o_salario_de_mercado	Pede o salário de mercado.
-pessoas.people_panels.sobre	SOBRE
-pessoas.people_panels.de	De
-pessoas.people_panels.aniversario_em	· aniversário em
-pessoas.people_panels.gosta_de	Gosta de
-pessoas.people_panels.nao_larga	Não larga
-pessoas.people_panels.prazer_quando_comeco	"Prazer! Quando começo?"
-pessoas.people_panels.traco	TRAÇO
-pessoas.people_panels.a_entrevista_tecnica_revela_o	A entrevista técnica revela o traço antes de contratar.
 pessoas.people_panels.carreira	CARREIRA
 pessoas.people_panels.nivel_maximo_da_carreira	Nível máximo da carreira.
 pessoas.people_panels.demitir	DEMITIR
 pessoas.people_panels.tech_lead_so_na	Tech Lead só na
 pessoas.people_panels.a_empresa_ja_tem_um	Esta área já tem um Tech Lead.
-pessoas.people_panels.contratacao	CONTRATAÇÃO
-pessoas.people_panels.entrevistado	ENTREVISTADO
-pessoas.people_panels.entrevistar	ENTREVISTAR
-pessoas.people_panels.contratar	CONTRATAR
-pessoas.people_panels.contratar_custa_uma_semana_do	Contratar custa uma semana do salário pedido. A pessoa entra no próximo projeto com o traço dela, revelado ou não.
-pessoas.people_panels.abrir_vaga_e_contratar_so	vagas e contratações só entre projetos. Entrevistas liberadas.
-pessoas.people_panels.mesa_livre	MESA LIVRE
 pessoas.people_panels.os_candidatos_desta_rodada_ja	Os candidatos desta rodada já foram contratados. Uma rodada nova chega quando o próximo projeto fechar.
-pessoas.people_panels.esta_mesa_esta_pronta_para	Esta mesa está pronta para alguém novo. Abrir a vaga paga o RH pelo anúncio e pela triagem; os candidatos da rodada aparecem
-pessoas.people_panels.em_fichas_e_cada_um	em fichas, e cada um tem um traço que muda o trabalho no quadro. A entrevista técnica revela o traço antes de contratar.
-pessoas.people_panels.a_vaga_vale_ate_alguem	A vaga vale até alguém ser contratado ou o próximo projeto fechar (aí chega outra rodada de candidatos).
-pessoas.people_panels.abrir_vaga	Abrir vaga
-pessoas.people_panels.entrevista	· entrevista
-pessoas.people_panels.por_candidato_contratacao_uma_semana	por candidato · contratação: uma semana do salário pedido.
-pessoas.people_panels.durante_um_contrato_a_equipe_2	Durante um contrato a equipe fica como está.
-pessoas.people_panels.falta_caixa_para_abrir_a	Falta caixa para abrir a vaga.
-pessoas.people_panels.abrir_vaga_2	ABRIR VAGA
-pessoas.people_panels.abaixo_do_mercado	(abaixo do mercado)
-pessoas.people_panels.acima_do_mercado	(acima do mercado)
-pessoas.people_panels.traco_2	TRAÇO: ???
-pessoas.people_panels.entreviste_para_descobrir	Entreviste para descobrir.
-pessoas.people_panels.ver_perfil	VER PERFIL
 
 # ---- dev_menu ----
 pessoas.dev_menu.dar_folga_hoje	DAR FOLGA HOJE
@@ -230,11 +196,9 @@ pessoas.trait.newcomer.con	Em troca, o código sai com 20% mais chance de bug.
 pessoas.trait.newcomer.quote	"Na faculdade era diferente, mas eu aprendo rápido."
 
 # ---- salário (ADR-0079) ----
-pessoas.profile.mania_line	Mania: {0}
 
 # ---- reescrita (ADR-0081) ----
 pessoas.salary.weekly	{0}/semana
-pessoas.salary.asks_weekly	Pede {0}/semana
 pessoas.salary.per_week	/semana
 pessoas.salary.weekly_status	{0}/{1} cartões atribuídos · {2} pontos feitos na semana anterior.
 
@@ -253,15 +217,20 @@ pessoas.availability.assign	Use o + do cartão ou arraste o cartão sobre a pess
 pessoas.availability.exhausted	Exausto · fora da escala
 pessoas.availability.exhausted_advice	Recupera energia enquanto está fora da escala. Você pode reatribuir os cartões ou agendar férias.
 pessoas.availability.tired_advice	Com energia abaixo de 50, a pessoa rende menos. Abaixo de 25, fica fora da escala até se recuperar.
-pessoas.area_full	{0} CHEIO · {1} DE {1}
-pessoas.output.candidate	Rende {0} pontos por semana. {1} vai de {2} para {3} pontos por semana.
-pessoas.output.gain	+{0} PTS/SEM
-pessoas.vacancy.points	Hoje Desenvolvimento rende {0} pontos por semana e Testes, {1}. Cada pessoa nova segura mais um cartão: o WIP da área cresce junto.
+pessoas.recruit.title	CONTRATAÇÃO
+pessoas.recruit.area_title	CONTRATAÇÃO · {0}
+pessoas.recruit.hidden	Ficha disponível após a entrevista
+pessoas.recruit.interview	ENTREVISTAR {0}
+pessoas.recruit.blind_hire	CONTRATAR ÀS CEGAS
+pessoas.recruit.hire	CONTRATAR {0}
+pessoas.recruit.level	NÍVEL
+pessoas.recruit.salary	SALÁRIO SEMANAL
+pessoas.recruit.points_breakdown	Base {0} · Traço {1}
+pessoas.recruit.no_cash	Caixa insuficiente para esta contratação.
+pessoas.recruit.area_full	ÁREA LOTADA
 pessoas.dev_menu.hard_tasks	Em tarefa difícil demais para o nível, rende metade e erra o dobro.
 pessoas.profile.team_title	PERFIL DA EQUIPE
 pessoas.profile.weekly_points	{0} pts/semana
-pessoas.profile.daily_points	{0} pts/dia
-pessoas.profile.hover_metrics	{0} · Energia {1}%
 pessoas.profile.fast_detail	+20% de produção · +30% de chance de bug
 pessoas.profile.next_promotion	PRÓXIMA PROMOÇÃO
 pessoas.profile.xp	{0}/{1} XP
@@ -302,3 +271,5 @@ pessoas.production.assigned	Com cartão atribuído
 
 # ---- efeitos (ADR-0106, etapa 6) ----
 pessoas.fx.promoted	PROMOÇÃO!
+
+pessoas.availability.recent_history	FALTA RECENTE

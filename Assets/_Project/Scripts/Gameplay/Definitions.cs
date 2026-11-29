@@ -343,6 +343,9 @@ namespace KanbanFactory.Gameplay
         public bool progressiveContracts;
         public bool weeklyPlanning;
         public bool weeklyFlow;
+        public bool contextualCampaignEvents;
+        public bool revisedContractRules;
+        public int contractRulesVersion;
         public bool projectResults;
         public int contractValue, contractFinePercent;
         public bool sequentialDelivery;

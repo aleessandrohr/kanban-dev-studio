@@ -47,6 +47,37 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
+        public void RevisedOffers_UseNewCapacityAndHaveDistinctPlannedProfits()
+        {
+            var c = Company.New(Difficulty.Normal);
+            Assert.That(c.BuildTeamDef().levels.Select(l => l.output * GameState.WorkUnitsPerWeek),
+                Is.EqualTo(new[] { 35, 55, 75, 95 }));
+            int weekly = c.WeeklyOperatingCost;
+            var offers = c.Offers;
+            int spread = System.Math.Max(100, (int)System.Math.Ceiling(weekly / 1000.0) * 50);
+            for (int i = 1; i < offers.Count; i++)
+                Assert.That(offers[i].value - weekly * offers[i].plannedWeeks,
+                    Is.GreaterThanOrEqualTo(offers[i - 1].value - weekly * offers[i - 1].plannedWeeks + spread));
+        }
+
+        [Test]
+        public void ActiveLegacyOffer_ReplaysWithTheOriginalCapacity()
+        {
+            var company = Company.New(Difficulty.Normal);
+            var offer = company.Offers[0];
+            Assert.IsTrue(company.Accept(offer.id));
+            company.Active.rulesVersion = 0;
+            var board = company.ResumeProject();
+            board.Begin();
+            company.SaveBoard(board);
+
+            var resumed = company.ResumeProject();
+            Assert.IsFalse(resumed.Def.revisedContractRules);
+            Assert.AreEqual(GamePhase.Playing, resumed.Phase);
+            Assert.AreEqual(60, resumed.Team.ProductionThisWeek(resumed.Team.Find("ana")).Level);
+        }
+
+        [Test]
         public void TheMarketExpectsMorePeople_AsTheCompanyGrows()
         {
             for (int t = Tiers.Garage; t < Tiers.Max; t++)

@@ -16,48 +16,16 @@ namespace KanbanFactory.UI
         Board board;
         GameState crewState;
         Action<Developer> developerClicked;
-        Action<WorkerView, Developer> developerHovered;
         readonly List<string> shownIds = new List<string>();
 
         /// <summary>Liga a faixa da equipe ao modelo: quem está em cartão desta coluna, ou livre e desta área.</summary>
-        /// <param name="onStaffToggle">Clique no botão Manual/Automático da coluna (ADR-0068).</param>
-        public void UseTeam(GameState state, Action<Developer> onClick, Action<Column> onStaffToggle, Action<WorkerView, Developer> onHover)
+        public void UseTeam(GameState state, Action<Developer> onClick)
         {
             crewState = state;
             team = state.Team;
             board = state.Board;
             developerClicked = onClick;
-            developerHovered = onHover;
-            staffToggled = onStaffToggle;
             ClearWorkers();
-            BuildStaffToggle();
-        }
-
-        // ---- Escala manual ou automática (ADR-0068) ----------------------------------------------
-
-        Action<Column> staffToggled;
-        Ui.UiButton staffToggle;
-
-        /// <summary>Botão no canto da faixa da equipe: "MANUAL" (amarelo se dá para trocar, apagado sem a melhoria) ou "AUTO".</summary>
-        void BuildStaffToggle()
-        {
-            if (crewStrip == null || staffToggle != null) return;
-
-            staffToggle = Ui.Button("StaffMode" + Column.Id, crewStrip, "", Ui.ButtonStyle.Ghost, () => staffToggled?.Invoke(Column), 11);
-            staffToggle.Rect.Place(new Vector2(1, 1), new Vector2(-4, -2), new Vector2(84, 24));
-            staffToggle.Rect.SetAsLastSibling();
-        }
-
-        void RefreshStaffToggle()
-        {
-            if (staffToggle == null) return;
-
-            var role = TeamState.RoleOf(Column);
-            bool auto = team.IsAuto(role), can = team.CanAutomate(role);
-            // Curto para caber na coluna estreita; o clique explica o modo e onde está a melhoria.
-            staffToggle.Label.text = auto ? GameText.Get("quadro.column_view_team.auto") : GameText.Get("quadro.column_view_team.manual");
-            staffToggle.Label.color = auto ? Theme.Ok : can ? Theme.Safety : Theme.TextMuted;
-            staffToggle.Rect.SetAsLastSibling();
         }
 
         void SyncTeamCrew()
@@ -67,7 +35,6 @@ namespace KanbanFactory.UI
             var shown = team.Members.FindAll(IsShownHere);
             if (!IsSameList(shown)) RebuildTeamSlots(shown);
 
-            RefreshStaffToggle();
             for (int i = 0; i < shown.Count; i++)
                 ShowDeveloper(workers[i], shown[i]);
         }
@@ -122,7 +89,6 @@ namespace KanbanFactory.UI
         {
             if (shown.Count != shownIds.Count) return false;
 
-            RefreshStaffToggle();
             for (int i = 0; i < shown.Count; i++)
                 if (shown[i].Id != shownIds[i]) return false;
             return true;
@@ -132,7 +98,6 @@ namespace KanbanFactory.UI
         {
             ClearWorkers();
             int n = Mathf.Max(1, shown.Count);
-            RefreshStaffToggle();
             for (int i = 0; i < shown.Count; i++)
             {
                 var dev = shown[i];
@@ -152,7 +117,6 @@ namespace KanbanFactory.UI
                 else w.Rect.Place(new Vector2(0.5f, 0), new Vector2(0, 2), w.Rect.sizeDelta);
                 w.SetClickable(true);
                 w.Clicked += () => developerClicked?.Invoke(dev);
-                w.Hovered += (worker, over) => developerHovered?.Invoke(worker, over ? dev : null);
                 workers.Add(w);
                 shownIds.Add(dev.Id);
             }

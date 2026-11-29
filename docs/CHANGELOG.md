@@ -1,5 +1,81 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 1.0.0 — 2026-11-29
+
+- **Menu inicial:** removido o visitante aleatório do chão (agora só os devs da última empresa povoam o estúdio) e atualizado o crachá da empresa com **Caixa** (e custo semanal), **Reputação** (e posição no ranking), **Marcos** (e tamanho da equipe) e **Entregas**.
+- **Opções:** removidas a Política de Privacidade e a opção de Apagar Meus Dados.
+- **Créditos:** tela simplificada focada no desenvolvedor (`aleessandrohr`), arte/áudio e fontes OFL, com novo sprite pixel art (`HairStyle.Parted` e camiseta preta) baseado na foto de perfil do criador.
+- **Planejamento financeiro:** cada proposta exibe `plano/prazo sem.` e as margens **NO PLANO** (alinhada ao Mural) e **NO PRAZO** (limite com reserva).
+- **Modo desenvolvedor (`F2` / `Ctrl+Shift+D`):** restrito ao Unity Editor (`#if UNITY_EDITOR`), fora dos builds Windows e WebGL.
+- **Métricas do Kanban:** layout limpo alinhado à coluna do cliente, com espaçamento vertical uniforme.
+
+## 2026-11-29 — Acerto, vazão e planejamento
+
+- O acerto final volta a oferecer retorno direto ao escritório. A campanha concede marcos da empresa e guarda o histórico das partidas. Conquistas continuam no modo avulso.
+- O HUD mostra a vazão média. O planejamento financeiro está disponível desde o início. Os níveis de melhoria mostram os valores totais do nível selecionado, incluindo efeitos preservados.
+
+## 2026-11-29 — Contrato em uma entrega e métricas do Kanban
+
+- Novas propostas têm escopo inteiro em um único Kanban. Sair do quadro leva ao menu. Jogar ou abrir um save ativo retoma o Kanban direto. O escritório fica acessível depois do acerto.
+- A entrega e o histórico exibem vazão, tempo de ciclo, limite de WIP e bloqueios por dependência em linhas com valor e contexto.
+- Saíram as compras de ERP, previsão, diagrama e alerta de cartão parado. Os níveis mostram as mudanças em linhas curtas. A Sala de Descanso aumenta a recuperação semanal de energia nos contratos novos.
+
+## 2026-11-29 — Gestão do quadro, melhorias e equilíbrio da campanha
+
+- O botão Dicas voltou ao Kanban. Eventos continuam com A, B e C, e a consequência aparece no rodapé depois da escolha. O perfil separa a falta recente da capacidade desta semana.
+- Entrega e Projetos compartilham a fala do cliente e a retrospectiva. O histórico abre a lista integral de decisões e a negociação de prazo compara o acerto parcial com a extensão.
+- Melhorias distinguem compras avulsas e níveis, com destaque para o que muda. A estação de trabalho acompanha o porte. A automação de cartões e férias passou a ter dois níveis permanentes.
+- Novos contratos usam capacidade base de 35, 55, 75 e 95 pontos semanais por senioridade, esforço de Dev e QA ajustado e lucro estimado crescente conforme o risco. Contratos já aceitos usam as regras originais.
+
+## 2026-11-29 — Indicadores na parede do escritório
+
+- A Visão geral destaca o caixa e usa pictogramas para separar custo semanal, fôlego e entregas. O atalho Progresso mostra quantos marcos foram concluídos.
+
+## 2026-11-29 — Progresso da empresa
+
+- A Visão geral do escritório mostra quatro indicadores com rótulos. A janela agrupa os detalhes em quatro áreas, sem repetir os indicadores numa faixa separada.
+- O antigo atalho Porte passou a se chamar Progresso. A janela Progresso da empresa reúne as abas Portes e Marcos.
+
+## 2026-11-29 — Carregamento do escritório
+
+- Corrigida uma exceção na abertura do escritório. O botão da Visão geral agora resolve o diálogo no clique, depois da criação dos painéis.
+
+## 2026-11-29 — Custo da entrevista
+
+- Cada entrevista custa um quarto da folha semanal, arredondado para múltiplos de R$ 50. Na Startup com equipe inicial e dificuldade Normal, o valor passou de R$ 250 para R$ 950.
+
+## 2026-11-29 — Visão geral em uma janela
+
+- O cartão do escritório mostra cinco indicadores numéricos. Um clique em qualquer ponto abre uma janela com caixa, custos, entregas, reputação, planejamento financeiro e marcos da empresa.
+
+## 2026-11-29 — Candidatos separados por área
+
+- Cada mesa livre abre três fichas da sua própria área. Quando alguém é contratado, uma pessoa da reserva ocupa seu lugar na lista da área.
+- O recrutamento passou a usar 23 personagens, incluindo quatro retratos novos. As entrevistas já feitas continuam valendo ao abrir as novas listas.
+
+## 2026-11-29 — Contratação pela mesa livre
+
+- A mesa abre direto três fichas de candidatos. Uma entrevista paga revela nível, salário, traço e capacidade na ficha escolhida. Também é possível contratar às cegas.
+- A rodada fica salva até o fim do contrato seguinte. A capacidade da ficha mostra a base do nível e o ajuste do traço.
+
+## 2026-11-29 — Perfil da equipe no escritório
+
+- O perfil no escritório ficou 20% mais estreito, com a ficha, a produção, a promoção e a confirmação de demissão ajustadas à nova largura.
+
+## 2026-11-29 — Fases nas propostas
+
+- O mural lista as duas entregas pelo nome, com a parcela no aceite da primeira e o saldo no acerto final. Propostas com marco intermediário mostram só o marco e a parcela.
+
+## 2026-11-29 — Quadro e decisões de evento
+
+- Saiu o painel Fluxo do Kanban, o resumo ao passar o mouse na equipe e as dicas do quadro e da janela de evento. O perfil da pessoa abre por clique.
+- A janela descreve as opções. O efeito da escolha aparece depois, em texto corrido na faixa de avisos do canto inferior esquerdo.
+- Contratos novos usam três alternativas para os eventos de decisão, incluindo casos de fila cheia em Testes, demonstração antecipada, dependência de fornecedor e negociação de escopo. Contratos em andamento retomam o catálogo com que foram aceitos.
+
+## 2026-11-29 — Perfil semanal do Kanban mais compacto
+
+- A energia passou para baixo da disponibilidade, com barra de 208 unidades. A largura do perfil caiu de 1120 para 1024 unidades e os seis blocos de produção continuam cabendo em uma fileira.
+
 ## Beta.84 — Áudio por contexto
 
 Sétima e última etapa da [ADR-0106](decisions/ADR-0106-contratos-vivos-eventos-como-trocas-e-entrega-ao-cliente.md) ([plano](plans/ajustes-parte-8.md)).

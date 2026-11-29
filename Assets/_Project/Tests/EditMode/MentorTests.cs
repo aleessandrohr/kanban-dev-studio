@@ -50,7 +50,7 @@ namespace KanbanFactory.Tests
             StringAssert.Contains(c.CurrentTier.Name.ToLowerInvariant(), tier.Text(c));
             c.MarkMentorSeen(tier.Id);
 
-            Assert.IsTrue(c.BuyUpgrade(Tools.AutoDev));
+            Assert.IsTrue(c.BuyUpgrade(Tools.AutoCards));
             Assert.IsTrue(c.Accept(c.Offers[0].id));
             var state = c.ResumeProject();
             Assert.AreEqual("escala-dev", CampaignTips.Next(c, MentorPlace.Board, state).Id, "A escala automática vira dica na faixa do quadro.");
@@ -76,13 +76,13 @@ namespace KanbanFactory.Tests
             var data = Company.New(Difficulty.Normal).Data;
             data.mentorReady = false;
             data.completed = 2;
-            data.upgrades.Add(Tools.StalledUpgrade);
+            data.upgrades.Add(Tools.AutoCards);
 
             var c = new Company(data);
 
             Assert.IsTrue(c.HasSeenMentor(MentorGuide.OfficeIntro));
             Assert.IsTrue(c.HasSeenMentor(MentorGuide.BoardIntro));
-            Assert.IsTrue(c.HasSeenMentor("parados"), "O que a empresa já tinha não vira fala nova.");
+            Assert.IsTrue(c.HasSeenMentor("escala-dev"), "O que a empresa já tinha não vira fala nova.");
             Assert.IsNull(MentorGuide.Next(c, MentorPlace.Office));
         }
 

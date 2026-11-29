@@ -74,6 +74,8 @@ namespace KanbanFactory.Gameplay
         public void Reset()
         {
             weekDependencyWarnings.Clear();
+            queueWeeksByColumn.Clear();
+            weeksWithoutBoardErrors = dependencyBlockedWeeks = lastDependencyBlockedWeek = 0;
             journal.Clear();
             Board = new Board(Def.columns);
             ContractPhaseIndex = 1;
@@ -144,10 +146,12 @@ namespace KanbanFactory.Gameplay
         }
 
         /// <summary>Dica contextual (Q7). Cada uso é contado e aparece na tela final.</summary>
-        public string RequestHint()
+        public string RequestHint() => RequestHint(false);
+
+        string RequestHint(bool replay)
         {
+            if (Phase != GamePhase.Playing && !(replay && Phase == GamePhase.Event)) return null;
             Record("hint");
-            if (Phase != GamePhase.Playing && Phase != GamePhase.Event) return null;
 
             var hint = HintAdvisor.Next(this);
             Log.Add(new LogEntry { Day = Day, Kind = LogKind.Hint, Message = hint });

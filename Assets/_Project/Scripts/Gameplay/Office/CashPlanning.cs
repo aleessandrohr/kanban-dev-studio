@@ -3,14 +3,18 @@ using System.Collections.Generic;
 
 namespace KanbanFactory.Gameplay
 {
-    /// <summary>Orçamento de uma proposta (ADR-0059): custo de operação até o prazo e margem prevista.</summary>
+    /// <summary>Orçamento de uma proposta (ADR-0059): custo de operação no plano e no prazo final com reserva.</summary>
     public struct ProjectBudget
     {
         public int Days;
+        public int DeadlineDays;
         public int Value;
-        /// <summary>Salários e serviços ativos por semana, multiplicados pelo prazo.</summary>
+        /// <summary>Salários e serviços ativos por semana, multiplicados pelas semanas planejadas.</summary>
         public int Cost;
+        /// <summary>Salários e serviços ativos por semana, multiplicados pelo prazo máximo com reserva.</summary>
+        public int DeadlineCost;
         public int Margin => Value - Cost;
+        public int DeadlineMargin => Value - DeadlineCost;
     }
 
     /// <summary>
@@ -46,7 +50,16 @@ namespace KanbanFactory.Gameplay
 
         public static ProjectBudget BudgetOf(Company c, ProjectOffer o)
         {
-            return new ProjectBudget { Days = o.days, Value = o.value, Cost = c.WeeklyOperatingCost * o.days };
+            int planned = o.plannedWeeks > 0 ? o.plannedWeeks : o.days;
+            int weekly = c.WeeklyOperatingCost;
+            return new ProjectBudget
+            {
+                Days = planned,
+                DeadlineDays = o.days,
+                Value = o.value,
+                Cost = weekly * planned,
+                DeadlineCost = weekly * o.days
+            };
         }
     }
 }

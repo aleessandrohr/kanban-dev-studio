@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Phase01_SistemaAcademico
   m_EditorClassIdentifier: KanbanFactory.Core::KanbanFactory.Core.PhaseConfig
   definition:
+    weekly: 0
     id: fase-01-sistema-academico
     title: "Fase 1 \u2014 Sistema Acad\xEAmico"
     projectName: "Sistema Acad\xEAmico"
@@ -24,6 +25,15 @@ MonoBehaviour:
     stalledAlert: 0
     flowDiagram: 0
     dependencyMap: 0
+    progressiveContracts: 0
+    weeklyPlanning: 0
+    weeklyFlow: 0
+    projectResults: 0
+    contractValue: 0
+    contractFinePercent: 0
+    sequentialDelivery: 0
+    finalDeliveryName: 
+    restInOffice: 0
     milestones: []
     dailyCost: 500
     targetCycleTime: 5
@@ -62,8 +72,8 @@ MonoBehaviour:
       events:
       - id: pes-requisito
         day: 2
-        title: O cliente mudou o requisito
-        description: "A regra de \"{card}\" mudou com o trabalho j\xE1 come\xE7ado."
+        title: O cliente mudou de ideia
+        description: "\"Lembra a regra de {card}? Ent\xE3o, mudou.\" E o trabalho j\xE1 tinha come\xE7ado."
         concept: 4
         target: 2
         injectCard:
@@ -76,6 +86,7 @@ MonoBehaviour:
           rework: 0
           complexity: 0
           dependsOn: 
+          acceptanceFor: 
           milestone: 0
         forced: 0
         options:
@@ -87,8 +98,8 @@ MonoBehaviour:
           effect: 1
           effectAmount: 1
           columnId: 
-          explanation: "Acerto. Mudan\xE7a entra no quadro com custo vis\xEDvel: +1 dia combinado com o cliente."
-        - label: Aceitar tudo
+          explanation: "Acerto. A mudan\xE7a entra no quadro com o custo \xE0 vista: +1 dia, combinado com o cliente."
+        - label: Aceitar tudo calado
           detail: 
           outcome: 2
           scoreDelta: -50
@@ -96,8 +107,8 @@ MonoBehaviour:
           effect: 1
           effectAmount: 2
           columnId: 
-          explanation: 'Erro. Aceitar sem renegociar esconde o custo: +2 dias e R$ 300 de retrabalho.'
-        - label: "Ignorar a mudan\xE7a"
+          explanation: 'Erro. Sem renegociar, o custo fica escondido: +2 dias e R$ 300 de retrabalho.'
+        - label: Fazer como estava
           detail: 
           outcome: 2
           scoreDelta: -80
@@ -105,12 +116,12 @@ MonoBehaviour:
           effect: 0
           effectAmount: 0
           columnId: 
-          explanation: "Erro. Entregar o que o cliente j\xE1 n\xE3o quer custa R$ 1.200 de refa\xE7\xE3o."
+          explanation: "Erro. Entregar o que o cliente j\xE1 n\xE3o quer sai caro: R$ 1.200 de refa\xE7\xE3o."
         speaker: 
       - id: pes-homologacao
         day: 3
-        title: "Homologa\xE7\xE3o caiu"
-        description: "O servidor de homologa\xE7\xE3o parou. Sem ele nada \xE9 aprovado: decida como reagir."
+        title: "Homologa\xE7\xE3o fora do ar"
+        description: "O servidor de homologa\xE7\xE3o parou, e sem ele ningu\xE9m aprova nada. O que a gente faz?"
         concept: 3
         target: 0
         injectCard:
@@ -123,6 +134,7 @@ MonoBehaviour:
           rework: 0
           complexity: 0
           dependsOn: 
+          acceptanceFor: 
           milestone: 0
         forced: 1
         options:
@@ -134,7 +146,7 @@ MonoBehaviour:
           effect: 0
           effectAmount: 0
           columnId: 
-          explanation: "Menor dano. Custou R$ 700, mas o fluxo n\xE3o parou."
+          explanation: Menor dano. Custou R$ 700, mas o fluxo seguiu.
         - label: Esperar o suporte
           detail: 
           outcome: 1
@@ -143,28 +155,29 @@ MonoBehaviour:
           effect: 2
           effectAmount: 1
           columnId: test
-          explanation: "Parcial. Economizou, mas cada cart\xE3o em Testes ganhou +1 dia."
+          explanation: "Parcial. O dinheiro ficou no caixa, mas cada cart\xE3o em Testes ganhou +1 dia."
         speaker: 
       - id: pes-hotfix-seguranca
         day: 5
         title: "Falha de seguran\xE7a em produ\xE7\xE3o"
-        description: "Sess\xF5es de alunos est\xE3o vazando. Corre\xE7\xE3o cr\xEDtica: entra agora e tem 4 dias de prazo."
+        description: "Sess\xF5es de alunos est\xE3o vazando. A corre\xE7\xE3o \xE9 cr\xEDtica: entra agora, com 4 dias de prazo."
         concept: 4
         target: 0
         injectCard:
           id: HF-01
           title: "Corrigir vazamento de sess\xF5es"
-          detail: "Cr\xEDtico: bloqueia a entrada de outros cart\xF5es at\xE9 ser puxado"
+          detail: "Cr\xEDtico: nada mais entra antes dele ser puxado"
           kind: 3
           work: 0100000001000000i
           dueDays: 4
           rework: 0
           complexity: 0
           dependsOn: 
+          acceptanceFor: 
           milestone: 0
         forced: 1
         options:
-        - label: Colocar no topo do A Fazer
+        - label: Colocar no topo de A Fazer
           detail: 
           outcome: 0
           scoreDelta: 0
@@ -172,12 +185,12 @@ MonoBehaviour:
           effect: 3
           effectAmount: 0
           columnId: todo
-          explanation: "Ordem cumprida. Nada entra em Desenvolvimento antes de HF-01. Se perder o prazo, a multa \xE9 pesada."
+          explanation: Feito. Nada entra em Desenvolvimento antes de HF-01. Perder esse prazo custa caro.
         speaker: 
       - id: pes-ferias
         day: 6
-        title: "Desenvolvedor saiu de f\xE9rias"
-        description: Sobraram menos pessoas para o resto do projeto. O que muda no quadro?
+        title: "F\xE9rias no meio do projeto"
+        description: "Uma pessoa da equipe saiu de f\xE9rias, e sobrou menos gente at\xE9 o fim. O que muda no quadro?"
         concept: 1
         target: 0
         injectCard:
@@ -190,10 +203,11 @@ MonoBehaviour:
           rework: 0
           complexity: 0
           dependsOn: 
+          acceptanceFor: 
           milestone: 0
         forced: 0
         options:
-        - label: Reduzir o WIP para 2
+        - label: Baixar o WIP para 2
           detail: 
           outcome: 0
           scoreDelta: 60
@@ -201,8 +215,8 @@ MonoBehaviour:
           effect: 5
           effectAmount: 1
           columnId: dev
-          explanation: Acerto. O limite acompanha a capacidade real da equipe.
-        - label: "Contratar tempor\xE1rio"
+          explanation: "Acerto. O limite acompanha quem est\xE1 de fato na equipe."
+        - label: "Contratar algu\xE9m tempor\xE1rio"
           detail: 
           outcome: 1
           scoreDelta: 0
@@ -210,7 +224,7 @@ MonoBehaviour:
           effect: 0
           effectAmount: 0
           columnId: 
-          explanation: "Parcial. Mant\xE9m o ritmo, mas custa R$ 1.500."
+          explanation: "Parcial. O ritmo se mant\xE9m, mas custa R$ 1.500."
         - label: Fingir que nada mudou
           detail: 
           outcome: 2
@@ -219,12 +233,12 @@ MonoBehaviour:
           effect: 2
           effectAmount: 1
           columnId: dev
-          explanation: "Erro. O quadro mente sobre a capacidade: cada cart\xE3o em Desenvolvimento ganhou +1 dia."
+          explanation: "Erro. O quadro passou a mentir sobre a capacidade: cada cart\xE3o em Desenvolvimento ganhou +1 dia."
         speaker: 
       - id: pes-demo
         day: 8
-        title: "Diretoria quer uma demo amanh\xE3"
-        description: "A demo n\xE3o estava no plano. Parar para prepar\xE1-la atrasa o que est\xE1 em andamento."
+        title: "A diretoria quer uma demo amanh\xE3"
+        description: "Ningu\xE9m tinha combinado demo. Parar para preparar atrasa o que est\xE1 em andamento."
         concept: 0
         target: 0
         injectCard:
@@ -237,10 +251,11 @@ MonoBehaviour:
           rework: 0
           complexity: 0
           dependsOn: 
+          acceptanceFor: 
           milestone: 0
         forced: 0
         options:
-        - label: "Mostrar o que est\xE1 pronto"
+        - label: "Mostrar o que j\xE1 est\xE1 pronto"
           detail: 
           outcome: 0
           scoreDelta: 60
@@ -248,8 +263,8 @@ MonoBehaviour:
           effect: 0
           effectAmount: 0
           columnId: 
-          explanation: "Acerto. Quem est\xE1 no fluxo n\xE3o para: a demo mostra o que j\xE1 chegou em Pronto."
-        - label: Parar para preparar
+          explanation: "Acerto. O fluxo n\xE3o parou, e a demo mostrou o que j\xE1 tinha chegado em Pronto."
+        - label: Parar tudo para preparar
           detail: 
           outcome: 1
           scoreDelta: -20
@@ -257,8 +272,8 @@ MonoBehaviour:
           effect: 2
           effectAmount: 1
           columnId: dev
-          explanation: "Parcial. A demo ficou bonita, mas cada cart\xE3o em Desenvolvimento ganhou +1 dia."
-        - label: Fazer tela falsa
+          explanation: "Parcial. A demo ficou linda, mas cada cart\xE3o em Desenvolvimento ganhou +1 dia."
+        - label: Montar uma tela de mentira
           detail: 
           outcome: 2
           scoreDelta: -80
@@ -266,12 +281,12 @@ MonoBehaviour:
           effect: 0
           effectAmount: 0
           columnId: 
-          explanation: "Erro. Vendeu o que n\xE3o existe e agora h\xE1 R$ 600 de trabalho para sustentar a mentira."
+          explanation: "Erro. Vendeu o que n\xE3o existe, e agora s\xE3o R$ 600 de trabalho para sustentar a hist\xF3ria."
         speaker: 
       - id: pes-auditoria
         day: 10
         title: Auditoria da reitoria
-        description: "A auditoria \xE9 obrigat\xF3ria e n\xE3o pode esperar. Escolha quem paga a conta."
+        description: "A auditoria \xE9 obrigat\xF3ria e n\xE3o espera. Algu\xE9m vai pagar essa conta."
         concept: 3
         target: 0
         injectCard:
@@ -284,10 +299,11 @@ MonoBehaviour:
           rework: 0
           complexity: 0
           dependsOn: 
+          acceptanceFor: 
           milestone: 0
         forced: 1
         options:
-        - label: Contratar consultoria
+        - label: Contratar uma consultoria
           detail: 
           outcome: 0
           scoreDelta: 0
@@ -295,8 +311,8 @@ MonoBehaviour:
           effect: 0
           effectAmount: 0
           columnId: 
-          explanation: Menor dano. R$ 800 para a equipe seguir trabalhando.
-        - label: Equipe atende
+          explanation: Menor dano. R$ 800, e a equipe segue no que estava.
+        - label: A equipe atende
           detail: 
           outcome: 1
           scoreDelta: -30
@@ -304,28 +320,29 @@ MonoBehaviour:
           effect: 4
           effectAmount: 1
           columnId: 
-          explanation: "Parcial. Sem custo direto, mas todo cart\xE3o em andamento ganhou +1 dia."
+          explanation: "Parcial. N\xE3o saiu do caixa, mas todo cart\xE3o em andamento ganhou +1 dia."
         speaker: 
       - id: pes-hotfix-notas
         day: 11
         title: "Notas erradas em produ\xE7\xE3o"
-        description: "O fechamento do semestre publicou notas erradas. Corre\xE7\xE3o cr\xEDtica com 3 dias de prazo."
+        description: "O fechamento do semestre publicou notas erradas. Corre\xE7\xE3o cr\xEDtica, com 3 dias de prazo."
         concept: 4
         target: 0
         injectCard:
           id: HF-02
           title: Republicar notas do semestre
-          detail: "Cr\xEDtico: bloqueia a entrada de outros cart\xF5es at\xE9 ser puxado"
+          detail: "Cr\xEDtico: nada mais entra antes dele ser puxado"
           kind: 3
           work: 0100000001000000i
           dueDays: 3
           rework: 0
           complexity: 0
           dependsOn: 
+          acceptanceFor: 
           milestone: 0
         forced: 1
         options:
-        - label: Colocar no topo do A Fazer
+        - label: Colocar no topo de A Fazer
           detail: 
           outcome: 0
           scoreDelta: 0
@@ -333,12 +350,12 @@ MonoBehaviour:
           effect: 3
           effectAmount: 0
           columnId: todo
-          explanation: "Ordem cumprida. HF-02 passa na frente de tudo que est\xE1 na fila."
+          explanation: Feito. HF-02 passa na frente de toda a fila.
         speaker: 
       - id: pes-fornecedor
         day: 12
-        title: Fornecedor atrasou a API
-        description: "\"{card}\" depende de uma API que n\xE3o chegou. O que a equipe faz?"
+        title: O fornecedor atrasou a API
+        description: "\"{card}\" depende de uma API que n\xE3o chegou. E agora?"
         concept: 3
         target: 2
         injectCard:
@@ -351,10 +368,11 @@ MonoBehaviour:
           rework: 0
           complexity: 0
           dependsOn: 
+          acceptanceFor: 
           milestone: 0
         forced: 0
         options:
-        - label: Escalar o impedimento
+        - label: Levantar o impedimento
           detail: 
           outcome: 0
           scoreDelta: 60
@@ -362,8 +380,8 @@ MonoBehaviour:
           effect: 1
           effectAmount: 1
           columnId: 
-          explanation: "Acerto. Impedimento vis\xEDvel e cobrado: +1 dia e R$ 300."
-        - label: Esperar calado
+          explanation: "Acerto. O impedimento ficou \xE0 vista e foi cobrado: +1 dia e R$ 300."
+        - label: Esperar quieto
           detail: 
           outcome: 2
           scoreDelta: -60
@@ -375,8 +393,8 @@ MonoBehaviour:
         speaker: 
       - id: pes-escopo
         day: 13
-        title: Reitoria pediu mais uma tela
-        description: Faltando poucos dias, pediram um painel novo "bem simples".
+        title: "A reitoria pediu \"s\xF3 mais uma tela\""
+        description: Faltando poucos dias, chegou o pedido de um painel novo, "bem simples".
         concept: 4
         target: 0
         injectCard:
@@ -389,6 +407,7 @@ MonoBehaviour:
           rework: 0
           complexity: 0
           dependsOn: 
+          acceptanceFor: 
           milestone: 0
         forced: 0
         options:
@@ -400,7 +419,7 @@ MonoBehaviour:
           effect: 0
           effectAmount: 0
           columnId: 
-          explanation: "Acerto. O quadro mostra que n\xE3o cabe; o pedido vai para a pr\xF3xima entrega."
+          explanation: "Acerto. O quadro mostrou que n\xE3o cabia, e o pedido foi para a pr\xF3xima entrega."
         - label: Aceitar no Backlog
           detail: 
           outcome: 2
@@ -413,71 +432,74 @@ MonoBehaviour:
         speaker: 
       setbacks:
       - title: BUG NOVO
-        text: 'Apareceu um bug em "{card}": +1 dia na etapa atual.'
+        text: "Bug \xE0 vista em \"{card}\": +1 dia na etapa atual."
         kind: 0
         amount: 1
         columnId: 
         weight: 5
       - title: TESTE REPROVADO
-        text: "\"{card}\" reprovou nos testes de regress\xE3o: +1 dia em Testes."
+        text: "\"{card}\" quebrou nos testes de regress\xE3o: +1 dia em Testes."
         kind: 1
         amount: 1
         columnId: 
         weight: 3
-      - title: DESENVOLVEDOR DOENTE
-        text: "A equipe de desenvolvimento faltou: Desenvolvimento n\xE3o trabalha no pr\xF3ximo dia."
+      - title: GRIPE NA EQUIPE
+        text: "A gripe pegou o Desenvolvimento: ningu\xE9m da \xE1rea trabalha amanh\xE3."
         kind: 2
         amount: 0
         columnId: dev
         weight: 2
       - title: AMBIENTE FORA DO AR
-        text: "O ambiente de testes caiu: Testes n\xE3o trabalha no pr\xF3ximo dia."
+        text: "O ambiente de testes caiu: Testes fica parado amanh\xE3."
         kind: 2
         amount: 0
         columnId: test
         weight: 2
       - title: GASTO IMPREVISTO
-        text: "A licen\xE7a de uma ferramenta venceu: R$ 300 a menos no or\xE7amento."
+        text: "Uma licen\xE7a venceu sem ningu\xE9m ver: R$ 300 a menos no or\xE7amento."
         kind: 3
         amount: 300
         columnId: 
         weight: 2
       - title: DEFEITO NO BACKLOG
-        text: 'Um defeito novo entrou no Backlog: "{card}".'
+        text: 'Defeito novo na fila do Backlog: "{card}".'
         kind: 4
         amount: 0
         columnId: 
         weight: 2
       bugCards:
       - id: BUG-01
-        title: Boletim soma faltas em dobro
-        detail: Encontrado por um aluno
+        title: Boletim conta cada falta duas vezes
+        detail: Um aluno achou e mandou print
         kind: 1
         work: 0100000001000000i
         dueDays: 0
         rework: 0
         complexity: 0
         dependsOn: 
+        acceptanceFor: 
         milestone: 0
       - id: BUG-02
-        title: Tela de turma trava no celular
-        detail: Relatado pela secretaria
+        title: Tela de turma congela no celular
+        detail: A secretaria ligou reclamando
         kind: 1
         work: 0200000001000000i
         dueDays: 0
         rework: 0
         complexity: 0
         dependsOn: 
+        acceptanceFor: 
         milestone: 0
       - id: BUG-03
-        title: E-mail de senha cai no spam
-        detail: Relatado pelo suporte
+        title: E-mail de troca de senha cai no spam
+        detail: Chegou pelo suporte
         kind: 1
         work: 0100000001000000i
         dueDays: 0
         rework: 0
         complexity: 0
         dependsOn: 
+        acceptanceFor: 
         milestone: 0
     seed: 0
     risk:
@@ -544,6 +566,7 @@ MonoBehaviour:
       rework: 0
       complexity: 0
       dependsOn: 
+      acceptanceFor: 
       milestone: 0
     - id: KF-02
       title: "Matr\xEDcula em disciplinas"
@@ -554,6 +577,7 @@ MonoBehaviour:
       rework: 0
       complexity: 0
       dependsOn: 
+      acceptanceFor: 
       milestone: 0
     - id: KF-03
       title: Cadastro de cursos
@@ -564,6 +588,7 @@ MonoBehaviour:
       rework: 0
       complexity: 0
       dependsOn: 
+      acceptanceFor: 
       milestone: 0
     - id: KF-04
       title: "Relat\xF3rio de notas por turma"
@@ -574,6 +599,7 @@ MonoBehaviour:
       rework: 0
       complexity: 0
       dependsOn: 
+      acceptanceFor: 
       milestone: 0
     - id: KF-05
       title: Estoque da biblioteca
@@ -584,6 +610,7 @@ MonoBehaviour:
       rework: 0
       complexity: 0
       dependsOn: 
+      acceptanceFor: 
       milestone: 0
     - id: KF-06
       title: "Recupera\xE7\xE3o de senha"
@@ -594,6 +621,7 @@ MonoBehaviour:
       rework: 0
       complexity: 0
       dependsOn: 
+      acceptanceFor: 
       milestone: 0
     - id: KF-07
       title: Corrigir arredondamento de nota
@@ -604,6 +632,7 @@ MonoBehaviour:
       rework: 0
       complexity: 0
       dependsOn: 
+      acceptanceFor: 
       milestone: 0
     - id: KF-08
       title: "Hist\xF3rico escolar em PDF"
@@ -614,6 +643,7 @@ MonoBehaviour:
       rework: 0
       complexity: 0
       dependsOn: 
+      acceptanceFor: 
       milestone: 0
     - id: KF-09
       title: "Lan\xE7amento de frequ\xEAncia"
@@ -624,12 +654,13 @@ MonoBehaviour:
       rework: 0
       complexity: 0
       dependsOn: 
+      acceptanceFor: 
       milestone: 0
     events:
     - id: ev-defeito-critico
       day: 4
       title: "Defeito cr\xEDtico nos testes"
-      description: Os testes de "{card}" encontraram um defeito que apaga dados do aluno. O que a equipe faz?
+      description: Os testes de "{card}" acharam um defeito que apaga dados de aluno. O que a equipe faz?
       concept: 3
       target: 1
       injectCard:
@@ -642,6 +673,7 @@ MonoBehaviour:
         rework: 0
         complexity: 0
         dependsOn: 
+        acceptanceFor: 
         milestone: 0
       forced: 0
       options:
@@ -653,8 +685,8 @@ MonoBehaviour:
         effect: 1
         effectAmount: 1
         columnId: 
-        explanation: "Acerto. O impedimento fica vis\xEDvel no quadro e a equipe corrige a causa: +1 dia de trabalho agora evita retrabalho em produ\xE7\xE3o."
-      - label: Realocar profissional
+        explanation: "Acerto. O impedimento fica \xE0 vista no quadro, e a equipe corrige a causa: +1 bloco de trabalho agora poupa retrabalho em produ\xE7\xE3o."
+      - label: "Puxar algu\xE9m de outro projeto"
         detail: 
         outcome: 1
         scoreDelta: 20
@@ -662,7 +694,7 @@ MonoBehaviour:
         effect: 1
         effectAmount: 1
         columnId: 
-        explanation: "Parcial. Trazer algu\xE9m de outro projeto resolve, mas custa caro (R$ 1.500) e n\xE3o ataca a causa do defeito."
+        explanation: "Parcial. Resolve, mas sai caro (R$ 1.500) e n\xE3o mexe na causa do defeito."
       - label: Ignorar
         detail: 
         outcome: 2
@@ -671,12 +703,12 @@ MonoBehaviour:
         effect: 0
         effectAmount: 0
         columnId: 
-        explanation: "Erro. Esconder um impedimento n\xE3o o elimina: o defeito chega ao cliente e o retrabalho custa R$ 2.500."
+        explanation: "Erro. O impedimento escondido continua l\xE1: o defeito chega ao cliente, e o retrabalho custa R$ 2.500."
       speaker: 
     - id: ev-gerente-wip
       day: 7
-      title: "Press\xE3o para come\xE7ar mais tarefas"
-      description: O gerente quer duas tarefas novas em Desenvolvimento hoje, "para ganhar tempo".
+      title: "\"Come\xE7a logo mais duas!\""
+      description: "A ger\xEAncia quer duas tarefas novas em Desenvolvimento j\xE1, \"para ganhar tempo\"."
       concept: 1
       target: 0
       injectCard:
@@ -689,6 +721,7 @@ MonoBehaviour:
         rework: 0
         complexity: 0
         dependsOn: 
+        acceptanceFor: 
         milestone: 0
       forced: 0
       options:
@@ -700,8 +733,8 @@ MonoBehaviour:
         effect: 0
         effectAmount: 0
         columnId: 
-        explanation: "Acerto. O quadro mostra que Desenvolvimento est\xE1 no limite. Terminar o que j\xE1 come\xE7ou entrega antes do que abrir tarefas novas."
-      - label: Aceitar e fazer tudo junto
+        explanation: "Acerto. O quadro mostra Desenvolvimento no limite. Terminar o que j\xE1 come\xE7ou entrega antes do que abrir mais frentes."
+      - label: Aceitar e tocar tudo junto
         detail: 
         outcome: 2
         scoreDelta: -50
@@ -709,8 +742,8 @@ MonoBehaviour:
         effect: 2
         effectAmount: 1
         columnId: dev
-        explanation: "Erro. Trabalhar em tudo ao mesmo tempo gera troca de contexto: cada cart\xE3o em Desenvolvimento ganhou +1 dia."
-      - label: "Come\xE7ar fora do quadro"
+        explanation: "Erro. Tudo ao mesmo tempo \xE9 troca de contexto sem parar: cada cart\xE3o em Desenvolvimento ganhou +1 bloco de trabalho."
+      - label: "Come\xE7ar por fora do quadro"
         detail: 
         outcome: 2
         scoreDelta: -60
@@ -718,12 +751,12 @@ MonoBehaviour:
         effect: 0
         effectAmount: 0
         columnId: 
-        explanation: "Erro. Trabalho invis\xEDvel n\xE3o aparece no WIP, mas consome a equipe. O quadro deixa de mostrar a realidade (R$ 800 perdidos)."
+        explanation: "Erro. Trabalho invis\xEDvel n\xE3o conta no WIP, mas cansa a equipe do mesmo jeito, e o quadro deixa de contar a verdade (R$ 800 perdidos)."
       speaker: 
     - id: ev-pedido-urgente
       day: 9
       title: Pedido urgente da reitoria
-      description: "A reitoria precisa do relat\xF3rio de alunos ativos at\xE9 o fim do m\xEAs. Onde o pedido entra?"
+      description: "A reitoria precisa do relat\xF3rio de alunos ativos at\xE9 o fim do m\xEAs. Onde esse pedido entra?"
       concept: 4
       target: 0
       injectCard:
@@ -736,6 +769,7 @@ MonoBehaviour:
         rework: 0
         complexity: 0
         dependsOn: 
+        acceptanceFor: 
         milestone: 0
       forced: 0
       options:
@@ -747,7 +781,7 @@ MonoBehaviour:
         effect: 3
         effectAmount: 0
         columnId: todo
-        explanation: "Acerto. O urgente fica no topo da fila e \xE9 puxado assim que abrir vaga, sem furar o limite de WIP."
+        explanation: "Acerto. O urgente vai para o topo da fila e \xE9 puxado assim que abrir vaga, sem furar o limite de WIP."
       - label: Fim do Backlog
         detail: 
         outcome: 1
@@ -756,7 +790,7 @@ MonoBehaviour:
         effect: 3
         effectAmount: 0
         columnId: backlog
-        explanation: "Parcial. O pedido ficou vis\xEDvel, mas sem prioridade: ele espera atr\xE1s de tudo e pode n\xE3o sair a tempo."
+        explanation: "Parcial. O pedido ficou \xE0 vista, mas sem prioridade: espera atr\xE1s de tudo e pode n\xE3o sair a tempo."
       - label: Parar uma tarefa em andamento
         detail: 
         outcome: 2
@@ -765,7 +799,7 @@ MonoBehaviour:
         effect: 3
         effectAmount: 0
         columnId: todo
-        explanation: "Erro. Interromper trabalho em andamento desperdi\xE7a o que j\xE1 foi feito. Priorizar \xE9 ordenar a fila, n\xE3o furar o fluxo."
+        explanation: "Erro. Parar o que est\xE1 em andamento joga fora o que j\xE1 foi feito. Para priorizar, ordene a fila."
       speaker: 
     scoring:
       validMove: 10
@@ -791,13 +825,14 @@ MonoBehaviour:
       criticalMissedBudget: -1500
     team:
       automaticStaffing: 1
+      weekly: 0
+      salaryPercent: 100
+      recurringPerWeek: 0
       pointsPerDay: 10
       pairPercent: 50
-      overComplexityPercent: 50
       contextSwitchPercent: 50
       techLeadReviewPercent: 150
       testToolPercent: 100
-      overComplexityBugModifier: 2
       members: []
       levels:
       - seniority: 0
@@ -827,10 +862,11 @@ MonoBehaviour:
       exhaustedBugModifier: 1.5
       overtimePercent: 150
       overtimeSalaryPercent: 150
-      moraleStart: 80
-      lowMoraleBugModifier: 1.2
+      focusPercent: 80
       absenceChance: 0.01
       vacationChance: 0.04
+      campaignWeeksPlayed: 0
+      initialWellbeing: []
       vacationDays: 3
       vacationNotice: 2
       officeCostPerDay: 0
@@ -851,7 +887,6 @@ MonoBehaviour:
         contextSwitchBonus: 0
         codeReview: 0
         smallBugs: 0
-        moraleStartBonus: 0
         restGainBonus: 0
         aiRiskPercent: 100
         xpPercent: 100

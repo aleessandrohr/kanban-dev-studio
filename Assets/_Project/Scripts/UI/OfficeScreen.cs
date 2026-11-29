@@ -62,7 +62,9 @@ namespace KanbanFactory.UI
         CampaignPanel campaign;
         TierPanel tierPanel;
         TierUpPanel tierUp;
+#if UNITY_EDITOR
         DevPanel dev;
+#endif
         /// <summary>Téo na campanha (ADR-0072): fala no escritório quando há coisa nova para explicar.</summary>
         RectTransform decor, plant;
         RawImage grid;
@@ -74,8 +76,15 @@ namespace KanbanFactory.UI
         void Start()
         {
             Ui.EnsureEventSystem();
-            MusicPlayer.Play(Track.Office);
             company = CompanyStore.Current;
+            if (company.HasActive)
+            {
+                enabled = false;
+                OpenProjectNow();
+                return;
+            }
+
+            MusicPlayer.Play(Track.Office);
             Build();
             Refresh();
             // A empresa nasce no menu (ADR-0045): sem save, volta para fundar uma.
@@ -85,10 +94,14 @@ namespace KanbanFactory.UI
                 return;
             }
             // De volta do quadro (ADR-0061): a equipe sai pela porta e volta para as mesas.
-            bool back = GameSession.OfficeRun;
+            bool back = GameSession.SettledCompanyId == company.Data.id;
             GameSession.OfficeRun = false;
-            if (back && workers.Count > 0) StartCoroutine(WalkOutOfProject());
-            if (back && company.Last != null && !company.HasActive) StartCoroutine(CelebrateReturn(company.Last));
+            if (back)
+            {
+                GameSession.SettledCompanyId = null;
+                if (workers.Count > 0) StartCoroutine(WalkOutOfProject());
+                if (company.Last != null) StartCoroutine(CelebrateReturn(company.Last));
+            }
             if (company.IsBankrupt) campaign.Show();
             else if (company.HasNewTier) tierUp.Show();
             StartCoroutine(Errands());
@@ -113,8 +126,9 @@ namespace KanbanFactory.UI
 
         void Update()
         {
-            // Modo desenvolvedor (ADR-0055): F2 ou Ctrl+Shift+D abre e fecha o painel de testes.
             FitWidth();
+#if UNITY_EDITOR
+            // Modo desenvolvedor (ADR-0055): disponível apenas no Unity Editor via F2 ou Ctrl+Shift+D.
             var k = UnityEngine.InputSystem.Keyboard.current;
             if (k == null) return;
             bool ctrlShift = k.ctrlKey.isPressed && k.shiftKey.isPressed;
@@ -123,6 +137,7 @@ namespace KanbanFactory.UI
                 if (dev.IsOpen) dev.Hide();
                 else dev.Show();
             }
+#endif
         }
 
         // ---- Cenário ---------------------------------------------------------------------
@@ -364,7 +379,7 @@ namespace KanbanFactory.UI
             CompanyStore.Save();
             Refresh();
             // Contratou: a mesa deixou de estar livre e a vaga fechou.
-            if (vacancy.IsOpen && !company.IsRecruiting && !company.HasFreeSeat) vacancy.Hide();
+            if (vacancy.IsOpen && !company.HasFreeSeat) vacancy.Hide();
             // Promover pode completar as metas do porte.
             if (company.HasNewTier && !tierUp.IsOpen) tierUp.Show();
             ShowMentor();
@@ -395,6 +410,7 @@ namespace KanbanFactory.UI
             });
         }
 
+#if UNITY_EDITOR
         /// <summary>O painel de testes pode trocar a empresa inteira: redesenha tudo e mostra o porte novo.</summary>
         void OnDevChanged()
         {
@@ -403,19 +419,18 @@ namespace KanbanFactory.UI
             Refresh();
             if (company.HasNewTier && !tierUp.IsOpen) tierUp.Show();
         }
+#endif
 
         void Refresh()
         {
             var d = company.Data;
             caption.text = CompanyStore.IsScenario ? GameText.Format("office.scenario.caption", Difficulties.Name(d.difficulty).ToUpperInvariant())
                 : GameText.Get("office.caption");
-            var contract = company.Active?.Progressive == true ? company.ResumeProject() : null;
-            activeCrew = contract?.Team;
-            int cash = contract?.Budget ?? company.Cash;
+            int cash = company.Cash;
             int weekly = company.WeeklyOperatingCost;
             int runway = weekly > 0 ? Mathf.Max(0, cash) / weekly : 999;
             RefreshOverview(cash, runway);
-            RefreshProjectDoor(contract);
+            RefreshProjectDoor();
             RefreshNotes();
             RefreshLast();
             RefreshRanking(cash);
@@ -447,7 +462,7 @@ namespace KanbanFactory.UI
                 Ui.Label("Client", note, o.client, Theme.Display, 22, Theme.Ink, TextAnchor.UpperLeft, wrap: true).rectTransform.HBand(true, 58, 80, 14, 14);
                 Ui.Label("Value", note, Theme.Money(o.value), Theme.MonoBold, 16, Theme.Ink).rectTransform.HBand(false, 14, 22, 14, 14);
             }
-            muralButton.interactable = !company.HasActive && !company.IsBankrupt;
+            muralButton.interactable = !company.IsBankrupt;
             muralHint.enabled = muralButton.interactable;
         }
 
@@ -518,8 +533,6 @@ namespace KanbanFactory.UI
         string MessageText()
         {
             if (company.IsBankrupt) return GameText.Get("office.msg.bankrupt");
-            if (company.HasActive)
-                return GameText.Format("office.msg.active", company.Active.client);
 
             var s = company.Last;
             // A dica de mecânica nova (ADR-0106) só ocupa a barra quando não há multa nem contrato perdido para avisar.

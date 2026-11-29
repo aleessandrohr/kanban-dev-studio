@@ -3,12 +3,10 @@
 
 # ---- event_overlay ----
 eventos.event_overlay.evento	EVENTO
-eventos.event_overlay.pedir_dica	PEDIR DICA
 eventos.event_overlay.como_resolver	COMO RESOLVER
 eventos.event_overlay.obrigatorio	OBRIGATÓRIO
 eventos.event_overlay.dia	· DIA
 eventos.event_overlay.semana	· SEMANA
-eventos.event_overlay.dica	DICA ·
 eventos.event_overlay.opcao	OPÇÃO
 eventos.event_overlay.escolher	ESCOLHER
 
@@ -219,3 +217,99 @@ eventos.costs.value_down	Contrato -R$ {0}
 eventos.costs.bugs_up	Bugs +{0}%
 eventos.costs.bugs_down	Bugs -{0}%
 eventos.costs.priority	Vai para o topo da fila
+
+# ---- eventos de contratos novos: situações do quadro e do cliente ----
+eventos.contexto.aprovacao.text	O cliente ainda não validou a solução de "{card}", que já está em Desenvolvimento. Quem aprova está fora até a próxima reunião.
+eventos.contexto.aprovacao.0.label	Revisar o cartão com a equipe
+eventos.contexto.aprovacao.0.detail	Revise o que já foi feito e reúna as dúvidas para a próxima reunião com o cliente.
+eventos.contexto.aprovacao.0.result	A equipe usou mais um bloco de trabalho para revisar o cartão e organizar as dúvidas antes da validação.
+eventos.contexto.aprovacao.1.label	Negociar o cronograma
+eventos.contexto.aprovacao.1.detail	Leve o atraso da validação ao cliente e peça uma revisão do prazo.
+eventos.contexto.aprovacao.1.result	O cliente concedeu mais uma semana de prazo, mas ficou insatisfeito por ter de remarcar a entrega.
+eventos.contexto.aprovacao.2.detail	Use como referência a versão que a equipe já apresentou ao cliente.
+eventos.contexto.aprovacao.2.result	O cliente gostou de ver o trabalho seguir, mas desenvolver com os critérios em aberto aumentou o risco de defeitos.
+eventos.contexto.prioridade.2.label	Rever a data de entrega
+eventos.contexto.prioridade.2.detail	Abra uma conversa sobre o calendário, mantendo a ordem atual do Backlog.
+eventos.contexto.prioridade.2.result	O cliente concordou em estender o prazo em uma semana. A fila de trabalho ficou como estava.
+eventos.contexto.prioridade.1.result	A fila ficou na ordem original, mas o cliente esperava que o pedido ganhasse prioridade e ficou insatisfeito.
+eventos.contexto.aditivo.text	O cliente de "{project}" pediu uma funcionalidade que ficou fora da proposta e se dispõe a contratar o trabalho à parte.
+eventos.contexto.aditivo.0.detail	Formalize o pedido como aditivo e registre a funcionalidade no Backlog.
+eventos.contexto.aditivo.0.result	A funcionalidade entrou no Backlog e o valor dela foi somado ao contrato.
+eventos.contexto.aditivo.1.result	O pedido ficou para um contrato futuro. O prazo e o escopo desta entrega continuam os mesmos.
+eventos.contexto.aditivo.2.label	Renegociar só o prazo
+eventos.contexto.aditivo.2.detail	Mantenha o escopo combinado e aproveite a conversa para renegociar a data.
+eventos.contexto.aditivo.2.result	O pedido ficou fora do escopo e o cliente concedeu uma semana a mais, embora esperasse sair da conversa com a funcionalidade contratada.
+eventos.contexto.divida.0.detail	Refatore o trecho que a revisão apontou antes de liberar o cartão.
+eventos.contexto.divida.0.result	A equipe dedicou mais um bloco de trabalho à refatoração e corrigiu o trecho durante a tarefa.
+eventos.contexto.divida.1.result	O cartão seguiu com o código atual. A fragilidade ficou no projeto e aumentou a chance de defeitos.
+eventos.contexto.divida.2.label	Pedir revisão especializada
+eventos.contexto.divida.2.detail	Contrate uma revisão pontual para identificar as correções mais importantes.
+eventos.contexto.divida.2.result	A revisão saiu do caixa e reduziu o risco de defeitos no restante do contrato.
+eventos.contexto.api.text	Durante a validação de "{card}", a equipe descobriu que o fornecedor mudou o formato de resposta da integração.
+eventos.contexto.api.0.result	A equipe assumiu a migração. O cartão ganhou dois blocos de retrabalho para se adequar ao novo formato.
+eventos.contexto.api.1.detail	Acione o suporte do fornecedor para ajudar a adaptar a integração.
+eventos.contexto.api.1.result	O suporte do fornecedor saiu do caixa. Com a ajuda, o cartão ganhou só um bloco de retrabalho.
+eventos.contexto.api.2.detail	Use um adaptador temporário para aceitar os dois formatos de resposta.
+eventos.contexto.api.2.result	O adaptador permitiu seguir com a entrega, mas aumentou a chance de defeitos no restante do contrato.
+eventos.contexto.garantia.0.result	A correção entrou no topo de A Fazer. Ela pode ser puxada assim que abrir uma vaga.
+eventos.contexto.garantia.1.label	Colocar no Backlog
+eventos.contexto.garantia.1.detail	Registre a correção no Backlog do contrato em andamento.
+eventos.contexto.garantia.1.result	A correção entrou no Backlog e pode ser priorizada pelo quadro. Os cartões em andamento ficaram onde estavam.
+eventos.contexto.garantia.2.result	O pedido ficou fora do quadro. O cliente antigo esperava cobertura pela garantia e reagiu mal à proposta comercial.
+eventos.contexto.ideia.text	Depois de encontrar falhas repetidas, a equipe de "{project}" propôs rodar testes automáticos antes de publicar cada versão.
+eventos.contexto.ideia.0.detail	Contrate apoio para automatizar as verificações das principais entregas.
+eventos.contexto.ideia.0.result	A automação consumiu parte do caixa e reduziu a chance de defeitos nas próximas entregas.
+eventos.contexto.ideia.1.result	A rotina de testes continuou como estava. A automação ficou para outro momento.
+eventos.contexto.ideia.2.label	Fazer um piloto menor
+eventos.contexto.ideia.2.detail	Automatize só a verificação mais repetida e deixe as demais para uma segunda rodada.
+eventos.contexto.ideia.2.result	O piloto teve um custo menor e reduziu parte do risco de defeitos nas próximas entregas.
+eventos.contexto.lgpd.title	Pedido de privacidade
+eventos.contexto.lgpd.text	Antes do piloto de "{project}", o cliente pediu uma tela de consentimento. A homologação começa em três semanas.
+eventos.contexto.lgpd.card_detail	Tela de consentimento para a homologação
+eventos.contexto.lgpd.0.detail	Formalize a tela como aditivo e coloque o pedido no topo de A Fazer.
+eventos.contexto.lgpd.0.result	A tela entrou no quadro com prazo de três semanas. O aditivo também entrou no valor do contrato.
+eventos.contexto.lgpd.1.result	A tela ficou para depois desta entrega. O cliente ficou insatisfeito por prever a homologação sem a mudança.
+eventos.contexto.lgpd.2.label	Renegociar a homologação
+eventos.contexto.lgpd.2.detail	Discuta uma nova data para esta entrega e trate a tela em uma proposta separada.
+eventos.contexto.lgpd.2.result	O cliente concedeu uma semana a mais, mas ficou insatisfeito porque o consentimento ainda ficou fora desta entrega.
+eventos.contexto.fila_qa.title	Fila cheia em Testes
+eventos.contexto.fila_qa.text	A coluna de Testes atingiu o limite e já há cartão terminado em Desenvolvimento esperando vaga. A equipe de "{project}" pediu uma decisão.
+eventos.contexto.fila_qa.0.label	Limitar novas entradas em Dev
+eventos.contexto.fila_qa.0.detail	Ajuste o limite de trabalho em Desenvolvimento enquanto Testes escoa a fila.
+eventos.contexto.fila_qa.0.result	Desenvolvimento passou a admitir um cartão a menos ao mesmo tempo. Os que já estavam lá continuam no quadro.
+eventos.contexto.fila_qa.1.label	Trazer apoio de QA
+eventos.contexto.fila_qa.1.detail	Contrate ajuda para revisar os cenários de teste mais frágeis do projeto.
+eventos.contexto.fila_qa.1.result	O apoio saiu do caixa e reduziu o risco de defeitos. A equipe ainda precisa escoar os cartões da fila.
+eventos.contexto.fila_qa.2.label	Manter os limites atuais
+eventos.contexto.fila_qa.2.detail	Deixe cada coluna operar com o limite que já estava combinado.
+eventos.contexto.fila_qa.2.result	Os limites e o orçamento ficaram como estavam. Para puxar o próximo cartão, Testes ainda precisa liberar uma vaga.
+eventos.contexto.demo.title	Demonstração antecipada
+eventos.contexto.demo.text	O cliente marcou uma demonstração de "{project}". Já há entregas aceitas, mas ele também perguntou por "{card}", que ainda está em Desenvolvimento.
+eventos.contexto.demo.0.label	Mostrar o que já foi entregue
+eventos.contexto.demo.0.detail	Monte a demonstração com as entregas que o cliente já aceitou.
+eventos.contexto.demo.0.result	O cliente viu o que já estava funcionando e aprovou a demonstração. O trabalho do quadro seguiu como previsto.
+eventos.contexto.demo.1.label	Preparar um protótipo
+eventos.contexto.demo.1.detail	Use o cartão em andamento para montar uma prévia e apresente como protótipo.
+eventos.contexto.demo.1.result	O cliente gostou de ver a funcionalidade em andamento. Preparar a prévia acrescentou um bloco de trabalho ao cartão.
+eventos.contexto.demo.2.label	Remarcar com o cliente
+eventos.contexto.demo.2.detail	Proponha uma data em que a equipe possa apresentar mais do sistema.
+eventos.contexto.demo.2.result	O cliente deu mais uma semana de prazo, mas ficou insatisfeito por ter de reorganizar a demonstração.
+eventos.contexto.pes_fornecedor.0.result	A equipe cobrou uma resposta do fornecedor e identificou o bloqueio no quadro. O cartão ganhou um bloco de trabalho e o atendimento saiu do caixa.
+eventos.contexto.pes_fornecedor.1.result	A confirmação demorou. Como a equipe esperou a resposta para seguir, o cartão ganhou três blocos de trabalho.
+eventos.contexto.pes_fornecedor.2.label	Usar um serviço simulado
+eventos.contexto.pes_fornecedor.2.detail	Desenvolva contra uma versão de teste enquanto o fornecedor não entrega a API.
+eventos.contexto.pes_fornecedor.2.result	A equipe conseguiu continuar com o serviço simulado. A diferença entre o ambiente de teste e a API real aumentou o risco de defeitos.
+eventos.contexto.pes_escopo.0.result	O cliente concordou em deixar o painel para a próxima entrega. O quadro atual seguiu com o escopo contratado.
+eventos.contexto.pes_escopo.1.result	O painel entrou no Backlog como aditivo. A data de entrega continuou a mesma.
+eventos.contexto.pes_escopo.2.label	Renegociar a data
+eventos.contexto.pes_escopo.2.detail	Discuta uma data para o escopo atual e avalie o painel em uma proposta separada.
+eventos.contexto.pes_escopo.2.result	O cliente concedeu mais uma semana para o escopo atual. O painel ficou para outra negociação.
+eventos.contexto.pes_requisito.0.result	A mudança foi combinada com o cliente e acrescentou um bloco de trabalho ao cartão.
+eventos.contexto.pes_requisito.1.result	A equipe absorveu a mudança. O cartão ganhou dois blocos de trabalho e o retrabalho saiu do caixa.
+eventos.contexto.pes_requisito.2.result	A equipe seguiu com a versão anterior e teve de arcar com o custo de refazer a solução.
+eventos.contexto.pes_ferias.0.result	O limite de Desenvolvimento caiu para acompanhar a equipe disponível durante as férias.
+eventos.contexto.pes_ferias.1.result	A contratação temporária saiu do caixa e o limite de Desenvolvimento ficou como estava.
+eventos.contexto.pes_ferias.2.result	O limite ficou igual, mas a equipe menor precisou de mais um bloco de trabalho em cada cartão em Desenvolvimento.
+eventos.contexto.pes_demo.0.result	A diretoria viu as entregas que já estavam em Pronto enquanto a equipe seguiu com o trabalho em andamento.
+eventos.contexto.pes_demo.1.result	A equipe parou para preparar a apresentação. Cada cartão em Desenvolvimento ganhou um bloco de trabalho.
+eventos.contexto.pes_demo.2.result	A apresentação mostrou uma tela que ainda não funcionava. A volta a esse trabalho custou R$ 600.

@@ -14,7 +14,7 @@ namespace KanbanFactory.Gameplay
     /// <summary>
     /// O fim do contrato como entrega ao cliente (ADR-0106, etapa 4): o que o cliente comenta em cada critério da nota e
     /// a retrospectiva da equipe. Tudo sai do acerto guardado, então o painel de Projetos mostra o mesmo que a tela de
-    /// entrega, sem campo novo no save.
+    /// entrega, com compatibilidade para acertos antigos.
     /// </summary>
     public static class ContractDelivery
     {
@@ -46,51 +46,49 @@ namespace KanbanFactory.Gameplay
         /// <summary>Uma frase do cliente para a entrega toda, pelas estrelas.</summary>
         public static string Verdict(ContractSettlement s)
         {
+            if (!string.IsNullOrEmpty(s?.clientVerdict)) return s.clientVerdict;
             int stars = s?.rating?.stars ?? 0;
             if (stars <= 0) return "";
             return GameText.Get("entrega.verdict." + Math.Min(5, Math.Max(1, stars)));
         }
 
-        /// <summary>
-        /// A retrospectiva da equipe: o que funcionou, o que melhorar e os erros de jogada no quadro (que não entram na
-        /// nota do cliente), com a lição de Kanban do conceito em que mais se errou.
-        /// </summary>
-        public static Retrospective Retro(ContractSettlement s)
+        /// <summary>Métricas do quadro calculadas a partir do acerto salvo.</summary>
+        public static List<KanbanMetric> KanbanMetrics(ContractSettlement s)
         {
-            var retro = new Retrospective();
-            if (s == null) return retro;
-
-            if (s.completed && !s.deliveredLate) retro.Went.Add(GameText.Get("entrega.retro.on_time"));
-            if (s.completed && s.bugs + s.clientReviews == 0) retro.Went.Add(GameText.Get("entrega.retro.clean"));
-            if (string.IsNullOrEmpty(s.bottleneck) && s.delivered > 0) retro.Went.Add(GameText.Get("entrega.retro.flow"));
-            int prevented = s.bugsPrevented + s.reviewsPrevented + s.delaysPrevented;
-            if (prevented > 0) retro.Went.Add(GameText.Plural("entrega.retro.tools", prevented));
-            if (s.scopeAdded > 0) retro.Went.Add(GameText.Get("entrega.retro.addendum"));
-
-            foreach (var lesson in ProjectStory.Lessons(s))
-                if (lesson != GameText.Get("projects.lesson.clean")) retro.Improve.Add(lesson);
-
-            retro.BoardErrors = s.errors;
-            ProjectConcept worst = null;
-            foreach (var c in s.concepts ?? new List<ProjectConcept>())
-                if (c.wrong > 0 && (worst == null || c.wrong > worst.wrong)) worst = c;
-            if (worst != null)
+            string empty = GameText.Get("entrega.kanban.unavailable");
+            var wip = s.concepts?.Find(c => c.concept == (int)Concept.LimiteWip);
+            bool wipRecorded = s.flowReviewRecorded || wip != null;
+            int overLimit = wip?.wrong ?? 0;
+            return new List<KanbanMetric>
             {
-                retro.Concept = Concepts.Name((Concept)worst.concept);
-                retro.Lesson = Concepts.Lesson((Concept)worst.concept);
-            }
-            if (retro.Went.Count == 0) retro.Went.Add(GameText.Get("entrega.retro.learned"));
-            return retro;
+                new KanbanMetric("throughput", s.days > 0 ? Number((double)s.delivered / s.days) : empty,
+                    GameText.Get("entrega.kanban.throughput_detail")),
+                new KanbanMetric("cycle", s.cycleTimeTenths > 0 ? Weeks(Number(s.cycleTimeTenths / 10.0)) : empty,
+                    GameText.Get("entrega.kanban.cycle_detail")),
+                new KanbanMetric("wip", wipRecorded ? overLimit.ToString() : empty,
+                    s.flowReviewRecorded && s.bottleneckWeeks >= 2
+                        ? GameText.Format("entrega.kanban.queue_detail", s.bottleneck, s.bottleneckWeeks)
+                        : GameText.Get("entrega.kanban.wip_detail"), overLimit > 0),
+                new KanbanMetric("dependencies", s.flowReviewRecorded ? Weeks(s.dependencyBlockedWeeks) : empty,
+                    GameText.Get("entrega.kanban.dependencies_detail"), s.dependencyBlockedWeeks > 0)
+            };
         }
+
+        static string Number(double value) => value.ToString("0.#", System.Globalization.CultureInfo.GetCultureInfo("pt-BR"));
+        static string Weeks(object count) => GameText.Format("entrega.kanban.weeks", count);
     }
 
-    /// <summary>A retrospectiva do contrato: listas curtas e os erros de jogada no quadro.</summary>
-    public class Retrospective
+    public readonly struct KanbanMetric
     {
-        public readonly List<string> Went = new List<string>();
-        public readonly List<string> Improve = new List<string>();
-        public int BoardErrors;
-        /// <summary>Conceito com mais erros de jogada e a lição dele (null sem erro).</summary>
-        public string Concept, Lesson;
+        public readonly string Label, Value, Detail;
+        public readonly bool Attention;
+
+        public KanbanMetric(string key, string value, string detail, bool attention = false)
+        {
+            Label = GameText.Get("entrega.kanban." + key);
+            Value = value;
+            Detail = detail;
+            Attention = attention;
+        }
     }
 }

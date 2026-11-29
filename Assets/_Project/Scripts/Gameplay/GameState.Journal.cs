@@ -38,7 +38,7 @@ namespace KanbanFactory.Gameplay
                     case "end": EndDay(); break;
                     case "deadline": ResolveDeadline(p[1] == "1"); break;
                     case "choose": ChooseOption(Int(p[1])); break;
-                    case "hint": RequestHint(); break;
+                    case "hint": RequestHint(true); break;
                     case "assign": Assign(p[1], p[2]); break;
                     case "unassign": Unassign(p[1]); break;
                     case "toggle": ToggleAssignee(p[1], p[2]); break;

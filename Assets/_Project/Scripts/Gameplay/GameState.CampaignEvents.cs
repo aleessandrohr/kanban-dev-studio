@@ -87,6 +87,7 @@ namespace KanbanFactory.Gameplay
                 if (ev.injectCard != null && (!CanAddContractCard || Board.Find(ev.injectCard.id) != null)) continue;
                 var target = Rules.PickTarget(Board, ev.target);
                 if (ev.target != EventTarget.None && target == null) continue;
+                if (Def.contextualCampaignEvents && !FitsCurrentContract(ev, target)) continue;
                 candidates.Add((ev, target));
             }
             if (candidates.Count == 0) return false;
@@ -101,6 +102,33 @@ namespace KanbanFactory.Gameplay
                 return true;
             }
             return false;
+        }
+
+        bool FitsCurrentContract(EventDef ev, Card target)
+        {
+            var first = Board.FirstWorkColumn;
+            var last = Board.LastWorkColumn;
+            if (ev.target == EventTarget.CardInFirstWorkColumn && target?.ColumnIndex != first?.Index) return false;
+            if (ev.target == EventTarget.CardInLastWorkColumn && target?.ColumnIndex != last?.Index) return false;
+
+            switch (ev.id)
+            {
+                case CampaignEvents.TestingQueue:
+                    return first != null && last != null && first != last && TeamState.RoleOf(last) == StaffRole.Qa
+                        && first.HasLimit && first.WipLimit > 1 && last.HasLimit && last.Count >= last.WipLimit
+                        && first.Cards.Exists(c => c.Remaining[first.WorkStage] <= 0);
+                case CampaignEvents.Demo:
+                case "pes-demo":
+                    return !firedEvents.Contains(CampaignEvents.Demo) && !firedEvents.Contains("pes-demo")
+                        && ContractProgress().ProjectAccepted > 0 && ContractDeadline - Day >= 1;
+                case "pes-ferias":
+                    if (!HasTeam || first == null || !first.HasLimit || first.WipLimit < 2) return false;
+                    foreach (var dev in Team.Members)
+                        if (dev.Def.skill == Skill.Development && dev.OnVacation) return true;
+                    return false;
+                default:
+                    return true;
+            }
         }
 
         int ReducedWeight(EventDef ev)

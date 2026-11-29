@@ -96,6 +96,27 @@ namespace KanbanFactory.Gameplay
             return scope;
         }
 
+        internal static void BalanceWeeklyWork(CardDef[] cards, int tier)
+        {
+            foreach (var card in cards)
+            {
+                if (card.kind != CardKind.Funcionalidade) continue;
+                for (int stage = 0; stage < card.work.Length; stage++)
+                {
+                    int original = card.work[stage];
+                    if (original <= 0) continue;
+                    if (tier == Tiers.Garage)
+                        card.work[stage] = System.Math.Max(3, System.Math.Min(4, original));
+                    else
+                    {
+                        int complexity = card.Complexity - 1;
+                        int target = 3 + (complexity + 1) / 2 + tier / 2 + (stage == 0 ? tier : (tier + 1) / 2);
+                        card.work[stage] = System.Math.Max(3, (original + target + 1) / 2);
+                    }
+                }
+            }
+        }
+
         static void BalanceFirstPhase(CardDef[] scope)
         {
             int target = (scope.Length + 1) / 2;

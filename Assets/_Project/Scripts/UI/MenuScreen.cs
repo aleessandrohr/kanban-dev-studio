@@ -20,8 +20,8 @@ namespace KanbanFactory.UI
         const float Pad = 120, Top = 104, Gap = 16, FloorHeight = 236;
         const float PlayWidth = 456, HalfWidth = (PlayWidth - Gap) / 2, ThirdWidth = (PlayWidth - 2 * Gap) / 3;
         const float CardWidth = 600, CardHeight = 452, TileHeight = 82;
-        const float ShadowOffset = 6, DeskSlot = 128, WalkSpeed = 90;
-        const int DeskScale = 5, WalkerScale = 4;
+        const float ShadowOffset = 6, DeskSlot = 128;
+        const int DeskScale = 5;
 
         public PhaseConfig[] phases;
 
@@ -197,9 +197,12 @@ namespace KanbanFactory.UI
 
             float tileWidth = (CardWidth - 64 - 16) / 2;
             int cash = c.OperatingCash;
-            Tile(card, 0, 0, tileWidth, GameText.Get("menu.stat.cash"), Theme.Money(cash), cash < 0 ? Theme.Error : Theme.Ink, "");
-            Tile(card, 1, 0, tileWidth, GameText.Get("menu.stat.reputation"), Theme.Thousands(c.ReputationPoints), Theme.Ink, "");
-            Tile(card, 0, 1, tileWidth, GameText.Get("menu.stat.ranking"), GameText.Format("menu.stat.position", c.Position, c.Ranking.Count), Theme.Ink, "");
+            Tile(card, 0, 0, tileWidth, GameText.Get("menu.stat.cash"), Theme.Money(cash), cash < 0 ? Theme.Error : Theme.Ink,
+                GameText.Format("menu.stat.weekly_cost", Theme.Money(c.WeeklyOperatingCost)));
+            Tile(card, 1, 0, tileWidth, GameText.Get("menu.stat.reputation"), Theme.Thousands(c.ReputationPoints), Theme.Ink,
+                GameText.Format("menu.stat.position", c.Position, c.Ranking.Count));
+            Tile(card, 0, 1, tileWidth, GameText.Get("menu.stat.milestones"),
+                (d.milestones?.Count ?? 0) + "/" + CompanyMilestones.All.Length, Theme.Ink, GameText.Plural("menu.stat.team", d.team.Count));
             Tile(card, 1, 1, tileWidth, GameText.Get("menu.stat.contracts"), d.completed.ToString(), Theme.Ok, GameText.Plural("menu.stat.fined", d.failed));
 
             int saves = CompanyStore.List(Storage.Current).Count;
@@ -225,10 +228,13 @@ namespace KanbanFactory.UI
         {
             var tile = Ui.Box("Tile" + col + row, card, Theme.PaperDone).rectTransform;
             tile.Place(new Vector2(0, 1), new Vector2(32 + col * (width + 16), -(186 + row * (TileHeight + 12))), new Vector2(width, TileHeight));
-            Ui.Label("Label", tile, label, Theme.MonoBold, 12, Theme.InkMuted).rectTransform.HBand(true, 8, 16, 14, 10);
-            Ui.Label("Value", tile, value, Theme.Display, 36, valueColor).rectTransform.HBand(true, 24, 42, 14, 10);
+            Ui.Label("Label", tile, label, Theme.MonoBold, 12, Theme.InkMuted)
+                .Shrink().rectTransform.HBand(true, 6, 20, 14, note.Length > 0 ? 116 : 10);
             if (note.Length > 0)
-                Ui.Label("Note", tile, note, Theme.Mono, 11, Theme.InkMuted, TextAnchor.MiddleRight).rectTransform.HBand(false, 8, 16, 14, 12);
+                Ui.Label("Note", tile, note, Theme.Mono, 11, Theme.InkMuted, TextAnchor.MiddleRight)
+                    .Shrink().rectTransform.HBand(true, 6, 20, 108, 12);
+            Ui.Label("Value", tile, value, Theme.Display, 36, valueColor)
+                .Shrink().rectTransform.HBand(true, 28, 44, 14, 12);
         }
 
         // ---- Chão: quadro, equipe e quem passa ---------------------------------------------
@@ -254,7 +260,6 @@ namespace KanbanFactory.UI
             }
             var window = Prop(OfficeProps.WindowNow(), Vector2.zero, 5);
             window.Place(new Vector2(0.5f, 0), new Vector2(0, FloorHeight + 24), window.sizeDelta);
-            float visitorStart = propX + 20;
 
             bool has = CompanyStore.HasCampaign;
             var team = has ? CompanyStore.Current.Data.team : Hiring.StartingTeam();
@@ -273,8 +278,6 @@ namespace KanbanFactory.UI
             string caption = GameText.Plural(has ? "menu.crew.saved" : "menu.crew.start", team.Count);
             Ui.Label("CrewCaption", root, caption, Theme.MonoBold, 13, Theme.TextMuted, TextAnchor.MiddleRight)
                 .rectTransform.Place(new Vector2(1, 0), new Vector2(-Pad, FloorHeight - 44), new Vector2(CardWidth + 120, 18));
-
-            StartCoroutine(Visitor(visitorStart, team.Count * slot + Pad + 40));
         }
 
         RectTransform Prop(OfficeProps.Prop p, Vector2 pos, int scale)
@@ -299,40 +302,6 @@ namespace KanbanFactory.UI
             }
         }
 
-        /// <summary>Alguém do estúdio atravessa o chão de vez em quando, entre o quadro e as mesas. Só ambiente.</summary>
-        IEnumerator Visitor(float fromLeft, float fromRight)
-        {
-            var walker = WorkerView.Create(root, Crew.Count + 2, WalkerScale, false);
-            walker.Rect.anchorMin = walker.Rect.anchorMax = Vector2.zero;
-            walker.Rect.pivot = new Vector2(0.5f, 0);
-            walker.Set(Pose.Walk, "", Theme.Text);
-            walker.gameObject.SetActive(false);
-            var wait = new WaitForSeconds(4f);
-            while (true)
-            {
-                yield return wait;
-                float a = fromLeft, b = Mathf.Max(fromLeft + 80, root.rect.width - fromRight);
-                walker.gameObject.SetActive(true);
-                yield return Walk(walker, a, b);
-                walker.Hold(true);
-                yield return new WaitForSeconds(1.5f);
-                walker.Hold(false);
-                yield return Walk(walker, b, a);
-                walker.gameObject.SetActive(false);
-            }
-        }
-
-        static IEnumerator Walk(WorkerView w, float from, float to)
-        {
-            float duration = Mathf.Abs(to - from) / WalkSpeed;
-            for (float t = 0; t < duration; t += Time.deltaTime)
-            {
-                w.Rect.anchoredPosition = new Vector2(Mathf.Lerp(from, to, t / duration), 120);
-                yield return null;
-            }
-            w.Rect.anchoredPosition = new Vector2(to, 120);
-        }
-
         /// <summary>Versão no canto (Fase 11): quem testa informa qual build jogou.</summary>
         void BuildVersion()
         {
@@ -349,7 +318,7 @@ namespace KanbanFactory.UI
             panelShade = shade.gameObject;
             panelShade.SetActive(false);
             credits = CreditsPanel.Create(root, HidePanels);
-            options = OptionsPanel.Create(root, HidePanels, Reload);
+            options = OptionsPanel.Create(root, HidePanels);
             newCampaign = NewCampaignPanel.Create(root, HidePanels, Found);
             load = LoadPanel.Create(root, HidePanels, OpenSave, Reload);
         }
@@ -416,9 +385,17 @@ namespace KanbanFactory.UI
 
         static void OpenSave(string id)
         {
-            if (CompanyStore.Open(id) == null) return;
+            var company = CompanyStore.Open(id);
+            if (company == null) return;
+            if (!company.HasActive)
+            {
+                OpenOffice();
+                return;
+            }
 
-            OpenOffice();
+            GameSession.OfficeRun = true;
+            GameSession.TutorialLesson = -1;
+            SceneManager.LoadScene(GameSession.GameScene);
         }
 
         static void OpenOffice()

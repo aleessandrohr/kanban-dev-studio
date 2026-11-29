@@ -44,8 +44,12 @@ namespace KanbanFactory.Gameplay
         /// prazo abaixo da estimativa.
         /// </remarks>
         /// <param name="team">Equipe da empresa, com os salários da campanha; null usa a equipe de 5 da Partida rápida.</param>
+        public const int RevisedProductionRules = 1;
+        public const int SingleDeliveryRules = 2;
+        public const int CurrentContractRules = SingleDeliveryRules;
+
         public static List<ProjectOffer> OffersFor(int contracts, int reputation = CampaignRules.StartReputation,
-            Difficulty difficulty = Difficulty.Normal, TeamDef team = null, int maxTemplate = -1, int tier = -1, int ownPayroll = 0)
+            Difficulty difficulty = Difficulty.Normal, TeamDef team = null, int maxTemplate = -1, int tier = -1, int ownPayroll = 0, int rulesVersion = 0, int operatingCost = 0)
         {
             // Prazo e valor saem da equipe "de mercado", sem as ferramentas e licenças da empresa (ADR-0056):
             // assim o que a ferramenta economiza vira lucro de quem comprou, e não um prazo mais curto.
@@ -62,7 +66,9 @@ namespace KanbanFactory.Gameplay
             if (team.weekly && tier >= 0)
             {
                 var offers = new List<ProjectOffer>(3);
-                int previous = 0;
+                int previous = 0, previousProfit = 0;
+                int costForEstimate = operatingCost > 0 ? operatingCost : payroll;
+                int profitSpread = Math.Max(100, (int)Math.Ceiling(costForEstimate / 1000.0) * 50);
                 for (int i = 0; i < 3; i++)
                 {
                     var fitKind = (OfferFit)i;
@@ -72,7 +78,15 @@ namespace KanbanFactory.Gameplay
                     int template = i == 0 ? projects[0] : i == 2 ? projects[projects.Length - 1] : projects[contracts % projects.Length];
                     var clients = ProjectCatalog.Has(template) ? ProjectCatalog.ClientsOf(template) : i == 0 ? SafeClients : i == 1 ? FitClients : BoldClients;
                     var offer = Offer(contracts, fitKind, clients, template, weeklyScope[tier, i],
-                        difficulty, team, payroll, reputation, 0, tier, previous);
+                        difficulty, team, payroll, reputation, 0, tier, previous, rulesVersion);
+                    if (rulesVersion >= RevisedProductionRules)
+                    {
+                        int plannedCost = costForEstimate * offer.plannedWeeks;
+                        int profit = offer.value - plannedCost;
+                        if (i > 0 && profit < previousProfit + profitSpread)
+                            offer.value = (plannedCost + previousProfit + profitSpread + 49) / 50 * 50;
+                        previousProfit = offer.value - plannedCost;
+                    }
                     previous = offer.days;
                     offers.Add(offer);
                 }
@@ -199,7 +213,10 @@ namespace KanbanFactory.Gameplay
             def.weeklyPlanning = def.progressiveContracts && offer.weeklyPlanning;
             def.weeklyFlow = def.weeklyPlanning && offer.weeklyFlow;
             def.projectResults = def.progressiveContracts && offer.projectResults;
+            def.contextualCampaignEvents = def.projectResults && offer.contextualCampaignEvents;
             def.contractValue = offer.value;
+            def.contractRulesVersion = offer.rulesVersion;
+            def.revisedContractRules = offer.rulesVersion >= RevisedProductionRules && def.projectResults;
             def.contractFinePercent = offer.finePercent;
             if (def.progressiveContracts) def.dependencyMap = false;
             if (def.weekly)
@@ -251,6 +268,7 @@ namespace KanbanFactory.Gameplay
                 def.cards = ProjectTemplates.WeeklyScope(offer, def.cards);
             else if (offer.cards > 0 && offer.cards < def.cards.Length)
                 def.cards = Pick(def.cards, offer.cards, offer.fit == OfferFit.Segura);
+            if (def.revisedContractRules) ProjectTemplates.BalanceWeeklyWork(def.cards, offer.tier);
             if (offer.days > 0) def.totalDays = offer.days;
             if (def.weekly) def.scoring.bonusDeadlineDay = def.totalDays;
             if (def.weekly)
@@ -278,7 +296,7 @@ namespace KanbanFactory.Gameplay
                 && Array.Exists(def.cards, c => c.milestone == 0)
                 && !Array.Exists(def.cards, c => c.milestone == 1 && !string.IsNullOrEmpty(c.dependsOn)
                     && Array.Exists(def.cards, other => other.id == c.dependsOn && other.milestone != 1));
-            def.sequentialDelivery = def.weeklyPlanning && offer.sequentialDelivery && hasSplit;
+            def.sequentialDelivery = def.weeklyPlanning && offer.rulesVersion < SingleDeliveryRules && offer.sequentialDelivery && hasSplit;
             if (def.sequentialDelivery)
             {
                 def.finalDeliveryName = ProjectCatalog.Has(offer.template) ? ProjectCatalog.FinalOf(offer.template)
@@ -297,7 +315,7 @@ namespace KanbanFactory.Gameplay
             {
                 // ADR-0106, etapa 2 (o primeiro contrato seguro fica sem sorteio, para aprender o quadro): eventos da campanha sorteados nas semanas, pelo porte e na escala do contrato.
                 def.campaignTier = Math.Max(0, offer.tier);
-                def.campaignEvents = CampaignEvents.For(def, def.campaignTier);
+                def.campaignEvents = CampaignEvents.For(def, def.campaignTier, def.contextualCampaignEvents);
             }
             if (budget > 0) def.startBudget = budget;
             // O nome do cliente vai no briefing: no topo do quadro só cabe o nome curto do projeto.
@@ -317,7 +335,7 @@ namespace KanbanFactory.Gameplay
         }
 
         static ProjectOffer Offer(int contracts, OfferFit fit, string[] clients, int template, int cards,
-            Difficulty difficulty, TeamDef team, int payroll, int reputation, int maxDays, int tier = -1, int previous = 0)
+            Difficulty difficulty, TeamDef team, int payroll, int reputation, int maxDays, int tier = -1, int previous = 0, int rulesVersion = 0)
         {
             var offer = new ProjectOffer
             {
@@ -328,6 +346,7 @@ namespace KanbanFactory.Gameplay
                 fit = fit,
                 cards = cards,
                 stage = contracts,
+                rulesVersion = rulesVersion,
                 tier = Math.Max(0, tier),
                 finePercent = tier < 0 ? 0 : FinePercent(tier, fit),
                 weeklyPlanning = team.weekly && tier >= 0,
@@ -338,7 +357,7 @@ namespace KanbanFactory.Gameplay
             if (offer.weeklyFlow)
             {
                 offer.plannedWeeks = EstimateDays(offer, difficulty, team, true);
-                if (tier >= Tiers.Micro && offer.plannedWeeks >= 10)
+                if (rulesVersion < SingleDeliveryRules && tier >= Tiers.Micro && offer.plannedWeeks >= 10)
                 {
                     offer.sequentialDelivery = true;
                     offer.plannedWeeks = EstimateDays(offer, difficulty, team, true);
@@ -394,7 +413,7 @@ namespace KanbanFactory.Gameplay
         static string KeyOf(ProjectOffer o, Difficulty difficulty, TeamDef team)
         {
             var sb = new System.Text.StringBuilder();
-            sb.Append(team.weekly).Append('|').Append(o.weeklyPlanning).Append('|').Append(o.weeklyFlow).Append('|').Append(o.sequentialDelivery).Append('|').Append(o.finePercent).Append('|').Append(o.tier).Append('|').Append(o.template).Append('|').Append(o.stage).Append('|').Append(o.cards).Append('|').Append((int)o.fit).Append('|').Append((int)difficulty);
+            sb.Append(o.rulesVersion).Append('|').Append(team.weekly).Append('|').Append(o.weeklyPlanning).Append('|').Append(o.weeklyFlow).Append('|').Append(o.sequentialDelivery).Append('|').Append(o.finePercent).Append('|').Append(o.tier).Append('|').Append(o.template).Append('|').Append(o.stage).Append('|').Append(o.cards).Append('|').Append((int)o.fit).Append('|').Append((int)difficulty);
             foreach (var m in team.members)
                 sb.Append('|').Append((int)m.seniority).Append(':').Append((int)m.skill).Append(':').Append((int)m.trait);
             foreach (var member in team.initialWellbeing)

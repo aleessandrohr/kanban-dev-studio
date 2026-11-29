@@ -87,7 +87,7 @@ namespace KanbanFactory.UI
             if (GameSession.AutoPlay || GameSession.AutoShotDir != null) StartCoroutine(AutoRun());
         }
 
-        /// <summary>Contrato aceito no escritório (ADR-0043): o fim volta para o escritório com o acerto.</summary>
+        /// <summary>Contrato aceito no escritório (ADR-0043).</summary>
         static bool IsOfficeRun => GameSession.OfficeRun && CompanyStore.Current.HasActive;
 
         /// <summary>Lição do Tutorial em jogo (ADR-0028), ou null.</summary>
@@ -156,13 +156,13 @@ namespace KanbanFactory.UI
             grid.rectTransform.Fill();
 
             bottom = BottomBar.Create(root, () => state.EndDay());
-            board = BoardView.Create(root, audioService, bottom);
+            board = BoardView.Create(root, audioService);
             ((RectTransform)board.transform).Anchor(0, 0, 1, 1, Theme.Gutter, BottomBar.Height + Theme.Gap,
                 Theme.Gutter, Hud.TopHeight + Hud.MetricsHeight + Theme.Gap +
                 (state.Def.progressiveContracts && state.HasMilestones && !state.Def.sequentialDelivery ? Hud.MilestoneHeight : 0));
 
-            hud = Hud.Create(root, OnHint, GoToMenu, IsOfficeRun ? CompanyStore.Current.Data.name.ToUpperInvariant() : GameText.Get("game.name"),
-                GameSession.OfficeRun ? GameText.Get("quadro.game_screen.voltar_ao_escritorio") : GameText.Get("quadro.game_screen.voltar_ao_menu"));
+            hud = Hud.Create(root, GoToMainMenu, IsOfficeRun ? CompanyStore.Current.Data.name.ToUpperInvariant() : GameText.Get("game.name"),
+                GameText.Get("quadro.game_screen.voltar_ao_menu"));
 
             bottom.transform.SetAsLastSibling();
 
@@ -170,7 +170,7 @@ namespace KanbanFactory.UI
             if (!IsOfficeRun && state.Def.dependencyMap) map = ProjectMap.Create(root);
             devMenu = DevMenu.Create(root, state.UsesWeeklyAvailability, CloseDevMenu);
             devMenu.Hide();
-            eventOverlay = EventOverlay.Create(root, index => state.ChooseOption(index), OnHint);
+            eventOverlay = EventOverlay.Create(root, index => state.ChooseOption(index));
             eventOverlay.Hide();
             if (IsOfficeRun) deadlineOverlay = DeadlineOverlay.Create(root, accept => state.ResolveDeadline(accept));
             // Sobre a área de retorno da barra inferior: o ENCERRAR DIA continua livre à direita.
@@ -179,10 +179,9 @@ namespace KanbanFactory.UI
             if (IsOfficeRun)
             {
                 result = ResultOverlay.Create(root, OnResultContinue, GoToMainMenu);
-                result.UseOfficeActions();
             }
             else
-                result = ResultOverlay.Create(root, Replay, GoToMenu);
+                result = ResultOverlay.Create(root, Replay, GoToMainMenu);
             result.Hide();
         }
 
@@ -193,13 +192,13 @@ namespace KanbanFactory.UI
             board.Feedback += (stamp, color, head, body) => bottom.ShowFeedback(stamp, color, head, body);
             board.DeveloperClicked += OpenDevMenu;
             state.Changed += RefreshChrome;
+            state.HintShown += ShowBoardHint;
             state.MoveResolved += OnMoveResolved;
             state.WeekDependencyBlocked += OnWeekDependencyBlocked;
             state.EventRaised += OnEventRaised;
             state.EventResolved += OnEventResolved;
             state.DayEnded += OnDayEnded;
             state.ToolHelped += toolNotes.Add;
-            state.HintShown += OnHintShown;
             state.Ended += OnEnded;
             state.MilestoneClosed += OnMilestoneClosed;
         }
@@ -209,12 +208,12 @@ namespace KanbanFactory.UI
             tutorial?.Detach();
             if (state == null) return;
             state.Changed -= RefreshChrome;
+            state.HintShown -= ShowBoardHint;
             state.MoveResolved -= OnMoveResolved;
             state.WeekDependencyBlocked -= OnWeekDependencyBlocked;
             state.EventRaised -= OnEventRaised;
             state.EventResolved -= OnEventResolved;
             state.DayEnded -= OnDayEnded;
-            state.HintShown -= OnHintShown;
             state.Ended -= OnEnded;
         }
 
@@ -234,7 +233,7 @@ namespace KanbanFactory.UI
             if (deadlineOverlay != null)
             {
                 if (state.Phase == GamePhase.DeadlineReview && !deadlineOverlay.gameObject.activeSelf)
-                    deadlineOverlay.Open(state, CompanyStore.Current.Active.client);
+                    deadlineOverlay.Open(state, CompanyStore.Current.Active);
                 else if (state.Phase != GamePhase.DeadlineReview)
                     deadlineOverlay.Hide();
             }
@@ -246,8 +245,10 @@ namespace KanbanFactory.UI
 
         void OnResultContinue()
         {
-            state.ConfirmPhaseDelivery();
-            GoToOffice();
+            if (state.ConfirmPhaseDelivery())
+                SceneManager.LoadScene(GameSession.GameScene);
+            else if (settlement != null)
+                SceneManager.LoadScene(GameSession.OfficeScene);
         }
 
         void OnBegin()
@@ -263,13 +264,7 @@ namespace KanbanFactory.UI
 
             var company = CompanyStore.Current;
             var topic = MentorGuide.Next(company, MentorPlace.Board, state);
-            if (topic == null)
-            {
-                // ADR-0106: depois da apresentação, a mecânica nova vira uma dica na faixa, sem o Téo.
-                var tip = BoardTipNotice();
-                if (tip != null) bottom.ShowBatch(new List<Notice> { tip });
-                return;
-            }
+            if (topic == null) return;
 
             // Tour guiado (ADR-0075) sobre o quadro: cada fala destaca a parte que explica.
             MentorTour.Run(board.transform.root, topic, () =>
@@ -296,11 +291,6 @@ namespace KanbanFactory.UI
             RefreshChrome();
         }
 
-        void OnHint()
-        {
-            if (state.Phase == GamePhase.Playing || state.Phase == GamePhase.Event) state.RequestHint();
-        }
-
         void Replay()
         {
             result.Hide();
@@ -311,19 +301,6 @@ namespace KanbanFactory.UI
             briefing.Show();
             bottom.ShowFeedback(GameText.Get("quadro.game_screen.pronto"), Theme.Rule, GameText.Get("quadro.game_screen.nova_tentativa"), GameText.Get("quadro.game_screen.o_mesmo_projeto_do_zero"));
             RefreshChrome();
-        }
-
-        /// <summary>Botão MENU do topo: no contrato do escritório volta ao escritório (o contrato continua aberto).</summary>
-        void GoToMenu()
-        {
-            if (GameSession.OfficeRun) GoToOffice();
-            else GoToMainMenu();
-        }
-
-        void GoToOffice()
-        {
-            SaveBoard();
-            SceneManager.LoadScene(GameSession.OfficeScene);
         }
 
         /// <summary>Guarda o andamento do contrato (ADR-0082): o diário de jogadas vai para o save da empresa.</summary>
@@ -343,6 +320,7 @@ namespace KanbanFactory.UI
 
         void GoToMainMenu()
         {
+            SaveBoard();
             GameSession.OfficeRun = false;
             GameSession.TutorialLesson = -1;
             SceneManager.LoadScene(GameSession.MenuScene);

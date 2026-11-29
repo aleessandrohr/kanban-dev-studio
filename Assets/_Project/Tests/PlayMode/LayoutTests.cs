@@ -85,25 +85,26 @@ namespace KanbanFactory.Tests
             Click("TourSkip");
             yield return Frames(2);
             yield return Check("escritório");
+            var progressTile = GameObject.Find("TileTier");
+            Assert.That(progressTile.transform.Find("MilestoneStatus").GetComponent<Text>().text,
+                Is.EqualTo(GameText.Format("office.progress.milestones_summary",
+                    company.Data.milestones?.Count ?? 0, CompanyMilestones.All.Length)));
             Click("Mural");
             yield return Check("escritório/mural");
             Click("Close");
-            // ADR-0106, etapa 5: ranking em Reputação e Valor; cada card da visão geral abre o detalhe (a Evolução saiu).
             Click("TabValue");
             yield return Check("escritório/ranking de valor");
-            Click("Overview0");
-            yield return Check("escritório/detalhe do caixa");
-            Assert.That(GameObject.Find("Value0").GetComponent<Text>().text, Is.EqualTo(Theme.Money(company.OperatingCash)));
-            Click("Close");
-            Click("Overview1");
-            yield return Check("escritório/detalhe do custo");
-            Click("Close");
-            Click("Overview3");
-            yield return Check("escritório/detalhe das entregas");
-            Assert.That(GameObject.Find("Reputation").GetComponent<Text>().text, Is.EqualTo(Theme.Thousands(company.ReputationPoints)));
-            Click("Close");
-            Click("MilestoneSquare0");
-            yield return Check("escritório/marcos da empresa");
+            Click("OverviewBoard");
+            var body = GameObject.Find("OverviewDetail").transform.Find("Panel/Body");
+            var sections = body.Find("Content");
+            Assert.That(sections.Find("Cash/Stats/Value0").GetComponent<Text>().text, Is.EqualTo(Theme.Money(company.OperatingCash)));
+            foreach (string section in new[] { "Cash", "Cost", "Deliveries", "Planning" })
+                Assert.That(sections.Find(section), Is.Not.Null, section);
+            Assert.That(sections.Find("Deliveries/Stats/Value3").GetComponent<Text>().text,
+                Is.EqualTo(Theme.Thousands(company.ReputationPoints)));
+            Assert.That(body.GetComponentInChildren<ScrollRect>(), Is.Null);
+            Assert.That(sections.Find("Milestones"), Is.Null);
+            yield return Check("escritório/visão geral");
             Click("Close");
             Click("LastContract");
             yield return Check("escritório/projetos");
@@ -118,18 +119,19 @@ namespace KanbanFactory.Tests
             Click("Close");
             Click("TileTier");
             yield return Check("escritório/porte");
+            Click("ProgressMilestones");
+            var milestones = GameObject.Find("TierPanel").transform.Find("Panel/Body/Milestones");
+            Assert.That(milestones.childCount, Is.EqualTo(CompanyMilestones.All.Length + 1));
+            yield return Check("escritório/progresso da empresa e marcos");
             Click("Close");
             foreach (var w in Object.FindObjectsByType<WorkerView>(FindObjectsInactive.Exclude)) { w.OnPointerClick(null); break; }
             yield return Check("escritório/perfil do dev");
             Click("Close");
             Click("EmptyDesk0");
-            yield return Check("escritório/mesa livre");
-            Click("OpenVacancy");
+            yield return Check("escritório/candidatos antes da entrevista");
             Click("Interview0");
             Click("Interview1");
-            yield return Check("escritório/candidatos");
-            Click("Profile0");
-            yield return Check("escritório/perfil do candidato");
+            yield return Check("escritório/candidatos entrevistados");
             Report();
         }
 
@@ -155,9 +157,14 @@ namespace KanbanFactory.Tests
             yield return Check("escritório/ranking de valor da Gigante");
             Click("Mural");
             Assert.That(GameObject.Find("Offers"), Is.Not.Null);
+            var offer = company.Offers[2];
+            var project = OfficeContent.ProjectFor(offer, 0, company.Data.difficulty, company.BuildTeamDef());
+            Assert.That(project.sequentialDelivery, Is.False);
+            Assert.That(new GameState(project).Board.CardCount, Is.EqualTo(offer.cards));
+            Assert.That(GameObject.Find("Offer2").transform.Find("DeliveryPlan"), Is.Null);
             yield return Check("escritório/mural da Gigante");
             Click("Close");
-            Click("Overview0");
+            Click("OverviewBoard");
             Assert.That(GameObject.Find("OverviewDetail"), Is.Not.Null);
             yield return Check("escritório/caixa da Gigante");
             Click("Close");
@@ -176,22 +183,35 @@ namespace KanbanFactory.Tests
             var crew = GameObject.Find("Crew").GetComponentsInChildren<WorkerView>();
             Assert.That(crew.Length, Is.EqualTo(8));
             crew[0].OnPointerClick(null);
-            Assert.That(GameObject.Find("ProfilePanel"), Is.Not.Null);
+            var profile = GameObject.Find("ProfilePanel");
+            Assert.That(profile, Is.Not.Null);
+            var profilePanel = (RectTransform)profile.transform.Find("Panel");
+            Assert.That(profilePanel.rect.width, Is.EqualTo(1200));
+            var teamSummary = (RectTransform)profilePanel.Find("Body/Content/TeamSummary");
+            Assert.That(teamSummary.rect.width, Is.EqualTo(736));
             yield return Check("escritório/perfil da Gigante");
+            Click("Fire");
+            yield return Check("escritório/confirmação de demissão");
+            Click("CancelFire");
 
-            company.Data.upgrades.Add(Tools.Erp);
+
             company.Data.aiPlan = AiPlan.Assistant;
-            Assert.That(company.Accept(company.Offers[2].id), Is.True);
             SceneManager.LoadScene(GameSession.OfficeScene);
             yield return Frames(3);
-            Click("Overview0");
-            Assert.That(GameObject.Find("Value0").GetComponent<Text>().text, Is.EqualTo(Theme.Money(company.OperatingCash)));
-            Assert.That(GameObject.Find("OfferBudget"), Is.Not.Null, "Com o ERP, o detalhe do caixa traz o planejamento.");
-            yield return Check("escritório/caixa com ERP e contrato ativo");
+            Click("OverviewBoard");
+            var overview = GameObject.Find("OverviewDetail").transform.Find("Panel/Body");
+            Assert.That(overview.Find("Content/Cash/Stats/Value0").GetComponent<Text>().text, Is.EqualTo(Theme.Money(company.Cash)));
+            Assert.That(overview.Find("Content/Planning/OfferBudget"), Is.Not.Null, "O planejamento aparece mesmo sem ERP.");
+            yield return Check("escritório/caixa com ERP antigo");
             Click("Close");
             Click("TileUpgrades");
-            Assert.That(GameObject.Find("ToolsPanel").transform.Find("Panel/LockBanner").gameObject.activeInHierarchy, Is.True);
-            yield return Check("escritório/melhorias com contrato ativo");
+            Assert.That(GameObject.Find("ToolsPanel").transform.Find("Panel/LockBanner"), Is.Null);
+            yield return Check("escritório/melhorias da Gigante");
+            Assert.That(company.Accept(company.Offers[2].id), Is.True);
+            SceneManager.LoadScene(GameSession.OfficeScene);
+            for (int i = 0; i < 10 && SceneManager.GetActiveScene().name != GameSession.GameScene; i++) yield return null;
+            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo(GameSession.GameScene));
+            Assert.That(GameObject.Find("OfficeCanvas"), Is.Null);
             Report();
         }
 
@@ -215,32 +235,21 @@ namespace KanbanFactory.Tests
                 worker => worker.Rect.Find("Name")?.GetComponent<Text>().text.StartsWith(board.Team.Find("beto").Name) == true);
             Assert.That(beto, Is.Not.Null);
             var menu = Object.FindAnyObjectByType<DevMenu>(FindObjectsInactive.Include);
-            beto.OnPointerEnter(null);
             var footer = GameObject.Find("BottomBar").transform;
-            var preview = footer.Find("WorkerPreviewArea/WorkerTooltip") as RectTransform;
-            Assert.That(preview, Is.Not.Null);
-            Assert.That(footer.Find("Feedback").gameObject.activeSelf, Is.False);
-            Assert.That(preview.GetComponent<Image>().raycastTarget, Is.False);
-            var previewCorners = new Vector3[4];
-            var buttonCorners = new Vector3[4];
-            preview.GetWorldCorners(previewCorners);
-            ((RectTransform)footer.Find("EndDay")).GetWorldCorners(buttonCorners);
-            Assert.That(previewCorners[2].x, Is.LessThan(buttonCorners[0].x));
-            Assert.That(GameObject.Find("WorkerTooltip"), Is.Not.Null);
-            Assert.That(GameObject.Find("WorkerMetrics").GetComponent<Text>().text, Does.Contain("Energia"));
-            Assert.That(menu.gameObject.activeSelf, Is.False);
-            yield return Check("quadro/hover da equipe");
-            Assert.That(GameObject.Find("WorkerTooltip"), Is.Not.Null);
-            beto.OnPointerExit(null);
+            Assert.That(beto, Is.Not.InstanceOf<UnityEngine.EventSystems.IPointerEnterHandler>());
+            Assert.That(footer.Find("WorkerPreviewArea"), Is.Null);
             Assert.That(footer.Find("Feedback").gameObject.activeSelf, Is.True);
-            Assert.That(GameObject.Find("WorkerTooltip"), Is.Null);
+            Assert.That(GameObject.Find("FlowMetrics"), Is.Null);
+            Assert.That(GameObject.Find("Hint"), Is.Not.Null);
+            Assert.That(menu.gameObject.activeSelf, Is.False);
             beto.OnPointerClick(null);
             yield return Frames(4);
             var production = menu.transform.Find("Frame/Panel/Content/WeekSummary/WeeklyProduction");
             Assert.That(production, Is.Not.Null);
             var tools = production.Find("profile-tools");
             Assert.That(tools, Is.Not.Null);
-            Assert.That(tools.Find("Value").GetComponent<Text>().text, Is.EqualTo("+22"));
+            var points = board.Team.ProductionThisWeek(board.Team.Find("beto"));
+            Assert.That(tools.Find("Value").GetComponent<Text>().text, Is.EqualTo((points.WithTools - points.WithTrait).ToString("+0;-0")));
             Assert.That(production.Find("EffectsPage"), Is.Null);
             Assert.IsTrue(production.Find("profile-base").gameObject.activeSelf);
             Assert.IsTrue(production.Find("profile-trait").gameObject.activeSelf);
@@ -248,6 +257,25 @@ namespace KanbanFactory.Tests
             Assert.That(production.Find("EffectTooltip/Detail").GetComponent<Text>().text,
                 Does.Contain(Tools.Ai(AiPlan.Assistant).Name));
             yield return Check("quadro/perfil com melhorias agrupadas");
+
+            Click("CloseDevMenu");
+            var decision = System.Array.Find(CampaignEvents.For(board.Def, Tiers.Small, contextual: true),
+                ev => ev.id == CampaignEvents.Idea);
+            board.Def.events = new[] { decision };
+            Click("EndDay");
+            yield return Frames(3);
+            var overlay = Object.FindAnyObjectByType<EventOverlay>();
+            Assert.That(overlay, Is.Not.Null);
+            Assert.That(overlay.Order.Length, Is.EqualTo(3));
+            var eventPanel = overlay.transform.Find("Frame/Panel");
+            Assert.That(eventPanel.Find("EventHint"), Is.Null);
+            Assert.That(GameObject.Find("Hint"), Is.Null);
+            for (int i = 0; i < 3; i++)
+                Assert.That(eventPanel.Find("Options/OptionCard" + i + "/Cost"), Is.Null);
+            Assert.That(footer.Find("Feedback/Message").GetComponent<Text>().text, Does.Not.Contain(decision.options[2].explanation));
+            yield return Check("quadro/evento com três escolhas");
+            Click("EventOption" + System.Array.IndexOf(overlay.Order, 2));
+            Assert.That(footer.Find("Feedback/Message").GetComponent<Text>().text, Is.EqualTo(decision.options[2].explanation));
             Report();
         }
 

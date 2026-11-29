@@ -20,15 +20,16 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void Planning_NeedsTheErpLicense()
+        public void Planning_PreservesPreviouslyPurchasedErp()
         {
             var c = Company.New(Difficulty.Normal);
             Assert.IsFalse(c.HasCashPlanning);
             c.Data.cash = 100000;
-            Assert.IsFalse(c.BuyUpgrade(Tools.Erp), "O ERP abre na microempresa.");
+            Assert.IsFalse(c.BuyUpgrade(Tools.Erp));
 
             c.Data.tier = Tiers.Micro;
-            Assert.IsTrue(c.BuyUpgrade(Tools.Erp), "ADR-0071: a gestão financeira é compra.");
+            Assert.IsFalse(c.BuyUpgrade(Tools.Erp));
+            c.Data.upgrades.Add(Tools.Erp);
             Assert.IsTrue(c.HasCashPlanning);
         }
 
@@ -48,7 +49,7 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void Budget_IncludesWeeklyServicesThroughTheDeadline()
+        public void Budget_IncludesWeeklyServicesForPlannedAndDeadlineScenarios()
         {
             var c = Company.New(Difficulty.Normal);
             c.Data.aiPlan = AiPlan.Assistant;
@@ -57,8 +58,13 @@ namespace KanbanFactory.Tests
             var b = CashPlanning.BudgetOf(c, offer);
 
             Assert.That(c.WeeklyOperatingCost, Is.GreaterThan(c.Payroll));
-            Assert.AreEqual(c.WeeklyOperatingCost * offer.days, b.Cost);
+            int planned = offer.plannedWeeks > 0 ? offer.plannedWeeks : offer.days;
+            Assert.AreEqual(planned, b.Days);
+            Assert.AreEqual(offer.days, b.DeadlineDays);
+            Assert.AreEqual(c.WeeklyOperatingCost * planned, b.Cost);
+            Assert.AreEqual(c.WeeklyOperatingCost * offer.days, b.DeadlineCost);
             Assert.AreEqual(offer.value - b.Cost, b.Margin);
+            Assert.AreEqual(offer.value - b.DeadlineCost, b.DeadlineMargin);
         }
     }
 }

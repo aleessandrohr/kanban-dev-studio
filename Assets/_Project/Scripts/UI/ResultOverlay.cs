@@ -21,13 +21,6 @@ namespace KanbanFactory.UI
         Action onReplay, onMenu;
         Ui.UiButton replay, menu;
 
-        /// <summary>Contrato do escritório (ADR-0043): não dá para jogar de novo, só voltar ao escritório.</summary>
-        public void UseOfficeActions()
-        {
-            replay.Label.text = GameText.Get("resultado.result_overlay.voltar_ao_escritorio");
-            replay.Label.fontSize = 26;
-            menu.Label.text = GameText.Get("resultado.result_overlay.menu");
-        }
 
         public static ResultOverlay Create(Transform parent, Action onReplay, Action onMenu)
         {
@@ -115,6 +108,13 @@ namespace KanbanFactory.UI
         {
             bool partial = phaseOffer != null;
             officeResult = partial || settlement != null;
+
+            if (partial) replay.Label.text = GameText.Get("resultado.project.continue_kanban");
+            if (settlement != null)
+            {
+                replay.Label.text = GameText.Get("resultado.project.back_office");
+                replay.Label.fontSize = 26;
+            }
             caption.text = partial ? GameText.Format("resultado.project.phase", phaseOffer.client)
                 : settlement != null ? GameText.Format("resultado.project.final", settlement.client)
                 : GameText.Get("resultado.result_overlay.resultado_da_fase_dificuldade") + " " + Difficulties.Name(r.Difficulty).ToUpperInvariant();
@@ -186,7 +186,7 @@ namespace KanbanFactory.UI
 
             if (!officeResult) BindMedals(r);
 
-            achievementLine.text = unlocked != null && unlocked.Count > 0
+            achievementLine.text = !officeResult && unlocked != null && unlocked.Count > 0
                 ? GameText.Get("resultado.result_overlay.color_f2b705_b_conquista_nova") + " " + AchievementNames(unlocked) + "</b></color>"
                 : "";
 
@@ -279,8 +279,7 @@ namespace KanbanFactory.UI
         static float DeliveryColumn => (1280 - 112 - 2 * DeliveryGap) / 3;
 
         /// <summary>
-        /// Fim do contrato da campanha: o que o cliente disse em cada critério da nota, o acerto e a retrospectiva da
-        /// equipe. Sem medalhas e sem pontuação; os marcos da empresa conquistados aparecem embaixo.
+        /// Fim do contrato da campanha: o que o cliente disse em cada critério da nota, o acerto e as métricas do quadro. Sem medalhas e sem pontuação; os marcos da empresa conquistados aparecem embaixo.
         /// </summary>
         void BindDelivery(ContractSettlement s)
         {
@@ -288,7 +287,7 @@ namespace KanbanFactory.UI
             if (s.completed) Fx.Confetti(Panel, 36, 320f, 1.8f);
             ClientColumn(Column(0, "entrega.section.client"), s);
             ReceiptColumn(Column(1, "entrega.section.receipt"), s);
-            RetroColumn(Column(2, "entrega.section.retro"), s);
+            KanbanMetricsColumn.Build(Column(2, "entrega.section.kanban"), s, 52, 92, 20, 17);
 
             if (s.milestones == null || s.milestones.Count == 0) return;
             var names = new List<string>();
@@ -362,35 +361,6 @@ namespace KanbanFactory.UI
                 if (row.total) Tween.Count(amount, 0, row.amount, 1.0f, Theme.Money, 1.2f);
                 y += 44;
             }
-        }
-
-        static void RetroColumn(RectTransform col, ContractSettlement s)
-        {
-            var retro = ContractDelivery.Retro(s);
-            float y = 48;
-            void Caption(string key)
-            {
-                Ui.Label("Caption", col, GameText.Get(key), Theme.MonoBold, 14, Theme.TextMuted).rectTransform.HBand(true, y, 20, 20, 20);
-                y += 22;
-            }
-            void Line(string text, Color color, float height = 42)
-            {
-                var t = Ui.Label("Line", col, text, Theme.Body, 15, color, TextAnchor.UpperLeft, wrap: true);
-                t.rectTransform.HBand(true, y, height, 20, 20);
-                t.Shrink();
-                y += height + 2;
-            }
-
-            Caption("entrega.retro.went");
-            for (int i = 0; i < Mathf.Min(3, retro.Went.Count); i++) Line(retro.Went[i], Theme.Ok);
-            y += 6;
-            Caption("entrega.retro.improve");
-            if (retro.Improve.Count == 0) Line(GameText.Get("entrega.retro.nothing"), Theme.Text);
-            for (int i = 0; i < Mathf.Min(2, retro.Improve.Count); i++) Line(retro.Improve[i], Theme.Text, 60);
-            y += 6;
-            Line(retro.BoardErrors > 0 ? GameText.Plural("entrega.retro.board_errors", retro.BoardErrors) : GameText.Get("entrega.retro.no_board_errors"),
-                retro.BoardErrors > 0 ? Theme.Partial : Theme.TextMuted);
-            if (retro.Lesson != null) Line(GameText.Format("entrega.retro.lesson", retro.Concept, retro.Lesson), Theme.Text, Mathf.Max(42, DeliveryHeight - y - 12));
         }
 
         static string Signed(int value) => (value > 0 ? "+" : "") + Theme.Thousands(value);

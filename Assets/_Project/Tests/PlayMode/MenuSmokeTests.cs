@@ -117,27 +117,18 @@ namespace KanbanFactory.Tests
             Assert.AreEqual(GameSession.OfficeScene, SceneManager.GetActiveScene().name);
         }
         [UnityTest]
-        public IEnumerator Options_SaveOnTheSpot_AndEraseNeedsTwoClicks()
+        public IEnumerator Options_SaveOnTheSpot_WithoutPrivacyOrEraseControls()
         {
             yield return LoadMenu();
-            Storage.Current.Write(TutorialStore.Key, "2");
 
             Click("Options");
             yield return null;
             Assert.IsTrue(IsActive("OPÇÕES"), "As opções abrem.");
+            Assert.IsNull(GameObject.Find("ReadPolicy"));
+            Assert.IsNull(GameObject.Find("Erase"));
             Click("VolumeDown");
             Assert.AreEqual(6, OptionsStore.Current.volume);
             StringAssert.Contains("\"volume\":6", Storage.Current.Read(OptionsStore.Key), "Gravou na hora.");
-
-            Click("Erase");
-            Assert.AreEqual("2", Storage.Current.Read(TutorialStore.Key), "O primeiro clique só pede confirmação.");
-            Click("Erase");
-            yield return null;
-            yield return null;
-
-            Assert.IsNull(Storage.Current.Read(TutorialStore.Key));
-            Assert.IsNull(Storage.Current.Read(OptionsStore.Key));
-            Assert.AreEqual(7, OptionsStore.Current.volume, "Voltou ao padrão.");
         }
 
         static IEnumerator LoadMenu()

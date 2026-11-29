@@ -3,7 +3,12 @@
 Origem: respostas do usuário às perguntas de validação do GameES (Medeiros et al., SBIE 2013, PDF em `Documents\Codex\faculdade\engenharia-de-software\inputs\45163-1838-37533-1-10-20260914.pdf`), registradas no plano aprovado em 27/10/2026.
 Cada pergunta Q1–Q8 virou um requisito observável no jogo. A coluna "Verificação" diz como conferir.
 
-## Campanha vigente na beta.77
+## Campanha vigente
+
+- **Contrato e navegação (29/11/2026).** As propostas novas abrem o escopo completo no mesmo Kanban. Sair leva ao menu. Uma empresa com contrato ativo retoma o quadro ao selecionar Jogar ou Carregar. Após o acerto, a próxima abertura da empresa leva ao escritório.
+- **Resultado e melhorias (29/11/2026).** A entrega e Projetos apresentam vazão, tempo médio de ciclo, tentativas de ultrapassar o WIP e semanas bloqueadas por dependência. O catálogo oferece melhorias que mudam as regras do jogo, com uma descrição curta das mudanças por nível. [ADR-0106](../decisions/ADR-0106-contratos-vivos-eventos-como-trocas-e-entrega-ao-cliente.md)
+
+### Base da campanha na beta.77
 
 - **Fundação (atualiza RF-34 e RF-53).** Informar o nome cria uma Startup. O desafio cresce pelo porte e pelo contrato escolhido entre Segura, No tamanho e Ambiciosa. Prazo e folha são semanais.
 - **Equipe (atualiza RF-25 e RF-26).** Uma pessoa assume um cartão por vez na sua área. A senioridade muda a produção e o risco de bug. A complexidade entra no trabalho necessário e na ordenação da escala automática, sem penalidade por faixa.

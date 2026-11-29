@@ -223,7 +223,6 @@ namespace KanbanFactory.Tests
             c.Data.cash = 10000000;
             for (int i = 0; c.AreaCount(Skill.Development) < CampaignRules.MaxPerArea; i++)
                 c.Data.team.Add(new DeveloperDef("d" + i, "D" + i, Seniority.Junior, Skill.Development, 20 + i));
-            Assert.IsTrue(c.OpenVacancy());
 
             Assert.IsTrue(c.AreaFull(Skill.Development));
             Assert.IsFalse(c.CanHire(new DeveloperDef("nd", "ND", Seniority.Junior, Skill.Development, 30)), "Desenvolvimento já tem 4.");

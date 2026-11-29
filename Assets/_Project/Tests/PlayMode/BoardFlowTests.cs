@@ -180,9 +180,11 @@ namespace KanbanFactory.Tests
             Assert.That(state.Budget, Is.EqualTo(cash), "A multa fica para o acerto.");
 
             Click("Menu");
-            yield return WaitForButton("Enter");
+            yield return WaitForScene(GameSession.MenuScene);
+            Assert.That(GameObject.Find("OfficeCanvas"), Is.Null);
             CompanyStore.ResetCache();
-            Click("Enter");
+            yield return WaitForButton("Play");
+            Click("Play");
             yield return WaitForScene(GameSession.GameScene);
             state = Object.FindAnyObjectByType<BoardView>().State;
             Assert.That(state.FinalDeadline, Is.EqualTo(originalDeadline + extension));
@@ -190,11 +192,9 @@ namespace KanbanFactory.Tests
             Assert.That(state.Budget, Is.EqualTo(cash));
 
             yield return WaitAtDeadline(state, GamePhase.Result);
-            yield return WaitForButton("Replay");
-            Assert.That(Object.FindObjectsByType<Text>(FindObjectsInactive.Exclude)
-                .Any(label => label.text == GameText.Get("resultado.project.fine")), Is.True, "O acerto deve identificar a multa na tela.");
-            Click("Replay");
-            yield return WaitForButton("Mural");
+            yield return ExitResultToOffice(() =>
+                Assert.That(Object.FindObjectsByType<Text>(FindObjectsInactive.Exclude)
+                    .Any(label => label.text == GameText.Get("resultado.project.fine")), Is.True, "O acerto deve identificar a multa na tela."));
             CompanyStore.ResetCache();
             company = CompanyStore.Current;
             Assert.That(company.HasActive, Is.False);
@@ -241,9 +241,11 @@ namespace KanbanFactory.Tests
             int week = state.Day, cash = state.Budget;
 
             Click("Menu");
-            yield return WaitForButton("Enter");
+            yield return WaitForScene(GameSession.MenuScene);
+            Assert.That(GameObject.Find("OfficeCanvas"), Is.Null);
             CompanyStore.ResetCache();
-            Click("Enter");
+            yield return WaitForButton("Play");
+            Click("Play");
             yield return WaitForScene(GameSession.GameScene);
             state = Object.FindAnyObjectByType<BoardView>().State;
             Assert.That(state.Day, Is.EqualTo(week));
@@ -277,10 +279,14 @@ namespace KanbanFactory.Tests
                 var owners = state.Team.On(view.Card);
                 if (owners.Count == 0) continue;
                 var person = owners[0];
+                if (state.Def.revisedContractRules && (!state.Team.CanWorkThisTurn(person) ||
+                    state.WeeklyStaffOption(view.Card, person) != AssignOption.OnCard)) continue;
                 b.onClick.Invoke();
                 removals++;
                 if (state.Team.On(view.Card).Count > 0 || !person.IsFree)
                     problems.Add("O X do cartão " + view.Card.Id + " não tirou " + person.Name + ".");
+                if (state.Def.revisedContractRules)
+                    Assert.IsTrue(state.SetWeeklyAssignee(view.Card.Id, person.Id), "O jogador pode reassumir o cartão depois do X.");
                 return;
             }
         }
@@ -290,7 +296,7 @@ namespace KanbanFactory.Tests
             var board = Object.FindAnyObjectByType<BoardView>();
             Assert.That(board, Is.Not.Null);
             var state = board.State;
-            int clicks = 0;
+            int weeksChecked = 0;
             for (int step = 0; step < 600 && state.Phase != GamePhase.Result; step++)
             {
                 if (MentorTour.IsRunning) { SkipMentor(); yield return null; continue; }
@@ -298,10 +304,6 @@ namespace KanbanFactory.Tests
                 {
                     yield return WaitForButton("Replay");
                     Click("Replay");
-                    yield return WaitForButton("Enter");
-                    SkipMentor();
-                    Assert.That(CompanyStore.Current.ResumeProject().Phase, Is.EqualTo(GamePhase.BetweenPhases));
-                    Click("Enter");
                     yield return WaitForScene(GameSession.GameScene);
                     board = Object.FindAnyObjectByType<BoardView>();
                     state = board.State;
@@ -309,15 +311,14 @@ namespace KanbanFactory.Tests
                     continue;
                 }
 
-                // Beta.75: de vez em quando tira o responsável pelo X do cartão, como o jogador; o robô escala de novo.
+                // Exercita o X e a escolha manual ao longo do projeto.
                 if (state.Phase == GamePhase.Playing && step % 7 == 3) RemoveOneAssignee(state);
 
                 bool closesWeek = state.Phase == GamePhase.Playing && state.WorkWaitingForDependency() == null && WouldEnd(state);
+                int played = state.DaysPlayed;
                 if (closesWeek)
                 {
-                    int played = state.DaysPlayed;
                     Click("EndDay");
-                    clicks++;
                     Assert.That(state.DaysPlayed > played || state.Phase != GamePhase.Playing, Is.True,
                         "Encerrar semana não avançou com o quadro válido. Semana " + state.Day);
                 }
@@ -325,8 +326,9 @@ namespace KanbanFactory.Tests
                     Assert.Fail("Jogador automático sem ação na semana " + state.Day + ", estado " + state.Phase + ".");
 
                 // Verifica o conflito entre tremida e deslize depois do fechamento, quando ambos já terminaram.
-                if (closesWeek)
+                if (closesWeek || state.DaysPlayed > played)
                 {
+                    weeksChecked++;
                     yield return new WaitForSecondsRealtime(0.45f);
                     CheckViews(board, state, step);
                 }
@@ -335,12 +337,23 @@ namespace KanbanFactory.Tests
             }
 
             if (problems.Count > 0) Assert.Fail(problems.Count + " problema(s):\n" + string.Join("\n", problems));
-            Assert.That(clicks, Is.GreaterThan(0));
+            Assert.That(weeksChecked, Is.GreaterThan(0));
             Assert.That(state.Phase, Is.EqualTo(GamePhase.Result), "Não chegou ao resultado na semana " + state.Day + ".");
             Assert.That(state.Result, Is.Not.Null);
             if (requireDelivery) Assert.That(state.Result.Reason, Is.EqualTo(EndReason.AllDelivered));
-            yield return WaitForButton("Replay");
-            Click("Replay");
+            yield return ExitResultToOffice();
+        }
+
+        static IEnumerator ExitResultToOffice(System.Action check = null)
+        {
+            float limit = Time.realtimeSinceStartup + 10f;
+            GameObject result;
+            while ((result = GameObject.Find("Result")) == null && Time.realtimeSinceStartup < limit) yield return null;
+            Assert.That(result, Is.Not.Null);
+            Assert.That(result.GetComponentsInChildren<Text>().Single(label => label.name == "Saved").text, Is.Null.Or.Empty);
+            check?.Invoke();
+            result.GetComponentsInChildren<Button>().Single(button => button.name == "Replay").onClick.Invoke();
+            yield return WaitForScene(GameSession.OfficeScene);
             yield return WaitForButton("Mural");
         }
 

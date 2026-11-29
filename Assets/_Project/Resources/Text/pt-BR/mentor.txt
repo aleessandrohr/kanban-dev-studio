@@ -17,13 +17,9 @@ mentor.dependencies.ready	Se o cartão diz PRECISA DE, espere a outra tarefa che
 mentor.mentor_guide.agora_a_escala_de_dev	Novidade: a escala de Dev pode rodar sozinha. No canto da coluna, MANUAL vira AUTO, e quem estiver livre pega o cartão que chegar.
 mentor.mentor_guide.automatico_poupa_cliques_mas_voce	Poupa clique, mas quem escolhe passa a ser o quadro. Para pôr a pessoa sênior no cartão cabeludo, volte para o manual.
 mentor.mentor_guide.a_escala_dos_testes_tambem	Os testes também podem se escalar sozinhos agora. O botão fica no canto da coluna de Testes.
-mentor.mentor_guide.com_o_alerta_de_cartao	Um cartão que pode avançar e fica duas semanas sem ninguém puxar ganha o selo PARADO. Olhe a coluna seguinte para encontrar o gargalo.
-mentor.mentor_guide.no_fim_de_cada_projeto	No fim de cada projeto agora tem o diagrama de fluxo cumulativo. Onde a faixa engorda, o trabalho empilhou.
-mentor.mentor_guide.o_mural_agora_mostra_a	O mural ganhou previsão Monte Carlo: o jogo roda o projeto muitas vezes e conta em quantas a equipe fecha no prazo.
 mentor.mentor_guide.com_a_revisao_por_pull	Com Pull Request, cada mudança passa pelos olhos de outra pessoa antes do teste. Sai menos bug, o QA reprova menos, e o código feito com IA fica bem menos arriscado.
 mentor.mentor_guide.plano_de_ia_ligado_toda	IA ligada para a equipe toda! O dev rende mais, mas código sem revisão sai com mais bug.
 mentor.mentor_guide.junte_a_ia_com_a	Combine a IA com a Revisão por Pull Request, na aba Qualidade, e com a Segurança da IA.
-mentor.mentor_guide.com_a_gestao_financeira_financas	Com a gestão financeira, clique no card Caixa da visão geral: ali estão a projeção e quanto cada proposta do mural pode custar.
 
 # ---- tutorial_content ----
 mentor.tutorial_content.licao_1_fluxo	Lição 1 · Fluxo

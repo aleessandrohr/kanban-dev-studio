@@ -6,6 +6,7 @@ namespace KanbanFactory.Gameplay
     /// <summary>Cartão em jogo. O modelo é a fonte da verdade; a UI só lê.</summary>
     public class Card
     {
+        internal bool ManualStaffing;
         internal int FurthestColumn;
         public readonly CardDef Def;
         /// <summary>Dias de trabalho que faltam em cada coluna de trabalho.</summary>
@@ -194,6 +195,7 @@ namespace KanbanFactory.Gameplay
         public void Move(Card card, int toColumn, int index = -1)
         {
             Columns[card.ColumnIndex].Cards.Remove(card);
+            if (card.ColumnIndex != toColumn) card.ManualStaffing = false;
             card.ColumnIndex = toColumn;
             var target = Columns[toColumn].Cards;
             target.Insert(index < 0 ? target.Count : Math.Min(index, target.Count), card);
@@ -203,6 +205,7 @@ namespace KanbanFactory.Gameplay
         public void MoveToTop(Card card, int toColumn)
         {
             Columns[card.ColumnIndex].Cards.Remove(card);
+            if (card.ColumnIndex != toColumn) card.ManualStaffing = false;
             card.ColumnIndex = toColumn;
             Columns[toColumn].Cards.Insert(0, card);
         }

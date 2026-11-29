@@ -12,7 +12,6 @@ namespace KanbanFactory.UI
         const int WorkerScale = 6, WalkerScale = 4;
         const float DeskGap = 44, WalkSpeed = 220, ErrandEvery = 4f, ErrandPause = 2.2f, CorridorAbove = 72;
 
-        TeamState activeCrew;
         readonly List<WorkerView> workers = new List<WorkerView>();
         readonly List<DeveloperDef> workerDefs = new List<DeveloperDef>();
         readonly List<WorkerView> emptyDesks = new List<WorkerView>();
@@ -62,7 +61,6 @@ namespace KanbanFactory.UI
                     }
                     ShowState(desk, member);
                 }
-                foreach (var desk in emptyDesks) ShowVacancy(desk);
                 return;
             }
 
@@ -74,8 +72,8 @@ namespace KanbanFactory.UI
             emptyDesks.Clear();
             deskZoneWidth = zoneWidth;
             deskDevEmpty = devEmpty;
-            PlaceArea(devs, devEmpty, 0, zoneWidth);
-            PlaceArea(testers, testEmpty, 1, zoneWidth);
+            PlaceArea(devs, devEmpty, Skill.Development, zoneWidth);
+            PlaceArea(testers, testEmpty, Skill.Testing, zoneWidth);
         }
 
         bool OccupiesSameDesks(List<DeveloperDef> members, int first)
@@ -96,15 +94,16 @@ namespace KanbanFactory.UI
         /// As mesas da área em fatias iguais, cada uma centrada na sua. Com muita gente o boneco encolhe, para sempre
         /// sobrar um vão (<see cref="DeskGap"/>) entre uma mesa e a outra.
         /// </summary>
-        void PlaceArea(List<DeveloperDef> members, int empty, float side, float zoneWidth)
+        void PlaceArea(List<DeveloperDef> members, int empty, Skill area, float zoneWidth)
         {
+            float side = area == Skill.Development ? 0 : 1;
             int count = members.Count + empty;
             float slot = zoneWidth / Mathf.Max(1, count);
             int scale = WorkerScale;
             while (scale > 3 && slot - Crew.W * scale < DeskGap) scale--;
             for (int i = 0; i < count; i++)
             {
-                var w = i < members.Count ? WorkerView.Create(crew, members[i].appearance, scale, true, members[i].skill) : EmptyDesk(scale);
+                var w = i < members.Count ? WorkerView.Create(crew, members[i].appearance, scale, true, area) : EmptyDesk(scale, area);
                 if (w.Rect.sizeDelta.x + 28 > slot) w.FitLabelsToSlot();
                 float center = slot * (i + 0.5f);
                 float half = w.Rect.sizeDelta.x / 2;
@@ -116,31 +115,25 @@ namespace KanbanFactory.UI
                 w.SetName(DeskName(m));
                 ShowState(w, m);
                 w.SetClickable(true);
-                w.Clicked += () => profile.ShowFor(m, false);
+                w.Clicked += () => profile.ShowFor(m);
                 workers.Add(w);
                 workerDefs.Add(m);
             }
         }
 
-        /// <summary>Estação livre: cadeira vazia na mesa; clicar abre a vaga no RH (ADR-0058).</summary>
-        WorkerView EmptyDesk(int scale)
+        /// <summary>Estação livre: cadeira vazia na mesa; clicar abre a seleção de candidatos.</summary>
+        WorkerView EmptyDesk(int scale, Skill area)
         {
-            var w = WorkerView.Create(crew, 0, scale, true);
+            var w = WorkerView.Create(crew, 0, scale, true, area);
             w.name = "EmptyDesk" + emptyDesks.Count;
             w.SetName(GameText.Get("office.desk.free"));
-            ShowVacancy(w);
+            w.Set(Pose.Absent, GameText.Get(area == Skill.Development ? "office.area.dev" : "office.area.test"), Theme.TextMuted);
             var button = w.gameObject.AddComponent<Button>();
             button.transition = Selectable.Transition.None;
-            button.onClick.AddListener(() => vacancy.Show());
+            button.onClick.AddListener(() => vacancy.Open(area));
             w.SetClickable(true);
             emptyDesks.Add(w);
             return w;
-        }
-
-        void ShowVacancy(WorkerView desk)
-        {
-            bool open = company.IsRecruiting;
-            desk.Set(Pose.Absent, GameText.Get(open ? "office.desk.open" : "office.desk.hire"), open ? Theme.Safety : Theme.TextMuted);
         }
 
         // ---- Pessoas andando ----------------------------------------------------------------
@@ -300,8 +293,6 @@ namespace KanbanFactory.UI
         {
             if (errand == Errand.Shelf) return n % 2 == 0 ? "office.chat.shelf.0" : "office.chat.shelf.1";
             if (errand == Errand.Plant) return n % 2 == 0 ? "office.chat.plant.0" : "office.chat.plant.1";
-            if (company.HasActive && errand == Errand.Desk) return "office.chat.active.desk";
-            if (company.HasActive && errand == Errand.Mural) return "office.chat.active.mural";
             var lines = errand == Errand.Mural ? MuralLines : errand == Errand.Desk ? DeskLines : errand == Errand.Server ? ServerLines : CoffeeLines;
             return lines[n % lines.Length];
         }
@@ -359,10 +350,6 @@ namespace KanbanFactory.UI
 
         (int Stamina, bool OnVacation, bool VacationBooked, bool AbsentLastWeek) Availability(DeveloperDef member)
         {
-            var current = activeCrew?.Find(member.id);
-            if (current != null)
-                return (current.Stamina, current.OnVacation, current.VacationStartsIn > 0, current.AbsentLastWeek);
-
             var saved = company.Data.wellbeing.Find(d => d.id == member.id);
             return saved == null
                 ? (100, false, false, false)
@@ -379,7 +366,6 @@ namespace KanbanFactory.UI
             else if (vacationBooked) w.Set(Pose.Idle, GameText.Get("pessoas.availability.vacation_next"), Theme.Partial);
             else if (absentLastWeek) w.Set(Pose.Idle, GameText.Get("pessoas.availability.absence_short"), Theme.Partial);
             else if (stamina < TeamState.VacationRecommendedBelow) w.Set(Pose.Tired, GameText.Get("pessoas.availability.vacation_recommended"), Theme.Partial);
-            else if (company.HasActive) w.Set(Pose.Work, GameText.Get("office.state.project"), Theme.Safety);
             else if (Hiring.CanPromote(m)) w.Set(Pose.Happy, GameText.Get("office.state.promote"), Theme.Safety);
             else if (last != null && last.completed) w.Set(Pose.Happy, GameText.Get("office.state.delivered"), Theme.Ok);
             else if (last != null) w.Set(Pose.Stuck, GameText.Get("office.state.fined"), Theme.Error);

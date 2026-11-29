@@ -13,7 +13,6 @@ quadro.game_screen.como_jogar	COMO JOGAR
 quadro.game_screen.arraste_um_cartao_do_backlog	Arraste um cartão do Backlog para A Fazer. Depois puxe-o para Desenvolvimento.
 quadro.game_screen.licao_concluida_quando_quiser_seguimos	Lição concluída! Quando quiser, seguimos para a próxima.
 quadro.game_screen.tutorial_concluido_agora_e_com	Tutorial concluído! Agora é com você: a Partida rápida cobra o quadro e a Campanha cobra a empresa inteira.
-quadro.game_screen.voltar_ao_escritorio	VOLTAR AO ESCRITÓRIO
 quadro.game_screen.voltar_ao_menu	VOLTAR AO MENU
 quadro.game_screen.marco	MARCO
 quadro.game_screen.entregue	ENTREGUE
@@ -56,19 +55,15 @@ quadro.game_screen.nenhum_erro_e_nenhum_cartao	Nenhum erro e nenhum cartão para
 quadro.game_screen.ja_estava_pronto_e_ficou	já estava pronto e ficou um dia parado. Puxe os cartões prontos antes de encerrar o dia para ganhar o bônus de dia organizado.
 quadro.game_screen.como_houve_erro_hoje_o	Como houve erro hoje, o dia não conta como organizado.
 quadro.game_screen.dia_encerrado_custo	DIA ENCERRADO · CUSTO
-quadro.game_screen.dica	DICA
-quadro.game_screen.o_uso_e_contado_no	· O USO É CONTADO NO RESULTADO
 
 # ---- hud ----
 quadro.hud.projeto	PROJETO
 quadro.hud.dia	DIA
 quadro.hud.orcamento	ORÇAMENTO
 quadro.hud.pontuacao	PONTUAÇÃO
-quadro.hud.dica_0	DICA · 0
 quadro.hud.arraste_duplo_clique_puxa	ARRASTE · DUPLO CLIQUE PUXA
 quadro.hud.concluidos	CONCLUÍDOS
 quadro.hud.wip	WIP
-quadro.hud.dica	DICA ·
 quadro.hud.ritmo	RITMO
 quadro.hud.cost_day	CUSTO/DIA
 quadro.hud.marcos	MARCOS
@@ -85,16 +80,6 @@ quadro.board_view.liberado	· LIBERADO
 
 # ---- board_view_team ----
 quadro.board_view_team.escala	ESCALA
-quadro.board_view_team.escala_2	: ESCALA
-quadro.board_view_team.automatica	AUTOMÁTICA
-quadro.board_view_team.manual	MANUAL
-quadro.board_view_team.ao_encerrar_o_dia_o	Ao encerrar o dia, o jogo põe cada pessoa livre no cartão que mais precisa, como antes.
-quadro.board_view_team.voce_escolhe_quem_pega_cada	Você escolhe quem pega cada cartão: clique na pessoa e escolha o cartão. Cartão sem ninguém não anda.
-quadro.board_view_team.escala_automatica_bloqueada	ESCALA AUTOMÁTICA BLOQUEADA
-quadro.board_view_team.a_escala_automatica_de	A escala automática de
-quadro.board_view_team.e_uma_melhoria_da_empresa	é uma melhoria da empresa: Melhorias → Fluxo e métricas → Automação da escala.
-quadro.board_view_team.qa	QA
-quadro.board_view_team.code_review	Code Review
 
 # ---- column_view ----
 quadro.column_view.ferias	FÉRIAS
@@ -110,8 +95,6 @@ quadro.column_view.parada	PARADA ·
 quadro.column_view.wip	WIP
 
 # ---- column_view_team ----
-quadro.column_view_team.auto	AUTO
-quadro.column_view_team.manual	MANUAL
 quadro.column_view_team.xp	XP
 quadro.column_view_team.pronto_p_promover	PRONTO P/ PROMOVER
 quadro.column_view_team.ferias	FÉRIAS
@@ -529,7 +512,6 @@ quadro.project.acceptance	Entregue {0} cartões do contrato em Pronto. Se o clie
 quadro.project.workflow	Atribua o trabalho em Desenvolvimento e em Testes. Mova o cartão quando a etapa terminar.
 quadro.project.dependencies	O pré-requisito precisa estar em Pronto e aceito. Tentar encerrar a semana com trabalho bloqueado custa pontos.
 quadro.deadline.title	Prazo do contrato encerrado
-quadro.deadline.details	O prazo original terminou na semana {0}. {1} de {2} entregas foram aceitas. A multa sobre o que ficou pendente é de {3}, cobrada no acerto.
 quadro.deadline.offer	O cliente oferece mais {1} sem. de trabalho, com custo operacional previsto de {2}. A semana {0} é o prazo final inadiável.
 quadro.deadline.accept	Aceitar prorrogação
 quadro.deadline.finish	Encerrar com o que foi aceito
@@ -547,10 +529,6 @@ quadro.availability.vacation_started	{0} está de férias na semana {1}. As tare
 quadro.availability.vacation_return	{0} voltou disponível e com energia recuperada.
 quadro.availability.blocked	AGUARDA DEPENDÊNCIA
 quadro.availability.ready	ETAPA PRONTA · PUXE
-quadro.availability.flow_button	FLUXO
-quadro.availability.flow_title	FLUXO DO PROJETO
-quadro.availability.flow_metrics	Em andamento: {0} · Entregas por semana: {1}\nCartão mais antigo em andamento: {2} sem. · ciclo médio das entregas: {3} sem.
-quadro.availability.flow_advice	Se o trabalho já iniciado envelhece e poucas entregas saem, termine ou desbloqueie os cartões em andamento antes de puxar mais.
 
 # ---- aditivo de escopo (beta.67) ----
 quadro.scope.added	Pedido fora do escopo: "{0}" entra no contrato, e o cliente paga mais R$ {1} por ele.
@@ -579,14 +557,11 @@ quadro.voice.praise_title	Elogio do cliente
 quadro.voice.praise	Metade do contrato já está aceita antes da metade do prazo. O cliente gostou do ritmo.
 
 # ---- dicas sem o mentor (ADR-0106, etapa 3) ----
-quadro.tip.stamp	DICA
 quadro.tip.help	Ajuda entre colegas
 quadro.tip.auto_dev	Escala automática de Dev
 quadro.tip.auto_qa	Escala automática de Testes
-quadro.tip.stalled	Alerta de cartão parado
 quadro.tip.pull_request	Revisão por Pull Request
 quadro.tip.ai	Plano de IA
-quadro.tip.flow_diagram	Diagrama de fluxo cumulativo
 quadro.flow.delivered_stamp	ENTREGUE
 quadro.lesson.line	No Kanban: {0}
 
@@ -594,3 +569,10 @@ quadro.lesson.line	No Kanban: {0}
 quadro.fx.delivered	ENTREGUE!
 quadro.fx.points	+{0} pts
 quadro.fx.milestone	MARCO NOVO
+
+quadro.hud.hints	DICAS
+quadro.deadline.progress	Prazo vencido na semana {0}. Aceitas: {1}/{2}. Pendentes: {3}.
+quadro.deadline.settlement_title	ACERTO SE ENCERRAR AGORA
+quadro.deadline.extension_title	PROPOSTA DE PRORROGAÇÃO
+quadro.deadline.review	Valor reconhecido: {0}. Sinal recebido: {1}. Parcelas já pagas: {2}.\nMulta fixada: {3}. Saldo do acerto: {4}.
+quadro.hud.throughput	VAZÃO

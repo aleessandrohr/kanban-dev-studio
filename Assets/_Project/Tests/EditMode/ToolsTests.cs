@@ -43,7 +43,7 @@ namespace KanbanFactory.Tests
                     Assert.IsFalse(string.IsNullOrEmpty(line.Levels[i].Downside), line.Levels[i].Id + " sem desvantagem.");
                     if (i > 0) Assert.GreaterOrEqual(line.Levels[i].Tier, line.Levels[i - 1].Tier, line.Id + ": o nível de cima não libera antes do de baixo.");
                 }
-            foreach (var t in Tools.All)
+            foreach (var t in System.Array.FindAll(Tools.All, t => !Tools.IsLegacyStaffing(t.Id)))
                 Assert.IsNotNull(Tools.LineOf(t), t.Id + " fora de uma linha.");
             for (int tier = Tiers.Micro; tier <= Tiers.Max; tier++)
                 Assert.IsTrue(System.Array.Exists(Tools.All, t => t.Tier == tier), "Nada novo no porte " + Tiers.Get(tier).Name);
@@ -147,7 +147,6 @@ namespace KanbanFactory.Tests
         {
             var c = Company.New(Difficulty.Normal);
             c.Data.cash = 1000000;
-            Assert.IsTrue(c.OpenVacancy());
             Assert.IsTrue(c.Hire(c.Candidates[0].id));
             Assert.IsFalse(c.HasFreeSeat);
             Assert.IsFalse(c.Hire(c.Candidates[0].id), "Sem estação livre.");
@@ -312,25 +311,17 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void Upgrades_AreBoughtOnce_AndTurnOnTheirInformation()
+        public void AnalysisPurchases_AreRetiredFromTheCatalog()
         {
             var c = Company.New(Difficulty.Normal);
-            Assert.IsFalse(c.ForecastVisible, "Normal não mostra a simulação.");
-            c.Data.tier = Tiers.Medium;
+            c.Data.tier = Tiers.Giant;
             c.Data.cash = 100000;
-            // A previsão é o nível III de Visão do fluxo (ADR-0067): alerta e CFD antes.
-            Assert.IsTrue(c.BuyUpgrade(Tools.StalledUpgrade));
-            Assert.IsTrue(c.BuyUpgrade(Tools.FlowDiagram));
-            int cash = c.Cash;
-
-            Assert.IsTrue(c.BuyUpgrade(Tools.ForecastUpgrade));
-            Assert.IsFalse(c.BuyUpgrade(Tools.ForecastUpgrade), "Só uma vez.");
-            Assert.IsTrue(c.ForecastVisible);
-            Assert.AreEqual(cash - Tools.UpgradePrice(Tools.Upgrade(Tools.ForecastUpgrade), c.Settings), c.Cash);
-
-            Assert.IsFalse(c.BuyUpgrade(Tools.StalledUpgrade), "Já comprado.");
-            c.Accept(c.Offers[0].id);
-            Assert.IsTrue(c.CreateProject().stalledAlert);
+            foreach (var id in new[] { Tools.ForecastUpgrade, Tools.FlowDiagram, Tools.StalledUpgrade, Tools.Erp })
+            {
+                Assert.IsNull(Tools.Upgrade(id));
+                Assert.IsFalse(c.BuyUpgrade(id));
+            }
+            Assert.AreEqual(100000, c.Cash);
         }
 
         [Test]
@@ -358,7 +349,6 @@ namespace KanbanFactory.Tests
                 Assert.IsNotEmpty(t.Concept, t.Id);
                 Assert.That(t.Tier, Is.InRange(Tiers.Garage, Tiers.Max), t.Id);
             }
-            Assert.AreEqual("Previsão de entrega (Monte Carlo)", Tools.Upgrade(Tools.ForecastUpgrade).Name);
         }
 
         [Test]
@@ -532,13 +522,13 @@ namespace KanbanFactory.Tests
             c.Data.cash = 100000;
             c.BuyAiPlan(AiPlan.Assistant);
             c.BuyAiPlan(AiPlan.Agent);
-            c.BuyUpgrade(Tools.StalledUpgrade);
+            c.BuyUpgrade(Tools.AutoCards);
 
             var copy = new Company(JsonUtility.FromJson<CompanyData>(JsonUtility.ToJson(c.Data)));
 
             Assert.IsTrue(copy.HasUpgrade(Tools.TestKit));
             Assert.AreEqual(AiPlan.Agent, copy.Data.aiPlan);
-            Assert.IsTrue(copy.HasUpgrade(Tools.StalledUpgrade));
+            Assert.IsTrue(copy.HasUpgrade(Tools.AutoCards));
         }
     }
 }

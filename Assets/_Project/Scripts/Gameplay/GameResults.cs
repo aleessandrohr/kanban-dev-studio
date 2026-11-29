@@ -44,8 +44,9 @@ namespace KanbanFactory.Gameplay
     {
         public EventDef Def;
         public Card Target;
+        public string ProjectName;
 
-        public string Description => Target != null ? Def.description.Replace("{card}", Target.Title) : Def.description;
+        public string Description => (Def.description ?? "").Replace("{project}", ProjectName ?? "").Replace("{card}", Target?.Title ?? "");
     }
 
     public class EventResolution
@@ -187,6 +188,9 @@ namespace KanbanFactory.Gameplay
         public readonly List<int[]> Flow = new List<int[]>();
         public readonly List<string> FlowColumns = new List<string>();
         /// <summary>Quais colunas do fluxo são filas (beta.71): o acúmulo numa fila aponta a etapa seguinte como gargalo.</summary>
+        public bool FlowReviewRecorded;
+        public int WeeksWithoutBoardErrors, DependencyBlockedWeeks, BottleneckWeeks;
+        public string ObservedBottleneck;
         public readonly List<bool> FlowQueues = new List<bool>();
         /// <summary>Ajustes que o cliente pediu na revisão do Pronto (beta.71).</summary>
         public int ClientReviews;

@@ -25,7 +25,6 @@ namespace KanbanFactory.UI
         public void Show()
         {
             Refresh();
-            RefreshLockBanner();
             Rect.gameObject.SetActive(true);
             Rect.SetAsLastSibling();
             Tween.Pop(Panel, 1.02f, 0.2f);
@@ -37,44 +36,7 @@ namespace KanbanFactory.UI
         protected abstract void Refresh();
         protected virtual void OnEscape() => Hide();
 
-        // ---- Contrato ativo (ADR-0070): o que o painel trava, dito no alto ------------------------
-
-        /// <summary>Texto dos botões travados durante o contrato.</summary>
-        public static string BetweenProjects => GameText.Get("escritorio.office_panels.so_entre_projetos");
-
-        Image lockBanner;
-        Text lockText;
-
-        /// <summary>O que este painel trava com contrato ativo, numa frase; null quando nada trava.</summary>
-        protected virtual string LockedDuringProject => null;
-
-        /// <summary>Faixa amarela ao lado do título: "CONTRATO EM ANDAMENTO" e o que fica travado até o fim do projeto.</summary>
-        void RefreshLockBanner()
-        {
-            string text = Company != null && Company.HasActive ? LockedDuringProject : null;
-            if (text == null)
-            {
-                if (lockBanner != null) lockBanner.gameObject.SetActive(false);
-                return;
-            }
-            if (lockBanner == null)
-            {
-                lockBanner = Ui.Box("LockBanner", Panel, Theme.Safety);
-                lockBanner.rectTransform.HBand(true, 22, 52, 470, 230);
-                lockText = Ui.Label("LockText", lockBanner.transform, "", Theme.MonoBold, 14, Theme.Ink, TextAnchor.MiddleLeft, wrap: true);
-                lockText.rectTransform.Anchor(0, 0, 1, 1, 12, 4, 12, 4);
-            }
-            lockText.text = ((GameText.Get("escritorio.office_panels.contrato_em_andamento") + " ") + text).ToUpperInvariant();
-            lockBanner.gameObject.SetActive(true);
-        }
-
-        /// <summary>Rótulo do botão: o normal, ou "SÓ ENTRE PROJETOS" quando o contrato ativo trava a ação.</summary>
-        protected string LockedOr(string label) => Company != null && Company.HasActive ? BetweenProjects : label;
-
-        /// <summary>Rótulo do botão de contratar: o preço, ou a área cheia (4 de 4) quando não cabe mais ninguém nela.</summary>
-        protected string HireLabel(DeveloperDef d, int cost) => Company.AreaFull(d.skill)
-            ? GameText.Format("pessoas.area_full", GameText.Get(d.skill == Skill.Development ? "office.area.dev" : "office.area.test"), CampaignRules.MaxPerArea)
-            : LockedOr((GameText.Get("pessoas.people_panels.contratar") + " ") + Theme.Money(cost));
+        // ---- Estrutura do diálogo ------------------------------------------------------------
 
         protected void BuildFrame(RectTransform root, string name, string heading, Vector2 size, bool closable)
         {

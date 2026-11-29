@@ -23,6 +23,18 @@ A proposta educativa (Q1 a Q8 do GameES, paper SBC, MEEGA+ e pré/pós-teste) pe
 
 ## Decisão
 
+### Visão geral em 2026-11-29
+
+O fluxo da beta.82, com cliques independentes por indicador, deu lugar a uma única janela de Visão geral. A primeira composição incluía uma faixa de indicadores e uma lista rolável de detalhes.
+
+Na revisão atual, a parede mostra quatro números com rótulos. O diálogo distribui caixa, custos, entregas com reputação e planejamento em uma grade fixa. Os marcos ficam na janela **Progresso da empresa**, ao lado de Portes, e a comemoração usa esse atalho.
+
+### Revisão de 2026-11-29
+
+A pedido do usuário, o painel Fluxo, o resumo de pessoas ao passar o mouse e as dicas foram retirados do Kanban. Nas decisões, a janela apresenta a situação e as ações disponíveis. A consequência fica na faixa do canto inferior esquerdo após a escolha, em texto corrido. Esta revisão substitui a antecipação dos custos na seção 1 e as dicas no quadro da seção 5.
+
+Contratos novos oferecem três alternativas por evento. Casos como fila cheia em Testes, demonstração antecipada e dependência de fornecedor usam o estado do quadro ou do contrato para aparecer. A versão do catálogo fica registrada no contrato aceito, para que os diários anteriores ainda reconstruam os mesmos eventos e índices de opção.
+
 ### 1. Eventos como trocas
 - Na campanha, nenhuma opção é "a errada". Cada uma custa algo diferente: prazo, dinheiro, satisfação do cliente, energia da equipe ou risco de bug. O detalhe da opção (ADR-0063) mostra o custo antes da escolha.
 - A escolha de evento deixa de contar como erro evitável e deixa de tirar estrela. O erro evitável fica só para jogadas no quadro (movimento inválido, cartão puxado antes da dependência).
@@ -101,3 +113,19 @@ A música sintetizada (`Music.cs`) ganha uma faixa por contexto: escritório cal
   - o JSON de evidências do Avulso não pode mudar.
 - **Testes:** EditMode para cada evento novo e cada efeito novo; evento de campanha não gera erro evitável; nota do cliente a partir de prazo, bugs, comunicação e valor; eventos do quadro com intervalo mínimo; Avulso igual (golden master clássico intacto). PlayMode para a tela de entrega e para a faixa de feedback.
 - **Ações:** [plano em etapas](../plans/ajustes-parte-8.md), com uma beta por etapa; atualizar a proposta educativa, o README das ADRs, o CHANGELOG e o plano de polimento ao implementar.
+
+## Complemento de 29/11/2026 — retrospectiva e regras da proposta
+
+A retrospectiva dos novos acertos registra semanas sem erro, semanas em que uma dependência impediu o fechamento e transições represadas pelo limite de WIP ao encerrar a semana. Uma mesma coluna precisa ter represamento em pelo menos duas semanas para ser apontada como gargalo. O histórico também guarda a fala do cliente e o texto da consequência de cada decisão.
+
+A proposta congela a versão do balanceamento e da escala. A automação em novos contratos tem dois níveis permanentes. O nível I preenche apenas cartões livres, aptos e sem escolha manual na etapa. Retirar ou mover manualmente um responsável protege o cartão de origem até a próxima mudança de etapa. O nível II acrescenta férias de uma pessoa sem cartão e com energia abaixo de 40 se houver cobertura da mesma área. A decisão pode ser cancelada enquanto estiver agendada. Compras antigas de escala dão acesso ao nível I ao voltar ao escritório. Contratos ativos antigos continuam reproduzíveis pelo diário de ações.
+
+## Revisão de 29/11/2026 — entrega única, retomada e métricas
+
+Pedido explícito do jogador. A versão 2 das regras gera contratos de escopo aberto em um único quadro, sem entregas intermediárias. Contratos aceitos sob as versões anteriores são retomados com a mesma organização e continuam no próprio quadro ao aceitar uma etapa antiga. Sair leva ao menu principal. Jogar e Carregar escolhem a cena pelo contrato ativo da empresa. Sem contrato ativo, o escritório volta a ficar disponível.
+
+As métricas de vazão, ciclo, WIP e dependências substituem a retrospectiva na entrega e no histórico. A nota do cliente continua separada. Dados ausentes nos saves antigos aparecem como indisponíveis. As compras de informação foram aposentadas. Compras antigas mantêm os benefícios vinculados ao save. A recuperação semanal da Sala de Descanso passa a ser aplicada na versão 2 para preservar a reprodução de ações dos contratos em andamento.
+
+## Ajuste do acerto final em 29/11/2026
+
+Durante o contrato, sair ainda leva ao menu. Após o acerto, o resultado oferece retorno direto ao escritório. O histórico da campanha registra partidas sem conceder conquistas do modo avulso. O planejamento financeiro fica disponível para todas as empresas, e cada nível de melhoria apresenta seu efeito total.

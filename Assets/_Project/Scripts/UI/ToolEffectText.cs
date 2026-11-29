@@ -48,9 +48,10 @@ namespace KanbanFactory.UI
 
         static string Number(double value) => value.ToString("0.0#", System.Globalization.CultureInfo.GetCultureInfo("pt-BR"));
 
-        public static string Compare(ToolEffects before, ToolEffects after)
+
+        public static List<(string label, string value)> Changes(ToolEffects before, ToolEffects after)
         {
-            var lines = new List<string>();
+            var lines = new List<(string label, string value)>();
             Add(GameText.Get("escritorio.tool_effect.dev"), before.devPercent - 100, after.devPercent - 100, "%");
             Add(GameText.Get("escritorio.tool_effect.qa"), before.testPercent - 100, after.testPercent - 100, "%");
             Add(GameText.Get("escritorio.tool_effect.bug"), before.bugPercent - 100, after.bugPercent - 100, "%");
@@ -63,20 +64,20 @@ namespace KanbanFactory.UI
                 " " + GameText.Get("escritorio.tool_effect.percentage_points_unit"));
             Add(GameText.Get("escritorio.tool_effect.xp"), before.xpPercent - 100, after.xpPercent - 100, "%");
             Add(GameText.Get("escritorio.tool_effect.ai_risk"), before.aiRiskPercent - 100, after.aiRiskPercent - 100, "%");
-            if (after.codeReview && !before.codeReview) lines.Add(GameText.Get("escritorio.tool_effect.code_review"));
-            if (after.smallBugs && !before.smallBugs) lines.Add(GameText.Get("escritorio.tool_effect.diagnosed"));
-            if (after.autoDev && !before.autoDev) lines.Add(GameText.Get("escritorio.tool_effect.auto_dev"));
-            if (after.autoQa && !before.autoQa) lines.Add(GameText.Get("escritorio.tool_effect.auto_qa"));
-            if (after.autoReview && !before.autoReview) lines.Add(GameText.Get("escritorio.tool_effect.auto_review"));
-            if (after.autoVacation && !before.autoVacation) lines.Add(GameText.Get("escritorio.tool_effect.vacation"));
-            return string.Join(" · ", lines);
+            if (after.codeReview && !before.codeReview) AddFeature("escritorio.tool_effect.code_review");
+            if (after.smallBugs && !before.smallBugs) AddFeature("escritorio.tool_effect.diagnosed");
+            if (after.autoDev && after.autoQa && after.autoReview && !(before.autoDev && before.autoQa && before.autoReview))
+                AddFeature("escritorio.tool_effect.auto_cards");
+            if (after.autoVacation && !before.autoVacation) AddFeature("escritorio.tool_effect.vacation");
+            return lines;
+
+            void AddFeature(string key) => lines.Add((GameText.Get(key), ""));
 
             void Add(string label, int from, int to, string unit)
             {
                 if (from == to) return;
                 string value = Signed(to) + unit;
-                if (from != 0) value = Signed(from) + unit + " → " + value;
-                lines.Add(GameText.Format("escritorio.tool_effect.named", label, value));
+                lines.Add((label, value));
             }
         }
     }

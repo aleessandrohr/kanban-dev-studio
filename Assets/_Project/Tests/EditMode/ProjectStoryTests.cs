@@ -23,7 +23,7 @@ namespace KanbanFactory.Tests
             Assert.AreEqual(c.Data.team.Count, s.people.Count, "Uma linha por pessoa da equipe.");
             Assert.IsTrue(s.people.Exists(p => p.xp > 0), "Quem trabalhou ganhou XP.");
             Assert.IsNotNull(s.events);
-            Assert.IsNotEmpty(ProjectStory.Lessons(s), "Todo projeto tem ao menos uma lição.");
+            Assert.AreEqual(4, ContractDelivery.KanbanMetrics(s).Count);
         }
 
         [Test]
@@ -54,17 +54,5 @@ namespace KanbanFactory.Tests
             Assert.AreEqual("DEV", ProjectStory.Bottleneck(queued).column, "Fila cheia em A Fazer: o gargalo é o Desenvolvimento.");
         }
 
-        [Test]
-        public void Lessons_PutTheFineFirst_AndKeepTwoAtMost()
-        {
-            var s = new ContractSettlement { completed = false, bottleneck = "TESTES", bugs = 3, clientReviews = 2 };
-            var lessons = ProjectStory.Lessons(s);
-            Assert.AreEqual(2, lessons.Count);
-            Assert.AreEqual(GameText.Get("projects.lesson.fine"), lessons[0]);
-            StringAssert.Contains("TESTES", lessons[1]);
-
-            var clean = ProjectStory.Lessons(new ContractSettlement { completed = true, plannedWeeks = 6, days = 6 });
-            Assert.AreEqual(GameText.Get("projects.lesson.clean"), clean[0]);
-        }
     }
 }

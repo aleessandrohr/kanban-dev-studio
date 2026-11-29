@@ -65,10 +65,10 @@ namespace KanbanFactory.Tests
             var company = Company.New(Difficulty.Normal);
             var ana = company.Data.team.Find(d => d.id == "ana");
             var rested = company.ProductionOf(ana);
-            Assert.AreEqual(60, rested.Level);
-            Assert.AreEqual(54, rested.WithTrait);
-            Assert.AreEqual(54, rested.Total);
-            Assert.AreEqual(72, company.ProductionOf(company.Data.team.Find(d => d.id == "beto")).Total);
+            Assert.AreEqual(35, rested.Level);
+            Assert.AreEqual(32, rested.WithTrait);
+            Assert.AreEqual(32, rested.Total);
+            Assert.AreEqual(42, company.ProductionOf(company.Data.team.Find(d => d.id == "beto")).Total);
 
             company.Data.wellbeing.Add(new DeveloperWellbeing { id = ana.id, stamina = 60 });
             Assert.IsTrue(company.Accept(company.Offers[0].id));
@@ -77,7 +77,7 @@ namespace KanbanFactory.Tests
             var team = board.Team;
             var member = team.Find(ana.id);
             var office = company.ProductionOf(ana, 60);
-            Assert.AreEqual(43, office.Total);
+            Assert.AreEqual(25, office.Total);
             Assert.AreEqual(office.Total, team.ProductionThisWeek(member).Total);
             Assert.AreEqual(0, company.ProductionOf(ana, 60, onVacation: true).Total);
         }

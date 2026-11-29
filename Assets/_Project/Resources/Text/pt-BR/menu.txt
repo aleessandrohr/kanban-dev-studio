@@ -1,9 +1,9 @@
 # Menu, opções, créditos e campanhas (ADR-0078). Formato: chave<TAB>texto. \n quebra a linha; {0}, {1}… são preenchidos pelo jogo.
 # Guia de escrita: docs/design/guia-de-textos.md. Contagens: chave.one quando o número é 1.
 
-credits.summary	KANBAN DEV STUDIO {0} · JOGO DIDÁTICO SOBRE KANBAN
+credits.summary	KANBAN DEV STUDIO {0}
 menu.reception	RECEPÇÃO
-menu.caption	JOGO DIDÁTICO · ENGENHARIA DE SOFTWARE
+menu.caption	SIMULADOR DE ESTÚDIO DE SOFTWARE
 menu.title	KANBAN\nDEV STUDIO
 menu.credits	CRÉDITOS
 menu.options	OPÇÕES
@@ -24,8 +24,11 @@ menu.save.count.one	1 EMPRESA SALVA · CRIE OUTRA EM NOVO JOGO
 menu.crew.saved	SUA EQUIPE · {0} PESSOAS
 menu.crew.saved.one	SUA EQUIPE · 1 PESSOA
 menu.stat.cash	CAIXA
+menu.stat.weekly_cost	{0}/sem.
 menu.stat.reputation	REPUTAÇÃO
-menu.stat.ranking	RANKING
+menu.stat.milestones	MARCOS
+menu.stat.team	{0} pessoas
+menu.stat.team.one	1 pessoa
 menu.stat.position	{0}º de {1}
 menu.stat.contracts	ENTREGAS
 menu.stat.fined	{0} com multa
@@ -59,8 +62,8 @@ bankrupt.title	A EMPRESA FALIU
 bankrupt.body	<b>{1}</b> fechou em {4}º no ranking. Entregou {0} projetos ({2} com multa) e acertou o último contrato com o caixa em {3}. Sem dinheiro para pagar a folha, falência não tem volta. A empresa continua na lista de jogos salvos; para jogar de novo, funde outra.
 bankrupt.body.one	<b>{1}</b> fechou em {4}º no ranking. Entregou 1 projeto ({2} com multa) e acertou o último contrato com o caixa em {3}. Sem dinheiro para pagar a folha, falência não tem volta. A empresa continua na lista de jogos salvos; para jogar de novo, funde outra.
 bankrupt.new	NOVA EMPRESA
-credits.dev.caption	DESENVOLVIDO POR
-credits.dev.role	Código, game design, pixel art e som
+credits.dev.caption	CRIADO E DESENVOLVIDO POR
+credits.dev.role	Game design, programação, pixel art e áudio
 options.title	OPÇÕES
 options.summary	KANBAN DEV STUDIO {0} · AS OPÇÕES FICAM SALVAS NESTE APARELHO
 options.volume	VOLUME
@@ -80,35 +83,17 @@ options.on	LIGADO
 options.off	DESLIGADO
 options.language	IDIOMA
 options.language.hint	Língua dos textos do jogo.
-privacy.title	PRIVACIDADE
-privacy.title.full	POLÍTICA DE PRIVACIDADE
-privacy.updated	ATUALIZADA EM 14/11/2026 · VALE PARA O JOGO NO NAVEGADOR E NO WINDOWS
-privacy.summary	O jogo não coleta nem envia dados. Progresso, empresas e opções ficam só neste aparelho.
-privacy.read	LER A POLÍTICA DE PRIVACIDADE
-privacy.erase	APAGAR MEUS DADOS
-privacy.erase.confirm	CLIQUE DE NOVO PARA APAGAR TUDO
-privacy.body	<b>O que o jogo coleta:</b> nada. Não há conta, anúncio ou rastreamento, e o jogo não envia dados pela internet.\n\n<b>O que fica no seu aparelho:</b> histórico de partidas e conquistas, as empresas salvas, o progresso do tutorial, estas opções e os 20 registros de partida mais recentes. No navegador, isso fica no armazenamento local do site; no Windows, na pasta de dados do jogo.\n\n<b>Registro de partida:</b> um arquivo com as jogadas, as decisões e o resultado, sem nome nem dado pessoal. Ele só sai do aparelho se você baixar o arquivo e entregá-lo, por exemplo na validação em sala, com o seu consentimento.\n\n<b>Hospedagem:</b> o site que publica o jogo (como GitHub Pages ou itch.io) pode registrar acessos conforme a política dele. O jogo não acrescenta nada a isso.\n\n<b>Como apagar:</b> use APAGAR MEUS DADOS nas Opções ou limpe os dados do site no navegador. Dúvidas: fale com o desenvolvedor pelo site que aparece nos Créditos. Base: LGPD (Lei 13.709/2018).
 
 # ---- credits_content ----
-menu.credits_content.projeto	PROJETO
-menu.credits_content.comecou_como_trabalho_de_engenharia	Começou como trabalho de Engenharia de Software (P2/T3, 2026)
-menu.credits_content.feito_por_um_dev_solo	Feito por um dev solo
-menu.credits_content.ferramentas	FERRAMENTAS
-menu.credits_content.unity_6000_6_9f1_urp	Unity 6000.6.9f1 (URP 2D, UGUI, Input System, Test Framework)
-menu.credits_content.c_e_net_versao_para	C# e .NET · versão para navegador em WebGL
+menu.credits_content.desenvolvimento	DESENVOLVIMENTO
+menu.credits_content.feito_por_um_dev_solo	Desenvolvimento independente por aleessandrohr
+menu.credits_content.c_e_net_versao_para	Feito em Unity e C# para WebGL e Windows
+menu.credits_content.arte_e_som	ARTE E ÁUDIO
+menu.credits_content.sprites_personagens_efeitos_sonoros_e	Sprites, personagens, efeitos sonoros, trilha sonora, textos, cartões e eventos autorais
 menu.credits_content.fontes_sil_open_font_license	FONTES (SIL OPEN FONT LICENSE 1.1)
 menu.credits_content.big_shoulders_the_big_shoulders	Big Shoulders · The Big Shoulders Project Authors
 menu.credits_content.work_sans_the_work_sans	Work Sans · The Work Sans Project Authors
 menu.credits_content.ibm_plex_mono_ibm_corp	IBM Plex Mono · IBM Corp.
-menu.credits_content.arte_e_som	ARTE E SOM
-menu.credits_content.sprites_personagens_efeitos_sonoros_e	Sprites, personagens, efeitos sonoros e trilha sonora desenhados e gerados em código para este jogo
-menu.credits_content.textos_cartoes_e_eventos_escritos	Textos, cartões e eventos escritos para o jogo, sem asset de outro jogo
-menu.credits_content.referencias	REFERÊNCIAS
-menu.credits_content.gamees_questionario_de_validacao_de	GameES: questionário de validação de jogos educativos (SBIE 2013)
-menu.credits_content.meega_modelo_de_avaliacao_de	MEEGA+: modelo de avaliação de jogos educacionais
-menu.credits_content.uso_de_ia	USO DE IA
-menu.credits_content.ia_ajudou_a_escrever_codigo	IA ajudou a escrever código e documentação.
-menu.credits_content.as_decisoes_e_a_revisao	As decisões e a revisão foram do desenvolvedor (docs/development/uso-de-ia.md)
 
 # ---- difficulties ----
 menu.difficulties.facil	Fácil

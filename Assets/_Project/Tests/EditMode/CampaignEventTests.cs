@@ -59,6 +59,76 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
+        public void ContextualCatalog_HasThreeChoicesAndPreservesLegacyIndexes()
+        {
+            var def = ProjectTemplates.Create(ProjectTemplates.Academic);
+            def.contractValue = 40000;
+            var legacy = CampaignEvents.For(def, Tiers.Large);
+            var revised = CampaignEvents.For(def, Tiers.Large, contextual: true);
+            CollectionAssert.IsSubsetOf(new[] { CampaignEvents.TestingQueue, CampaignEvents.Demo }, revised.Select(e => e.id));
+            foreach (var ev in revised)
+            {
+                Assert.AreEqual(3, ev.options.Length, ev.id);
+                Assert.AreEqual(3, ev.options.Select(o => (o.effect, o.effectAmount, o.clientDelta, o.budgetDelta, o.columnId)).Distinct().Count(), ev.id);
+                foreach (var option in ev.options)
+                {
+                    StringAssert.DoesNotStartWith("eventos.", option.detail);
+                    StringAssert.DoesNotStartWith("eventos.", option.explanation);
+                }
+            }
+            foreach (var ev in legacy)
+            {
+                var newer = revised.Single(e => e.id == ev.id);
+                for (int i = 0; i < ev.options.Length; i++)
+                    Assert.AreEqual(ev.options[i].effect, newer.options[i].effect, ev.id);
+            }
+        }
+
+        [Test]
+        public void TestingQueue_OnlyAppearsWhenThereIsWorkWaitingForFullQa()
+        {
+            double chance = GameState.CampaignEventChance;
+            GameState.CampaignEventChance = 1;
+            try
+            {
+                var def = WeeklyDef();
+                def.contextualCampaignEvents = true;
+                def.cards = new[]
+                {
+                    new CardDef("Dev", "Pronto para testar", "", CardKind.Funcionalidade, 0, 2),
+                    new CardDef("Qa1", "Teste 1", "", CardKind.Funcionalidade, 0, 4),
+                    new CardDef("Qa2", "Teste 2", "", CardKind.Funcionalidade, 0, 4)
+                };
+                var review = CampaignEvents.For(def, Tiers.Small, contextual: true).Single(e => e.id == CampaignEvents.TestingQueue);
+                def.campaignEvents = new[] { review };
+
+                var empty = new GameState(def);
+                empty.Begin();
+                empty.EndDay();
+                Assert.IsNull(empty.PendingEvent);
+
+                var waiting = new GameState(def);
+                waiting.Begin();
+                var dev = waiting.Board.FirstWorkColumn;
+                var qa = waiting.Board.LastWorkColumn;
+                dev.WipLimit = 2;
+                qa.WipLimit = 2;
+                waiting.Board.Move(waiting.Board.Find("Dev"), dev.Index);
+                waiting.Board.Move(waiting.Board.Find("Qa1"), qa.Index);
+                waiting.Board.Move(waiting.Board.Find("Qa2"), qa.Index);
+                waiting.EndDay();
+                Assert.AreEqual(CampaignEvents.TestingQueue, waiting.PendingEvent?.Def.id);
+                var resolution = waiting.ChooseOption(0);
+                Assert.AreEqual(1, dev.WipLimit);
+                Assert.AreEqual(review.options[0].explanation, resolution.Explanation);
+            }
+            finally
+            {
+                GameState.CampaignEventChance = chance;
+            }
+        }
+
+        [Test]
         public void CampaignContracts_CarryTheCatalog_ExceptTheFirstSafeOne()
         {
             var c = Company.New(Difficulty.Normal);

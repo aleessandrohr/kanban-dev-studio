@@ -139,13 +139,38 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void AutomationLine_HasDevQaReviewAndVacation_InThatOrder()
+        public void AutomationLine_HasCardsThenVacation()
         {
             var line = Tools.FindLine("escala");
 
             Assert.AreEqual(ToolTab.Flow, line.Tab);
-            Assert.AreEqual(new[] { Tools.AutoDev, Tools.AutoQa, Tools.AutoReview, Tools.AutoVacation }, line.Levels.Select(l => l.Id).ToArray());
-            Assert.IsTrue(line.Levels[0].Effects.autoDev && line.Levels[1].Effects.autoQa && line.Levels[2].Effects.autoReview && line.Levels[3].Effects.autoVacation);
+            Assert.AreEqual(new[] { Tools.AutoCards, Tools.AutoVacation }, line.Levels.Select(l => l.Id).ToArray());
+            Assert.IsTrue(line.Levels[0].Effects.autoDev && line.Levels[0].Effects.autoQa && line.Levels[0].Effects.autoReview);
+            Assert.IsTrue(line.Levels[1].Effects.autoVacation);
+        }
+
+        [Test]
+        public void ManualRelease_IsPreservedAfterAnotherMove_AndOnReplay()
+        {
+            var def = TeamContent.Create();
+            def.events = new EventDef[0];
+            def.cards = new[] { Card("A", 30, 1), Card("B", 30, 1) };
+            def.weekly = def.team.weekly = def.weeklyPlanning = def.projectResults = def.revisedContractRules = true;
+            def.team.tools.autoDev = true;
+            var s = new GameState(def);
+            s.Begin();
+            Pull(s, "A", Dev);
+            Assert.That(s.Team.On(s.Board.Find("A")).Count, Is.EqualTo(1));
+            Assert.IsTrue(s.ClearWeeklyAssignee("A"));
+            Pull(s, "B", Dev);
+            Assert.That(s.Team.On(s.Board.Find("A")).Count, Is.Zero);
+            Assert.That(s.Team.On(s.Board.Find("B")).Count, Is.EqualTo(1));
+            Assert.IsFalse(s.SetAutoStaffing(Dev, false));
+
+            var reloaded = new GameState(def);
+            reloaded.Replay(s.Journal);
+            Assert.That(reloaded.Team.On(reloaded.Board.Find("A")).Count, Is.Zero);
+            Assert.That(reloaded.Team.On(reloaded.Board.Find("B")).Count, Is.EqualTo(1));
         }
 
         [Test]

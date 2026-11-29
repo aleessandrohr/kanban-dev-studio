@@ -31,9 +31,34 @@ namespace KanbanFactory.Gameplay
             {
                 if (ev == null || ev.forced) continue;
                 Apply(ev);
+                if (def.contextualCampaignEvents) ApplyContext(ev);
                 kept.Add(ev);
             }
             def.events = kept.ToArray();
+        }
+
+        static void ApplyContext(EventDef ev)
+        {
+            if (ev.options == null) return;
+            string key = "eventos.contexto." + (ev.id ?? "").Replace('-', '_');
+            for (int i = 0; i < ev.options.Length; i++)
+            {
+                string result = key + "." + i + ".result";
+                if (GameText.Has(result)) ev.options[i].explanation = GameText.Get(result);
+            }
+            if (ev.options.Length != 2 || (ev.id != "pes-fornecedor" && ev.id != "pes-escopo")) return;
+
+            bool supplier = ev.id == "pes-fornecedor";
+            Array.Resize(ref ev.options, 3);
+            ev.options[2] = new EventOptionDef
+            {
+                label = GameText.Get(key + ".2.label"),
+                detail = GameText.Get(key + ".2.detail"),
+                explanation = GameText.Get(key + ".2.result"),
+                effect = supplier ? EventEffect.BugRisk : EventEffect.ExtendDeadline,
+                effectAmount = supplier ? 15 : 1,
+                outcome = OutcomeKind.Partial
+            };
         }
 
         /// <summary>Aplica a troca a um evento: relação com o cliente e explicação sem nota em cada opção.</summary>

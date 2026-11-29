@@ -24,6 +24,16 @@ O banco mostrava números em texto, mas não ajudava a decidir. Também não hav
 
 ## Decisão
 
+### Revisão de 2026-11-29
+
+A mesa livre abre direto as fichas de contratação, sem taxa de abertura. A rodada começa com três perfis variados e fica gravada na empresa até o próximo contrato encerrar. Antes da entrevista aparecem nome, retrato e área. A entrevista mantém a tarifa da dificuldade e revela nível, salário semanal, traço e capacidade da pessoa entrevistada na própria ficha. A capacidade usa a base do nível ajustada pelo traço, com os dois valores discriminados e sem bônus de ferramentas. O botão de perfil separado saiu da seleção.
+
+A contratação às cegas continua disponível entre projetos, com mesa livre, vaga na área e caixa suficiente, pelo custo de uma semana do salário pedido. Salários e custos individuais aparecem na seleção após a entrevista.
+
+Cada mesa livre abre a lista da sua área, Desenvolvimento ou QA. As mesas da mesma área consultam a mesma lista de três candidatos, com reposição pela reserva da rodada. O catálogo tem 23 personagens e guarda as fichas da rodada no save. Ao ampliar uma rodada antiga, preserva os candidatos e as entrevistas existentes.
+
+A entrevista custa 25% da folha semanal atual, arredondados ao múltiplo de R$ 50 mais próximo, com mínimo de R$ 50. A tarifa é a mesma para todos os candidatos da empresa e cresce com a folha. Entrevistas já pagas continuam válidas.
+
 ### Menu da empresa
 - O bloco central do topo vira o botão do menu da empresa. É o bloco com o caixa, a reputação, o valor de mercado, a folha e as entregas.
 - O menu tem quatro abas:

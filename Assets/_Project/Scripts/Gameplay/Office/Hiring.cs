@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -5,12 +6,11 @@ namespace KanbanFactory.Gameplay
 {
     /// <summary>
     /// Contratação, demissão, XP e promoção no escritório (ADR-0021, ADR-0032, ADR-0035, ADR-0051). Os candidatos
-    /// mudam a cada contrato fechado; ninguém é sorteado, para a campanha ser reproduzível.
+    /// mudam a cada contrato fechado, com um sorteio reproduzível por empresa e rodada.
     /// </summary>
     public static class Hiring
     {
-        /// <summary>Nomes de reserva, só para trocar o nome de quem chegaria com o mesmo nome de alguém da equipe.</summary>
-        static readonly string[] SpareNames = { GameText.Get("escritorio.hiring.spare.0"), GameText.Get("escritorio.hiring.spare.1"), GameText.Get("escritorio.hiring.spare.2"), GameText.Get("escritorio.hiring.spare.3"), GameText.Get("escritorio.hiring.spare.4"), GameText.Get("escritorio.hiring.spare.5"), GameText.Get("escritorio.hiring.spare.6"), GameText.Get("escritorio.hiring.spare.7"), GameText.Get("escritorio.hiring.spare.8"), GameText.Get("escritorio.hiring.spare.9") };
+        static readonly string[] SpareNames = Enumerable.Range(0, 14).Select(i => GameText.Get("escritorio.hiring.spare." + i)).ToArray();
 
         /// <summary>
         /// Ninguém na equipe repete nome: o candidato com nome de alguém da equipe (ou de outro candidato) ganha o primeiro
@@ -59,18 +59,15 @@ namespace KanbanFactory.Gameplay
             new DeveloperDef("duda", GameText.Get("escritorio.hiring.duda"), Seniority.Junior, Skill.Testing, 3) { trait = Trait.Tireless }
         };
 
-        /// <summary>Abrir uma vaga no RH (ADR-0058): anúncio e triagem. Só depois disso os candidatos da rodada aparecem.</summary>
-        public const int RecruitBase = 750;
-        /// <summary>Entrevista técnica com um candidato: revela o traço antes de contratar.</summary>
-        public const int InterviewBase = 250;
-
-        public static int RecruitCost(CampaignSettings c) => RecruitBase * c.salaryPercent / 100;
-
-        public static int InterviewCost(CampaignSettings c) => InterviewBase * c.salaryPercent / 100;
+        /// <summary>Uma entrevista custa um quarto da folha semanal, arredondado ao múltiplo de R$ 50 mais próximo.</summary>
+        public static int InterviewCost(int weeklyPayroll)
+        {
+            const int roundTo = 50;
+            return Math.Max(roundTo, (int)Math.Round(weeklyPayroll / (4.0 * roundTo), MidpointRounding.AwayFromZero) * roundTo);
+        }
 
         /// <summary>
-        /// Três candidatos por rodada, alternando a especialidade. No começo só aparecem júniores e plenos;
-        /// sênior a partir do 3º contrato. Cada um pede um salário um pouco diferente do padrão do nível.
+        /// Gera a lista original para preservar o recrutamento dos saves anteriores.
         /// </summary>
         public static List<DeveloperDef> CandidatesFor(int round) => CandidatesFor(round, round >= 3);
 
@@ -91,6 +88,58 @@ namespace KanbanFactory.Gameplay
                 list.Add(d);
             }
             return list;
+        }
+
+        static void Shuffle<T>(T[] values, Random rng)
+        {
+            for (int i = values.Length - 1; i > 0; i--)
+            {
+                int j = rng.Next(i + 1);
+                (values[i], values[j]) = (values[j], values[i]);
+            }
+        }
+
+        /// <summary>Ordena o catálogo da rodada e distribui perfis entre as áreas, preservando fichas já salvas.</summary>
+        public static void ExpandRoster(List<DeveloperDef> roster, List<DeveloperDef> team, int round, bool seniors, string companyId)
+        {
+            int seed = round;
+            foreach (char c in companyId ?? "") seed = unchecked(seed * 31 + c);
+            var rng = new Random(seed);
+            var people = Enumerable.Range(0, AvailableNames.Length).ToArray();
+            Shuffle(people, rng);
+
+            var occupied = team.Concat(roster).ToArray();
+            var names = new HashSet<string>(occupied.Select(d => d.name));
+            var portraits = new HashSet<int>(occupied.Select(d => d.appearance));
+            var devLevels = LevelsOfRound(round, seniors);
+            var qaLevels = LevelsOfRound(round, seniors);
+            Shuffle(devLevels, rng);
+            Shuffle(qaLevels, rng);
+            int[] asks = { 90, 100, 115 };
+            Shuffle(asks, rng);
+            var traits = Enumerable.Range(1, Traits.All.Length - 1).ToArray();
+            Shuffle(traits, rng);
+            int devCount = roster.Count(d => d.skill == Skill.Development);
+            int qaCount = roster.Count - devCount;
+            foreach (int index in people)
+            {
+                string name = AvailableNames[index];
+                int appearance = FirstHireAppearance + index;
+                if (names.Contains(name) || portraits.Contains(appearance)) continue;
+
+                bool development = devCount <= qaCount;
+                int position = development ? devCount++ : qaCount++;
+                var levels = development ? devLevels : qaLevels;
+                var skill = development ? Skill.Development : Skill.Testing;
+                var trait = (Trait)traits[(position + (development ? 0 : 3)) % traits.Length];
+                roster.Add(new DeveloperDef("recruit-" + round + "-" + appearance, name, levels[position % levels.Length], skill, appearance)
+                {
+                    trait = trait,
+                    payPercent = asks[position % asks.Length] * Traits.Get(trait).PayAskPercent / 100
+                });
+                names.Add(name);
+                portraits.Add(appearance);
+            }
         }
 
         static Seniority[] LevelsOfRound(int round, bool seniors)
@@ -142,16 +191,16 @@ namespace KanbanFactory.Gameplay
         public static int ProjectXpFor(DeveloperDef d, bool completed, bool hasTechLead) => XpFor(d, 0, completed, hasTechLead);
 
         /// <summary>Nível salarial e de saída da campanha: salários escalados pela dificuldade (ADR-0022).</summary>
-        public static SeniorityDef[] LevelsFor(CampaignSettings c)
+        public static SeniorityDef[] LevelsFor(CampaignSettings c, bool revised = false)
         {
             // Escada da campanha (beta.72): com um cartão por pessoa, subir de nível é render mais, aguentar cartões mais
             // complexos e errar e atrasar menos. O modo clássico e o golden master seguem com TeamDef.DefaultLevels.
             var levels = new[]
             {
-                new SeniorityDef(Seniority.Junior, 12, 2, 1.5, 0) { delayModifier = 1.3 },
-                new SeniorityDef(Seniority.Pleno, 16, 3, 1.0, 0),
-                new SeniorityDef(Seniority.Senior, 20, 4, 0.6, 0) { delayModifier = 0.7 },
-                new SeniorityDef(Seniority.TechLead, 24, 5, 0.4, 0) { delayModifier = 0.5 }
+                new SeniorityDef(Seniority.Junior, revised ? 7 : 12, 2, 1.5, 0) { delayModifier = 1.3 },
+                new SeniorityDef(Seniority.Pleno, revised ? 11 : 16, 3, 1.0, 0),
+                new SeniorityDef(Seniority.Senior, revised ? 15 : 20, 4, 0.6, 0) { delayModifier = 0.7 },
+                new SeniorityDef(Seniority.TechLead, revised ? 19 : 24, 5, 0.4, 0) { delayModifier = 0.5 }
             };
             foreach (var l in levels) l.salaryPerDay = SalaryOf(l.seniority, c);
             return levels;

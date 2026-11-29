@@ -18,38 +18,8 @@ namespace KanbanFactory.UI
         public event Action<string, bool> StaffPromptChanged;
         CardView selectedStaffCard, draggedStaffCard;
 
-        WorkerView hoveredWorker;
-
-        void OnDeveloperHovered(WorkerView worker, Developer dev)
-        {
-            if (dev == null)
-            {
-                if (hoveredWorker == worker) HideWorkerTooltip();
-                return;
-            }
-            if (!State.CanAct || selectedStaffCard != null || activeDrag != null || AssignMenu.Current != null) return;
-            ShowCardDetail(null);
-            hoveredWorker = worker;
-            var card = State.Board.Find(dev.CardId);
-            var (status, color) = DevMenu.StatusFor(State, dev);
-            string name = dev.Name + " · " + ColumnView.SeniorityTag(dev.Def.seniority);
-            int points = State.IsWeekly ? State.Team.ProductionThisWeek(dev).Total
-                : State.Team.CanWorkThisTurn(dev) ? State.Team.PointsPerDayOf(dev) : 0;
-            string production = GameText.Format(State.IsWeekly ? "pessoas.profile.weekly_points" : "pessoas.profile.daily_points", points);
-            string metrics = GameText.Format("pessoas.profile.hover_metrics", production, dev.Stamina);
-            bottom.ShowWorkerPreview(name, status, color, metrics, card == null ? "" : card.Id + " · " + card.Title);
-        }
-
-        void HideWorkerTooltip()
-        {
-            if (hoveredWorker == null) return;
-            hoveredWorker = null;
-            if (bottom != null) bottom.HideWorkerPreview();
-        }
-
         void OnDeveloperClicked(Developer dev)
         {
-            HideWorkerTooltip();
             if (selectedStaffCard != null) ChooseAssignee(selectedStaffCard, dev);
             else if (State.CanAct) DeveloperClicked?.Invoke(dev);
         }
@@ -64,7 +34,6 @@ namespace KanbanFactory.UI
 
         void SetStaffSelection(CardView view)
         {
-            HideWorkerTooltip();
             selectedStaffCard?.SetStaffSelected(false);
             selectedStaffCard = view;
             view?.SetStaffSelected(true);
@@ -176,26 +145,5 @@ namespace KanbanFactory.UI
             _ => "quadro.staff.unavailable"
         });
 
-        /// <summary>Botão "ESCALA" da coluna: troca entre manual e automática; sem a melhoria, explica onde ela fica.</summary>
-        void OnStaffToggle(Column col)
-        {
-            if (!State.CanAct || !State.HasTeam) return;
-
-            var role = TeamState.RoleOf(col);
-            bool on = !State.Team.IsAuto(role);
-            if (State.SetAutoStaffing(col.Index, on))
-            {
-                audioService.Play(Sfx.Click);
-                Feedback?.Invoke(GameText.Get("quadro.board_view_team.escala"), Theme.Steel, col.Title.ToUpperInvariant() + (GameText.Get("quadro.board_view_team.escala_2") + " ") + (on ? GameText.Get("quadro.board_view_team.automatica") : GameText.Get("quadro.board_view_team.manual")),
-                    on ? GameText.Get("quadro.board_view_team.ao_encerrar_o_dia_o")
-                       : GameText.Get("quadro.board_view_team.voce_escolhe_quem_pega_cada"));
-                return;
-            }
-            audioService.Play(Sfx.Error);
-            Feedback?.Invoke(GameText.Get("quadro.board_view_team.escala"), Theme.Partial, GameText.Get("quadro.board_view_team.escala_automatica_bloqueada"),
-                (GameText.Get("quadro.board_view_team.a_escala_automatica_de") + " ") + RoleName(role) + (" " + GameText.Get("quadro.board_view_team.e_uma_melhoria_da_empresa")));
-        }
-
-        static string RoleName(StaffRole r) => r == StaffRole.Dev ? "Dev" : r == StaffRole.Qa ? GameText.Get("quadro.board_view_team.qa") : GameText.Get("quadro.board_view_team.code_review");
     }
 }

@@ -1,13 +1,19 @@
-# Unity: versionar apenas Assets/, Packages/, ProjectSettings/ e documentação do projeto
+# Unity: versionar Assets/, Packages/, ProjectSettings/, documentação e a cópia WebGL na raiz (index.html, Build/, TemplateData/)
 /[Ll]ibrary/
 /[Tt]emp/
 /[Oo]bj/
-/[Bb]uild/
 /[Bb]uilds/
 /[Ll]ogs/
 /[Uu]ser[Ss]ettings/
 /[Mm]emoryCaptures/
 /[Rr]ecordings/
+
+# Artefatos locais e temporários do Editor
+/Assets/_Recovery/
+/Assets/_Recovery.meta
+/Assets/InitTestScene*
+/ProjectSettings/Packages/com.unity.learn.iet-framework/
+/ProjectSettings/Packages/com.unity.ai.assistant/
 
 # IDE e arquivos gerados
 .vs/

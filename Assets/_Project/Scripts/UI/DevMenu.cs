@@ -12,7 +12,7 @@ namespace KanbanFactory.UI
     {
         const float Width = 1300, Height = 900, Side = 56, CardW = 380, InfoX = Side + CardW + 40, InfoW = Width - InfoX - Side;
 
-        const float CompactWidth = 1120, CompactHeight = 648, CompactSide = 32, CompactCard = 240;
+        const float CompactWidth = 1024, CompactHeight = 648, CompactSide = 32, CompactCard = 240;
         const float CompactInfoX = CompactSide + CompactCard + 32, CompactInfoW = CompactWidth - CompactInfoX - CompactSide;
 
         bool compact;
@@ -97,27 +97,34 @@ namespace KanbanFactory.UI
             ProfileProduction.Build(summary, state.Team.ProductionThisWeek(dev), dev.Def, state.Team.Def, dev, state);
 
             var (status, color) = StatusFor(state, dev);
-            PeopleUi.Label(summary, status, Theme.Display, 28, color, 0, 272, 440, 32).Shrink();
+            const float recentWidth = 176;
+            PeopleUi.Label(summary, status, Theme.Display, 28, color, 0, 272,
+                dev.AbsentLastWeek ? CompactInfoW - recentWidth : CompactInfoW, 32).Shrink();
             if (dev.AbsentLastWeek)
-                PeopleUi.Label(summary, GameText.Format("pessoas.availability.absence_details", dev.LastPoints),
-                    Theme.Body, 18, Theme.TextMuted, 0, 306, 440, 32, true);
-            else if (!dev.IsFree && dev.VacationStartsIn > 0)
-                PeopleUi.Label(summary, GameText.Get("pessoas.availability.vacation_next"),
-                    Theme.Body, 18, Theme.Partial, 0, 306, 440, 32).Shrink();
+                PeopleUi.Label(summary, GameText.Get("pessoas.availability.recent_history"),
+                    Theme.MonoBold, 15, Theme.TextMuted, CompactInfoW - recentWidth, 272, recentWidth, 32).Shrink();
 
-            Ui.Label("EnergyLabel", summary, GameText.Get("pessoas.production.energy"), Theme.MonoBold, 16, Theme.Safety)
-                .rectTransform.HBand(true, 272, 24, 0, 0, 0.62f);
-            Ui.Label("EnergyValue", summary, GameText.Format("pessoas.production.energy_value", dev.Stamina),
-                Theme.MonoBold, 18, Theme.Text, TextAnchor.MiddleRight).rectTransform.HBand(true, 272, 24, 0, 0, 0.62f);
-            var track = Ui.Box("Energy", summary, Theme.Rule).rectTransform;
-            track.HBand(true, 304, 12, 0, 0, 0.62f);
+            const float energyWidth = 208;
+            const float detailX = energyWidth + 24;
+            if (!dev.IsFree && dev.VacationStartsIn > 0)
+                PeopleUi.Label(summary, GameText.Get("pessoas.availability.vacation_next"),
+                    Theme.Body, 18, Theme.Partial, detailX, 312, CompactInfoW - detailX, 24).Shrink();
+
+            var energy = Ui.Rect("Energy", summary);
+            energy.Place(new Vector2(0, 1), new Vector2(0, -312), new Vector2(energyWidth, 36));
+            Ui.Label("EnergyLabel", energy, GameText.Get("pessoas.production.energy"), Theme.MonoBold, 16, Theme.Safety)
+                .rectTransform.HBand(true, 0, 24);
+            Ui.Label("EnergyValue", energy, GameText.Format("pessoas.production.energy_value", dev.Stamina),
+                Theme.MonoBold, 18, Theme.Text, TextAnchor.MiddleRight).rectTransform.HBand(true, 0, 24);
+            var track = Ui.Box("Track", energy, Theme.Rule).rectTransform;
+            track.HBand(true, 28, 8);
             Ui.Box("Fill", track, WorkerView.StaminaColor(dev.Stamina)).rectTransform.Anchor(0, 0, dev.Stamina / 100f, 1);
 
-            Ui.Box("CardRule", summary, Theme.Rule).rectTransform.HBand(true, 344, 1);
-            PeopleUi.Label(summary, GameText.Get("pessoas.production.card"), Theme.MonoBold, 16, Theme.Safety, 0, 360, CompactInfoW, 22);
+            Ui.Box("CardRule", summary, Theme.Rule).rectTransform.HBand(true, 360, 1);
+            PeopleUi.Label(summary, GameText.Get("pessoas.production.card"), Theme.MonoBold, 16, Theme.Safety, 0, 376, CompactInfoW, 24);
             if (card != null)
             {
-                PeopleUi.Label(summary, card.Id + " · " + card.Title, Theme.Display, 24, Theme.Text, 0, 386, CompactInfoW, 44, true).Shrink();
+                PeopleUi.Label(summary, card.Id + " · " + card.Title, Theme.Display, 24, Theme.Text, 0, 400, CompactInfoW, 40, true).Shrink();
                 var column = state.Board.Columns[card.ColumnIndex];
                 string detail = column.Title;
                 if (card.IsBlocked || state.WaitsForDependency(card))
@@ -127,13 +134,13 @@ namespace KanbanFactory.UI
                     int weeks = state.EstimatedWeeksRemaining(card, column.WorkStage);
                     if (weeks > 0) detail += " · " + GameText.Format("pessoas.production.card_eta", weeks);
                 }
-                PeopleUi.Label(summary, detail, Theme.Body, 18, Theme.TextMuted, 0, 432, CompactInfoW, 28).Shrink();
+                PeopleUi.Label(summary, detail, Theme.Body, 18, Theme.TextMuted, 0, 440, CompactInfoW, 24).Shrink();
             }
             else
             {
-                PeopleUi.Label(summary, GameText.Get("pessoas.production.no_card"), Theme.Body, 20, Theme.Text, 0, 386, CompactInfoW, 32);
+                PeopleUi.Label(summary, GameText.Get("pessoas.production.no_card"), Theme.Body, 20, Theme.Text, 0, 400, CompactInfoW, 24);
                 if (state.Team.CanWorkThisTurn(dev))
-                    PeopleUi.Label(summary, GameText.Get("pessoas.availability.assign"), Theme.Body, 18, Theme.TextMuted, 0, 422, CompactInfoW, 40, true).Shrink();
+                    PeopleUi.Label(summary, GameText.Get("pessoas.availability.assign"), Theme.Body, 18, Theme.TextMuted, 0, 424, CompactInfoW, 40, true).Shrink();
             }
         }
 

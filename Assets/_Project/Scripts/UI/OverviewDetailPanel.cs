@@ -5,18 +5,12 @@ using UnityEngine;
 
 namespace KanbanFactory.UI
 {
-    /// <summary>
-    /// Detalhe dos cards da visão geral (ADR-0106, etapa 5): o card mostra só o número e o clique abre este diálogo.
-    /// Substitui a Evolução da empresa: o histórico do caixa e o planejamento do ERP ficam no detalhe do caixa, o da
-    /// reputação no detalhe das entregas, e os marcos da empresa têm a lista completa.
-    /// </summary>
+    /// <summary>Visão geral com caixa, custos, entregas e planejamento em uma janela.</summary>
     public class OverviewDetailPanel : OfficeModal
     {
-        public enum Kind { Cash, Cost, Deliveries, Milestones }
-
         const int ChartBars = 10;
+        const float SectionGap = 16, FinanceHeight = 352, DeliveryHeight = 344;
         RectTransform content;
-        Kind kind;
 
         OverviewDetailPanel(Company company, Action onChanged) : base(company, onChanged) { }
 
@@ -24,193 +18,141 @@ namespace KanbanFactory.UI
         {
             var panel = new OverviewDetailPanel(company, onChanged);
             panel.BuildHubFrame(root, "OverviewDetail", GameText.Get("office.overview"));
-            panel.content = Ui.Rect("Content", panel.Body);
-            panel.content.Fill();
+            panel.content = Ui.Rect("Content", panel.Body).Fill();
             return panel;
-        }
-
-        public void Show(Kind k)
-        {
-            kind = k;
-            Show();
         }
 
         protected override void Refresh()
         {
             Clear(content);
-            Panel.Find("Heading").GetComponent<UnityEngine.UI.Text>().text = GameText.Get("overview.title." + kind.ToString().ToLowerInvariant());
-            switch (kind)
-            {
-                case Kind.Cash: BuildCash(); break;
-                case Kind.Cost: BuildCost(); break;
-                case Kind.Deliveries: BuildDeliveries(); break;
-                default: BuildMilestones(); break;
-            }
-        }
-
-        // ---- Caixa ------------------------------------------------------------------------
-
-        void BuildCash()
-        {
             int cash = Company.OperatingCash, weekly = Company.WeeklyOperatingCost;
-            int runway = weekly > 0 ? Mathf.Max(0, cash) / weekly : 999;
-            Summary(
-                (GameText.Get("finance.current_cash"), Theme.Money(cash), cash < 0 ? Theme.Error : Theme.Text),
-                (GameText.Get("office.tile.runway"), runway >= 999 ? "—" : GameText.Format("finance.weeks", runway), RunwayColor(runway)),
-                (GameText.Get("overview.value_position"), GameText.Format("finance.position", Company.ValuePosition, Company.Ranking.Count), Theme.Text));
-
-            var history = Company.Data.history;
-            var values = new List<int>();
-            foreach (var s in history) values.Add(s.cashAfter);
-            Chart(Left(), GameText.Get("finance.caption.cash"), values, Theme.MoneyShort);
-
-            var right = Right();
-            if (Company.HasCashPlanning) Planning(right);
-            else
-            {
-                Caption(right, GameText.Get("overview.cash.about"), 16);
-                Note(right, GameText.Get("overview.cash.note"), 44, 120);
-                if (Company.Last != null)
-                    Note(right, GameText.Get("finance.last_profit") + ": " + Signed(Company.Last.Profit, Theme.Money), 172, 30);
-                Note(right, GameText.Get("overview.cash.erp"), 214, 90);
-            }
+            BuildCash(Section("Cash", "overview.title.cash", 0, FinanceHeight, true), cash, weekly);
+            BuildCost(Section("Cost", "overview.title.cost", 0, FinanceHeight, false), weekly);
+            float secondTop = FinanceHeight + SectionGap;
+            BuildDeliveries(Section("Deliveries", "overview.title.deliveries", secondTop, DeliveryHeight, true));
+            BuildPlanning(Section("Planning", "overview.title.planning", secondTop, DeliveryHeight, false));
         }
 
-        /// <summary>O planejamento do ERP que ficava na Evolução: a projeção e a margem de cada proposta do mural.</summary>
+        RectTransform Section(string name, string heading, float top, float height, bool left)
+        {
+            var box = Ui.Box(name, content, Theme.PanelRaised).rectTransform.HBand(true, top, height,
+                left ? 0 : SectionGap / 2, left ? SectionGap / 2 : 0, left ? 0 : 0.5f, left ? 0.5f : 1);
+            Ui.Label("Heading", box, GameText.Get(heading), Theme.Display, 28, Theme.Safety)
+                .Shrink().rectTransform.HBand(true, 12, 32, 24, 24);
+            return box;
+        }
+
+        void BuildCash(RectTransform box, int cash, int weekly)
+        {
+            int runway = weekly > 0 ? Mathf.Max(0, cash) / weekly : 999;
+            Stats(box, 44, 60,
+                (GameText.Get("finance.current_cash"), Theme.Money(cash), cash < 0 ? Theme.Error : Theme.Text),
+                (GameText.Get("office.tile.runway"), runway >= 999 ? "-" : GameText.Format("finance.weeks", runway), RunwayColor(runway)));
+            var values = new List<int>();
+            foreach (var settlement in Company.Data.history) values.Add(settlement.cashAfter);
+            Chart(box, GameText.Get("finance.caption.cash"), values, Theme.MoneyShort, 110, 102);
+            if (Company.Last != null)
+                Note(box, GameText.Get("finance.last_profit") + " · " + Signed(Company.Last.Profit, Theme.Money), 326, 22);
+        }
+
+        void BuildPlanning(RectTransform box)
+        {
+            Note(box, GameText.Get("overview.value_position") + " · " +
+                GameText.Format("finance.position", Company.ValuePosition, Company.Ranking.Count), 46, 26);
+            Planning(box);
+        }
+
+        /// <summary>Projeção de caixa e margem das propostas do mural no plano e no prazo limite.</summary>
         void Planning(RectTransform box)
         {
-            Caption(box, GameText.Get("escritorio.finance_panel.projecao_e_orcamento"), 16);
             var projection = CashPlanning.Projection(Company, 4);
-            Note(box, GameText.Format("finance.projection", Theme.Money(CashPlanning.AverageProfit(Company.Data)), Theme.Money(projection[projection.Count - 1])), 44, 72);
-            Caption(box, GameText.Get("finance.budget.client"), 124);
-            Caption(box, GameText.Get("finance.budget.margin"), 124, 0.6f);
-            float y = 150;
+            Note(box, GameText.Format("finance.projection", Theme.Money(CashPlanning.AverageProfit(Company.Data)), Theme.Money(projection[projection.Count - 1])), 76, 56);
+            var header = Ui.Rect("OfferHeader", box).HBand(true, 138, 24, 24, 24);
+            Ui.Label("ClientCaption", header, GameText.Get("finance.budget.client"), Theme.MonoBold, 15, Theme.TextMuted)
+                .Shrink().rectTransform.HBand(true, 0, 24, 12, 6, 0, 0.48f);
+            Ui.Label("PlanCaption", header, GameText.Get("finance.budget.margin"), Theme.MonoBold, 15, Theme.TextMuted, TextAnchor.MiddleRight)
+                .Shrink().rectTransform.HBand(true, 0, 24, 6, 6, 0.48f, 0.74f);
+            Ui.Label("DeadlineCaption", header, GameText.Get("finance.budget.deadline"), Theme.MonoBold, 15, Theme.TextMuted, TextAnchor.MiddleRight)
+                .Shrink().rectTransform.HBand(true, 0, 24, 6, 12, 0.74f, 1);
+            float y = 164;
             foreach (var offer in Company.Offers)
             {
                 var budget = CashPlanning.BudgetOf(Company, offer);
-                var row = Ui.Box("OfferBudget", box, Theme.Panel).rectTransform.HBand(true, y, 44, 24, 24);
-                Ui.Label("Client", row, offer.client + " · " + GameText.Format("finance.weeks", budget.Days), Theme.Body, 17, Theme.Text)
-                    .Shrink().rectTransform.HBand(true, 2, 40, 12, 8, 0, 0.6f);
-                Ui.Label("Margin", row, Signed(budget.Margin, Theme.Money), Theme.MonoBold, 18, DeltaColor(budget.Margin), TextAnchor.MiddleRight)
-                    .Shrink().rectTransform.HBand(true, 2, 40, 8, 12, 0.6f, 1);
-                y += 50;
+                string duration = budget.Days == budget.DeadlineDays
+                    ? GameText.Format("finance.weeks", budget.Days)
+                    : GameText.Format("finance.weeks_range", budget.Days, budget.DeadlineDays);
+                var row = Ui.Box("OfferBudget", box, Theme.Panel).rectTransform.HBand(true, y, 32, 24, 24);
+                Ui.Label("Client", row, offer.client + " · " + duration, Theme.Body, 16, Theme.Text)
+                    .Shrink().rectTransform.HBand(true, 1, 30, 12, 6, 0, 0.48f);
+                Ui.Label("Margin", row, Signed(budget.Margin, Theme.Money), Theme.MonoBold, 17, DeltaColor(budget.Margin), TextAnchor.MiddleRight)
+                    .Shrink().rectTransform.HBand(true, 1, 30, 6, 6, 0.48f, 0.74f);
+                Ui.Label("DeadlineMargin", row, Signed(budget.DeadlineMargin, Theme.Money), Theme.MonoBold, 17, DeltaColor(budget.DeadlineMargin), TextAnchor.MiddleRight)
+                    .Shrink().rectTransform.HBand(true, 1, 30, 6, 12, 0.74f, 1);
+                y += 36;
             }
-            Note(box, GameText.Get("escritorio.finance_panel.a_folha_conta_salarios_e"), y + 6, 60);
+            Note(box, GameText.Get("escritorio.finance_panel.a_folha_conta_salarios_e"), y + 6, 58);
         }
 
         // ---- Custo semanal ----------------------------------------------------------------
 
-        void BuildCost()
+        void BuildCost(RectTransform box, int weekly)
         {
-            int payroll = Company.Payroll, weekly = Company.WeeklyOperatingCost;
-            Summary(
-                (GameText.Get("office.tile.weekly_cost"), Theme.Money(weekly), Theme.Text),
+            int payroll = Company.Payroll;
+            Stats(box, 44, 60,
+                (GameText.Get("overview.cost.total"), Theme.Money(weekly), Theme.Text),
                 (GameText.Get("overview.cost.salaries"), Theme.Money(payroll), Theme.Text),
                 (GameText.Get("overview.cost.services"), Theme.Money(weekly - payroll), Theme.Text));
-
-            var left = Left();
-            Caption(left, GameText.Get("overview.cost.team"), 16);
-            float y = 48;
+            Caption(box, GameText.Get("overview.cost.team"), 104);
+            float y = 130;
             foreach (var person in Company.Data.team)
             {
-                if (y > 470) break;
-                var row = Ui.Box("Person", left, Theme.Panel).rectTransform.HBand(true, y, 34, 24, 24);
+                var row = Ui.Box("Person", box, Theme.Panel).rectTransform.HBand(true, y, 24, 24, 24);
                 Ui.Label("Name", row, person.name + " · " + PeopleUi.Level(person.seniority) + " · " + PeopleUi.Area(person.skill), Theme.Body, 17, Theme.Text)
-                    .Shrink().rectTransform.HBand(true, 0, 34, 12, 8, 0, 0.7f);
+                    .Shrink().rectTransform.HBand(true, 0, 24, 12, 8, 0, 0.7f);
                 Ui.Label("Salary", row, Theme.Money(Economy.WeeklySalary(person, Company.Settings.salaryPercent)), Theme.MonoBold, 17, Theme.Text, TextAnchor.MiddleRight)
-                    .Shrink().rectTransform.HBand(true, 0, 34, 8, 12, 0.7f, 1);
-                y += 38;
+                    .Shrink().rectTransform.HBand(true, 0, 24, 8, 12, 0.7f, 1);
+                y += 27;
             }
-
-            var right = Right();
-            Caption(right, GameText.Get("overview.cost.about"), 16);
-            Note(right, GameText.Get("overview.cost.note"), 44, 200);
         }
 
-        // ---- Entregas e reputação ---------------------------------------------------------
-
-        void BuildDeliveries()
+        void BuildDeliveries(RectTransform box)
         {
             var d = Company.Data;
-            Summary(
+            Stats(box, 44, 58,
                 (GameText.Get("overview.deliveries.completed"), d.completed.ToString(), Theme.Text),
                 (GameText.Get("overview.deliveries.on_time"), d.onTimeDeliveries.ToString(), Theme.Ok),
-                (GameText.Get("overview.deliveries.failed"), d.failed.ToString(), d.failed > 0 ? Theme.Partial : Theme.Text));
+                (GameText.Get("overview.deliveries.failed"), d.failed.ToString(), d.failed > 0 ? Theme.Partial : Theme.Text),
+                (GameText.Get("office.ranking.reputation"), Theme.Thousands(Company.ReputationPoints), Theme.Text));
+            Note(box, GameText.Format("overview.deliveries.position", Company.Position, Company.Ranking.Count), 104, 22);
+            Note(box, GameText.Format("overview.deliveries.stars", d.fiveStarDeliveries), 128, 22);
 
             var values = new List<int>();
-            foreach (var s in d.history) values.Add(s.reputationAfter);
-            Chart(Left(), GameText.Get("overview.deliveries.reputation_chart"), values, Theme.Thousands);
-
-            var right = Right();
-            Caption(right, GameText.Get("finance.current_reputation"), 16);
-            Ui.Label("Reputation", right, Theme.Thousands(Company.ReputationPoints), Theme.Display, 40, Theme.Text)
-                .Shrink(24).rectTransform.HBand(true, 42, 48, 24, 24);
-            Note(right, GameText.Format("overview.deliveries.position", Company.Position, Company.Ranking.Count), 96, 30);
-            Note(right, GameText.Format("overview.deliveries.stars", d.fiveStarDeliveries), 132, 30);
-            Note(right, GameText.Get("overview.deliveries.note"), 176, 140);
-        }
-
-        // ---- Marcos -----------------------------------------------------------------------
-
-        void BuildMilestones()
-        {
-            var earned = Company.Data.milestones ?? new List<string>();
-            var all = CompanyMilestones.All;
-            Ui.Label("Count", content, GameText.Format("overview.milestones.count", earned.Count, all.Length), Theme.MonoBold, 18, Theme.Safety)
-                .rectTransform.HBand(true, 0, 28);
-            const int columns = 3;
-            const float gap = 14, height = 92;
-            for (int i = 0; i < all.Length; i++)
-            {
-                var m = all[i];
-                bool on = earned.Contains(m.Id);
-                var tile = Ui.Box("Milestone" + i, content, on ? Theme.PanelRaised : Theme.Floor).rectTransform;
-                float col = i % columns, rowY = 40 + (i / columns) * (height + gap);
-                tile.Anchor(col / columns, 1, (col + 1) / columns, 1, col == 0 ? 0 : gap / 2, -(rowY + height), col == columns - 1 ? 0 : gap / 2, rowY);
-                Ui.Box("Mark", tile, on ? Theme.Safety : Theme.Rule).rectTransform.VBand(true, 0, 6);
-                Star(tile, on, 22, 18, 30);
-                Ui.Label("Name", tile, m.Name.ToUpperInvariant(), Theme.Display, 22, on ? Theme.Text : Theme.TextMuted)
-                    .Shrink(16).rectTransform.HBand(true, 14, 30, 64, 16);
-                Ui.Label("Rule", tile, m.Text, Theme.Body, 16, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true)
-                    .Shrink().rectTransform.HBand(true, 48, 40, 64, 16);
-            }
-        }
-
-        /// <summary>Quadradinho do marco: estrela cheia quando conquistado, contorno quando não.</summary>
-        public static void Star(RectTransform parent, bool on, float x, float y, float size)
-        {
-            var star = Ui.Rect("Star", parent).gameObject.AddComponent<UnityEngine.UI.Image>();
-            star.sprite = on ? Sprites.Star : Sprites.StarOutline;
-            star.color = on ? Theme.Safety : Theme.Rule;
-            star.raycastTarget = false;
-            star.rectTransform.Place(new Vector2(0, 1), new Vector2(x, -y), new Vector2(size, size));
+            foreach (var settlement in d.history) values.Add(settlement.reputationAfter);
+            Chart(box, GameText.Get("overview.deliveries.reputation_chart"), values, Theme.Thousands, 154, 76);
         }
 
         // ---- Peças ------------------------------------------------------------------------
 
-        void Summary(params (string caption, string value, Color color)[] cells)
+        static void Stats(RectTransform parent, float y, float height, params (string caption, string value, Color color)[] cells)
         {
-            var box = Ui.Box("Summary", content, Theme.PanelRaised).rectTransform.HBand(true, 0, 96);
+            var box = Ui.Rect("Stats", parent).HBand(true, y, height);
             for (int i = 0; i < cells.Length; i++)
             {
                 float left = (float)i / cells.Length, right = (float)(i + 1) / cells.Length;
                 Ui.Label("Caption" + i, box, cells[i].caption, Theme.MonoBold, 16, Theme.TextMuted)
-                    .rectTransform.HBand(true, 12, 24, 24, 16, left, right);
+                    .Shrink().rectTransform.HBand(true, 4, 20, 24, 16, left, right);
                 Ui.Label("Value" + i, box, cells[i].value, Theme.Display, 36, cells[i].color)
-                    .Shrink(22).rectTransform.HBand(true, 38, 48, 24, 16, left, right);
+                    .Shrink(18).rectTransform.HBand(true, 26, height - 28, 24, 16, left, right);
             }
         }
 
-        RectTransform Left() => Ui.Box("Left", content, Theme.PanelRaised).rectTransform.Anchor(0, 0, 0.6f, 1, 0, 0, 8, 112);
-        RectTransform Right() => Ui.Box("Right", content, Theme.PanelRaised).rectTransform.Anchor(0.6f, 0, 1, 1, 8, 0, 0, 112);
-
         /// <summary>Barras de uma série por projeto (os últimos <see cref="ChartBars"/>), com o número de cada um.</summary>
-        void Chart(RectTransform box, string caption, List<int> values, Func<int, string> format)
+        void Chart(RectTransform box, string caption, List<int> values, Func<int, string> format, float y, float plotHeight)
         {
-            Caption(box, caption, 16);
+            Caption(box, caption, y);
             if (values.Count == 0)
             {
-                Note(box, GameText.Get("finance.history_empty"), 56, 56);
+                Note(box, GameText.Get("finance.history_empty"), y + 34, 56);
                 return;
             }
             int start = Mathf.Max(0, values.Count - ChartBars);
@@ -220,9 +162,8 @@ namespace KanbanFactory.UI
                 min = Mathf.Min(min, values[i]);
                 max = Mathf.Max(max, values[i]);
             }
-            const float plotHeight = 260;
             float span = (float)max - min, zero = plotHeight * max / span;
-            var plot = Ui.Rect("Chart", box).HBand(true, 76, plotHeight + 56, 24, 24);
+            var plot = Ui.Rect("Chart", box).HBand(true, y + 32, plotHeight + 80, 24, 24);
             int count = values.Count - start;
             float fraction = 1f / Mathf.Max(4, count);
             int firstNumber = Mathf.Max(0, Company.Data.Contracts - values.Count) + start + 1;

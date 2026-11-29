@@ -10,7 +10,7 @@ namespace KanbanFactory.UI
     /// Um integrante da equipe na tela: boneco animado, nome e o que está fazendo.
     /// No modo com equipe pode ser clicado (escolher quem realocar) e mostra a seleção.
     /// </summary>
-    public class WorkerView : MonoBehaviour, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
+    public class WorkerView : MonoBehaviour, IPointerClickHandler
     {
         public RectTransform Rect { get; private set; }
         public int Member { get; private set; }
@@ -19,7 +19,6 @@ namespace KanbanFactory.UI
 
         /// <summary>Clique no boneco; só chega quando <see cref="SetClickable"/> está ligado.</summary>
         public event Action Clicked;
-        public event Action<WorkerView, bool> Hovered;
 
         Image figure, hitArea, selection, staminaBar, staffTint;
         Text nameLabel, stateLabel;
@@ -228,10 +227,6 @@ namespace KanbanFactory.UI
         }
 
         public void OnPointerClick(PointerEventData e) => Clicked?.Invoke();
-        public void OnPointerEnter(PointerEventData e) => Hovered?.Invoke(this, true);
-        public void OnPointerExit(PointerEventData e) => Hovered?.Invoke(this, false);
-
-        void OnDisable() => Hovered?.Invoke(this, false);
 
         void Update()
         {

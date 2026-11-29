@@ -9,6 +9,7 @@ namespace KanbanFactory.Gameplay
     {
         public int week;
         public string text;
+        public string consequence;
         /// <summary><see cref="OutcomeKind"/> da escolha, ou -1 quando o evento não tinha certo e errado.</summary>
         public int outcome = -1;
     }
@@ -56,6 +57,12 @@ namespace KanbanFactory.Gameplay
             s.plannedWeeks = offer.plannedWeeks;
             s.stars = r.Stars;
             s.rating = r.Rating;
+            s.clientVerdict = ContractDelivery.Verdict(s);
+            s.flowReviewRecorded = r.FlowReviewRecorded;
+            s.cycleTimeTenths = s.phased ? 0 : (int)Math.Round(r.AverageCycleTime * 10);
+            s.weeksWithoutBoardErrors = r.WeeksWithoutBoardErrors;
+            s.dependencyBlockedWeeks = r.DependencyBlockedWeeks;
+            s.bottleneckWeeks = r.BottleneckWeeks;
             s.score = r.Score;
             s.bugs = r.NewBugs;
             s.delays = r.Delays;
@@ -77,7 +84,7 @@ namespace KanbanFactory.Gameplay
             s.doneByWeek = new List<int>();
             foreach (var week in r.Flow) s.doneByWeek.Add(week.Length == 0 ? 0 : week[week.Length - 1]);
             var bottleneck = Bottleneck(r);
-            s.bottleneck = bottleneck.column;
+            s.bottleneck = r.FlowReviewRecorded ? r.ObservedBottleneck : bottleneck.column;
             s.bottleneckTenths = bottleneck.tenths;
             s.people = new List<ProjectPerson>();
             foreach (var m in team)
@@ -110,18 +117,5 @@ namespace KanbanFactory.Gameplay
             return (r.FlowColumns[stage], (int)Math.Round(bestAverage * 10));
         }
 
-        /// <summary>O que o projeto ensina, em até duas frases, da mais importante para a menos.</summary>
-        public static List<string> Lessons(ContractSettlement s)
-        {
-            var list = new List<string>();
-            if (!s.completed) list.Add(GameText.Get("projects.lesson.fine"));
-            else if (s.deliveredLate) list.Add(GameText.Get("projects.lesson.late"));
-            if (!string.IsNullOrEmpty(s.bottleneck)) list.Add(GameText.Format("projects.lesson.bottleneck", s.bottleneck));
-            if (s.bugs >= 2) list.Add(GameText.Format("projects.lesson.bugs", s.bugs));
-            if (s.clientReviews >= 2) list.Add(GameText.Get("projects.lesson.reviews"));
-            if (list.Count == 0) list.Add(GameText.Get("projects.lesson.clean"));
-            if (list.Count > 2) list.RemoveRange(2, list.Count - 2);
-            return list;
-        }
     }
 }

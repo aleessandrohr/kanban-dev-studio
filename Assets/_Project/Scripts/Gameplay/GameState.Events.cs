@@ -17,7 +17,7 @@ namespace KanbanFactory.Gameplay
             if (IsWeekly) nextDecisionEventWeek = Day + DecisionEventIntervalWeeks;
             if (Def.tradeOffEvents) choiceEventsRaised++;
             firedEvents.Add(ev.id);
-            PendingEvent = new ActiveEvent { Def = ev, Target = target };
+            PendingEvent = new ActiveEvent { Def = ev, Target = target, ProjectName = Def.projectName };
             Phase = GamePhase.Event;
             EventRaised?.Invoke(PendingEvent);
         }
@@ -100,6 +100,7 @@ namespace KanbanFactory.Gameplay
                 if (IsWeekly && ev.target == EventTarget.CardInLastWorkColumn
                     && (target == null || Board.Columns[target.ColumnIndex] != Board.LastWorkColumn)) continue;
                 if (ev.target != EventTarget.None && target == null) continue; // espera haver um cartão afetado
+                if (Def.contextualCampaignEvents && !FitsCurrentContract(ev, target)) continue;
 
                 RaiseDecisionEvent(ev, target);
                 return;

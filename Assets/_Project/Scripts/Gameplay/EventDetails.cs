@@ -50,8 +50,7 @@ namespace KanbanFactory.Gameplay
         };
 
         /// <summary>
-        /// Campanha (ADR-0106): o custo da troca, mostrado antes da escolha: dinheiro, trabalho no quadro e relação com o
-        /// cliente. Não diz qual opção é melhor.
+        /// Resumo compacto dos efeitos registrados em uma opção da campanha.
         /// </summary>
         public static string Costs(EventOptionDef option)
         {

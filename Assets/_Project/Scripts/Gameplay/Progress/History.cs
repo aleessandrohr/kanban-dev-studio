@@ -37,7 +37,7 @@ namespace KanbanFactory.Gameplay
         public int UnlockedCount => data.achievements.Count;
 
         /// <summary>Registra a partida e devolve as conquistas desbloqueadas agora.</summary>
-        public List<AchievementDef> Record(MatchSummary match)
+        public List<AchievementDef> Record(MatchSummary match, bool awardAchievements = true)
         {
             if (match == null) throw new ArgumentNullException(nameof(match));
 
@@ -45,6 +45,7 @@ namespace KanbanFactory.Gameplay
             if (data.matches.Count > MaxMatches) data.matches.RemoveRange(0, data.matches.Count - MaxMatches);
 
             var unlocked = new List<AchievementDef>();
+            if (!awardAchievements) return unlocked;
             foreach (var a in Achievements.All)
             {
                 if (IsUnlocked(a.Id) || !a.IsMetBy(match, this)) continue;

@@ -30,6 +30,9 @@ namespace KanbanFactory.Gameplay
         public bool weeklyPlanning;
         public bool weeklyFlow;
         public bool projectResults;
+        // Fica no contrato aceito para a retomada sortear o mesmo catálogo e reproduzir as escolhas pelo índice.
+        public bool contextualCampaignEvents;
+        public int rulesVersion;
         public int plannedWeeks;
         public int ReserveWeeks => System.Math.Max(0, days - plannedWeeks);
         public bool sequentialDelivery;
@@ -94,6 +97,10 @@ namespace KanbanFactory.Gameplay
         public int organizedWeeks;
         public int bugsPrevented, reviewsPrevented, delaysPrevented;
         /// <summary>Coluna onde o fluxo acumulou e a média de cartões nela, em décimos (sem gargalo: null).</summary>
+        public string clientVerdict;
+        public int cycleTimeTenths;
+        public bool flowReviewRecorded;
+        public int weeksWithoutBoardErrors, dependencyBlockedWeeks, bottleneckWeeks;
         public string bottleneck;
         public int bottleneckTenths;
         public List<ProjectEvent> events = new List<ProjectEvent>();

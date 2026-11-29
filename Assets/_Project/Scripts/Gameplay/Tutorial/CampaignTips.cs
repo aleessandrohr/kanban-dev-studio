@@ -36,19 +36,13 @@ namespace KanbanFactory.Gameplay
         {
             Board("ajuda", "quadro.tip.help", s => s.HelpsGiven > 0, "mentor.help.first"),
             Board("escala-dev", "quadro.tip.auto_dev", s => s.HasTeam, "mentor.mentor_guide.agora_a_escala_de_dev", "mentor.mentor_guide.automatico_poupa_cliques_mas_voce",
-                c => c.HasUpgrade(Tools.AutoDev)),
+                c => c.HasUpgrade(Tools.AutoCards) || c.HasUpgrade(Tools.AutoDev)),
             Board("escala-qa", "quadro.tip.auto_qa", s => s.HasTeam, "mentor.mentor_guide.a_escala_dos_testes_tambem",
                 c => c.HasUpgrade(Tools.AutoQa)),
-            Board("parados", "quadro.tip.stalled", s => true, "mentor.mentor_guide.com_o_alerta_de_cartao",
-                c => c.HasUpgrade(Tools.StalledUpgrade)),
             Board("pr", "quadro.tip.pull_request", s => true, "mentor.mentor_guide.com_a_revisao_por_pull",
                 c => c.HasUpgrade(Tools.PullRequest)),
             Board("ia", "quadro.tip.ai", s => s.HasTeam, "mentor.mentor_guide.plano_de_ia_ligado_toda", "mentor.mentor_guide.junte_a_ia_com_a",
                 c => c.Data.aiPlan != AiPlan.None),
-            Board("cfd", "quadro.tip.flow_diagram", s => true, "mentor.mentor_guide.no_fim_de_cada_projeto",
-                c => c.HasUpgrade(Tools.FlowDiagram)),
-            Office("previsao", "office.tip.forecast", c => c.HasUpgrade(Tools.ForecastUpgrade), "mentor.mentor_guide.o_mural_agora_mostra_a"),
-            Office("erp", "office.tip.erp", c => c.HasUpgrade(Tools.Erp), "mentor.mentor_guide.com_a_gestao_financeira_financas"),
             Office("melhoria-nivel", "office.tip.levels", c => c.LevelsOwned > 0 && !c.HasActive, "mentor.upgrades.levels"),
             TierTip(Tiers.Micro), TierTip(Tiers.Small), TierTip(Tiers.Medium), TierTip(Tiers.Large), TierTip(Tiers.Giant)
         };

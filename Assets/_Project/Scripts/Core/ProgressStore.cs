@@ -44,7 +44,7 @@ namespace KanbanFactory.Core
         public static List<AchievementDef> RecordMatch(GameResult result, string mode = ClassicMode)
         {
             var history = Current;
-            var unlocked = history.Record(MatchSummary.From(result, mode, DateTime.Now.ToString("yyyy-MM-dd HH:mm")));
+            var unlocked = history.Record(MatchSummary.From(result, mode, DateTime.Now.ToString("yyyy-MM-dd HH:mm")), awardAchievements: mode != OfficeMode);
             Save(Storage.Current, history);
             return unlocked;
         }

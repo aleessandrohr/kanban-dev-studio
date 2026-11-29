@@ -11,7 +11,8 @@ namespace KanbanFactory.Gameplay
         Spiky,
         Afro,
         Bob,
-        Bald
+        Bald,
+        Parted
     }
 
     public enum Beard
@@ -100,7 +101,11 @@ namespace KanbanFactory.Gameplay
             new Look { Skin = 4, HairColor = 1, Shirt = 0, Hair = HairStyle.Bald, Beard = Beard.Full, Prop = DeskProp.Phone },                     // Oto
             new Look { Skin = 0, HairColor = 5, Shirt = 3, Hair = HairStyle.Short, Beard = Beard.Stubble, Glasses = true, Prop = DeskProp.Coffee }, // Rui
             new Look { Skin = 1, HairColor = 2, Shirt = 5, Hair = HairStyle.Short, Face = FaceShape.Tapered, Accessory = Accessory.Beanie, Prop = DeskProp.Tea }, // Sol
-            new Look { Skin = 4, HairColor = 3, Shirt = 7, Hair = HairStyle.Afro, Face = FaceShape.Tapered, Glasses = true, Prop = DeskProp.Duck }  // Tetê
+            new Look { Skin = 4, HairColor = 3, Shirt = 7, Hair = HairStyle.Afro, Face = FaceShape.Tapered, Glasses = true, Prop = DeskProp.Duck }, // Tetê
+            new Look { Skin = 5, HairColor = 6, Shirt = 2, Hair = HairStyle.Bun, Face = FaceShape.Rounded, Accessory = Accessory.Earring, Prop = DeskProp.Book }, // Luna
+            new Look { Skin = 2, HairColor = 5, Shirt = 6, Hair = HairStyle.Bob, Glasses = true, Accessory = Accessory.Headphones, Prop = DeskProp.Duck }, // Noa
+            new Look { Skin = 0, HairColor = 2, Shirt = 4, Hair = HairStyle.Spiky, Face = FaceShape.Tapered, Beard = Beard.Stubble, Prop = DeskProp.Phone }, // Rafa
+            new Look { Skin = 3, HairColor = 3, Shirt = 1, Hair = HairStyle.Long, Face = FaceShape.Rounded, Accessory = Accessory.Beanie, Prop = DeskProp.Tea } // Yara
         };
 
         public static int FixedCount => fixedLooks.Length;
@@ -110,7 +115,7 @@ namespace KanbanFactory.Gameplay
             if (appearance == Mentor)
                 return new Look { Skin = 3, HairColor = 2, Shirt = 0, Hair = HairStyle.Curly, Beard = Beard.Stubble, Glasses = true, Gear = 1, Prop = DeskProp.Coffee };
             if (appearance == Developer)
-                return new Look { Skin = 1, HairColor = 0, Shirt = 3, Hair = HairStyle.Short, Glasses = true, Prop = DeskProp.Coffee };
+                return new Look { Skin = 3, HairColor = 0, Shirt = 8, Hair = HairStyle.Parted, Face = FaceShape.Tapered, Glasses = false, Prop = DeskProp.Coffee };
             if (appearance >= 0 && appearance < fixedLooks.Length) return fixedLooks[appearance];
 
             uint h = Mix((uint)appearance);
@@ -118,7 +123,7 @@ namespace KanbanFactory.Gameplay
             {
                 Skin = (int)(h % Skins),
                 HairColor = (int)((h >> 3) % HairColors),
-                Hair = (HairStyle)((h >> 6) % 10),
+                Hair = (HairStyle)((h >> 6) % 11),
                 Face = (FaceShape)(h % 3),
                 Shirt = (int)((h >> 10) % Shirts),
                 Gear = (int)((h >> 13) % Gears),

@@ -78,7 +78,8 @@ namespace KanbanFactory.Gameplay
             if (!CanAct || !HasTeam || card == null || card.IsDelivered || card.IsBlocked) return false;
 
             var col = Board.Columns[card.ColumnIndex];
-            return col.Kind == ColumnKind.Work && !Team.IsAuto(col) && card.Remaining[col.WorkStage] > 0;
+            return col.Kind == ColumnKind.Work && (!Team.IsAuto(col) || Def.revisedContractRules)
+                && card.Remaining[col.WorkStage] > 0;
         }
 
         /// <summary>Clique na pessoa no menu do cartão: tira quem está, põe quem não está.</summary>
@@ -118,8 +119,8 @@ namespace KanbanFactory.Gameplay
             if (card == null || dev == null) return AssignOption.Unavailable;
             var col = Board.Columns[card.ColumnIndex];
             if (!Team.IsHome(dev, col)) return AssignOption.WrongArea;
-            if (Team.IsAuto(col)) return AssignOption.Automatic;
-            if (!CanSelectWeeklyAssignee(card)) return AssignOption.Unavailable;
+            if (Team.IsAuto(col) && !Def.revisedContractRules) return AssignOption.Automatic;
+            if (!CanSelectWeeklyAssignee(card) || (Def.revisedContractRules && !IsDependencyMet(card))) return AssignOption.Unavailable;
             return Team.OptionFor(dev, card, Board);
         }
 
@@ -132,6 +133,12 @@ namespace KanbanFactory.Gameplay
             if (option == AssignOption.OnCard) return true;
             if (option != AssignOption.Free && option != AssignOption.Replace && option != AssignOption.Switch) return false;
 
+            if (Def.revisedContractRules)
+            {
+                card.ManualStaffing = true;
+                var previous = Board.Find(dev.CardId);
+                if (option == AssignOption.Switch && previous != null) previous.ManualStaffing = true;
+            }
             if (option == AssignOption.Switch) Team.MoveAssignee(dev, card, Board);
             else Team.ReplaceAssignee(card, dev);
             Record("weekly-assignee", cardId, developerId);
@@ -145,6 +152,7 @@ namespace KanbanFactory.Gameplay
             if (!IsWeekly || !CanStaffCard(card) || IsFinalWeekDelivery || Team.On(card).Count == 0) return false;
 
             Team.ReleaseAll(card);
+            if (Def.revisedContractRules) card.ManualStaffing = true;
             Record("weekly-assignee-clear", cardId);
             Changed?.Invoke();
             return true;
@@ -153,6 +161,7 @@ namespace KanbanFactory.Gameplay
         /// <summary>Liga ou desliga a escala automática do papel da coluna; ligar pede a melhoria "Automação da escala".</summary>
         public bool SetAutoStaffing(int columnIndex, bool on)
         {
+            if (Def.revisedContractRules) return false;
             Record("auto", columnIndex, on ? 1 : 0);
             if (!CanAct || !HasTeam || columnIndex < 0 || columnIndex >= Board.Columns.Count || Board.Columns[columnIndex].Kind != ColumnKind.Work) return false;
 
@@ -168,8 +177,10 @@ namespace KanbanFactory.Gameplay
         /// </summary>
         void StaffNow()
         {
-            if (HasTeam) Team.Staff(Board);
+            if (HasTeam) Team.Staff(Board, Def.revisedContractRules ? CanAutoAssign : (System.Func<Card, bool>)null);
         }
+
+        bool CanAutoAssign(Card card) => !card.ManualStaffing && IsDependencyMet(card);
 
         /// <summary>Jogador automático, simulação e golden master: a escala inteira automática, como até a beta.35.</summary>
         public void UseAutomaticStaffing()
@@ -186,7 +197,7 @@ namespace KanbanFactory.Gameplay
         /// <summary>Trabalho do dia com equipe: a equipe se escala e cada cartão anda conforme quem está nele.</summary>
         void WorkColumnsWithTeam(DayReport report)
         {
-            Team.Staff(Board);
+            StaffNow();
             foreach (var d in Team.Members)
             {
                 d.LastCardId = null;

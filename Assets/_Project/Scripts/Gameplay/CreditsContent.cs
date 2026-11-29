@@ -26,25 +26,15 @@ namespace KanbanFactory.Gameplay
 
         public static readonly CreditsSection[] Sections =
         {
-            new CreditsSection(GameText.Get("menu.credits_content.projeto"),
-                GameText.Get("menu.credits_content.comecou_como_trabalho_de_engenharia"),
-                GameText.Get("menu.credits_content.feito_por_um_dev_solo")),
-            new CreditsSection(GameText.Get("menu.credits_content.ferramentas"),
-                GameText.Get("menu.credits_content.unity_6000_6_9f1_urp"),
+            new CreditsSection(GameText.Get("menu.credits_content.desenvolvimento"),
+                GameText.Get("menu.credits_content.feito_por_um_dev_solo"),
                 GameText.Get("menu.credits_content.c_e_net_versao_para")),
+            new CreditsSection(GameText.Get("menu.credits_content.arte_e_som"),
+                GameText.Get("menu.credits_content.sprites_personagens_efeitos_sonoros_e")),
             new CreditsSection(GameText.Get("menu.credits_content.fontes_sil_open_font_license"),
                 GameText.Get("menu.credits_content.big_shoulders_the_big_shoulders"),
                 GameText.Get("menu.credits_content.work_sans_the_work_sans"),
-                GameText.Get("menu.credits_content.ibm_plex_mono_ibm_corp")),
-            new CreditsSection(GameText.Get("menu.credits_content.arte_e_som"),
-                GameText.Get("menu.credits_content.sprites_personagens_efeitos_sonoros_e"),
-                GameText.Get("menu.credits_content.textos_cartoes_e_eventos_escritos")),
-            new CreditsSection(GameText.Get("menu.credits_content.referencias"),
-                GameText.Get("menu.credits_content.gamees_questionario_de_validacao_de"),
-                GameText.Get("menu.credits_content.meega_modelo_de_avaliacao_de")),
-            new CreditsSection(GameText.Get("menu.credits_content.uso_de_ia"),
-                GameText.Get("menu.credits_content.ia_ajudou_a_escrever_codigo"),
-                GameText.Get("menu.credits_content.as_decisoes_e_a_revisao"))
+                GameText.Get("menu.credits_content.ibm_plex_mono_ibm_corp"))
         };
 
         /// <summary>Todo o texto dos créditos numa string só (usado no teste contra LICENSES.md).</summary>

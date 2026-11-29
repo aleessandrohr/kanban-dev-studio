@@ -161,10 +161,21 @@ namespace KanbanFactory.Gameplay
 
             r.Tools = ToolStats;
             r.Flow.AddRange(Flow);
+            r.FlowReviewRecorded = Def.projectResults && DaysPlayed > 0;
+            r.WeeksWithoutBoardErrors = weeksWithoutBoardErrors;
+            r.DependencyBlockedWeeks = dependencyBlockedWeeks;
+            foreach (var column in Board.Columns)
+            {
+                if (queueWeeksByColumn.TryGetValue(column.Index, out int weeks) && weeks >= 2 && weeks > r.BottleneckWeeks)
+                {
+                    r.BottleneckWeeks = weeks;
+                    r.ObservedBottleneck = column.Title;
+                }
+            }
             r.ClientReviews = clientReviews;
             foreach (var entry in Log.Entries)
                 if (entry.Kind == LogKind.Event)
-                    r.Events.Add(new ProjectEvent { week = entry.Day, text = entry.Title, outcome = entry.HasConcept ? (int)entry.Outcome : -1 });
+                    r.Events.Add(new ProjectEvent { week = entry.Day, text = entry.Title, consequence = entry.Message, outcome = entry.HasConcept ? (int)entry.Outcome : -1 });
             foreach (var col in Board.Columns)
             {
                 r.FlowColumns.Add(col.Def.shortTitle);

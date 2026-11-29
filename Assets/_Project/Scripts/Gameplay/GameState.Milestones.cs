@@ -72,6 +72,9 @@ namespace KanbanFactory.Gameplay
         public int AvailableExtensionWeeks => Math.Max(1, Math.Min(4, (Def.totalDays + 4) / 5));
         bool CanNegotiateDeadline => IsWeekly && Def.projectResults && Def.contractValue > 0 && !OriginalDeadlineMissed;
 
+        public int RecognizedContractValue => AcceptedContractValue();
+        public int ContractMilestonesPaid => MilestonePaid();
+
         int AcceptedContractValue() => AcceptedOriginalValue() + AcceptedAdditions() * ScopeCardValue;
 
         int AcceptedAdditions() => scopeAdditions.FindAll(c => IsAcceptedForContract(Board.Find(c.id))).Count;

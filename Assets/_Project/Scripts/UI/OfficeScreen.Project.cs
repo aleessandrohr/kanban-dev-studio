@@ -57,17 +57,13 @@ namespace KanbanFactory.UI
             noProject.GetComponent<Text>().raycastTarget = false;
         }
 
-        void RefreshProjectDoor(GameState contract)
+        void RefreshProjectDoor()
         {
             doorAction.gameObject.SetActive(!company.IsBankrupt);
             doorButton.interactable = !company.IsBankrupt;
             noProject.gameObject.SetActive(company.IsBankrupt);
-            bool nextPhase = contract?.Phase == GamePhase.BetweenPhases;
-            doorClient.text = nextPhase ? contract.Def.finalDeliveryName : company.HasActive ? company.Active.client : "";
-            doorActionLabel.text = !company.HasActive ? GameText.Get("office.door.pick")
-                : contract?.Def.sequentialDelivery == true
-                ? GameText.Get(nextPhase || contract.ContractPhaseIndex == 2 ? "escritorio.phase.enter_ii" : "escritorio.phase.enter_i")
-                : GameText.Get("office.door.enter");
+            doorClient.text = "";
+            doorActionLabel.text = GameText.Get("office.door.pick");
         }
 
         IEnumerator FoundCompanyNextFrame()
@@ -112,6 +108,7 @@ namespace KanbanFactory.UI
             if (openingProject) return;
             openingProject = true;
             GameSession.OfficeRun = true;
+            GameSession.TutorialLesson = -1;
             SceneManager.LoadScene(GameSession.GameScene);
         }
 
@@ -174,7 +171,7 @@ namespace KanbanFactory.UI
 
         void ShowOffers()
         {
-            if (company.HasActive || company.IsBankrupt) return;
+            if (company.IsBankrupt) return;
 
             offers.Show();
         }

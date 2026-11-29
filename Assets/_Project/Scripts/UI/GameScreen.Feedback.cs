@@ -8,6 +8,12 @@ namespace KanbanFactory.UI
 {
     public partial class GameScreen
     {
+        void ShowBoardHint(string text)
+        {
+            if (state.Phase == GamePhase.Playing)
+                bottom.ShowFeedback(GameText.Get("quadro.hud.hints"), Theme.Safety, "", text);
+        }
+
         // ---- Reações ao modelo ----------------------------------------------------------------
 
         /// <summary>Frases das ferramentas que ajudaram desde o último retorno (ADR-0056), em verde no fim do texto.</summary>
@@ -103,7 +109,7 @@ namespace KanbanFactory.UI
         void OnEventRaised(ActiveEvent ev)
         {
             audioService.Play(Sfx.Event);
-            eventOverlay.ShowFor(ev, state.Seed, state.Day, state.IsWeekly, state.Def.tradeOffEvents);
+            eventOverlay.ShowFor(ev, state.Seed, state.Day, state.IsWeekly);
         }
 
         void OnEventResolved(EventResolution r)
@@ -112,10 +118,10 @@ namespace KanbanFactory.UI
             var o = r.Option;
             if (state.Def.tradeOffEvents)
             {
-                // ADR-0106: na campanha a escolha é uma troca, sem acerto nem erro. A faixa diz o que custou e por quê.
+                // ADR-0106: na campanha a escolha é uma troca, sem acerto nem erro. A faixa explica a consequência depois da escolha.
                 audioService.Play(Sfx.Drop);
                 bottom.ShowFeedback(GameText.Get("eventos.event_overlay.decisao"), Theme.Safety,
-                    Concepts.Name(r.Event.Def.concept).ToUpperInvariant() + " · " + o.label.ToUpperInvariant() + "   " + EventDetails.Costs(o), r.Explanation);
+                    r.Event.Def.title, r.Explanation);
                 return;
             }
             audioService.Play(o.outcome == OutcomeKind.Wrong ? Sfx.Error : Sfx.Drop);
@@ -155,21 +161,7 @@ namespace KanbanFactory.UI
                 batch.Add(new Notice(GameText.Get("quadro.cash.negative_stamp"), Theme.Error, GameText.Get("quadro.cash.negative_title"),
                     GameText.Format("quadro.cash.negative_body", Theme.Money(state.Budget))));
             }
-            var boardTip = BoardTipNotice();
-            if (boardTip != null) batch.Add(boardTip);
             bottom.ShowBatch(batch);
-        }
-
-        /// <summary>A próxima dica de mecânica ainda não vista (ADR-0106), já marcada como vista; null se não houver.</summary>
-        Notice BoardTipNotice()
-        {
-            if (!IsOfficeRun || Lesson != null || MentorTour.IsRunning) return null;
-            var company = CompanyStore.Current;
-            var tip = CampaignTips.Next(company, MentorPlace.Board, state);
-            if (tip == null) return null;
-            company.MarkMentorSeen(tip.Id);
-            CompanyStore.Save();
-            return new Notice(GameText.Get("quadro.tip.stamp"), Theme.Steel, tip.Title, tip.Text(company));
         }
 
         Notice DayNotice(DayReport report)
@@ -200,17 +192,6 @@ namespace KanbanFactory.UI
             return new Notice(stamp, Theme.Rule, (GameText.Get("quadro.game_screen.dia_encerrado_custo") + " ") + Theme.Money(report.Cost), text + ToolNotes());
         }
 
-        void OnHintShown(string hint)
-        {
-            audioService.Play(Sfx.Hint);
-            if (state.Phase == GamePhase.Event && eventOverlay.gameObject.activeSelf)
-            {
-                eventOverlay.ShowHint(hint);
-                return;
-            }
-            bottom.ShowFeedback(GameText.Get("quadro.game_screen.dica"), Theme.Safety, (GameText.Get("quadro.game_screen.dica") + " ") + state.HintsUsed + (" " + GameText.Get("quadro.game_screen.o_uso_e_contado_no")), hint);
-        }
-
         void OnEnded(GameResult r)
         {
             // No Tutorial quem fecha a lição é o mentor; a partida guiada não entra no histórico.
@@ -224,6 +205,7 @@ namespace KanbanFactory.UI
             if (IsOfficeRun)
             {
                 settlement = CompanyStore.Current.Settle(r);
+                GameSession.SettledCompanyId = CompanyStore.Current.Data.id;
                 CompanyStore.Save();
             }
             newAchievements = isDemo || isScenario ? null : ProgressStore.RecordMatch(r, mode);

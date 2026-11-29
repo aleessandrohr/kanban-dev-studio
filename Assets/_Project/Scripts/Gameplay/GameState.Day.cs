@@ -5,6 +5,25 @@ namespace KanbanFactory.Gameplay
     // Fim do dia: a equipe trabalha, o custo é pago e os imprevistos do dia seguinte são sorteados.
     public partial class GameState
     {
+        readonly Dictionary<int, int> queueWeeksByColumn = new Dictionary<int, int>();
+        int weeksWithoutBoardErrors, dependencyBlockedWeeks, lastDependencyBlockedWeek;
+
+        void ObserveBoardWeek(DayReport report)
+        {
+            if (!Def.projectResults) return;
+            if (report.Errors == 0) weeksWithoutBoardErrors++;
+            foreach (var column in Board.Columns)
+            {
+                if (column.Kind != ColumnKind.Work || column.Index == 0 || !column.IsFull) continue;
+                var previous = Board.Columns[column.Index - 1];
+                if (previous.Kind != ColumnKind.Work && previous.Kind != ColumnKind.Queue) continue;
+                if (!previous.Cards.Exists(c => (previous.Kind == ColumnKind.Queue || c.Remaining[previous.WorkStage] == 0)
+                    && IsDependencyMet(c) && Preview(c.Id, column.Index).Error == MoveError.WipExceeded)) continue;
+                queueWeeksByColumn.TryGetValue(column.Index, out int count);
+                queueWeeksByColumn[column.Index] = count + 1;
+            }
+        }
+
         readonly HashSet<string> weekDependencyWarnings = new HashSet<string>();
         public event System.Action<Card, Card, int> WeekDependencyBlocked;
 
@@ -38,6 +57,11 @@ namespace KanbanFactory.Gameplay
                     Message = GameText.Format("quadro.flow.week_dependency", card.Title, prerequisite.Title, prerequisite.Id)
                 });
             }
+            if (lastDependencyBlockedWeek != Day)
+            {
+                lastDependencyBlockedWeek = Day;
+                dependencyBlockedWeeks++;
+            }
             WeekDependencyBlocked?.Invoke(card, prerequisite, penalty);
             Changed?.Invoke();
             return true;
@@ -61,6 +85,7 @@ namespace KanbanFactory.Gameplay
             var report = new DayReport { Day = Day, Cost = cost, Errors = errorsToday };
 
             // Antes de trabalhar: algum cartão pronto podia ter sido puxado e ficou esquecido?
+            ObserveBoardWeek(report);
             CollectWaitingCards(report);
             TrackWaitingCards(report);
 

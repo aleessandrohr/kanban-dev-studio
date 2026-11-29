@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no">
+    <title>Kanban Dev Studio</title>
+    <style>
+      @font-face { font-family: "Big Shoulders"; src: url("TemplateData/BigShoulders-Bold.ttf"); font-weight: 700; }
+      @font-face { font-family: "Plex Mono"; src: url("TemplateData/IBMPlexMono-Regular.ttf"); }
+      :root { --floor:#1D2025; --panel:#272B31; --text:#E9E6DF; --muted:#959CA6; --safety:#F2B705; --err:#E0533D; }
+      html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:var(--floor); }
+      #unity-canvas { position:fixed; inset:0; width:100%; height:100%; display:block; background:var(--floor); outline:none; }
+      #loading { position:fixed; inset:0; display:flex; flex-direction:column; justify-content:center; padding:0 12vw;
+                 background:var(--floor); color:var(--text); font-family:"Plex Mono", Consolas, monospace;
+                 background-image:linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+                 background-size:32px 32px; }
+      #loading .cap { color:var(--safety); font-size:14px; letter-spacing:.08em; }
+      #loading h1 { font-family:"Big Shoulders", "Arial Narrow", sans-serif; font-size:clamp(56px, 9vw, 140px); line-height:.85; margin:12px 0 28px; text-transform:uppercase; }
+      #bar { width:min(640px, 76vw); height:14px; background:var(--panel); }
+      #fill { width:0; height:100%; background:repeating-linear-gradient(45deg, var(--safety) 0 10px, #C99700 10px 20px); transition:width .15s; }
+      #status { margin-top:14px; color:var(--muted); font-size:14px; }
+      #tips { margin-top:28px; color:var(--muted); font-size:13px; line-height:1.6; max-width:640px; }
+      #retry { display:none; margin-top:18px; width:max-content; padding:12px 20px; border:0; background:var(--safety); color:#1E2227; font:700 20px "Big Shoulders", "Arial Narrow", sans-serif; cursor:pointer; }
+      #warning { position:fixed; left:0; right:0; bottom:0; padding:10px 16px; background:var(--err); color:#fff; font:14px "Plex Mono", monospace; display:none; z-index:10; }
+    </style>
+  </head>
+  <body>
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="loading">
+      <div class="cap">JOGO DIDÁTICO · ENGENHARIA DE SOFTWARE</div>
+      <h1>Kanban<br>Dev Studio</h1>
+      <div id="bar"><div id="fill"></div></div>
+      <div id="status">Carregando a fábrica…</div>
+      <button id="retry" type="button">LIMPAR CACHE E RECARREGAR</button>
+      <div id="tips">Melhor em computador, com mouse e janela larga. F11 deixa em tela cheia.<br>Ao terminar a fase, baixe o registro da partida e responda ao formulário.</div>
+    </div>
+    <div id="warning"></div>
+    <script>
+      var canvas = document.querySelector("#unity-canvas");
+      var fill = document.querySelector("#fill");
+      var statusEl = document.querySelector("#status");
+      var warning = document.querySelector("#warning");
+
+      function unityShowBanner(msg, type) {
+        warning.style.display = "block";
+        warning.textContent = msg;
+        if (type !== "error") setTimeout(function () { warning.style.display = "none"; }, 6000);
+      }
+
+      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+        unityShowBanner("O jogo foi feito para computador. No celular, use o modo paisagem; a experiência pode ser limitada.", "warning");
+      }
+
+      // Falha ao iniciar costuma ser cache de uma versão anterior: oferece recomeçar limpo.
+      function showFailure(message) {
+        statusEl.textContent = "Não foi possível iniciar o jogo. Limpe o cache do jogo e tente de novo.";
+        document.querySelector("#retry").style.display = "block";
+        unityShowBanner(String(message).split("\n")[0].slice(0, 200), "error");
+      }
+
+      document.querySelector("#retry").addEventListener("click", function () {
+        var jobs = [];
+        if (window.caches) jobs.push(caches.keys().then(function (keys) {
+          return Promise.all(keys.map(function (key) { return caches.delete(key); }));
+        }));
+        if (window.indexedDB) jobs.push(new Promise(function (done) {
+          var request = indexedDB.deleteDatabase("UnityCache");
+          request.onsuccess = request.onerror = request.onblocked = function () { done(); };
+        }));
+        Promise.all(jobs).then(function () { location.reload(); }, function () { location.reload(); });
+      });
+
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/05611436a56ce70514b55640f6341b60.loader.js";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/5be367ee98e55a17f2e5c8fd4413d629.data.unityweb",
+        frameworkUrl: buildUrl + "/95092f94551b280f4e5becc0c764fc81.framework.js.unityweb",
+        codeUrl: buildUrl + "/c5b6777fd7543e0fdf0e76c3200e6e8a.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "aleessandrohr",
+        productName: "Kanban Dev Studio",
+        productVersion: "1.0.0",
+        showBanner: unityShowBanner,
+      };
+
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = function () {
+        createUnityInstance(canvas, config, function (progress) {
+          fill.style.width = Math.round(progress * 100) + "%";
+          statusEl.textContent = "Carregando a fábrica… " + Math.round(progress * 100) + "%";
+        }).then(function (unityInstance) {
+          document.querySelector("#loading").style.display = "none";
+          canvas.focus();
+          window.kanbanFactory = unityInstance;
+        }).catch(function (message) {
+          showFailure(message);
+        });
+      };
+      script.onerror = function () { showFailure("Arquivos do jogo não encontrados."); };
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>

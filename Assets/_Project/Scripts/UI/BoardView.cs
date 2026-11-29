@@ -19,16 +19,14 @@ namespace KanbanFactory.UI
         readonly Dictionary<string, CardView> cards = new Dictionary<string, CardView>();
         Image blocker;
         IAudioService audioService;
-        BottomBar bottom;
         bool layoutDirty;
 
-        public static BoardView Create(Transform parent, IAudioService audio, BottomBar bottom)
+        public static BoardView Create(Transform parent, IAudioService audio)
         {
             var rt = Ui.Rect("Board", parent);
             var v = rt.gameObject.AddComponent<BoardView>();
             v.rect = rt;
             v.audioService = audio;
-            v.bottom = bottom;
             return v;
         }
 
@@ -69,7 +67,7 @@ namespace KanbanFactory.UI
             {
                 var column = State.Board.Columns[i];
                 var cv = ColumnView.Create(column, rect, member);
-                if (State.HasTeam && column.Kind == ColumnKind.Work) cv.UseTeam(State, OnDeveloperClicked, OnStaffToggle, OnDeveloperHovered);
+                if (State.HasTeam && column.Kind == ColumnKind.Work) cv.UseTeam(State, OnDeveloperClicked);
                 if (column.Kind == ColumnKind.Work) member += Mathf.Max(1, column.Def.wipLimit);
                 float w = 1f / n;
                 cv.Rect.Anchor(i * w, 0, (i + 1) * w, 1, i == 0 ? 0 : Theme.Gap / 2, 0, i == n - 1 ? 0 : Theme.Gap / 2, 0);
@@ -93,7 +91,6 @@ namespace KanbanFactory.UI
             tooltipText.rectTransform.Fill(12);
             tooltipText.rectTransform.offsetMax = new Vector2(-12, -14);
             tooltip.gameObject.SetActive(false);
-            HideWorkerTooltip();
 
             // O layout das âncoras só fica disponível no próximo frame; posiciona sem animação.
             Canvas.ForceUpdateCanvases();
@@ -114,7 +111,6 @@ namespace KanbanFactory.UI
 
         void OnChanged()
         {
-            HideWorkerTooltip();
             ShowCardDetail(null);
             blocker.gameObject.SetActive(State.Phase == GamePhase.Event);
             blocker.transform.SetSiblingIndex(columns.Count);

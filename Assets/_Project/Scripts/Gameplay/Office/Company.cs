@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace KanbanFactory.Gameplay
 {
@@ -66,10 +67,11 @@ namespace KanbanFactory.Gameplay
         public int onTimeStreak;
         /// <summary>Falso em saves de antes do porte: o construtor calcula o porte uma vez.</summary>
         public bool tiersReady;
-        /// <summary>Vaga aberta no RH (ADR-0058) e a rodada em que foi aberta; fechar um contrato troca a rodada e fecha a vaga.</summary>
-        public bool recruiting;
+        // Saves anteriores preservam o catálogo atual até fechar o próximo contrato.
+        public bool variedCandidates;
         public int recruitRound;
-        /// <summary>Candidatos já entrevistados: o traço deles aparece.</summary>
+        public List<DeveloperDef> recruitRoster = new List<DeveloperDef>();
+        /// <summary>Candidatos já entrevistados: as fichas já foram reveladas.</summary>
         public List<string> interviewed = new List<string>();
         /// <summary>Falso em saves de antes dos traços: o construtor dá um traço a cada pessoa uma vez.</summary>
         public bool traitsReady;
@@ -99,10 +101,12 @@ namespace KanbanFactory.Gameplay
         {
             Data = data ?? NewData(Difficulty.Normal);
             Data.wellbeing ??= new List<DeveloperWellbeing>();
+            Data.recruitRoster ??= new List<DeveloperDef>();
             Gameplay.Ranking.Upgrade(Data.competitors, Data.Contracts);
             UpgradeXp(Data.team);
             UpgradeTools(Data);
             UpgradeToPurchases(Data);
+            if (!HasActive) UpgradeStaffing();
             UpgradeMentor(Data);
             UpgradeTiers(Data);
             UpgradeTraits(Data);
@@ -168,6 +172,7 @@ namespace KanbanFactory.Gameplay
             mentorReady = true,
             tiersReady = true,
             traitsReady = true,
+            variedCandidates = true,
             cashHistory = new List<int> { CampaignRules.For(difficulty).startCash },
             reputation = 0,
             competitors = Gameplay.Ranking.StartCampaign()
@@ -183,7 +188,7 @@ namespace KanbanFactory.Gameplay
 
         public List<ProjectOffer> Offers =>
             OfficeContent.OffersFor(Data.Contracts, Data.reputation, Data.difficulty, MarketTeamDef(), Tiers.TemplateFor(Data.tier), Data.tier,
-                new TeamState(BuildTeamDef().WithoutTools()).DailyCost());
+                Payroll, OfficeContent.CurrentContractRules, WeeklyOperatingCost);
 
         // ---- Porte da empresa (ADR-0055) ---------------------------------------------------------
 
@@ -229,7 +234,15 @@ namespace KanbanFactory.Gameplay
         // ---- Equipe ------------------------------------------------------------------------
 
         /// <summary>A equipe da empresa com os salários da dificuldade da campanha.</summary>
-        public TeamDef BuildTeamDef()
+        void UpgradeStaffing()
+        {
+            if ((Data.upgrades.Exists(Tools.IsLegacyStaffing) || HasUpgrade(Tools.AutoVacation)) && !HasUpgrade(Tools.AutoCards))
+                Data.upgrades.Add(Tools.AutoCards);
+        }
+
+        public TeamDef BuildTeamDef() => BuildTeamDef(Active?.rulesVersion ?? OfficeContent.CurrentContractRules);
+
+        TeamDef BuildTeamDef(int rulesVersion)
         {
             var ai = Tools.Ai(Data.aiPlan);
             var activeUpgrades = new List<ToolDef>(Tools.ActiveLevels(Data.upgrades)).ToArray();
@@ -242,7 +255,7 @@ namespace KanbanFactory.Gameplay
                 weekly = true,
                 salaryPercent = Settings.salaryPercent,
                 recurringPerWeek = Tools.WeeklyCost(Data.upgrades, Data.aiPlan, Data.team),
-                levels = Hiring.LevelsFor(Settings),
+                levels = Hiring.LevelsFor(Settings, rulesVersion >= OfficeContent.RevisedProductionRules),
                 aiAvailable = Data.aiPlan != AiPlan.None,
                 selectedAiPlan = ai.Plan,
                 // Sem assinatura (ADR-0073): o plano de IA é comprado, e usar não custa por dia.
@@ -269,7 +282,7 @@ namespace KanbanFactory.Gameplay
         /// </summary>
         public TeamDef MarketTeamDef()
         {
-            var t = BuildTeamDef().WithoutTools();
+            var t = BuildTeamDef(OfficeContent.CurrentContractRules).WithoutTools();
             t.members = Tiers.MarketTeam(Data.tier).ToArray();
             t.initialWellbeing = System.Array.Empty<DeveloperWellbeing>();
             // Beta.76: o mercado usa a IA que o porte já libera; o prazo do mural sai dessa equipe, sem as outras melhorias.
@@ -315,14 +328,40 @@ namespace KanbanFactory.Gameplay
             return PointsPerWeek(next) - PointsPerWeek(d);
         }
 
+        const int CandidatesPerArea = 3;
+
         public List<DeveloperDef> Candidates
         {
             get
             {
-                var list = Hiring.CandidatesFor(Data.Contracts, Tiers.SeniorsFor(Data.tier)).FindAll(c => !Data.hired.Contains(c.id));
-                Hiring.AvoidNames(list, Data.team);
-                return list;
+                var roster = RecruitmentPool();
+                return AvailableCandidates(roster, Skill.Development).Concat(AvailableCandidates(roster, Skill.Testing)).ToList();
             }
+        }
+
+        public List<DeveloperDef> CandidatesForArea(Skill area) => AvailableCandidates(RecruitmentPool(), area).ToList();
+
+        IEnumerable<DeveloperDef> AvailableCandidates(List<DeveloperDef> roster, Skill area) =>
+            roster.Where(c => c.skill == area && !Data.hired.Contains(c.id)).Take(CandidatesPerArea);
+
+        bool HasFullRecruitmentPool => Data.recruitRound == Data.Contracts && Data.recruitRoster.Count >= 2 * CandidatesPerArea;
+
+        List<DeveloperDef> RecruitmentPool()
+        {
+            if (HasFullRecruitmentPool) return Data.recruitRoster;
+
+            var roster = Data.recruitRound == Data.Contracts
+                ? new List<DeveloperDef>(Data.recruitRoster)
+                : new List<DeveloperDef>();
+            bool seniors = Tiers.SeniorsFor(Data.tier);
+            if (roster.Count == 0 && !Data.variedCandidates)
+            {
+                roster = Hiring.CandidatesFor(Data.Contracts, seniors);
+                roster.RemoveAll(c => Data.hired.Contains(c.id));
+                Hiring.AvoidNames(roster, Data.team);
+            }
+            Hiring.ExpandRoster(roster, Data.team, Data.Contracts, seniors, Data.id);
+            return roster;
         }
 
         public bool CanChangeTeam => !HasActive && !IsBankrupt;
@@ -338,56 +377,53 @@ namespace KanbanFactory.Gameplay
         /// <summary>A área chegou a <see cref="CampaignRules.MaxPerArea"/> pessoas: contratar nela não é possível.</summary>
         public bool AreaFull(Skill area) => AreaCount(area) >= CampaignRules.MaxPerArea;
 
-        /// <summary>Dá para contratar esta pessoa agora: entre projetos, com vaga aberta, mesa livre, área com espaço e caixa.</summary>
+        public bool CanConsider(DeveloperDef c) =>
+            c != null && CanChangeTeam && HasFreeSeat && !AreaFull(c.skill);
+
         public bool CanHire(DeveloperDef c) =>
-            c != null && CanChangeTeam && HasFreeSeat && IsRecruiting && !AreaFull(c.skill) && Data.cash >= Hiring.HireCost(c, Settings);
+            CanConsider(c) && Data.cash >= Hiring.HireCost(c, Settings);
 
         public bool Hire(string candidateId)
         {
             var c = Candidates.Find(d => d.id == candidateId);
             if (!CanHire(c)) return false;
 
+            PrepareRecruitment();
             int cost = Hiring.HireCost(c, Settings);
-            if (Data.cash < cost) return false;
-
             Data.cash -= cost;
             Data.team.Add(c);
             Data.hired.Add(c.id);
-            Data.recruiting = false;
             return true;
         }
 
-        // ---- RH: vaga e entrevista (ADR-0058) -----------------------------------------------
+        // ---- Entrevista de candidatos ------------------------------------------------------
 
-        /// <summary>Há vaga aberta nesta rodada: os candidatos aparecem.</summary>
-        public bool IsRecruiting => Data.recruiting && Data.recruitRound == Data.Contracts;
+        public int InterviewCost => Hiring.InterviewCost(Payroll);
 
-        public int RecruitCost => Hiring.RecruitCost(Settings);
-
-        public int InterviewCost => Hiring.InterviewCost(Settings);
-
-        public bool CanOpenVacancy => CanChangeTeam && HasFreeSeat && !IsRecruiting && Data.cash >= RecruitCost;
-
-        /// <summary>Paga o RH para anunciar a vaga e fazer a triagem: os candidatos da rodada aparecem até alguém ser contratado.</summary>
-        public bool OpenVacancy()
+        /// <summary>Guarda a lista da rodada, sem custo, para reabrir as mesmas fichas.</summary>
+        public bool PrepareRecruitment()
         {
-            if (!CanOpenVacancy) return false;
-
-            Data.cash -= RecruitCost;
-            Data.recruiting = true;
+            if (!CanChangeTeam || !HasFreeSeat || HasFullRecruitmentPool) return false;
+            var roster = RecruitmentPool();
+            if (roster.Count == 0) return false;
+            if (Data.recruitRound != Data.Contracts) Data.interviewed.Clear();
             Data.recruitRound = Data.Contracts;
-            Data.interviewed.Clear();
+            Data.recruitRoster = roster;
             return true;
         }
 
-        public bool IsInterviewed(string candidateId) => Data.interviewed.Contains(candidateId);
+        public bool IsInterviewed(string candidateId) =>
+            Data.recruitRound == Data.Contracts && Data.interviewed.Contains(candidateId);
 
-        /// <summary>Entrevista técnica: revela o traço do candidato antes da contratação.</summary>
         public bool Interview(string candidateId)
         {
-            if (!IsRecruiting || IsInterviewed(candidateId) || Data.cash < InterviewCost || !Candidates.Exists(d => d.id == candidateId)) return false;
+            var candidate = Candidates.Find(d => d.id == candidateId);
+            if (!CanConsider(candidate) || IsInterviewed(candidateId)) return false;
+            int cost = InterviewCost;
+            if (Data.cash < cost) return false;
 
-            Data.cash -= InterviewCost;
+            PrepareRecruitment();
+            Data.cash -= cost;
             Data.interviewed.Add(candidateId);
             return true;
         }
@@ -479,7 +515,11 @@ namespace KanbanFactory.Gameplay
 
         public bool IsAiUnlocked(AiPlan plan) => Tiers.LevelOf(plan) <= Data.tier;
 
-        public bool IsUpgradeUnlocked(string id) => Tiers.UpgradeLevel(id) <= Data.tier;
+        public bool IsUpgradeUnlocked(string id)
+        {
+            var upgrade = Tools.Upgrade(id);
+            return upgrade != null && !Tools.IsLegacyStaffing(id) && upgrade.Tier <= Data.tier;
+        }
 
         // ---- Plano de IA: comprado por estágio, escolhido entre os comprados (ADR-0073) ---------
 
@@ -519,7 +559,7 @@ namespace KanbanFactory.Gameplay
         public bool BuyUpgrade(string id)
         {
             var u = Tools.Upgrade(id);
-            if (u == null || HasUpgrade(id) || IsBankrupt || HasActive || !CanTakeLevel(u)) return false;
+            if (u == null || Tools.IsLegacyStaffing(id) || HasUpgrade(id) || IsBankrupt || HasActive || !CanTakeLevel(u)) return false;
 
             int price = Tools.UpgradePrice(u, Settings);
             if (Data.cash < price) return false;
@@ -638,7 +678,7 @@ namespace KanbanFactory.Gameplay
             if (d.licenses == null) d.licenses = new List<string>();
             if (d.aiPlansOwned == null) d.aiPlansOwned = new List<AiPlan>();
             foreach (var id in d.licenses)
-                if (Tools.Upgrade(id) != null && !d.upgrades.Contains(id)) d.upgrades.Add(id);
+                if ((Tools.Upgrade(id) != null || Tools.IsRetiredAnalysis(id)) && !d.upgrades.Contains(id)) d.upgrades.Add(id);
             d.licenses.Clear();
             // Parte 6: a programação em par saiu com o trabalho em par; quem tinha fica com o dojo de código.
             if (d.upgrades.Remove(Tools.RetiredPairing) && !d.upgrades.Contains(Tools.Dojo)) d.upgrades.Add(Tools.Dojo);
@@ -716,6 +756,8 @@ namespace KanbanFactory.Gameplay
             // Nenhum contrato exige compra (parte 6): aceitar só recebe o sinal.
             Data.cash += offer.Deposit;
 
+            offer.contextualCampaignEvents = offer.projectResults;
+            UpgradeStaffing();
             Data.active = offer;
             Data.hasActive = true;
             Data.projectBudget = Data.cash;
@@ -767,7 +809,7 @@ namespace KanbanFactory.Gameplay
 
         /// <summary>Previsão de uma proposta com o caixa, a equipe e a dificuldade de agora.</summary>
         public OfferForecast ForecastOf(ProjectOffer offer, int runs = Forecast.DefaultRuns) =>
-            Forecast.Of(offer, Data.cash + offer.Deposit, runs, Data.difficulty, BuildTeamDef(), true);
+            Forecast.Of(offer, Data.cash + offer.Deposit, runs, Data.difficulty, BuildTeamDef(offer.rulesVersion), true);
 
         /// <summary>
         /// Fecha o contrato: caixa = o que sobrou da verba + acerto do cliente. Sem banco (beta.76), caixa negativo no
@@ -811,9 +853,14 @@ namespace KanbanFactory.Gameplay
             s.valuePositionAfter = ValuePosition;
 
             Data.hasActive = false;
+            UpgradeStaffing();
             ClearBoard();
             Data.active = new ProjectOffer();
             Data.hired.Clear();
+            Data.recruitRoster.Clear();
+            Data.interviewed.Clear();
+            Data.recruitRound = Data.Contracts;
+            Data.variedCandidates = true;
             Data.last = s;
             Data.hasLast = true;
             Data.history.Add(s);

@@ -9,7 +9,7 @@ namespace KanbanFactory.UI
     /// <summary>Capacidade e modificadores dos perfis da campanha.</summary>
     static class ProfileProduction
     {
-        const float TileWidth = 112, TileGap = 16;
+        const float TileWidth = 112, BoardTileWidth = 100, TileGap = 16;
 
         public static void Build(RectTransform parent, WeeklyProduction points, DeveloperDef person, TeamDef team,
             Developer dev = null, GameState state = null)
@@ -30,6 +30,7 @@ namespace KanbanFactory.UI
             tipDetail.rectTransform.HBand(true, 26, 38, 16, 16);
             tip.gameObject.SetActive(false);
 
+            float tileWidth = dev == null ? TileWidth : BoardTileWidth;
             int tileCount = 0;
             Outline visibleBorder = null;
             Tile("profile-base", GameText.Get("pessoas.production.level"), points.Level,
@@ -65,10 +66,10 @@ namespace KanbanFactory.UI
 
             void Tile(string id, string name, int value, string detail, bool isBase = false)
             {
-                float x = tileCount++ * (TileWidth + TileGap);
+                float x = tileCount++ * (tileWidth + TileGap);
                 var plate = Ui.Box(id, box, Theme.PanelRaised, raycast: true);
                 var tile = plate.rectTransform;
-                tile.Place(new Vector2(0, 1), new Vector2(x, -96), new Vector2(TileWidth, 88));
+                tile.Place(new Vector2(0, 1), new Vector2(x, -96), new Vector2(tileWidth, 88));
                 var border = plate.gameObject.AddComponent<Outline>();
                 border.effectColor = Theme.Safety;
                 border.effectDistance = new Vector2(1.5f, 1.5f);
@@ -87,7 +88,7 @@ namespace KanbanFactory.UI
                         .rectTransform.HBand(true, 28, 24);
                 }
                 Ui.Label("Effect", tile, name, Theme.Body, 16, Theme.Text, TextAnchor.MiddleCenter, wrap: true).Shrink()
-                    .rectTransform.HBand(true, 52, 32, 4, 4);
+                    .rectTransform.HBand(true, 52, 36, 4, 4);
 
                 var button = plate.gameObject.AddComponent<Button>();
                 button.targetGraphic = plate;

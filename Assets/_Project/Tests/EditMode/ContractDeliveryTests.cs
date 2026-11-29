@@ -46,29 +46,30 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void Retrospective_ExplainsBoardErrors_WithTheKanbanLesson()
+        public void KanbanMetrics_UseMeasuredValuesFromTheSettlement()
         {
             var s = Settled(Rating(5, 5, 4));
-            s.errors = 3;
+            s.days = 10;
+            s.cycleTimeTenths = 25;
+            s.flowReviewRecorded = true;
+            s.bottleneck = "Testes";
+            s.bottleneckWeeks = 7;
+            s.dependencyBlockedWeeks = 2;
             s.concepts.Add(new ProjectConcept { concept = (int)Concept.LimiteWip, correct = 4, wrong = 1 });
             s.concepts.Add(new ProjectConcept { concept = (int)Concept.Fluxo, correct = 2, wrong = 2 });
-            var retro = ContractDelivery.Retro(s);
-            Assert.AreEqual(3, retro.BoardErrors);
-            Assert.AreEqual(Concepts.Name(Concept.Fluxo), retro.Concept, "A lição é do conceito com mais erros.");
-            Assert.AreEqual(Concepts.Lesson(Concept.Fluxo), retro.Lesson);
-            Assert.IsNotEmpty(retro.Went, "Entrega no prazo e sem bug aparece no que funcionou.");
+            var metrics = ContractDelivery.KanbanMetrics(s);
+            CollectionAssert.AreEqual(new[] { "0,5", "2,5 sem.", "1", "2 sem." }, metrics.Select(m => m.Value));
+            StringAssert.Contains("Testes", metrics[2].Detail);
+            StringAssert.Contains("7", metrics[2].Detail);
         }
 
         [Test]
-        public void Retrospective_WithoutErrors_HasNoLesson_AndAlwaysSomethingThatWorked()
+        public void KanbanMetrics_LegacySaveShowsMissingValuesAsUnavailable()
         {
-            var failed = Settled(Rating(1, 1, 1), completed: false);
-            failed.delivered = 0;
-            failed.bottleneck = "Testes";
-            var retro = ContractDelivery.Retro(failed);
-            Assert.IsNull(retro.Lesson);
-            Assert.IsNotEmpty(retro.Went);
-            Assert.IsNotEmpty(retro.Improve, "Contrato com multa e gargalo tem o que melhorar.");
+            var s = Settled(null);
+            s.days = 10;
+            var metrics = ContractDelivery.KanbanMetrics(s);
+            CollectionAssert.AreEqual(new[] { "0,5", "Sem dados", "Sem dados", "Sem dados" }, metrics.Select(m => m.Value));
         }
 
         [Test]

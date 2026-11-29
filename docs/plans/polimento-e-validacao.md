@@ -1,8 +1,62 @@
 # Plano de estabilização e polimento do Kanban Dev Studio
 
+## Planejamento financeiro realista e builds (29/11/2026)
+
+- `CashPlanning.BudgetOf` passou a calcular tanto a margem no plano (`plannedWeeks`, alinhada ao Mural de Propostas) quanto a margem no prazo limite (`offer.days`, incluindo toda a reserva), ambas considerando salários e serviços semanais ativos.
+- `OverviewDetailPanel` exibe `PROPOSTA` (com `plano/prazo sem.`), `NO PLANO` e `NO PRAZO` lado a lado, sem rolagem.
+- Validação na Unity `6000.6.9f1`: **33/33** cenários Golden, **4/4** `CashPlanningTests`, **10/10** `TextTableTests` e **6/6** `LayoutTests` em `1024 × 768`, `1280 × 720` e `1920 × 1080` (incluindo Gigante com valores de 7 dígitos), com zero erros no console.
+- Builds **Windows** (`Builds/Windows/KanbanDevStudio.exe`) e **WebGL** (`Builds/WebGL`) gerados na versão `2.0.0-beta.84`.
+
+## Contrato em uma entrega, métricas do Kanban e catálogo de melhorias
+
+- Contratos novos abrem o escopo inteiro. Menu principal retoma o quadro se a empresa tiver contrato ativo e abre o escritório após o acerto. Contratos antigos com fases preservam o progresso e avançam no próprio quadro.
+- Entrega e Projetos mostram as mesmas quatro métricas. Tempo de ciclo ausente em saves antigos aparece como indisponível.
+- ERP, alerta, diagrama e previsão saíram do catálogo. Os registros de compra antigos preservam seus benefícios. Cada melhoria disponível muda o trabalho, o risco, a energia, a automação ou o crescimento da equipe. Os níveis mostram valores finais dos efeitos que mudaram.
+
+No Unity 6000.6.9f1 passaram 491 testes de EditMode e 28 de PlayMode, incluindo a retomada pelo menu, o redirecionamento do escritório e o layout em 1024 × 768, 1280 × 720 e 1920 × 1080. Passaram também os 33 cenários de referência. As 16 campanhas simuladas com entrega única chegaram ao último porte e concluíram entre 26 e 30 contratos.
+
+## Gestão do quadro, melhorias e equilíbrio da campanha
+
+1. Quadro e contratos. Dicas no quadro, histórico da falta no perfil, revisão de prazo com acerto e prorrogação, retrospectiva baseada no fluxo observado e acesso às decisões completas em Projetos.
+2. Melhorias. Compras avulsas para ERP, alerta de cartão parado, diagrama e previsão. Níveis acumulam apenas os efeitos indicados pela linha. A automação preserva escolhas manuais até a mudança de etapa. Férias automáticas exigem cobertura na área.
+3. Equilíbrio. Capacidade semanal base de 35 / 55 / 75 / 95 por senioridade, esforço de Dev e QA por porte e complexidade, propostas com lucro estimado crescente no plano. A versão das regras é guardada na proposta quando aceita.
+
+A simulação de progressão completou quatro sementes nas quatro dificuldades. Nas 16 campanhas simuladas, a empresa chegou ao último porte e entregou entre 28 e 30 dos 30 contratos. O simulador usa um jogador automático e mede progressão, sem substituir uma campanha jogada por uma pessoa.
+
 **Situação em 23/11/2026:** implementação na `main` local, sobre o commit `89e7c18` com as mudanças existentes das betas.66 a .71. As betas.72 e .73 cobrem a estabilização do primeiro percurso, a retomada, a negociação de prazo e a clareza de propostas e resultados. O [changelog](../CHANGELOG.md) registra as entregas.
 
+No Unity 6000.6.9f1 passaram 490/490 testes de EditMode e 28/28 de PlayMode. A cobertura inclui o primeiro contrato, a retomada, a transição entre fases, a negociação de prazo e o layout em 1024 × 768, 1280 × 720 e 1920 × 1080. O simulador também preservou os 33 cenários de referência.
+
+## Visão geral em uma janela
+
+- O cartão na parede ganhou uma área principal para o caixa e pictogramas para os quatro indicadores. O cartão Progresso mostra a contagem de marcos abaixo das metas. Passaram 6/6 testes de layout nas três resoluções e a composição foi conferida na Game View a 1280 × 720.
+- A revisão seguinte rotulou caixa, custo semanal, fôlego e entregas na parede e distribuiu os detalhes em quatro blocos sem rolagem. A janela Progresso da empresa reuniu Portes e Marcos. Passaram 6/6 testes de layout em 1024 × 768, 1280 × 720 e 1920 × 1080. A Game View em 1280 × 720 confirmou a parede, a Visão geral e a aba Marcos.
+- Correção de inicialização em 29/11. O log confirmou uma exceção em `BuildOverviewBoard`: o botão tentava vincular o método de um diálogo que ainda seria criado em `BuildPanels`. O acesso passou para o clique. Passaram 7/7 testes de escritório em PlayMode. No Editor, Jogar abriu a empresa salva e a cena `03_Office` criou a equipe e a Visão geral.
+
+- Em 29/11, o painel da parede ficou com cinco indicadores numéricos e uma única ação. A janela mantém os indicadores no topo e reúne os detalhes em seções roláveis, incluindo a projeção e as margens quando o ERP está disponível. A UI e os testes de navegação e layout compilaram. O Editor encerrou ao iniciar em batchmode, antes do teste de interface. A conferência da rolagem na Game View ficou pendente.
+
+## Contratação pela mesa livre
+
+- A entrevista passou a custar cerca de 25% da folha semanal. No Normal, o custo medido foi de R$ 950 na equipe inicial a R$ 6.900 na equipe de referência da Multinacional. Compilaram a UI, Gameplay e os testes do Unity. Fora do Editor, passaram 13 testes de recrutamento e 33 cenários de referência.
+- A lista agora acompanha a área física da mesa. As duas áreas têm três fichas, com reposição independente, e o catálogo de 23 personagens preserva as entrevistas salvas. Compilaram as quatro montagens. Passaram 13 verificações em .NET, incluindo reposição, restauração e compatibilidade, e 33 cenários de referência. O Unity encerrou antes do teste visual.
+- Em 29/11, a mesa passou a abrir as fichas sem taxa de abertura. A entrevista paga revela os dados individuais, e contratar às cegas custa uma semana do salário. Capacidade é base do nível mais o ajuste do traço. O lote salvo preserva candidatos e entrevistas ao voltar à tela ou carregar a empresa.
+- Compilaram Gameplay, UI e as montagens de testes. Fora do Editor, passaram 11 verificações de recrutamento, incluindo serialização dos dados em .NET e contratação às cegas, e os 33 cenários de referência. O Unity encerrou durante a inicialização, antes do teste de PlayMode. Falta conferir a tela e o carregamento via JsonUtility no Editor.
+
+## Fases nas propostas do mural
+
+- Em 29/11, o cartão de duas fases passou a identificar as duas entregas e a distinguir parcela no aceite e saldo no acerto. Compilaram a UI e o teste de layout atualizado. O cenário da Gigante retornou os dois nomes e a parcela esperada num contrato de sete dígitos. O Editor encerrou antes do PlayMode, então falta conferir na Game View o cartão com fases e previsão.
+
+## Quadro e eventos de decisão
+
+- Em 29/11, saíram o painel Fluxo, o resumo de pessoas por hover e as dicas do Kanban. A janela de evento mostra as ações disponíveis. Depois da decisão, a faixa inferior esquerda mostra a consequência em texto corrido.
+- O catálogo para contratos novos oferece A, B e C, com variações ligadas ao cartão, à ocupação de Testes e ao progresso da entrega. Os contratos que já estavam aceitos continuam no catálogo salvo.
+- O Roslyn do Unity compilou Gameplay, UI e as duas montagens de teste. Fora do Editor, passaram 12 testes de eventos e 33 cenários de referência. A verificação de propostas em seis portes, cinco estágios de campanha e todas as dificuldades confirmou três opções nos eventos programados de contratos novos. O Editor encerrou ao iniciar em batchmode. A conferência do PlayMode e da Game View ficou pendente.
+
 ## Hover, perfil e fechamento por Esc
+
+- Em 29/11, o perfil da equipe no escritório passou de 1500 para 1200 unidades de largura. A UI e o teste com dimensões e confirmação de demissão compilaram. O Editor encerrou ao iniciar em batchmode, antes do teste de layout. A conferência na Game View ficou pendente.
+
+- Em 29/11, o perfil semanal do quadro passou a medir 1024 × 648 unidades, com a energia abaixo da disponibilidade. Os seis blocos de produção cabem na largura calculada. A montagem de UI compilou com o Roslyn do Unity. O Editor encerrou ao iniciar em batchmode, antes de executar o teste direcionado, e a conferência na Game View segue pendente.
 
 - O hover no quadro usa a mesma situação e produção do perfil. Mostra a energia e o cartão quando houver, sem interferir na escala dos responsáveis ou no arrasto.
 - O perfil semanal foi reduzido para 1120 × 648 unidades de referência. Esc fecha a janela dispensável da frente, preserva etapas obrigatórias e cancela uma confirmação de demissão antes de fechar o perfil.

@@ -343,6 +343,19 @@ namespace KanbanFactory.UI
                     Fill(12, 3 + dy, 1, 5, hair);
                     Fill(4, 4 + dy, 1, 2, highlight);
                     return;
+                case HairStyle.Parted:
+                    // Cabelo repartido ao meio com volume nas laterais e franja curta dos dois lados.
+                    Fill(4, 1 + dy, 8, 2, hair);
+                    Fill(3, 2 + dy, 4, 2, hair);
+                    Fill(9, 2 + dy, 4, 2, hair);
+                    Fill(7, 3 + dy, 2, 1, skin);
+                    Fill(3, 4 + dy, 2, 1, hair);
+                    Fill(11, 4 + dy, 2, 1, hair);
+                    Fill(3, 5 + dy, 1, 1, hair);
+                    Fill(12, 5 + dy, 1, 1, hair);
+                    Fill(5, 2 + dy, 1, 1, highlight);
+                    Fill(10, 2 + dy, 1, 1, highlight);
+                    return;
             }
             Fill(4, 2 + dy, 8, 2, hair);
             Fill(3, 3 + dy, 1, 3, hair);

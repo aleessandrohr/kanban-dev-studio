@@ -11,7 +11,8 @@ namespace KanbanFactory.Gameplay
     public static class CampaignEvents
     {
         public const string Approval = "camp-aprovacao", Priority = "camp-prioridade", Debt = "camp-divida", Api = "camp-api",
-            Warranty = "camp-garantia", Legal = "camp-lgpd", Addendum = "camp-aditivo", Idea = "camp-ideia";
+            Warranty = "camp-garantia", Legal = "camp-lgpd", Addendum = "camp-aditivo", Idea = "camp-ideia",
+            TestingQueue = "camp-fila_qa", Demo = "camp-demo";
 
         /// <summary>Opção do catálogo: efeito, quanto, relação com o cliente e custo em % do valor médio de um cartão.</summary>
         readonly struct Option
@@ -31,7 +32,7 @@ namespace KanbanFactory.Gameplay
         }
 
         /// <summary>Os eventos que o porte libera, com os custos na escala do contrato.</summary>
-        public static EventDef[] For(PhaseDefinition def, int tier)
+        public static EventDef[] For(PhaseDefinition def, int tier, bool contextual = false)
         {
             if (def?.columns == null || def.columns.Length < 2) return Array.Empty<EventDef>();
             int perCard = def.cards == null || def.cards.Length == 0 ? 0 : def.contractValue / def.cards.Length;
@@ -39,34 +40,50 @@ namespace KanbanFactory.Gameplay
             foreach (var c in def.columns) if (c.kind == ColumnKind.Work) stages++;
             var list = new List<EventDef>
             {
-                Make(Approval, 0, Concept.Impedimentos, Speakers.Client, EventTarget.CardInFirstWorkColumn, "review", perCard, def,
+                Make(Approval, 0, Concept.Impedimentos, Speakers.Client, EventTarget.CardInFirstWorkColumn, "review", perCard, def, contextual,
                     new Option(EventEffect.AddWorkToTarget, 1),
                     new Option(EventEffect.ExtendDeadline, 1, client: -1),
                     new Option(EventEffect.BugRisk, 25, client: 1)),
-                Make(Priority, 0, Concept.Priorizacao, Speakers.Client, EventTarget.CardInBacklog, null, perCard, def,
+                Make(Priority, 0, Concept.Priorizacao, Speakers.Client, EventTarget.CardInBacklog, null, perCard, def, contextual,
                     new Option(EventEffect.PrioritizeTarget, client: 1),
-                    new Option(EventEffect.None, client: -1)),
-                Make(Addendum, 0, Concept.LimiteWip, Speakers.Client, EventTarget.None, null, perCard, def,
+                    new Option(EventEffect.None, client: -1),
+                    new Option(EventEffect.ExtendDeadline, 1)),
+                Make(Addendum, 0, Concept.LimiteWip, Speakers.Client, EventTarget.None, null, perCard, def, contextual,
                     new Option(EventEffect.InjectCard, client: 1, column: 0),
-                    new Option(EventEffect.None)),
-                Make(Debt, 1, Concept.DefinicaoDePronto, Speakers.Team, EventTarget.CardInFirstWorkColumn, "bug", perCard, def,
+                    new Option(EventEffect.None),
+                    new Option(EventEffect.ExtendDeadline, 1, client: -1)),
+                Make(Debt, 1, Concept.DefinicaoDePronto, Speakers.Team, EventTarget.CardInFirstWorkColumn, "bug", perCard, def, contextual,
                     new Option(EventEffect.AddWorkToTarget, 1),
-                    new Option(EventEffect.BugRisk, 20)),
-                Make(Api, 1, Concept.DefinicaoDePronto, Speakers.Team, EventTarget.CardInLastWorkColumn, "bug", perCard, def,
+                    new Option(EventEffect.BugRisk, 20),
+                    new Option(EventEffect.BugRisk, -10, costPercent: 30)),
+                Make(Api, 1, Concept.DefinicaoDePronto, Speakers.Team, EventTarget.CardInLastWorkColumn, "bug", perCard, def, contextual,
                     new Option(EventEffect.AddWorkToTarget, 2),
                     new Option(EventEffect.AddWorkToTarget, 1, costPercent: 50),
                     new Option(EventEffect.BugRisk, 30)),
-                Make(Warranty, 1, Concept.Priorizacao, Speakers.Client, EventTarget.None, "bug", perCard, def,
+                Make(Warranty, 1, Concept.Priorizacao, Speakers.Client, EventTarget.None, "bug", perCard, def, contextual,
                     new Option(EventEffect.InjectCard, client: 1, column: 1),
                     new Option(EventEffect.InjectCard, column: 0),
                     new Option(EventEffect.None, client: -2)),
-                Make(Idea, 1, Concept.Fluxo, Speakers.Team, EventTarget.None, null, perCard, def,
+                Make(Idea, 1, Concept.Fluxo, Speakers.Team, EventTarget.None, null, perCard, def, contextual,
                     new Option(EventEffect.BugRisk, -25, costPercent: 25),
-                    new Option(EventEffect.None)),
-                Make(Legal, 2, Concept.Priorizacao, Speakers.Client, EventTarget.None, null, perCard, def,
+                    new Option(EventEffect.None),
+                    new Option(EventEffect.BugRisk, -10, costPercent: 10)),
+                Make(Legal, 2, Concept.Priorizacao, Speakers.Client, EventTarget.None, null, perCard, def, contextual,
                     new Option(EventEffect.InjectCard, client: 1, column: 1),
-                    new Option(EventEffect.None, client: -1))
+                    new Option(EventEffect.None, client: -1),
+                    new Option(EventEffect.ExtendDeadline, 1, client: -1))
             };
+            if (contextual)
+            {
+                list.Add(Make(TestingQueue, 1, Concept.LimiteWip, Speakers.Team, EventTarget.CardInLastWorkColumn, "delay", perCard, def, contextual,
+                    new Option(EventEffect.ReduceWip, 1),
+                    new Option(EventEffect.BugRisk, -15, costPercent: 35),
+                    new Option(EventEffect.None)));
+                list.Add(Make(Demo, 0, Concept.Priorizacao, Speakers.Client, EventTarget.CardInFirstWorkColumn, null, perCard, def, contextual,
+                    new Option(EventEffect.None, client: 1),
+                    new Option(EventEffect.AddWorkToTarget, 1, client: 2),
+                    new Option(EventEffect.ExtendDeadline, 1, client: -1)));
+            }
             var work = new int[Math.Max(1, stages)];
             for (int i = 0; i < work.Length; i++) work[i] = 1;
             foreach (var ev in list)
@@ -85,29 +102,37 @@ namespace KanbanFactory.Gameplay
         }
 
         static EventDef Make(string id, int minTier, Concept concept, string speaker, EventTarget target, string reducedBy, int perCard,
-            PhaseDefinition def, params Option[] options)
+            PhaseDefinition def, bool contextual, params Option[] options)
         {
-            string key = Key(id);
+            int optionCount = !contextual && (id == Priority || id == Addendum || id == Debt || id == Idea || id == Legal)
+                ? 2 : options.Length;
             var ev = new EventDef
             {
                 id = id, minTier = minTier, concept = concept, speaker = speaker, target = target, reducedBy = reducedBy,
-                title = GameText.Get(key + ".title"), description = GameText.Get(key + ".text"),
-                options = new EventOptionDef[options.Length]
+                title = Text(".title"), description = Text(".text"),
+                options = new EventOptionDef[optionCount]
             };
-            for (int i = 0; i < options.Length; i++)
+            for (int i = 0; i < optionCount; i++)
             {
                 var o = options[i];
-                string k = key + "." + i;
+                string k = "." + i;
                 ev.options[i] = new EventOptionDef
                 {
-                    label = GameText.Get(k + ".label"), detail = GameText.Get(k + ".detail"), explanation = GameText.Get(k + ".result"),
+                    label = Text(k + ".label"), detail = Text(k + ".detail"), explanation = Text(k + ".result"),
                     outcome = i == 0 ? OutcomeKind.Correct : OutcomeKind.Partial,
                     effect = o.Effect, effectAmount = o.Amount, clientDelta = o.Client,
                     budgetDelta = o.CostPercent == 0 ? 0 : -Round50(perCard * o.CostPercent / 100),
-                    columnId = o.Effect == EventEffect.InjectCard ? def.columns[Math.Min(o.Column, def.columns.Length - 1)].id : null
+                    columnId = o.Effect == EventEffect.InjectCard ? def.columns[Math.Min(o.Column, def.columns.Length - 1)].id
+                        : o.Effect == EventEffect.ReduceWip ? Array.Find(def.columns, c => c.kind == ColumnKind.Work)?.id : null
                 };
             }
             return ev;
+
+            string Text(string suffix)
+            {
+                string revised = "eventos.contexto." + id.Substring(5) + suffix;
+                return contextual && GameText.Has(revised) ? GameText.Get(revised) : GameText.Get(Key(id) + suffix);
+            }
         }
 
         static int Round50(int v) => Math.Max(50, (int)Math.Round(v / 50.0) * 50);

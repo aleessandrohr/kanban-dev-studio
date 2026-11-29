@@ -57,10 +57,13 @@ namespace KanbanFactory.Tests
             var emptyDesk = GameObject.Find("EmptyDesk0");
             Assert.That(emptyDesk, Is.Not.Null);
 
-            // ADR-0106, etapa 5: o quadro da visão geral não é botão; cada card dele abre o detalhe.
-            Assert.That(GameObject.Find("OverviewBoard").GetComponent<Button>(), Is.Null, "A visão geral da parede não abre nada.");
+            var overview = GameObject.Find("OverviewBoard");
+            Assert.That(overview.GetComponentsInChildren<Button>().Length, Is.EqualTo(1));
+            Assert.That(overview.transform.Find("Metric0/Caption").GetComponent<Text>().text,
+                Is.EqualTo(GameText.Get("office.cash")));
+            Assert.That(overview.transform.Find("Metric4"), Is.Null);
             Assert.That(GameObject.Find("OverviewPanel"), Is.Null);
-            foreach (var (button, destination) in new[] { ("TileTier", "TierPanel"), ("LastContract", "Projects"), ("Overview0", "OverviewDetail"), ("MilestoneSquare0", "OverviewDetail") })
+            foreach (var (button, destination) in new[] { ("TileTier", "TierPanel"), ("LastContract", "Projects"), ("OverviewBoard", "OverviewDetail") })
             {
                 Click(button);
                 yield return null;
@@ -83,17 +86,27 @@ namespace KanbanFactory.Tests
             Click("Close");
             yield return null;
 
-            // A mesa vazia abre a vaga; com a vaga aberta, os candidatos aparecem.
+            // A mesa abre as fichas, sem custo, e a entrevista revela só a escolhida.
+            int cash = CompanyStore.Current.Cash;
             Click("EmptyDesk0");
             yield return null;
-            Click("OpenVacancy");
-            yield return null;
-            Assert.IsTrue(CompanyStore.Current.IsRecruiting);
             Assert.That(GameObject.Find("EmptyDesk0"), Is.SameAs(emptyDesk));
-            Assert.That(emptyDesk.transform.Find("State").GetComponent<Text>().text, Is.EqualTo(GameText.Get("office.desk.open")));
+            Assert.AreEqual(cash, CompanyStore.Current.Cash);
+            Assert.That(GameObject.Find("Candidate2"), Is.Not.Null);
+            Assert.That(emptyDesk.GetComponent<UI.WorkerView>().Area, Is.EqualTo(Skill.Testing));
+            for (int i = 0; i < 3; i++)
+                Assert.That(GameObject.Find("Candidate" + i).transform.Find("Area").GetComponent<Text>().text,
+                    Is.EqualTo(GameText.Get("pessoas.people_panels.testes_qa")));
+            Assert.That(GameObject.Find("Details"), Is.Null);
+            Assert.That(GameObject.Find("Profile0"), Is.Null);
+            Assert.That(GameObject.Find("Hire1").GetComponentInChildren<Text>().text,
+                Is.EqualTo(GameText.Get("pessoas.recruit.blind_hire")));
             Click("Interview0");
             yield return null;
-            Click("Hire0");
+            Assert.AreEqual(cash - CompanyStore.Current.InterviewCost, CompanyStore.Current.Cash);
+            Assert.That(GameObject.Find("Candidate0").transform.Find("Details/Points"), Is.Not.Null);
+            Assert.That(GameObject.Find("Candidate1").transform.Find("Details"), Is.Null);
+            Click("Hire1");
             yield return null;
             Assert.AreEqual(4, CompanyStore.Current.Data.team.Count, "Contratou um candidato.");
             Assert.That(emptyDesk == null, Is.True, "A contratação recalcula as mesas.");
@@ -159,7 +172,7 @@ namespace KanbanFactory.Tests
         }
 
         [UnityTest]
-        public IEnumerator WeeklyLargeContract_ReturnsToOfficeThenOpensItsSecondPhase()
+        public IEnumerator SavedPhasedContract_ContinuesItsSecondPhaseDirectlyOnTheBoard()
         {
             CompanyStore.StartNew(Difficulty.Normal);
             var company = CompanyStore.Current;
@@ -174,6 +187,8 @@ namespace KanbanFactory.Tests
             var offer = company.Offers[2];
             Assert.IsTrue(company.Accept(offer.id));
             // Este cenário verifica a integração das duas fases. O prazo comercial é calibrado no simulador.
+            company.Active.rulesVersion = OfficeContent.RevisedProductionRules;
+            company.Active.sequentialDelivery = true;
             company.Data.boardSeed = 7102;
             company.Active.days = 120;
             GameSession.OfficeRun = true;
@@ -193,8 +208,9 @@ namespace KanbanFactory.Tests
             Assert.IsFalse(IsActive("Milestone"));
 
             Click("Start");
-            Assert.IsTrue(state.SetAutoStaffing(2, true));
-            Assert.IsTrue(state.SetAutoStaffing(3, true));
+            Assert.IsTrue(state.Team.IsAuto(state.Board.Columns[2]));
+            Assert.IsTrue(state.Team.IsAuto(state.Board.Columns[3]));
+            Assert.IsFalse(state.SetAutoStaffing(2, false));
             for (int i = 0; i < 1000 && (state.Phase == GamePhase.Playing || state.Phase == GamePhase.Event); i++)
                 AutoPlayer.Step(state, true);
             Assert.AreEqual(GamePhase.PhaseAccepted, state.Phase);
@@ -204,14 +220,8 @@ namespace KanbanFactory.Tests
             Assert.IsTrue(IsActive("Receipt"));
             Assert.IsTrue(IsActive("ProjectFeedback"));
             Assert.IsFalse(IsActive("ProjectMedals"));
+
             Click("Replay");
-            yield return null;
-            yield return null;
-            Assert.AreEqual(GameSession.OfficeScene, SceneManager.GetActiveScene().name);
-            Assert.AreEqual(GamePhase.BetweenPhases, company.ResumeProject().Phase);
-            // A porta só aceita cliques depois que a equipe volta às mesas.
-            yield return new WaitForSeconds(3);
-            Click("Enter");
             for (float time = 0; time < 8 && SceneManager.GetActiveScene().name != GameSession.GameScene; time += Time.unscaledDeltaTime)
                 yield return null;
             yield return null;
@@ -258,7 +268,6 @@ namespace KanbanFactory.Tests
         public IEnumerator DeveloperScenario_PlaysToSmallAndReturnsToTheOriginalCampaign()
         {
             var original = CompanyStore.StartNew("Campanha original", Gameplay.Difficulty.Normal);
-            Assert.IsTrue(original.Accept(original.Offers[0].id));
             Assert.IsTrue(CompanyStore.Save());
             string originalId = original.Data.id;
             var storage = Storage.Current;
@@ -294,7 +303,7 @@ namespace KanbanFactory.Tests
             yield return null;
             Assert.IsFalse(CompanyStore.IsScenario);
             Assert.AreSame(original, CompanyStore.Current);
-            Assert.IsTrue(original.HasActive);
+            Assert.IsFalse(original.HasActive);
             Assert.AreEqual(snapshot, storage.Read(CompanyStore.SlotKey(originalId)));
         }
 

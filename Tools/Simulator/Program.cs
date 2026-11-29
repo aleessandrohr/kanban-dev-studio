@@ -421,11 +421,10 @@ namespace KanbanFactory.Simulator
             c.BuyUpgrade(Gameplay.Tools.TestKit);
             c.BuyAiPlan(Gameplay.AiPlan.Assistant);
             foreach (var m in c.Data.team.ToArray()) if (strategy == "cresce") c.Promote(m.id);
-            // Menos gente que a equipe de mercado do porte: contratar vira urgente e guarda menos caixa antes de abrir a vaga.
+            // Menos gente que a equipe de mercado do porte: contratar vira urgente e guarda menos caixa antes de contratar.
             int reserve = c.Payroll * (c.Data.team.Count < Gameplay.Tiers.MarketTeam(c.Tier).Count ? 6 : 25);
             foreach (var cand in c.Candidates)
             {
-                if (c.HasFreeSeat && !c.IsRecruiting && c.Cash > c.RecruitCost + reserve) c.OpenVacancy();
                 if (c.HasFreeSeat && c.Cash > Gameplay.Hiring.HireCost(cand, c.Settings) + reserve) c.Hire(cand.id);
             }
         }

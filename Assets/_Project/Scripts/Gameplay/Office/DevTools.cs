@@ -71,9 +71,9 @@ namespace KanbanFactory.Gameplay
 
         static readonly string[] ScenarioUpgrades =
         {
-            Tools.Backup, Tools.Erp, Tools.Pantry, Tools.TestKit, Tools.Ergonomics,
-            Tools.Lint, Tools.Mentoring, Tools.Pipeline, Tools.StalledUpgrade, Tools.FlowDiagram,
-            Tools.ForecastUpgrade, Tools.Dojo, Tools.Staging, Tools.Monitoring, Tools.Platform
+            Tools.Backup, Tools.Pantry, Tools.TestKit, Tools.Ergonomics,
+            Tools.Lint, Tools.Mentoring, Tools.Pipeline, Tools.AutoCards,
+            Tools.Dojo, Tools.Staging, Tools.Monitoring, Tools.Platform
         };
 
         public static Company NewScenario(Difficulty difficulty) => Company.New("Cenário de teste", difficulty);
@@ -104,8 +104,8 @@ namespace KanbanFactory.Gameplay
                 var area = company.AreaCount(Skill.Testing) < company.AreaCount(Skill.Development) ? Skill.Testing : Skill.Development;
                 if (company.AreaFull(area)) area = area == Skill.Testing ? Skill.Development : Skill.Testing;
                 var candidate = company.Candidates.Find(d => d.skill == area
-                    && company.Cash >= company.RecruitCost + Hiring.HireCost(d, company.Settings) + 6 * company.WeeklyOperatingCost);
-                if (candidate != null && (company.IsRecruiting || company.OpenVacancy())) company.Hire(candidate.id);
+                    && company.Cash >= Hiring.HireCost(d, company.Settings) + 6 * company.WeeklyOperatingCost);
+                if (candidate != null) company.Hire(candidate.id);
             }
 
             var promotion = company.Data.team.Find(d => company.CanPromote(d)

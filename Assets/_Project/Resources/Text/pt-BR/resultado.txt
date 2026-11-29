@@ -2,7 +2,8 @@
 # Guia de escrita: docs/design/guia-de-textos.md. Contagens: chave.one quando o número é 1.
 
 # ---- result_overlay ----
-resultado.result_overlay.voltar_ao_escritorio	VOLTAR AO ESCRITÓRIO
+resultado.project.continue_kanban	CONTINUAR NO KANBAN
+resultado.project.back_office	VOLTAR AO ESCRITÓRIO
 resultado.result_overlay.menu	MENU
 resultado.result_overlay.resultado_da_fase	RESULTADO DA FASE
 resultado.result_overlay.pontuacao	PONTUAÇÃO
@@ -134,7 +135,18 @@ resultado.project.medal_ontime.rule	Conclua o contrato até a última semana.
 entrega.caption	ENTREGA AO CLIENTE · {0}
 entrega.section.client	O QUE O CLIENTE DISSE
 entrega.section.receipt	ACERTO
-entrega.section.retro	RETROSPECTIVA DA EQUIPE
+entrega.section.kanban	MÉTRICAS DO KANBAN
+entrega.kanban.throughput	Vazão
+entrega.kanban.throughput_detail	Entregas aceitas por semana.
+entrega.kanban.cycle	Tempo de ciclo
+entrega.kanban.cycle_detail	Tempo médio do início do trabalho à entrega.
+entrega.kanban.wip	Limite de WIP
+entrega.kanban.wip_detail	Tentativas de puxar um cartão sem vaga.
+entrega.kanban.queue_detail	Tentativas sem vaga. Fila em {0} por {1} sem.
+entrega.kanban.dependencies	Dependências
+entrega.kanban.dependencies_detail	Semanas com tentativa de fechamento travada.
+entrega.kanban.weeks	{0} sem.
+entrega.kanban.unavailable	Sem dados
 entrega.axis.deadline	Prazo
 entrega.axis.quality	Qualidade
 entrega.axis.communication	Comunicação
@@ -161,18 +173,4 @@ entrega.comment.value.5	Recebemos mais do que o pedido.
 entrega.comment.value.4	Recebemos tudo o que foi pedido.
 entrega.comment.value.3	Parte do pedido ficou de fora.
 entrega.comment.value.low	Boa parte do pedido não chegou.
-entrega.retro.went	O QUE FUNCIONOU
-entrega.retro.improve	O QUE MELHORAR
-entrega.retro.on_time	Entregamos no prazo original.
-entrega.retro.clean	Nenhum bug ou ajuste chegou ao cliente.
-entrega.retro.flow	O fluxo não acumulou em nenhuma etapa.
-entrega.retro.tools	As melhorias evitaram {0} problemas.
-entrega.retro.tools.one	As melhorias evitaram 1 problema.
-entrega.retro.addendum	O cliente pediu e pagou um aditivo.
-entrega.retro.learned	O contrato terminou; o histórico guarda o que aconteceu para o próximo.
-entrega.retro.nothing	Nada de importante para mudar no próximo contrato.
-entrega.retro.board_errors	Jogadas no quadro: {0} erros. Não entram na nota do cliente.
-entrega.retro.board_errors.one	Jogadas no quadro: 1 erro. Não entra na nota do cliente.
-entrega.retro.no_board_errors	Jogadas no quadro: nenhum erro.
-entrega.retro.lesson	No Kanban ({0}): {1}
 entrega.milestones	MARCO DA EMPRESA: {0}

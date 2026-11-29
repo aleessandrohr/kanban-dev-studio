@@ -42,11 +42,11 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void Credits_MentionTheAcademicReferences_AndTheUseOfAi()
+        public void Credits_HighlightTheDeveloper_WithoutAcademicSections()
         {
-            StringAssert.Contains("GameES", CreditsContent.AllText);
-            StringAssert.Contains("MEEGA+", CreditsContent.AllText);
-            StringAssert.Contains("IA", CreditsContent.AllText);
+            StringAssert.Contains(CreditsContent.DevName, CreditsContent.AllText);
+            Assert.IsFalse(CreditsContent.AllText.Contains("GameES"));
+            Assert.IsFalse(CreditsContent.AllText.Contains("MEEGA+"));
         }
     }
 }

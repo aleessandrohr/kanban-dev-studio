@@ -67,6 +67,32 @@ namespace KanbanFactory.EditorTools
         public static void BuildWebGL()
         {
             BuildTargetPlayer(BuildTarget.WebGL, WebGLPath);
+            SyncWebGLToRoot();
+        }
+
+        /// <summary>Mantém uma cópia limpa do build WebGL na raiz do repositório para o GitHub Pages.</summary>
+        public static void SyncWebGLToRoot()
+        {
+            string source = Path.GetFullPath(WebGLPath);
+            string root = Path.GetFullPath(".");
+            string indexSrc = Path.Combine(source, "index.html");
+            if (!File.Exists(indexSrc)) return;
+
+            File.Copy(indexSrc, Path.Combine(root, "index.html"), true);
+            CopyDirectoryClean(Path.Combine(source, "Build"), Path.Combine(root, "Build"));
+            CopyDirectoryClean(Path.Combine(source, "TemplateData"), Path.Combine(root, "TemplateData"));
+            Debug.Log("[KanbanFactory] Build WebGL sincronizado na raiz para GitHub Pages.");
+        }
+
+        static void CopyDirectoryClean(string sourceDir, string destDir)
+        {
+            if (!Directory.Exists(sourceDir)) return;
+            if (Directory.Exists(destDir)) Directory.Delete(destDir, true);
+            Directory.CreateDirectory(destDir);
+            foreach (var file in Directory.GetFiles(sourceDir))
+                File.Copy(file, Path.Combine(destDir, Path.GetFileName(file)), true);
+            foreach (var sub in Directory.GetDirectories(sourceDir))
+                CopyDirectoryClean(sub, Path.Combine(destDir, Path.GetFileName(sub)));
         }
 
         static void BuildTargetPlayer(BuildTarget target, string path)

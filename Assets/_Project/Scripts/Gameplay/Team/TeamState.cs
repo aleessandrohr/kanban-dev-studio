@@ -298,13 +298,13 @@ namespace KanbanFactory.Gameplay
         /// 3. quem sobrou fica livre: uma pessoa por cartão (parte 6).
         /// Ninguém trabalha fora da própria área. Quem continua no mesmo cartão não perde rendimento.
         /// </summary>
-        internal void Staff(Board board)
+        internal void Staff(Board board, Func<Card, bool> canAutoAssign = null)
         {
             ReleaseIdle(board);
             // Escala manual (ADR-0068): nas colunas do papel manual, quem pega o cartão é o jogador.
             var cards = CardsNeedingWork(board).FindAll(c => IsAuto(board.Columns[c.ColumnIndex]));
             foreach (var card in cards)
-                if (On(card).Count == 0) Put(BestFor(card, board), card);
+                if (On(card).Count == 0 && (canAutoAssign == null || canAutoAssign(card))) Put(BestFor(card, board), card);
         }
 
         void ReleaseIdle(Board board)

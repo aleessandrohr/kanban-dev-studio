@@ -16,7 +16,9 @@ namespace KanbanFactory.UI
     {
         const float Half = 640, StepHeight = 76, StepGap = 8, GoalHeight = 44;
 
-        RectTransform ladder, goals;
+        RectTransform tiers, milestones, ladder, goals;
+        Ui.UiButton tiersTab, milestonesTab;
+        bool showMilestones;
         /// <summary>Porte mostrado à direita; -1 abre no próximo (ou no atual, no topo).</summary>
         int selected = -1;
         Text nextTitle, unlocksCaption, unlocks, marketCaption, market;
@@ -32,28 +34,37 @@ namespace KanbanFactory.UI
 
         void Build(RectTransform root)
         {
-            BuildHubFrame(root, "TierPanel", GameText.Get("escritorio.office_screen.porte"));
+            BuildHubFrame(root, "TierPanel", GameText.Get("office.progress.title"));
+            tiersTab = Ui.Button("ProgressTiers", Body, GameText.Get("office.progress.tiers"), Ui.ButtonStyle.Secondary,
+                () => SelectTab(false), 21);
+            tiersTab.Rect.Place(new Vector2(0, 1), Vector2.zero, new Vector2(168, 40));
+            milestonesTab = Ui.Button("ProgressMilestones", Body, "", Ui.ButtonStyle.Secondary,
+                () => SelectTab(true), 21);
+            milestonesTab.Rect.Place(new Vector2(0, 1), new Vector2(176, 0), new Vector2(240, 40));
+            tiers = Ui.Rect("Tiers", Body).Anchor(0, 0, 1, 1, 0, 0, 0, 56);
+            milestones = Ui.Rect("Milestones", Body).Anchor(0, 0, 1, 1, 0, 0, 0, 56);
+
             Caption("LadderCaption", GameText.Get("tier.ladder"), 0);
-            ladder = Ui.Rect("Ladder", Body);
+            ladder = Ui.Rect("Ladder", tiers);
             ladder.Place(new Vector2(0, 1), new Vector2(0, -28), new Vector2(Half, Tiers.All.Length * (StepHeight + StepGap)));
 
             float x = Half + 60;
             nextTitle = Caption("NextCaption", "", x);
-            goals = Ui.Rect("Goals", Body);
+            goals = Ui.Rect("Goals", tiers);
             goals.Place(new Vector2(0, 1), new Vector2(x, -28), new Vector2(Half, 5 * (GoalHeight + 6)));
-            marketCaption = Ui.Label("MarketCaption", Body, "", Theme.MonoBold, 13, Theme.Safety);
-            market = Ui.Label("Market", Body, "", Theme.Body, 18, Theme.Text, TextAnchor.UpperLeft, wrap: true);
+            marketCaption = Ui.Label("MarketCaption", tiers, "", Theme.MonoBold, 13, Theme.Safety);
+            market = Ui.Label("Market", tiers, "", Theme.Body, 18, Theme.Text, TextAnchor.UpperLeft, wrap: true);
             market.lineSpacing = 1.2f;
-            unlocksCaption = Ui.Label("UnlocksCaption", Body, GameText.Get("tier.unlocks"), Theme.MonoBold, 13, Theme.Safety);
+            unlocksCaption = Ui.Label("UnlocksCaption", tiers, GameText.Get("tier.unlocks"), Theme.MonoBold, 13, Theme.Safety);
             unlocksCaption.rectTransform.Place(new Vector2(0, 1), new Vector2(x, -320), new Vector2(Half, 18));
-            unlocks = Ui.Label("Unlocks", Body, "", Theme.Body, 18, Theme.Text, TextAnchor.UpperLeft, wrap: true);
+            unlocks = Ui.Label("Unlocks", tiers, "", Theme.Body, 18, Theme.Text, TextAnchor.UpperLeft, wrap: true);
             unlocks.lineSpacing = 1.3f;
             unlocks.rectTransform.Place(new Vector2(0, 1), new Vector2(x, -346), new Vector2(Half, 260));
         }
 
         Text Caption(string name, string text, float x)
         {
-            var t = Ui.Label(name, Body, text, Theme.MonoBold, 13, Theme.Safety);
+            var t = Ui.Label(name, tiers, text, Theme.MonoBold, 13, Theme.Safety);
             t.rectTransform.Place(new Vector2(0, 1), new Vector2(x, 0), new Vector2(Half, 18));
             return t;
         }
@@ -62,6 +73,7 @@ namespace KanbanFactory.UI
         public void ShowTier(int level)
         {
             selected = level;
+            showMilestones = false;
             Show();
         }
 
@@ -71,8 +83,26 @@ namespace KanbanFactory.UI
             Refresh();
         }
 
+        void SelectTab(bool milestonesVisible)
+        {
+            showMilestones = milestonesVisible;
+            Refresh();
+        }
+
         protected override void Refresh()
         {
+            milestonesTab.Label.text = GameText.Format("office.progress.milestones",
+                Company.Data.milestones?.Count ?? 0, CompanyMilestones.All.Length);
+            OverviewDetailPanel.StyleTab(tiersTab, !showMilestones);
+            OverviewDetailPanel.StyleTab(milestonesTab, showMilestones);
+            tiers.gameObject.SetActive(!showMilestones);
+            milestones.gameObject.SetActive(showMilestones);
+            if (showMilestones)
+            {
+                BuildMilestones();
+                return;
+            }
+
             Clear(ladder);
             Clear(goals);
             int shown = selected >= 0 ? selected : Company.NextTier?.Level ?? Company.Tier;
@@ -163,6 +193,42 @@ namespace KanbanFactory.UI
             Ui.Label("Text", row, Tiers.Describe(p), Theme.Body, 18, p.Done ? Theme.Ok : Theme.Text)
                 .rectTransform.Place(new Vector2(0, 0.5f), new Vector2(48, 0), new Vector2(Half - 60, 30));
         }
+        void BuildMilestones()
+        {
+            Clear(milestones);
+            var container = milestones;
+            var earned = Company.Data.milestones ?? new List<string>();
+            var all = CompanyMilestones.All;
+            Ui.Label("Heading", container, GameText.Get("overview.title.milestones"), Theme.Display, 28, Theme.Safety)
+                .rectTransform.HBand(true, 0, 32);
+            const int columns = 3;
+            const float gap = 12, height = 92;
+            for (int i = 0; i < all.Length; i++)
+            {
+                var m = all[i];
+                bool on = earned.Contains(m.Id);
+                var tile = Ui.Box("Milestone" + i, container, on ? Theme.PanelRaised : Theme.Floor).rectTransform;
+                float col = i % columns, rowY = 40 + (i / columns) * (height + gap);
+                tile.Anchor(col / columns, 1, (col + 1) / columns, 1, col == 0 ? 0 : gap / 2, -(rowY + height), col == columns - 1 ? 0 : gap / 2, rowY);
+                Ui.Box("Mark", tile, on ? Theme.Safety : Theme.Rule).rectTransform.VBand(true, 0, 6);
+                Star(tile, on, 22, 18, 30);
+                Ui.Label("Name", tile, m.Name.ToUpperInvariant(), Theme.Display, 22, on ? Theme.Text : Theme.TextMuted)
+                    .Shrink(16).rectTransform.HBand(true, 14, 30, 64, 16);
+                Ui.Label("Rule", tile, m.Text, Theme.Body, 16, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true)
+                    .Shrink().rectTransform.HBand(true, 48, 40, 64, 16);
+            }
+        }
+
+        /// <summary>Quadradinho do marco: estrela cheia quando conquistado, contorno quando não.</summary>
+        static void Star(RectTransform parent, bool on, float x, float y, float size)
+        {
+            var star = Ui.Rect("Star", parent).gameObject.AddComponent<Image>();
+            star.sprite = on ? Sprites.Star : Sprites.StarOutline;
+            star.color = on ? Theme.Safety : Theme.Rule;
+            star.raycastTarget = false;
+            star.rectTransform.Place(new Vector2(0, 1), new Vector2(x, -y), new Vector2(size, size));
+        }
+
     }
 
     /// <summary>Aviso de porte novo, mostrado uma vez ao voltar ao escritório.</summary>

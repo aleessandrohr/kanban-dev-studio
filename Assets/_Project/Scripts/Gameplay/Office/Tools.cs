@@ -108,6 +108,7 @@ namespace KanbanFactory.Gameplay
         public const string DefinitionOfDone = "dod", Prototype = "prototipo", Portfolio = "portfolio";
         // Fluxo e métricas
         public const string StalledUpgrade = "parados", FlowDiagram = "cfd", ForecastUpgrade = "previsao";
+        public const string AutoCards = "escalacartoes";
         public const string AutoDev = "escaladev", AutoQa = "escalaqa", AutoReview = "escalarevisao", AutoVacation = "feriasauto";
         // IA: o que reduz o risco do plano de IA (o plano se escolhe à parte)
         public const string AiReview = "iarevisao", AiCodebase = "iabase";
@@ -136,8 +137,6 @@ namespace KanbanFactory.Gameplay
         public static readonly ToolDef[] All =
         {
             // ---- Infraestrutura: tudo compra única por nível (ADR-0073: não há mais assinatura) ----
-            Purchase(Erp, GameText.Get("escritorio.tools.gestao_financeira_erp"), GameText.Get("escritorio.tools.em_financas_a_projecao_do"),
-                GameText.Get("escritorio.tools.nao_acelera_o_quadro_so"), GameText.Get("escritorio.tools.planejamento_financeiro"), Tiers.Micro, 2000, null),
             Purchase(Backup, GameText.Get("escritorio.tools.nobreak_e_backup"), GameText.Get("escritorio.tools.queda_de_energia_nao_derruba"),
                 GameText.Get("escritorio.tools.so_protege_contra_a_queda"), "Continuidade", Tiers.Garage, 500, new ToolEffects { delayPercent = 85 }),
             Purchase(Pipeline, GameText.Get("escritorio.tools.pipeline_de_ci_cd"), GameText.Get("escritorio.tools.build_testes_e_publicacao_automaticos"),
@@ -195,12 +194,9 @@ namespace KanbanFactory.Gameplay
                 new ToolEffects { clientReviewPercent = 60, delayPercent = 90 }),
 
             // ---- Fluxo e métricas ----
-            Purchase(StalledUpgrade, GameText.Get("escritorio.tools.alerta_de_cartao_parado"), GameText.Get("escritorio.tools.marca_no_quadro_o_cartao"),
-                GameText.Get("escritorio.tools.so_avisa_puxar_o_cartao"), GameText.Get("escritorio.tools.fluxo_e_gargalo"), Tiers.Micro, 2500, null),
-            Purchase(FlowDiagram, GameText.Get("escritorio.tools.diagrama_de_fluxo_cfd"), GameText.Get("escritorio.tools.o_resultado_do_projeto_mostra"),
-                GameText.Get("escritorio.tools.so_aparece_no_resultado_depois"), GameText.Get("escritorio.tools.metricas_de_fluxo"), Tiers.Medium, 3750, null),
-            Purchase(ForecastUpgrade, GameText.Get("escritorio.tools.previsao_de_entrega_monte_carlo"), GameText.Get("escritorio.tools.o_mural_mostra_em_quantas"),
-                GameText.Get("escritorio.tools.so_informa_o_mural_nao"), GameText.Get("escritorio.tools.previsao_probabilistica"), Tiers.Medium, 7500, null),
+            Purchase(AutoCards, GameText.Get("escritorio.tools.auto_cards"), GameText.Get("escritorio.tools.auto_cards.detail"),
+                GameText.Get("escritorio.tools.auto_cards.downside"), GameText.Get("escritorio.tools.automacao_do_processo"), Tiers.Micro, 3750,
+                new ToolEffects { autoDev = true, autoQa = true, autoReview = true }),
             Purchase(AutoDev, GameText.Get("escritorio.tools.escala_automatica_de_dev"), GameText.Get("escritorio.tools.o_botao_da_coluna_deixa"),
                 GameText.Get("escritorio.tools.voce_deixa_de_escolher_quem"), GameText.Get("escritorio.tools.automacao_do_processo"), Tiers.Micro, 3750, new ToolEffects { autoDev = true }),
             Purchase(AutoQa, GameText.Get("escritorio.tools.escala_automatica_de_qa"), GameText.Get("escritorio.tools.a_escala_dos_testes_tambem"),
@@ -223,15 +219,13 @@ namespace KanbanFactory.Gameplay
         public static readonly ToolLine[] Lines =
         {
             Line("entrega", ToolTab.Infrastructure, GameText.Get("escritorio.tools.entrega_continua"), GameText.Get("escritorio.tools.menos_etapa_travada_no_ultimo"), Backup, Pipeline, Platform),
-            Line("financas", ToolTab.Infrastructure, GameText.Get("escritorio.tools.gestao_financeira"), GameText.Get("escritorio.tools.ver_o_caixa_antes_de"), Erp),
             Line("bemestar", ToolTab.Team, GameText.Get("escritorio.tools.energy_line"), GameText.Get("escritorio.tools.energy_line.summary"), Pantry, Ergonomics, RestRoom, Hybrid),
             Line("comunicacao", ToolTab.Team, GameText.Get("escritorio.tools.comunicacao"), GameText.Get("escritorio.tools.trocar_de_cartao_custa_menos"), Chat, Wiki, DevEnv),
             Line("crescimento", ToolTab.Team, GameText.Get("escritorio.tools.crescimento_da_equipe"), GameText.Get("escritorio.tools.a_equipe_aprende_e_se"), Retro, Mentoring, Dojo),
             Line("revisao", ToolTab.Quality, GameText.Get("escritorio.tools.revisao_de_codigo"), GameText.Get("escritorio.tools.o_defeito_e_achado_antes"), PullRequest, Lint),
             Line("testes", ToolTab.Quality, GameText.Get("escritorio.tools.testes_e_producao"), GameText.Get("escritorio.tools.menos_bug_chega_ao_cliente"), TestKit, Staging, Canary, Monitoring),
             Line("cliente", ToolTab.Quality, GameText.Get("escritorio.tools.validacao_com_o_cliente"), GameText.Get("escritorio.tools.menos_ajuste_pedido_no_pronto"), DefinitionOfDone, Prototype, Portfolio),
-            Line("visao", ToolTab.Flow, GameText.Get("escritorio.tools.visao_do_fluxo"), GameText.Get("escritorio.tools.ver_o_gargalo_e_prever"), StalledUpgrade, FlowDiagram, ForecastUpgrade),
-            Line("escala", ToolTab.Flow, GameText.Get("escritorio.tools.automacao_da_escala"), GameText.Get("escritorio.tools.quem_pega_cada_cartao_sem"), AutoDev, AutoQa, AutoReview, AutoVacation),
+            Line("escala", ToolTab.Flow, GameText.Get("escritorio.tools.automacao_da_escala"), GameText.Get("escritorio.tools.quem_pega_cada_cartao_sem"), AutoCards, AutoVacation),
             Line("ia", ToolTab.Ai, GameText.Get("escritorio.tools.seguranca_da_ia"), GameText.Get("escritorio.tools.o_codigo_feito_com_ia"), AiReview, AiCodebase)
         };
 
@@ -279,6 +273,10 @@ namespace KanbanFactory.Gameplay
         public static ToolDef Find(string id) => Array.Find(All, t => t.Id == id);
 
         public static ToolDef Upgrade(string id) => Array.Find(Upgrades, u => u.Id == id);
+
+        public static bool IsLegacyStaffing(string id) => id == AutoDev || id == AutoQa || id == AutoReview;
+
+        internal static bool IsRetiredAnalysis(string id) => id == Erp || id == ForecastUpgrade || id == FlowDiagram || id == StalledUpgrade;
 
         public static ToolLine LineOf(ToolDef t) => t == null ? null : Array.Find(Lines, l => l.Id == t.Line);
 

@@ -12,10 +12,13 @@ namespace KanbanFactory.UI
         public static readonly Vector2 LargeSize = new Vector2(1240, 800);
 
         /// <summary>Painel centralizado com faixa amarela, título, linha de resumo e botão de fechar. Começa oculto.</summary>
-        public static RectTransform CreateLarge(RectTransform root, string heading, Action onClose, out Text summary)
+        public static RectTransform CreateLarge(RectTransform root, string heading, Action onClose, out Text summary) =>
+            Create(root, heading, LargeSize, onClose, out summary);
+
+        public static RectTransform Create(RectTransform root, string heading, Vector2 size, Action onClose, out Text summary)
         {
             var p = Ui.Box(heading, root, Theme.Panel, raycast: true).rectTransform;
-            p.Place(new Vector2(0.5f, 0.5f), Vector2.zero, LargeSize);
+            p.Place(new Vector2(0.5f, 0.5f), Vector2.zero, size);
 
             var rule = Ui.Box("Rule", p, Theme.Safety);
             rule.rectTransform.HBand(true, 0, 4);

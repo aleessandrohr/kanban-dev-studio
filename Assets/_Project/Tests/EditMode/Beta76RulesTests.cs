@@ -55,18 +55,21 @@ namespace KanbanFactory.Tests
             Assert.AreEqual(75 * 90 / 100, bugs, "Linhas diferentes continuam somando.");
 
             var escala = Tools.FindLine("escala");
-            Assert.AreEqual(4, escala.Levels.Length);
-            var qa = Tools.EffectsOf(new[] { Tools.AutoDev, Tools.AutoQa });
-            Assert.IsTrue(qa.autoDev && qa.autoQa && !qa.autoVacation);
+            Assert.AreEqual(2, escala.Levels.Length);
+            var cards = Tools.EffectsOf(new[] { Tools.AutoCards });
+            Assert.IsTrue(cards.autoDev && cards.autoQa && cards.autoReview && !cards.autoVacation);
             Assert.IsTrue(Tools.EffectsOf(escala.Levels.Select(l => l.Id)).autoVacation);
         }
 
-        [Test]
-        public void AutomaticVacation_SendsTheTiredFreePersonNextWeek()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void AutomaticVacation_RequiresCoverForTheTiredFreePerson(bool withCover)
         {
             var c = Company.New(Difficulty.Normal);
             c.Data.upgrades.AddRange(Tools.FindLine("escala").Levels.Select(l => l.Id));
             var tired = c.Data.team.First(d => d.skill == Skill.Testing).id;
+            if (withCover)
+                c.Data.team.Add(new DeveloperDef("qa-cover", "QA de cobertura", Seniority.Junior, Skill.Testing, 2));
             c.Data.wellbeing.Add(new DeveloperWellbeing { id = tired, stamina = 30 });
             Assert.IsTrue(c.Accept(c.Offers[0].id));
             var def = c.CreateProject();
@@ -77,10 +80,26 @@ namespace KanbanFactory.Tests
             var report = board.EndDay();
 
             var dev = board.Team.Find(tired);
-            Assert.Contains(dev, report.VacationBooked, "Energia abaixo de 40 e sem cartão: férias na semana seguinte.");
-            Assert.AreEqual(1, report.VacationBooked.Count, "Uma pessoa por semana.");
+            Assert.AreEqual(withCover, report.VacationBooked.Contains(dev));
+            Assert.AreEqual(withCover ? 1 : 0, report.VacationBooked.Count);
             board.EndDay();
-            Assert.IsTrue(dev.OnVacation);
+            Assert.AreEqual(withCover, dev.OnVacation);
+        }
+
+
+        [TestCase(OfficeContent.RevisedProductionRules, 54)]
+        [TestCase(OfficeContent.SingleDeliveryRules, 64)]
+        public void RestRoom_RecoversExtraEnergyOnIdleWeeksInNewContracts(int version, int expected)
+        {
+            var company = Company.New(Difficulty.Normal);
+            company.Data.upgrades.Add(Tools.RestRoom);
+            company.Data.wellbeing.Add(new DeveloperWellbeing { id = "ana", stamina = 50 });
+            Assert.IsTrue(company.Accept(company.Offers[0].id));
+            company.Active.rulesVersion = version;
+            var state = company.ResumeProject();
+            state.Begin();
+            state.EndDay();
+            Assert.AreEqual(expected, state.Team.Find("ana").Stamina);
         }
 
         [Test]
@@ -104,6 +123,10 @@ namespace KanbanFactory.Tests
             var c = Company.New(Difficulty.Normal);
             var s = DevTools.PlayContract(c, 0, 4);
 
+            Assert.IsTrue(s.flowReviewRecorded);
+            Assert.That(s.weeksWithoutBoardErrors, Is.InRange(0, s.days));
+            Assert.IsNotEmpty(s.clientVerdict, "A fala do cliente é registrada no acerto.");
+            Assert.AreEqual(s.clientVerdict, ContractDelivery.Verdict(s));
             Assert.IsNotEmpty(s.medals, "As medalhas avaliadas vão para o histórico.");
             Assert.IsTrue(s.medals.All(m => !string.IsNullOrEmpty(m.name) && !string.IsNullOrEmpty(m.requirement)));
             Assert.AreEqual(s.days, s.doneByWeek.Count, "Um ponto por semana jogada.");

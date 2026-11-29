@@ -4,60 +4,132 @@ using UnityEngine;
 
 namespace KanbanFactory.Tests
 {
-    /// <summary>ADR-0058: traços, vaga paga no RH, entrevista e perfil.</summary>
+    /// <summary>ADR-0058: traços, recrutamento, entrevista e perfil.</summary>
     public class PeopleTests
     {
         [Test]
-        public void Vacancy_CostsMoney_AndShowsTheCandidates()
+        public void Desk_ShowsThreeCandidatesInEachArea_WithoutChargingOrRerolling()
         {
-            var c = Company.New(Difficulty.Normal);
-            Assert.IsFalse(c.IsRecruiting);
-            int cash = c.Cash;
+            var company = Company.New(Difficulty.Normal);
+            int cash = company.Cash;
 
-            Assert.IsTrue(c.OpenVacancy());
-            Assert.AreEqual(cash - c.RecruitCost, c.Cash);
-            Assert.IsTrue(c.IsRecruiting);
-            Assert.IsFalse(c.OpenVacancy(), "Uma vaga por vez.");
-
-            Assert.IsTrue(c.Hire(c.Candidates[0].id));
-            Assert.IsFalse(c.IsRecruiting, "Contratar fecha a vaga.");
+            Assert.AreEqual(3, company.CandidatesForArea(Skill.Development).Count);
+            Assert.AreEqual(3, company.CandidatesForArea(Skill.Testing).Count);
+            Assert.IsTrue(company.CandidatesForArea(Skill.Development).TrueForAll(d => d.skill == Skill.Development));
+            Assert.IsTrue(company.CandidatesForArea(Skill.Testing).TrueForAll(d => d.skill == Skill.Testing));
+            Assert.IsTrue(company.PrepareRecruitment());
+            Assert.AreEqual(23, company.Data.recruitRoster.Count);
+            CollectionAssert.AllItemsAreUnique(company.Data.recruitRoster.ConvertAll(d => d.appearance));
+            var first = company.Candidates[0];
+            company.Data.id = "reopened-save";
+            Assert.IsFalse(company.PrepareRecruitment());
+            Assert.AreEqual(first.id, company.Candidates[0].id);
+            Assert.AreEqual(first.trait, company.Candidates[0].trait);
+            Assert.AreEqual(cash, company.Cash);
         }
 
         [Test]
-        public void Vacancy_NeedsAFreeDesk()
+        public void Recruitment_NeedsAFreeDesk()
         {
-            var c = Company.New(Difficulty.Normal);
-            c.Data.cash = 100000;
-            c.OpenVacancy();
-            c.Hire(c.Candidates[0].id);
-
-            Assert.IsFalse(c.HasFreeSeat);
-            Assert.IsFalse(c.OpenVacancy(), "Sem mesa livre não há vaga.");
+            var company = Company.New(Difficulty.Normal);
+            company.Data.cash = 100000;
+            Assert.IsTrue(company.Hire(company.Candidates[0].id));
+            Assert.IsFalse(company.HasFreeSeat);
+            Assert.IsFalse(company.PrepareRecruitment());
+            Assert.IsFalse(company.Interview(company.Candidates[0].id));
         }
 
         [Test]
-        public void Vacancy_ClosesWhenTheRoundChanges()
+        public void Interview_OnlyRevealsTheChosenCandidate_AndCostsOnce()
         {
-            var c = Company.New(Difficulty.Normal);
-            c.OpenVacancy();
-            c.Data.completed++;
+            var company = Company.New(Difficulty.Normal);
+            var id = company.Candidates[0].id;
+            var otherId = company.Candidates[1].id;
+            int cash = company.Cash;
 
-            Assert.IsFalse(c.IsRecruiting, "Os candidatos são da rodada; fechar um contrato fecha a vaga.");
+            Assert.IsTrue(company.Interview(id));
+            Assert.IsTrue(company.IsInterviewed(id));
+            Assert.IsFalse(company.IsInterviewed(otherId));
+            Assert.AreEqual(cash - company.InterviewCost, company.Cash);
+            Assert.IsFalse(company.Interview(id));
+            Assert.AreEqual(cash - company.InterviewCost, company.Cash);
+
+            company.Data.completed++;
+            Assert.IsFalse(company.IsInterviewed(id));
+            Assert.IsFalse(company.Hire(id));
+            Assert.AreEqual(6, company.Candidates.Count);
         }
 
         [Test]
-        public void Interview_RevealsTheTrait_AndCostsOnce()
+        public void InterviewCost_FollowsTheWeeklyPayroll_AndRequiresEnoughCash()
         {
-            var c = Company.New(Difficulty.Normal);
-            var id = c.Candidates[0].id;
-            Assert.IsFalse(c.Interview(id), "Sem vaga, sem entrevista.");
-            c.OpenVacancy();
-            int cash = c.Cash;
+            var company = Company.New(Difficulty.Normal);
+            Assert.AreEqual(950, company.InterviewCost);
 
-            Assert.IsTrue(c.Interview(id));
-            Assert.IsTrue(c.IsInterviewed(id));
-            Assert.AreEqual(cash - c.InterviewCost, c.Cash);
-            Assert.IsFalse(c.Interview(id), "Já entrevistado.");
+            var grown = Company.New(Difficulty.Normal);
+            grown.Data.tier = Tiers.Large;
+            grown.Data.team = Tiers.MarketTeam(Tiers.Large);
+            Assert.Greater(grown.InterviewCost, company.InterviewCost);
+            Assert.That(grown.InterviewCost, Is.EqualTo(grown.Payroll / 4.0).Within(25));
+
+            string candidate = company.CandidatesForArea(Skill.Testing)[0].id;
+            int cost = company.InterviewCost;
+            company.Data.cash = cost - 1;
+            Assert.IsFalse(company.Interview(candidate));
+            Assert.IsFalse(company.IsInterviewed(candidate));
+            Assert.AreEqual(cost - 1, company.Cash);
+
+            company.Data.cash = cost;
+            Assert.IsTrue(company.Interview(candidate));
+            Assert.AreEqual(0, company.Cash);
+        }
+
+        [Test]
+        public void BlindHire_WithInsufficientCash_LeavesTheRosterAndCashAlone()
+        {
+            var company = Company.New(Difficulty.Normal);
+            string id = company.Candidates[0].id;
+            company.Data.cash = 1;
+            Assert.IsFalse(company.Hire(id));
+            Assert.IsFalse(company.IsInterviewed(id));
+            Assert.AreEqual(1, company.Cash);
+            Assert.AreEqual(6, company.Candidates.Count);
+        }
+
+        [Test]
+        public void Hire_RefillsTheSameArea_WithoutChangingTheOtherCandidates()
+        {
+            var company = Company.New(Difficulty.Normal);
+            company.Data.cash = 100000;
+            company.PrepareRecruitment();
+            var qa = company.CandidatesForArea(Skill.Testing);
+            var dev = company.CandidatesForArea(Skill.Development);
+
+            Assert.IsTrue(company.Interview(qa[1].id));
+            Assert.IsTrue(company.Hire(qa[0].id));
+            var remaining = company.CandidatesForArea(Skill.Testing);
+            Assert.AreEqual(3, remaining.Count);
+            Assert.AreEqual(qa[1].id, remaining[0].id);
+            Assert.AreEqual(qa[2].id, remaining[1].id);
+            Assert.IsTrue(company.IsInterviewed(remaining[0].id));
+            Assert.IsFalse(remaining.Exists(d => d.id == qa[0].id));
+            CollectionAssert.AreEqual(dev.ConvertAll(d => d.id), company.CandidatesForArea(Skill.Development).ConvertAll(d => d.id));
+        }
+
+        [Test]
+        public void PreviousRoster_KeepsRevealedProfile_WhenExpandedByArea()
+        {
+            var company = Company.New(Difficulty.Normal);
+            var original = Hiring.CandidatesFor(0);
+            company.Data.recruitRoster.AddRange(original);
+            company.Data.interviewed.Add(original[1].id);
+
+            var chosen = company.CandidatesForArea(original[1].skill).Find(d => d.id == original[1].id);
+            Assert.AreSame(original[1], chosen);
+            Assert.IsTrue(company.PrepareRecruitment());
+            Assert.IsTrue(company.IsInterviewed(chosen.id));
+            Assert.AreEqual(original[1].trait, chosen.trait);
+            Assert.Greater(company.Data.recruitRoster.Count, 6);
         }
 
         [Test]
@@ -144,12 +216,12 @@ namespace KanbanFactory.Tests
         public void NewData_SurvivesJsonRoundTrip()
         {
             var c = Company.New(Difficulty.Normal);
-            c.OpenVacancy();
+            c.PrepareRecruitment();
             c.Interview(c.Candidates[0].id);
 
             var copy = new Company(JsonUtility.FromJson<CompanyData>(JsonUtility.ToJson(c.Data)));
 
-            Assert.IsTrue(copy.IsRecruiting);
+            Assert.AreEqual(c.Candidates[0].id, copy.Candidates[0].id);
             Assert.IsTrue(copy.IsInterviewed(c.Candidates[0].id));
             Assert.AreEqual(c.Data.team[0].trait, copy.Data.team[0].trait);
         }

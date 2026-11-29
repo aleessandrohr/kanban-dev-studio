@@ -139,8 +139,8 @@ namespace KanbanFactory.Gameplay
         public const int AutoVacationBelow = 40;
 
         /// <summary>
-        /// Férias automáticas (nível IV da Escala, beta.76): uma pessoa por semana, a de menos energia entre as que estão
-        /// abaixo de <see cref="AutoVacationBelow"/>, sem cartão e sem férias marcadas. Não vale na semana final de entrega.
+        /// Férias automáticas: uma pessoa por semana, a de menos energia entre as que estão
+        /// abaixo de <see cref="AutoVacationBelow"/>, sem cartão e sem férias marcadas. Nos contratos novos, exige cobertura na área.
         /// </summary>
         void BookAutomaticVacation(DayReport report)
         {
@@ -149,7 +149,11 @@ namespace KanbanFactory.Gameplay
 
             Developer tired = null;
             foreach (var d in Team.Members)
-                if (d.Stamina < AutoVacationBelow && d.IsFree && (tired == null || d.Stamina < tired.Stamina)) tired = d;
+                if (d.Stamina < AutoVacationBelow && d.IsFree
+                    && (!Def.revisedContractRules || Team.Members.Exists(other => other != d
+                        && other.Def.skill == d.Def.skill && Team.CanWorkThisTurn(other)
+                        && !other.OnVacation && other.VacationStartsIn == 0))
+                    && (tired == null || d.Stamina < tired.Stamina)) tired = d;
             if (tired == null) return;
 
             tired.VacationStartsIn = 1;
@@ -169,15 +173,13 @@ namespace KanbanFactory.Gameplay
                 return;
             }
 
-            if (UsesWeeklyAvailability && d.OnVacation)
-            {
-                d.Stamina = Math.Max(80, d.Stamina);
-                return;
-            }
 
             if (UsesWeeklyAvailability)
             {
-                d.Stamina = TeamState.Clamp(d.Stamina + 4);
+                int recovery = Def.contractRulesVersion >= OfficeContent.SingleDeliveryRules ? Team.Tools.restGainBonus : 0;
+                d.Stamina = d.OnVacation
+                    ? TeamState.Clamp(Math.Max(80, d.Stamina) + recovery)
+                    : TeamState.Clamp(d.Stamina + 4 + recovery);
                 return;
             }
 

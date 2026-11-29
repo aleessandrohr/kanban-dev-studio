@@ -12,7 +12,6 @@ namespace KanbanFactory.UI
 
         public void BeginDrag(CardView view)
         {
-            HideWorkerTooltip();
             ShowCardDetail(null);
             Tween.StopPosition(view.Rect);
             view.Rect.SetParent(dragLayer, true);

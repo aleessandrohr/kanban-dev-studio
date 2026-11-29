@@ -124,12 +124,12 @@ namespace KanbanFactory.UI
             // ADR-0106, etapa 5: a ficha segue a entrega ao cliente, em três colunas, e embaixo o ritmo e as decisões.
             ClientColumn(Column(0, HasClientRating(s) ? "entrega.section.client" : "projects.caption.story"), s);
             Money(Column(1, "entrega.section.receipt"), s);
-            Retro(Column(2, "entrega.section.retro"), s);
-            Progress(s, BlockTop + BlockHeight + 18);
-            Decisions(s, BlockTop + BlockHeight + 120);
+            KanbanMetricsColumn.Build(Column(2, "entrega.section.kanban"), s, 42, 78, 14, 15);
+            Progress(s, BlockTop + BlockHeight + 8);
+            Decisions(s, BlockTop + BlockHeight + 100);
         }
 
-        const float BlockTop = 180, BlockHeight = 330, BlockGap = 16;
+        const float BlockTop = 176, BlockHeight = 370, BlockGap = 16;
         static float BlockW => (DetailW - 2 * BlockGap) / 3;
 
         RectTransform Column(int i, string titleKey)
@@ -207,8 +207,8 @@ namespace KanbanFactory.UI
                 Story(box, s);
                 return;
             }
-            // A frase geral do cliente fica na tela de entrega; aqui cabem os quatro critérios.
-            float y = 36;
+            Label(box, ContractDelivery.Verdict(s), Theme.BodyBold, 15, Theme.Text, 14, 36, BlockW - 28, 64, wrap: true);
+            float y = 104;
             foreach (var c in comments)
             {
                 var color = c.Score >= 4 ? Theme.Ok : c.Score == 3 ? Theme.Partial : Theme.Error;
@@ -217,27 +217,6 @@ namespace KanbanFactory.UI
                 Label(box, c.Text, Theme.Body, 15, Theme.TextMuted, 14, y + 20, BlockW - 28, 40, wrap: true);
                 y += 62;
             }
-        }
-
-        /// <summary>A retrospectiva da entrega: o que funcionou, o que melhorar e os erros de jogada no quadro.</summary>
-        static void Retro(RectTransform box, ContractSettlement s)
-        {
-            var retro = ContractDelivery.Retro(s);
-            float y = 34;
-            void Line(string text, Color color, float height)
-            {
-                Label(box, text, Theme.Body, 15, color, 14, y, BlockW - 28, height, wrap: true);
-                y += height + 4;
-            }
-            Label(box, GameText.Get("entrega.retro.went"), Theme.MonoBold, 15, Theme.TextMuted, 14, y, BlockW - 28, 18);
-            y += 20;
-            for (int i = 0; i < Mathf.Min(2, retro.Went.Count); i++) Line(retro.Went[i], Theme.Ok, 40);
-            Label(box, GameText.Get("entrega.retro.improve"), Theme.MonoBold, 15, Theme.TextMuted, 14, y + 4, BlockW - 28, 18);
-            y += 24;
-            if (retro.Improve.Count == 0) Line(GameText.Get("entrega.retro.nothing"), Theme.Text, 40);
-            else Line(retro.Improve[0], Theme.Text, 104);
-            Line(retro.BoardErrors > 0 ? GameText.Plural("entrega.retro.board_errors", retro.BoardErrors) : GameText.Get("entrega.retro.no_board_errors"),
-                retro.BoardErrors > 0 ? Theme.Partial : Theme.TextMuted, Mathf.Max(20, BlockHeight - y - 10));
         }
 
         /// <summary>O dinheiro do contrato, linha a linha, como na entrega.</summary>
@@ -293,7 +272,7 @@ namespace KanbanFactory.UI
         void Decisions(ContractSettlement s, float y)
         {
             var box = Ui.Box("Decisions", detail, Theme.PanelRaised).rectTransform;
-            box.Place(new Vector2(0, 1), new Vector2(0, -y), new Vector2(DetailW, 76));
+            box.Place(new Vector2(0, 1), new Vector2(0, -y), new Vector2(DetailW, 66));
             Ui.Box("Mark", box, Theme.Safety).rectTransform.VBand(true, 0, 6);
             Label(box, GameText.Get("projects.caption.decisions"), Theme.MonoBold, 15, Theme.Safety, 22, 6, DetailW - 40, 18);
             if (s.events == null || s.events.Count == 0)
@@ -306,10 +285,14 @@ namespace KanbanFactory.UI
             {
                 var e = s.events[i];
                 var color = e.outcome < 0 ? Theme.Text : Theme.OutcomeColor((OutcomeKind)e.outcome);
-                Label(box, GameText.Format("projects.decisions.line", e.week, e.text), Theme.Body, 15, color, 22, 28 + i * 24, DetailW - 160, 22).Shrink();
+                Label(box, GameText.Format("projects.decisions.line", e.week, e.text), Theme.Body, 15, color, 22, 24 + i * 20, DetailW - 216, 22).Shrink();
             }
-            if (s.events.Count > shown)
-                Label(box, GameText.Format("projects.decisions.more", s.events.Count - shown), Theme.Mono, 15, Theme.TextMuted, DetailW - 130, 28, 110, 22, anchor: TextAnchor.UpperRight);
+            Ui.Button("AllDecisions", box, GameText.Get("projects.decisions.all"), Ui.ButtonStyle.Secondary, () =>
+            {
+                var lines = s.events.ConvertAll(e => GameText.Format("projects.decisions.line", e.week, e.text) +
+                    (string.IsNullOrEmpty(e.consequence) ? "" : "\n" + e.consequence));
+                ProjectNotesOverlay.Open(Rect.parent, GameText.Get("projects.caption.decisions"), string.Join("\n\n", lines));
+            }, 15).Rect.Place(new Vector2(1, 0.5f), new Vector2(-12, 0), new Vector2(166, 40));
         }
 
         static string Tenths(int tenths) => (tenths / 10f).ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("pt-BR"));
