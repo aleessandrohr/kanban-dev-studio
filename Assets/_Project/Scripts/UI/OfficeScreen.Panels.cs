@@ -66,7 +66,7 @@ namespace KanbanFactory.UI
             }
         }
 
-        /// <summary>Parede (16:9) ou embaixo da porta (4:3).</summary>
+        /// <summary>Parede (16:9) ou embaixo da copa (4:3).</summary>
         void LayoutMenuTiles(bool onWall)
         {
             if (onWall)
@@ -78,7 +78,7 @@ namespace KanbanFactory.UI
             else
             {
                 // Em 4:3 os blocos são estreitos: ficam mais altos, para o texto de situação caber (ADR-0080).
-                menuTiles.Place(new Vector2(0.5f, 1), new Vector2(0, -(DoorTop + DoorHeight + MenuTileGap * 2)), new Vector2(HubWidth, NarrowTileHeight));
+                menuTiles.Place(new Vector2(0.5f, 1), new Vector2(0, -(LoungeTop + LoungeHeight + MenuTileGap * 2)), new Vector2(HubWidth, NarrowTileHeight));
                 float w = (HubWidth - (TileCount - 1) * MenuTileGap) / TileCount;
                 for (int i = 0; i < TileCount; i++)
                     tileRects[i].Place(new Vector2(0, 1), new Vector2(i * (w + MenuTileGap), 0), new Vector2(w, NarrowTileHeight));

@@ -12,7 +12,6 @@ namespace KanbanFactory.UI
     {
         Text title, scoreValue, achievementLine, rewardLine, medalsCaption, caption;
         RectTransform details, statement;
-        Ui.UiButton download;
         bool officeResult;
         readonly Image[] stars = new Image[5];
         RectTransform stats, concepts, medals, toolsArea;
@@ -94,13 +93,7 @@ namespace KanbanFactory.UI
             menu = Ui.Button("Menu", Panel, GameText.Get("resultado.result_overlay.menu"), Ui.ButtonStyle.Secondary, () => onMenu?.Invoke(), 28);
             menu.Rect.Place(new Vector2(0, 0), new Vector2(56 + 330 + 16, 44), new Vector2(180, 68));
             achievementLine = Ui.Label("Saved", Panel, "", Theme.Mono, 13, Theme.TextMuted, TextAnchor.MiddleRight, wrap: true);
-            achievementLine.rectTransform.HBand(false, 44, 68, 604, 284);
-            if (SessionExporter.IsWeb && !(GameSession.OfficeRun && CompanyStore.IsScenario))
-            {
-                download = Ui.Button("Download", Panel, GameText.Get("resultado.result_overlay.baixar_registro_json"),
-                    Ui.ButtonStyle.Ghost, SessionExporter.DownloadLast, 18);
-                download.Rect.Place(new Vector2(1, 0), new Vector2(-56, 44), new Vector2(214, 68));
-            }
+            achievementLine.rectTransform.HBand(false, 44, 68, 604, 56);
         }
 
         public void Bind(GameResult r, IReadOnlyList<AchievementDef> unlocked = null,
@@ -127,7 +120,6 @@ namespace KanbanFactory.UI
             foreach (Transform child in statement) Destroy(child.gameObject);
             details.gameObject.SetActive(!officeResult);
             statement.gameObject.SetActive(officeResult);
-            if (download != null) download.Rect.gameObject.SetActive(!partial);
             if (officeResult) BindStatement(r, settlement, phaseOffer);
 
             foreach (Transform c in stats) Destroy(c.gameObject);

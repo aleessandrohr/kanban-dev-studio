@@ -133,6 +133,8 @@ namespace KanbanFactory.Tests
             yield return null;
             int cash = CompanyStore.Current.Cash;
 
+            Assert.IsNotNull(GameObject.Find("Lounge"), "A área de descanso substitui a antiga porta do projeto.");
+            Assert.IsNull(GameObject.Find("Door"), "A porta duplicada da sala do projeto foi removida.");
             Assert.IsNull(GameObject.Find("Prop Coffee").GetComponent<Button>(), "A pausa para o café é espontânea.");
             var message = GameObject.Find("Message").GetComponent<Text>();
             foreach (string name in new[] { "Server", "Shelf", "Plant" })
@@ -162,7 +164,7 @@ namespace KanbanFactory.Tests
 
             int cash = CompanyStore.Current.Cash;
             Click("Accept1");
-            // ADR-0061: a equipe anda até a porta antes de o quadro abrir.
+            // Aceitar o contrato abre o quadro diretamente.
             for (float t = 0; t < 8 && SceneManager.GetActiveScene().name != GameSession.GameScene; t += Time.unscaledDeltaTime) yield return null;
 
             Assert.IsTrue(CompanyStore.Current.HasActive, "O contrato fica aberto.");

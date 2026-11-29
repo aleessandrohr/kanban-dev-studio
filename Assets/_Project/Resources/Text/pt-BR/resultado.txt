@@ -11,7 +11,6 @@ resultado.result_overlay.medalhas	MEDALHAS
 resultado.result_overlay.resultado_por_conceito	RESULTADO POR CONCEITO
 resultado.result_overlay.ferramentas_e_fluxo	FERRAMENTAS E FLUXO
 resultado.result_overlay.jogar_de_novo	JOGAR DE NOVO
-resultado.result_overlay.baixar_registro_json	BAIXAR REGISTRO (JSON)
 resultado.result_overlay.resultado_da_fase_dificuldade	RESULTADO DA FASE · DIFICULDADE
 resultado.result_overlay.entregues	ENTREGUES
 resultado.result_overlay.dias_usados	DIAS USADOS

@@ -26,44 +26,91 @@ namespace KanbanFactory.UI
         }
 
         /// <summary>
-        /// Sala do projeto no centro do chão, entre Dev e QA (ADR-0061): uma porta grande com o cliente do contrato e o
-        /// botão de entrar. A equipe entra por ela ao começar e sai por ela ao voltar.
+        /// Área de descanso / copa no centro do chão, entre Dev e QA: alinhada aos painéis laterais, centralizada e
+        /// evoluindo visualmente conforme a empresa compra as melhorias de energia.
         /// </summary>
         void BuildCenter()
         {
-            var frame = Ui.Box("Door", root, Theme.Rule).rectTransform;
-            frame.Place(new Vector2(0.5f, 1), new Vector2(0, -DoorTop), new Vector2(HubWidth, DoorHeight));
-            doorFrame = frame;
-            var door = frame.gameObject.AddComponent<Button>();
-            door.transition = Selectable.Transition.None;
-            door.onClick.AddListener(OpenProjectDoor);
-            doorButton = door;
-            SceneObject.Attach(frame, GameText.Get("office.hint.door"));
-            Ui.Label("Sign", frame, GameText.Get("office.door"), Theme.MonoBold, 16, Theme.Text, TextAnchor.MiddleCenter).rectTransform.HBand(true, 10, 24, 16, 16);
-            var leaf = Ui.Box("Leaf", frame, Theme.CrewChairDark).rectTransform;
-            leaf.Anchor(0, 0, 1, 1, 14, 0, 14, 42);
-            doorLeaf = leaf.GetComponent<Image>();
-            Ui.Box("Glass", leaf, Theme.Panel).rectTransform.HBand(true, 18, 70, 40, 40);
-            Ui.Box("Knob", leaf, Theme.Safety).rectTransform.Place(new Vector2(1, 0.5f), new Vector2(-18, -20), new Vector2(12, 12));
-            doorClient = Ui.Label("Client", leaf, "", Theme.Display, 26, Theme.Safety, TextAnchor.MiddleCenter, wrap: true);
-            doorClient.rectTransform.HBand(true, 22, 62, 48, 48);
-            doorClient.raycastTarget = false;
-            var enter = Ui.Button("Enter", leaf, GameText.Get("office.door.enter"), Ui.ButtonStyle.Primary, OpenProjectDoor, 22);
-            enter.Rect.HBand(false, 24, 56, 50, 50);
-            doorAction = enter.Rect;
-            doorActionLabel = enter.Label;
-            noProject = Ui.Label("NoProject", leaf, GameText.Get("office.door.none"), Theme.MonoBold, 14, Theme.TextMuted, TextAnchor.MiddleCenter, wrap: true).rectTransform;
-            noProject.HBand(false, 30, 60, 30, 30);
-            noProject.GetComponent<Text>().raycastTarget = false;
+            var area = Ui.Box("Lounge", root, new Color(1, 1, 1, 0.03f)).rectTransform;
+            area.Place(new Vector2(0.5f, 1), new Vector2(0, -LoungeTop), new Vector2(HubWidth, LoungeHeight));
+            lounge = area;
+
+            loungeAccent = Ui.Box("Accent", area, Theme.Steel);
+            loungeAccent.rectTransform.HBand(true, 0, 6);
+            Ui.Label("Title", area, GameText.Get("office.lounge"), Theme.MonoBold, 14, Theme.TextMuted, TextAnchor.MiddleCenter)
+                .rectTransform.HBand(true, 16, 20, 16, 16);
+            loungeStatus = Ui.Label("Status", area, "", Theme.Body, 14, Theme.TextMuted, TextAnchor.MiddleCenter);
+            loungeStatus.rectTransform.HBand(true, 38, 20, 16, 16);
+
+            var rug = Ui.Box("Rug", area, Theme.Panel).rectTransform;
+            rug.Anchor(0, 0, 1, 1, 16, 16, 16, 68);
+            loungeFloor = Ui.Box("FloorLine", rug, Theme.Rule).rectTransform;
+            loungeFloor.HBand(false, 46, 2, 16, 16);
+
+            loungeWindow = LoungeProp("Window", OfficeProps.WindowNow(), rug, new Vector2(0.5f, 1), new Vector2(0, -14), 3);
+            coffee = LoungeProp("Prop Coffee", OfficeProps.Prop.Coffee, rug, new Vector2(0, 0), Vector2.zero, PropScale);
+            loungeWater = LoungeProp("WaterCooler", OfficeProps.Prop.WaterCooler, rug, new Vector2(0, 0), Vector2.zero, 4);
+            loungeSofa = LoungeProp("Sofa", OfficeProps.Prop.Sofa, rug, new Vector2(0, 0), Vector2.zero, PropScale);
+            loungeLamp = LoungeProp("Lamp", OfficeProps.Prop.Lamp, rug, new Vector2(0, 0), Vector2.zero, 4);
+            loungeArcade = LoungeProp("Arcade", OfficeProps.Prop.Arcade, rug, new Vector2(0, 0), Vector2.zero, 4);
         }
 
-        void RefreshProjectDoor()
+        static RectTransform LoungeProp(string name, OfficeProps.Prop prop, Transform parent, Vector2 anchor, Vector2 pos, int scale)
         {
-            doorAction.gameObject.SetActive(!company.IsBankrupt);
-            doorButton.interactable = !company.IsBankrupt;
-            noProject.gameObject.SetActive(company.IsBankrupt);
-            doorClient.text = "";
-            doorActionLabel.text = GameText.Get("office.door.pick");
+            var size = (Vector2)OfficeProps.Size(prop) * scale;
+            var img = Ui.Rect(name, parent).gameObject.AddComponent<Image>();
+            img.sprite = OfficeProps.Get(prop);
+            img.raycastTarget = false;
+            img.rectTransform.Place(anchor, pos, size);
+            return img.rectTransform;
+        }
+
+        void RefreshLounge()
+        {
+            bool pantry = company.HasUpgrade(Tools.Pantry);
+            bool ergo = company.HasUpgrade(Tools.Ergonomics);
+            bool rest = company.HasUpgrade(Tools.RestRoom);
+            bool hybrid = company.HasUpgrade(Tools.Hybrid);
+
+            loungeWater.gameObject.SetActive(pantry);
+            loungeLamp.gameObject.SetActive(ergo);
+            loungeArcade.gameObject.SetActive(rest);
+            loungeWindow.gameObject.SetActive(hybrid);
+            loungeAccent.color = rest || hybrid ? Theme.Ok : Theme.Steel;
+
+            // Centraliza os móveis ativos dentro do tapete (368x216), sem deixar vazios de um lado só.
+            var active = new System.Collections.Generic.List<RectTransform> { coffee };
+            if (pantry) active.Add(loungeWater);
+            active.Add(loungeSofa);
+            if (ergo) active.Add(loungeLamp);
+            if (rest) active.Add(loungeArcade);
+
+            const float rugWidth = HubWidth - 32;
+            const float rugHeight = LoungeHeight - 68 - 16;
+            float gap = active.Count <= 3 ? 20f : active.Count == 4 ? 12f : 8f;
+            float totalWidth = gap * (active.Count - 1);
+            float maxHeight = 0;
+            foreach (var item in active)
+            {
+                totalWidth += item.sizeDelta.x;
+                if (item.sizeDelta.y > maxHeight) maxHeight = item.sizeDelta.y;
+            }
+            float baseY = hybrid ? 20f : Mathf.Round((rugHeight - maxHeight) * 0.5f);
+            loungeFloor.HBand(false, baseY - 2, 2, 16, 16);
+            float x = Mathf.Round((rugWidth - totalWidth) * 0.5f);
+            foreach (var item in active)
+            {
+                item.anchoredPosition = new Vector2(x, baseY);
+                x += item.sizeDelta.x + gap;
+            }
+
+            string statusKey = hybrid ? "office.lounge.hybrid"
+                : rest ? "office.lounge.rest"
+                : ergo ? "office.lounge.ergo"
+                : pantry ? "office.lounge.pantry"
+                : "office.lounge.base";
+            loungeStatus.text = GameText.Get(statusKey);
+            loungeStatus.color = rest || hybrid ? Theme.Ok : pantry || ergo ? Theme.Text : Theme.TextMuted;
         }
 
         IEnumerator FoundCompanyNextFrame()
@@ -72,37 +119,7 @@ namespace KanbanFactory.UI
             NewCompany();
         }
 
-        // ---- Equipe entrando e saindo pela porta (ADR-0061) ------------------------------------
-
-        /// <summary>Entrar no projeto: cada pessoa levanta da mesa e anda até a porta; quando a última entra, o quadro abre.</summary>
-        IEnumerator WalkIntoProject()
-        {
-            parading = true;
-            var blocker = Ui.Box("ParadeBlocker", root, Color.clear, raycast: true);
-            blocker.rectTransform.Fill();
-            blocker.transform.SetAsLastSibling();
-            blocker.gameObject.AddComponent<Button>().onClick.AddListener(OpenProjectNow);
-            StopErrand();
-            doorLeaf.color = Theme.Ink;
-            SynthAudioService.Instance.Play(Sfx.Whoosh);
-            var door = DoorPoint();
-            int running = 0;
-            for (int i = 0; i < workers.Count; i++)
-            {
-                var desk = workers[i];
-                var from = LocalOf(desk.Rect, new Vector2(0.5f, 0));
-                desk.Set(Pose.Absent, "", Theme.TextMuted);
-                running++;
-                StartCoroutine(Parade(workerDefs[i].appearance, from, door, () => running--));
-                yield return new WaitForSeconds(ParadeStagger);
-            }
-            while (running > 0) yield return null;
-            yield return new WaitForSeconds(0.15f);
-
-            OpenProjectNow();
-        }
-
-        /// <summary>Abre o quadro do contrato já, sem esperar a equipe terminar de andar (beta.67).</summary>
+        /// <summary>Abre o quadro do contrato imediatamente.</summary>
         void OpenProjectNow()
         {
             if (openingProject) return;
@@ -112,62 +129,7 @@ namespace KanbanFactory.UI
             SceneManager.LoadScene(GameSession.GameScene);
         }
 
-        /// <summary>De volta do projeto: a equipe sai pela porta e cada um volta para a sua mesa.</summary>
-        IEnumerator WalkOutOfProject()
-        {
-            parading = true;
-            yield return null; // espera o layout para as posições valerem
-            doorLeaf.color = Theme.Ink;
-            var door = DoorPoint();
-            foreach (var w in workers) w.Set(Pose.Absent, "", Theme.TextMuted);
-            int running = 0;
-            for (int i = 0; i < workers.Count; i++)
-            {
-                var desk = workers[i];
-                var member = workerDefs[i];
-                var to = LocalOf(desk.Rect, new Vector2(0.5f, 0));
-                running++;
-                StartCoroutine(Parade(member.appearance, door, to, () =>
-                {
-                    running--;
-                    if (desk != null) ShowState(desk, member);
-                }));
-                yield return new WaitForSeconds(ParadeStagger);
-            }
-            while (running > 0) yield return null;
-            doorLeaf.color = Theme.CrewChairDark;
-            parading = false;
-            RefreshCrew();
-        }
-
-        IEnumerator Parade(int appearance, Vector2 from, Vector2 to, System.Action done)
-        {
-            var w = WorkerView.Create(crew, appearance, WalkerScale, false);
-            w.Rect.anchorMin = w.Rect.anchorMax = new Vector2(0.5f, 0.5f);
-            w.Rect.pivot = new Vector2(0.5f, 0);
-            w.Rect.anchoredPosition = from;
-            w.Set(Pose.Walk, "", Theme.Text);
-            float duration = Mathf.Max(0.3f, Vector2.Distance(from, to) / ParadeSpeed);
-            for (float t = 0; t < duration; t += Time.deltaTime)
-            {
-                if (w == null) break;
-                w.Rect.anchoredPosition = Vector2.Lerp(from, to, t / duration);
-                yield return null;
-            }
-            if (w != null) Destroy(w.gameObject);
-            done();
-        }
-
-        /// <summary>O pé da porta, no espaço da camada da equipe.</summary>
-        Vector2 DoorPoint() => LocalOf(doorFrame, new Vector2(0.5f, 0)) + new Vector2(0, 6);
-
         // ---- Intenções do jogador ---------------------------------------------------------
-
-        void OpenProjectDoor()
-        {
-            if (company.HasActive) EnterProject();
-            else ShowOffers();
-        }
 
         void ShowOffers()
         {
@@ -185,17 +147,7 @@ namespace KanbanFactory.UI
             CompanyStore.Save();
             offers.Hide();
             Refresh();
-            EnterProject();
-        }
-
-        /// <summary>A equipe entra pela porta (ADR-0061) e o quadro do contrato abre.</summary>
-        void EnterProject()
-        {
-            if (!company.HasActive) return;
-            // A equipe andando não segura o clique (beta.67): durante a caminhada, entrar pula a animação.
-            if (parading) { OpenProjectNow(); return; }
-
-            StartCoroutine(WalkIntoProject());
+            OpenProjectNow();
         }
 
         /// <summary>Depois da falência: o menu abre direto na fundação de outra empresa (a falida continua nos saves).</summary>

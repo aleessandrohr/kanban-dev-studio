@@ -87,24 +87,30 @@ namespace KanbanFactory.UI
             bar.navigation = nav;
             scroll.verticalScrollbar = bar;
             scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
+            scroll.verticalNormalizedPosition = 1;
         }
 
         void ShowTab(ToolTab t)
         {
             tab = t;
             Refresh();
+            Canvas.ForceUpdateCanvases();
             scroll.verticalNormalizedPosition = 1;
         }
 
         protected override void Refresh()
         {
-            float keep = scroll != null ? scroll.verticalNormalizedPosition : 1;
+            float keep = !IsOpen || scroll == null ? 1 : scroll.verticalNormalizedPosition;
             Clear(content);
             RefreshTabs();
             var entries = EntriesFor(tab);
             for (int i = 0; i < entries.Count; i++) entries[i](new Vector2(i % 2, i / 2 * (CardHeight + Gap)));
             content.sizeDelta = new Vector2(0, (entries.Count + 1) / 2 * (CardHeight + Gap));
-            if (scroll != null) scroll.verticalNormalizedPosition = keep;
+            if (scroll != null)
+            {
+                Canvas.ForceUpdateCanvases();
+                scroll.verticalNormalizedPosition = keep;
+            }
 
             note.text = GameText.Format("tools.note", Theme.Money(Company.WeeklyOperatingCost));
         }

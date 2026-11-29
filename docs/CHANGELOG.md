@@ -8,6 +8,9 @@
 - **Planejamento financeiro:** cada proposta exibe `plano/prazo sem.` e as margens **NO PLANO** (alinhada ao Mural) e **NO PRAZO** (limite com reserva).
 - **Modo desenvolvedor (`F2` / `Ctrl+Shift+D`):** restrito ao Unity Editor (`#if UNITY_EDITOR`), fora dos builds Windows e WebGL.
 - **Métricas do Kanban:** layout limpo alinhado à coluna do cliente, com espaçamento vertical uniforme.
+- **Escritório (Copa e Descanso):** removida a antiga porta duplicada da sala do projeto; o centro agora abriga a **Copa e Descanso**, alinhada às áreas laterais, com móveis centralizados que evoluem conforme as melhorias de Energia (`Copa`, `Mesas ergonômicas`, `Sala de descanso` e `Escritório híbrido`). Aceitar um contrato no Mural leva direto ao quadro.
+- **Melhorias:** corrigido o scroll do painel para abrir sempre no topo da lista e resetar ao trocar de aba.
+- **Tela de resultado:** removido o botão de baixar registro JSON no WebGL.
 
 ## 2026-11-29 — Acerto, vazão e planejamento
 

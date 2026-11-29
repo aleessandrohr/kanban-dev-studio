@@ -14,13 +14,14 @@ office.last.profit	<b>Resultado {0}</b>
 office.last.reputation	Reputação {0} → {1}
 office.ranking	RANKING DE MERCADO
 office.ranking.reputation	REPUTAÇÃO
-office.door	SALA DO PROJETO
-office.door.enter	ENTRAR NO\nPROJETO
-office.door.none	SEM PROJETO\nATIVO
-office.door.pick	VER PROPOSTAS
+office.lounge	COPA E DESCANSO
+office.lounge.base	Café e sofá para pausas rápidas
+office.lounge.pantry	Copa equipada · −10% gasto de energia
+office.lounge.ergo	Ambiente ergonômico · −20% gasto de energia
+office.lounge.rest	Sala de descanso · +10 recuperação semanal
+office.lounge.hybrid	Escritório híbrido · −30% gasto, +10 recuperação
 office.zone.dev	DEV
 office.zone.test	QA
-office.coffee	CAFÉ
 office.state.bankrupt	SEM EMPRESA
 office.state.promote	PODE SUBIR
 office.state.delivered	ENTREGAMOS
@@ -29,7 +30,6 @@ office.state.free	LIVRE
 office.state.coffee	NO CAFÉ
 office.state.away	ANDANDO
 office.hint.mural	VER PROPOSTAS
-office.hint.door	ENTRAR NO PROJETO
 tools.tab.team	EQUIPE
 tools.tab.quality	QUALIDADE
 tools.tab.flow	AUTOMAÇÃO

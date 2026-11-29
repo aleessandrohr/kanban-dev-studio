@@ -29,8 +29,6 @@ namespace KanbanFactory.UI
         /// <summary>A equipe da empresa nas mesas da sua área; o espaço entre as mesas encolhe quando a equipe cresce.</summary>
         void RefreshCrew()
         {
-            if (parading) return;
-
             var team = company.Data.team;
             var devs = team.FindAll(m => m.skill == Skill.Development);
             var testers = team.FindAll(m => m.skill == Skill.Testing);
@@ -162,7 +160,7 @@ namespace KanbanFactory.UI
                 if (waited < ErrandEvery) continue;
 
                 waited = 0;
-                if (parading || company.IsBankrupt || workers.Count == 0 || OptionsStore.Current.reduceMotion) continue;
+                if (company.IsBankrupt || workers.Count == 0 || OptionsStore.Current.reduceMotion) continue;
 
                 int n = nextErrand++;
                 int index = (n + n / 12) % workers.Count;
@@ -216,10 +214,11 @@ namespace KanbanFactory.UI
         {
             var desk = workers[index];
             var member = workerDefs[index];
-            // Corredor entre as mesas e as estações; no café a pessoa para logo atrás da máquina.
-            float y = LocalOf(coffee, new Vector2(0.5f, 0)).y + CorridorAbove;
+            // Corredor entre as mesas e as estações; no café a pessoa sobe até a copa central.
+            float y = LocalOf(plant, new Vector2(0.5f, 0)).y + CorridorAbove;
             var start = new Vector2(LocalOf(desk.Rect, new Vector2(0.5f, 0)).x, y);
-            var spot = new Vector2(DestinationX(errand, index), y);
+            float spotY = errand == Errand.Coffee ? LocalOf(lounge, new Vector2(0.5f, 0)).y + 10 : y;
+            var spot = new Vector2(DestinationX(errand, index), spotY);
             string line = GameText.Get(LineOf(errand, n));
 
             awayDesk = desk;

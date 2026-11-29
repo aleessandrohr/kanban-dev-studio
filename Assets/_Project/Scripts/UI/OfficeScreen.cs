@@ -8,16 +8,16 @@ using UnityEngine.UI;
 namespace KanbanFactory.UI
 {
     /// <summary>
-    /// Raiz da cena 03_Office (ADR-0043): o hub da campanha em 2D. Parede com mural, último contrato, ranking e a
-    /// porta da sala do projeto; chão com a equipe nas mesas, a mesa do banco e o RH. Cada objeto é uma decisão.
+    /// Raiz da cena 03_Office (ADR-0043): o hub da campanha em 2D. Parede com mural, último contrato, ranking e visão
+    /// geral; chão com a equipe nas mesas, a área de descanso central e os objetos do escritório.
     /// </summary>
     public partial class OfficeScreen : MonoBehaviour
     {
         const float TopHeight = 96, WallBottom = 452, BottomHeight = 88;
         const float Margin = 60, ZoneTop = WallBottom + 50;
         const float ZoneGap = 40, MinZoneWidth = 440, MaxZoneWidth = 700;
-        /// <summary>Coluna central entre Dev e QA (ADR-0059): a porta da sala do projeto e os blocos do menu.</summary>
-        const float HubWidth = 400, DoorHeight = 270, DoorTop = WallBottom + 50;
+        /// <summary>Coluna central entre Dev e QA: área de descanso/copa alinhada às áreas laterais e, em 4:3, os blocos do menu abaixo dela.</summary>
+        const float HubWidth = 400, LoungeHeight = 300, LoungeTop = WallBottom + 50;
         /// <summary>
         /// Parede (beta.76), da esquerda para a direita: mural, card de Projetos, ranking, visão geral e os blocos de
         /// Melhorias e Porte. As posições contam a partir da margem.
@@ -26,20 +26,18 @@ namespace KanbanFactory.UI
         const float OverviewX = 1210, OverviewWidth = 380, MenuWidth = 200, MenuTileHeight = 147, MenuTileGap = 6;
         const int TileCount = 2;
         const float NarrowTileHeight = 170;
-        /// <summary>Equipe andando até a porta e de volta (ADR-0061): velocidade e intervalo entre uma pessoa e a próxima.</summary>
-        const float ParadeSpeed = 620, ParadeStagger = 0.14f;
         const int PropScale = 5;
         const float PropGap = 24;
 
         Company company;
         RectTransform root, crew;
-        Text caption, lastLabel, lastClient, message, doorActionLabel;
+        Text caption, lastLabel, lastClient, message;
         Ui.UiButton reputationTab, valueTab;
         RectTransform rankingRows;
         readonly Text[] rankNames = new Text[7], rankScores = new Text[7], rankPlaces = new Text[7];
         readonly Image[] rankRows = new Image[7], rankMarks = new Image[7];
         RankingKind rankingKind = RankingKind.Reputation;
-        RectTransform doorAction, noProject, muralNotes;
+        RectTransform muralNotes;
         Button muralButton;
         Text muralHint;
         OffersPanel offers;
@@ -48,13 +46,13 @@ namespace KanbanFactory.UI
         ToolsPanel tools;
         ProfilePanel profile;
         VacancyPanel vacancy;
-        RectTransform menuTiles, doorFrame;
+        RectTransform menuTiles, lounge, loungeFloor;
         readonly RectTransform[] tileIcons = new RectTransform[TileCount], tileRects = new RectTransform[TileCount];
         readonly Text[] tileTitles = new Text[TileCount];
-        Image doorLeaf;
-        bool parading;
+        Image loungeAccent;
+        Text loungeStatus;
+        RectTransform loungeSofa, loungeWater, loungeLamp, loungeArcade, loungeWindow;
         bool openingProject;
-        Text doorClient;
         readonly Text[] tileStatus = new Text[TileCount];
         RectTransform devZone, testZone;
         RawImage devTape, testTape;
@@ -71,7 +69,6 @@ namespace KanbanFactory.UI
         float lastWidth = -1;
         int decorTier = -1;
         RectTransform coffee, server, shelf, muralRect;
-        Button doorButton;
 
         void Start()
         {
@@ -93,13 +90,12 @@ namespace KanbanFactory.UI
                 StartCoroutine(FoundCompanyNextFrame());
                 return;
             }
-            // De volta do quadro (ADR-0061): a equipe sai pela porta e volta para as mesas.
+            // De volta do quadro: celebra o pagamento e os marcos conquistados.
             bool back = GameSession.SettledCompanyId == company.Data.id;
             GameSession.OfficeRun = false;
             if (back)
             {
                 GameSession.SettledCompanyId = null;
-                if (workers.Count > 0) StartCoroutine(WalkOutOfProject());
                 if (company.Last != null) StartCoroutine(CelebrateReturn(company.Last));
             }
             if (company.IsBankrupt) campaign.Show();
@@ -298,22 +294,18 @@ namespace KanbanFactory.UI
         }
 
         /// <summary>
-        /// Objetos do canto direito: servidor, estante, planta e café. São cenário (ADR-0058): a gestão fica no menu da
-        /// empresa e nas mesas. O café ainda manda alguém para uma pausa.
+        /// Objetos do canto direito: servidor, estante e planta. São cenário (ADR-0058): a gestão fica no menu da
+        /// empresa e nas mesas; o café fica na copa central.
         /// </summary>
         void BuildProps()
         {
             var right = new Vector2(1, 0);
             float x = -Margin;
-            coffee = Prop("Coffee", OfficeProps.Prop.Coffee, right, x, PropScale);
-            x -= coffee.sizeDelta.x + PropGap;
             plant = Prop("Plant", OfficeProps.Prop.Plant, right, x, PropScale, () => InspectProp(Errand.Plant));
             x -= plant.sizeDelta.x + PropGap;
             shelf = Prop("Shelf", OfficeProps.Prop.Shelf, right, x, PropScale, () => InspectProp(Errand.Shelf));
             x -= shelf.sizeDelta.x + PropGap * 2;
             server = Prop("Server", OfficeProps.Prop.Server, right, x, 4, () => InspectProp(Errand.Server));
-            Ui.Label("CoffeeSign", coffee, GameText.Get("office.coffee"), Theme.MonoBold, 11, Theme.TextMuted, TextAnchor.MiddleCenter)
-                .rectTransform.HBand(true, -18, 14, -20, -20);
             StartCoroutine(BlinkServer());
         }
 
@@ -430,7 +422,7 @@ namespace KanbanFactory.UI
             int weekly = company.WeeklyOperatingCost;
             int runway = weekly > 0 ? Mathf.Max(0, cash) / weekly : 999;
             RefreshOverview(cash, runway);
-            RefreshProjectDoor();
+            RefreshLounge();
             RefreshNotes();
             RefreshLast();
             RefreshRanking(cash);
