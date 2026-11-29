@@ -19,7 +19,11 @@ namespace KanbanFactory.Tests
         }
 
         [TearDown]
-        public void Forget() => CompanyStore.ResetCache();
+        public void Forget()
+        {
+            CompanyStore.ResetCache();
+            Storage.Use(null);
+        }
 
         [Test]
         public void CleanName_UppercasesTrimsAndLimits()
@@ -80,48 +84,30 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void LegacySingleSave_IsMigratedToTheFirstSlot()
+        public void LegacySingleSave_IsPreservedWithoutMigration()
         {
-            var old = Company.New(Difficulty.Pesadelo);
-            old.Data.cash = 777;
-            storage.Write(CompanyStore.LegacyKey, JsonUtility.ToJson(old.Data));
+            const string key = "company";
+            string previous = JsonUtility.ToJson(Company.New(Difficulty.Pesadelo).Data);
+            storage.Write(key, previous);
 
-            Assert.IsTrue(CompanyStore.HasCampaign);
-            var c = CompanyStore.Current;
-
-            Assert.AreEqual(777, c.Data.cash);
-            Assert.AreEqual(Difficulty.Pesadelo, c.Data.difficulty);
-            Assert.IsFalse(string.IsNullOrEmpty(c.Data.id));
-            Assert.IsNull(storage.Read(CompanyStore.LegacyKey), "O save antigo sai depois de migrar.");
+            Assert.IsFalse(CompanyStore.HasCampaign);
+            Assert.IsTrue(CompanyStore.HasPreviousCampaign);
+            Assert.IsEmpty(CompanyStore.Ids(storage));
+            Assert.AreEqual(previous, storage.Read(key));
         }
 
         [Test]
-        public void RenamedGame_BringsTheSavesFromTheOldFolder_Once()
+        public void IncompatibleSlot_FallsBackToTheLatestValidCompany()
         {
-            string baseDir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "kds-migra-" + System.Guid.NewGuid().ToString("N"));
-            string newRoot = System.IO.Path.Combine(baseDir, "aleessandrohr", "Kanban Dev Studio");
-            string oldRoot = Storage.LegacyRoot(newRoot);
-            try
-            {
-                var old = new FileStorage(oldRoot);
-                old.Write(CompanyStore.IndexKey, "e1");
-                old.Write(CompanyStore.SlotKey("e1"), "{}");
-                old.Write(ProgressStore.HistoryKey, "h");
+            var valid = CompanyStore.StartNew("Válida", Difficulty.Normal);
+            var old = CompanyStore.StartNew("Antiga", Difficulty.Normal);
+            old.Data.version = CompanyData.CurrentVersion - 1;
+            CompanyStore.Save();
+            CompanyStore.ResetCache();
 
-                Assert.AreEqual(3, FileStorage.MigrateFrom(oldRoot, newRoot));
-                var now = new FileStorage(newRoot);
-                Assert.AreEqual("{}", now.Read(CompanyStore.SlotKey("e1")));
-                Assert.AreEqual("h", now.Read(ProgressStore.HistoryKey));
-                Assert.AreEqual("h", old.Read(ProgressStore.HistoryKey), "A pasta antiga fica como cópia de segurança.");
-
-                now.Write(ProgressStore.HistoryKey, "novo");
-                Assert.AreEqual(0, FileStorage.MigrateFrom(oldRoot, newRoot), "Com saves na pasta nova, não copia de novo.");
-                Assert.AreEqual("novo", now.Read(ProgressStore.HistoryKey));
-            }
-            finally
-            {
-                if (System.IO.Directory.Exists(baseDir)) System.IO.Directory.Delete(baseDir, true);
-            }
+            Assert.AreEqual(valid.Data.id, CompanyStore.LastId(storage));
+            Assert.AreEqual(valid.Data.id, CompanyStore.Current.Data.id);
+            Assert.IsNotNull(storage.Read(CompanyStore.SlotKey(old.Data.id)));
         }
 
         [Test]

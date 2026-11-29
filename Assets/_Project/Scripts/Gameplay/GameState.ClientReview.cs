@@ -18,16 +18,21 @@ namespace KanbanFactory.Gameplay
             if (!dst.Def.clientReview || Def.clientReviewChance <= 0 || clientReviews >= Def.maxClientReviews || !CanRaiseDecisionEvent) return false;
             if (card.Def.rework || card.Def.kind == CardKind.Defeito) return false;
             int prevented = ToolStats.ReviewsPrevented;
-            bool hit = Hit(rng.NextDouble(), Def.clientReviewChance * card.BugModifier, ActiveTools.clientReviewPercent, ref prevented);
+            double roll = rng.NextDouble();
+            double chance = Def.clientReviewChance * card.BugModifier;
+            bool hit = Hit(roll, chance, ActiveTools.clientReviewPercent, ref prevented);
             if (prevented > ToolStats.ReviewsPrevented)
             {
                 ToolStats.ReviewsPrevented = prevented;
-                ToolLog(card.Id, GameText.Format("quadro.game_state_client_review.o_cliente_aprovou_n_de", card.Id));
+                ToolLog(card.Id, UsesWeeklyAvailability
+                    ? GameText.Format("quadro.tool_help.review", PreventingTools(roll, chance, e => e.clientReviewPercent), card.Id)
+                    : GameText.Format("quadro.game_state_client_review.o_cliente_aprovou_n_de", card.Id));
             }
             if (!hit) return false;
 
             clientReviews++;
             var ev = ClientReviewContent.For(card, clientReviews, Board.WorkStages, Board.Columns[0].Id);
+            if (Def.tradeOffEvents) EventTradeOffs.Apply(ev);
             if (Def.progressiveContracts)
             {
                 ev.injectCard.acceptanceFor = card.Id;

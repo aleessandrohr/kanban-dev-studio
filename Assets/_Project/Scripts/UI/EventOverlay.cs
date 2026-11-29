@@ -68,13 +68,14 @@ namespace KanbanFactory.UI
             hint.rectTransform.HBand(false, 26, 56, Side, Side);
         }
 
-        public void ShowFor(ActiveEvent ev, int seed, int day)
+        public void ShowFor(ActiveEvent ev, int seed, int day, bool weekly = false, bool tradeOff = false)
         {
+            this.tradeOff = tradeOff;
             bool forced = ev.Def.forced;
             stamp.color = forced ? Theme.Error : Theme.Safety;
             stampText.text = forced ? GameText.Get("eventos.event_overlay.obrigatorio") : GameText.Get("eventos.event_overlay.evento");
             title.text = ev.Def.title.ToUpperInvariant();
-            speaker.text = ev.Def.Speaker.ToUpperInvariant() + (" " + GameText.Get("eventos.event_overlay.dia") + " ") + day.ToString("00");
+            speaker.text = ev.Def.Speaker.ToUpperInvariant() + (" " + GameText.Get(weekly ? "eventos.event_overlay.semana" : "eventos.event_overlay.dia") + " ") + day.ToString("00");
             description.text = ev.Description;
             face.sprite = Crew.SpeakerHead(ev.Def.Speaker);
             hint.text = "";
@@ -82,6 +83,8 @@ namespace KanbanFactory.UI
             BuildCards(ev);
             Show();
         }
+
+        bool tradeOff;
 
         public void ShowHint(string text)
         {
@@ -105,10 +108,18 @@ namespace KanbanFactory.UI
                 Ui.Label("Letter", card, (GameText.Get("eventos.event_overlay.opcao") + " ") + (char)('A' + pos), Theme.MonoBold, 14, Theme.InkMuted).rectTransform.HBand(true, 24, 20, 26, 26);
                 Ui.Label("Label", card, option.label, Theme.Display, w < 380 ? 30 : 34, Theme.Ink, TextAnchor.UpperLeft, wrap: true)
                     .rectTransform.HBand(true, 50, 84, 26, 26);
-                // O que a opção faz, sem dizer se é certa nem quanto custa: isso só aparece depois da escolha.
+                // O que a opção faz, sem dizer se é certa. Na campanha (ADR-0106) o custo da troca aparece antes da escolha.
                 var detail = Ui.Label("Detail", card, EventDetails.For(option), Theme.Body, 19, Theme.InkMuted, TextAnchor.UpperLeft, wrap: true);
                 detail.lineSpacing = 1.15f;
-                detail.rectTransform.HBand(true, 142, 120, 26, 26);
+                detail.rectTransform.HBand(true, 142, tradeOff ? 80 : 120, 26, 26);
+                if (tradeOff)
+                {
+                    // Duas linhas: dinheiro e trabalho na primeira, o cliente costuma cair na segunda.
+                    var cost = Ui.Label("Cost", card, EventDetails.Costs(option), Theme.MonoBold, 15, Theme.Ink, TextAnchor.LowerLeft, wrap: true);
+                    cost.lineSpacing = 1.1f;
+                    cost.verticalOverflow = VerticalWrapMode.Overflow;
+                    cost.rectTransform.HBand(true, 224, 46, 26, 26);
+                }
 
                 var choose = Ui.Button("EventOption" + pos, card, GameText.Get("eventos.event_overlay.escolher"), Ui.ButtonStyle.Primary, () => onOption?.Invoke(index), 26);
                 choose.Rect.HBand(false, 24, 60, 26, 26);
@@ -163,9 +174,9 @@ namespace KanbanFactory.UI
         {
             int weeks = state.AvailableExtensionWeeks;
             client.text = clientName.ToUpperInvariant();
-            details.text = GameText.Format("quadro.deadline.details", state.Def.totalDays,
-                state.ContractProgress().ProjectAccepted, state.Def.cards.Length, Theme.Money(state.DeadlineFine));
-            offer.text = GameText.Format("quadro.deadline.offer", state.Def.totalDays + weeks,
+            details.text = GameText.Format("quadro.deadline.details", state.ContractDeadline,
+                state.ContractProgress().ProjectAccepted, state.ContractCardCount, Theme.Money(state.DeadlineFine));
+            offer.text = GameText.Format("quadro.deadline.offer", state.ContractDeadline + weeks,
                 weeks, Theme.Money(weeks * (state.Team?.DailyCost() ?? state.Def.dailyCost)));
             Show();
         }

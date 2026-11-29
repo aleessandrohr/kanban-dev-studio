@@ -18,21 +18,17 @@ namespace KanbanFactory.UI
         readonly List<ColumnView> columns = new List<ColumnView>();
         readonly Dictionary<string, CardView> cards = new Dictionary<string, CardView>();
         Image blocker;
-        RectTransform tooltip;
-        Text tooltipText;
-        ColumnView hovered;
-        CardView activeDrag;
-        Vector2 dragScreen;
-        Camera dragCamera;
         IAudioService audioService;
+        BottomBar bottom;
         bool layoutDirty;
 
-        public static BoardView Create(Transform parent, IAudioService audio)
+        public static BoardView Create(Transform parent, IAudioService audio, BottomBar bottom)
         {
             var rt = Ui.Rect("Board", parent);
             var v = rt.gameObject.AddComponent<BoardView>();
             v.rect = rt;
             v.audioService = audio;
+            v.bottom = bottom;
             return v;
         }
 
@@ -60,7 +56,7 @@ namespace KanbanFactory.UI
         }
 
         /// <summary>Reconstrói tudo (início e "Jogar de novo").</summary>
-        public void Rebuild()
+        void Rebuild()
         {
             foreach (Transform child in rect) Destroy(child.gameObject);
             columns.Clear();
@@ -73,7 +69,7 @@ namespace KanbanFactory.UI
             {
                 var column = State.Board.Columns[i];
                 var cv = ColumnView.Create(column, rect, member);
-                if (State.HasTeam && column.Kind == ColumnKind.Work) cv.UseTeam(State, OnDeveloperClicked, OnStaffToggle);
+                if (State.HasTeam && column.Kind == ColumnKind.Work) cv.UseTeam(State, OnDeveloperClicked, OnStaffToggle, OnDeveloperHovered);
                 if (column.Kind == ColumnKind.Work) member += Mathf.Max(1, column.Def.wipLimit);
                 float w = 1f / n;
                 cv.Rect.Anchor(i * w, 0, (i + 1) * w, 1, i == 0 ? 0 : Theme.Gap / 2, 0, i == n - 1 ? 0 : Theme.Gap / 2, 0);
@@ -97,6 +93,7 @@ namespace KanbanFactory.UI
             tooltipText.rectTransform.Fill(12);
             tooltipText.rectTransform.offsetMax = new Vector2(-12, -14);
             tooltip.gameObject.SetActive(false);
+            HideWorkerTooltip();
 
             // O layout das âncoras só fica disponível no próximo frame; posiciona sem animação.
             Canvas.ForceUpdateCanvases();
@@ -117,6 +114,7 @@ namespace KanbanFactory.UI
 
         void OnChanged()
         {
+            HideWorkerTooltip();
             ShowCardDetail(null);
             blocker.gameObject.SetActive(State.Phase == GamePhase.Event);
             blocker.transform.SetSiblingIndex(columns.Count);
@@ -137,12 +135,13 @@ namespace KanbanFactory.UI
                 for (int i = 0; i < col.Column.Cards.Count; i++)
                 {
                     var card = col.Column.Cards[i];
+                    var target = col.SlotPosition(i);
                     bool isNew = !cards.TryGetValue(card.Id, out var view);
                     if (isNew)
                     {
                         view = CardView.Create(this, card, col.CardArea);
                         cards[card.Id] = view;
-                        view.Rect.anchoredPosition = col.SlotPosition(i);
+                        view.Rect.anchoredPosition = target;
                         if (animate)
                         {
                             view.Rect.localScale = Vector3.one * 0.6f;
@@ -159,10 +158,11 @@ namespace KanbanFactory.UI
                     bool reparent = view.Rect.parent != col.CardArea;
                     if (reparent) view.Rect.SetParent(col.CardArea, true);
                     view.Rect.SetSiblingIndex(i);
-                    var target = col.SlotPosition(i);
                     if (!animate || isNew)
                         view.Rect.anchoredPosition = target;
-                    else if (reparent || (view.SlotTarget - target).sqrMagnitude > 1f)
+                    // Também leva de volta o cartão parado fora da vaga (beta.71): antes, só a vaga nova disparava o Move.
+                    else if (reparent || (view.SlotTarget - target).sqrMagnitude > 1f
+                        || !Tween.IsMoving(view.Rect) && (view.Rect.anchoredPosition - target).sqrMagnitude > 1f)
                         Tween.Move(view.Rect, target, 0.24f, Ease.OutBack);
                     view.SlotTarget = target;
                     view.Refresh();
@@ -172,110 +172,9 @@ namespace KanbanFactory.UI
             if (selectedStaffCard != null || draggedStaffCard != null) RefreshStaffTargets();
         }
 
-        // ---- Arrasto --------------------------------------------------------------------------
-
         public CardView ViewOf(string cardId) => cards.TryGetValue(cardId, out var v) ? v : null;
 
         public RectTransform ColumnRect(int index) => columns[index].Rect;
-
-        public void BeginDrag(CardView view)
-        {
-            ShowCardDetail(null);
-            view.Rect.SetParent(dragLayer, true);
-            view.Rect.SetAsLastSibling();
-            draggedStaffCard = State.Def.weeklyPlanning && State.CanSelectWeeklyAssignee(view.Card) ? view : null;
-            CancelStaffSelection();
-            draggedStaffCard?.SetStaffSelected(true);
-        }
-
-        public void DragOver(CardView view, Vector2 screen, Camera cam)
-        {
-            activeDrag = view;
-            dragScreen = screen;
-            dragCamera = cam;
-            UpdateDragTarget(view, screen, cam, scroll: false);
-        }
-
-        bool CanReorder(Column column) => column.Kind == ColumnKind.Queue || (State.Def.weeklyFlow && column.Kind == ColumnKind.Work);
-
-        ColumnView DropColumnAt(Vector2 screen, Camera cam)
-        {
-            var col = ColumnAt(screen, cam);
-            return State.Def.weeklyFlow && col != null && !col.ContainsCardArea(screen, cam) ? null : col;
-        }
-
-        void UpdateDragTarget(CardView view, Vector2 screen, Camera cam, bool scroll)
-        {
-            if (draggedStaffCard != null) HoverStaffTargets(screen, cam);
-            var col = State.Def.weeklyPlanning && StaffTargetAt(screen, cam) != null ? null : DropColumnAt(screen, cam);
-            if (col != hovered)
-            {
-                hovered?.SetDropState(false, false);
-                hovered?.ShowInsertion(-1);
-                hovered = col;
-            }
-            if (col == null) return;
-            bool sameColumn = col.Column.Index == view.Card.ColumnIndex;
-            bool valid = sameColumn ? CanReorder(col.Column) : State.Preview(view.Card.Id, col.Column.Index).Ok;
-            col.SetDropState(!sameColumn, valid);
-            if (!State.Def.weeklyFlow) return;
-            if (scroll) col.ScrollWhileDragging(screen, cam);
-            col.ShowInsertion(valid && col.Column.Kind != ColumnKind.Done ? col.InsertionAt(screen, cam) : -1);
-        }
-
-        public void Drop(CardView view, Vector2 screen, Camera cam)
-        {
-            activeDrag = null;
-            hovered?.SetDropState(false, false);
-            hovered?.ShowInsertion(-1);
-            hovered = null;
-            draggedStaffCard?.SetStaffSelected(false);
-            draggedStaffCard = null;
-            if (State.Def.weeklyPlanning) RefreshStaffTargets();
-            var dev = State.Def.weeklyPlanning ? StaffTargetAt(screen, cam) : null;
-            if (dev != null)
-            {
-                SnapBack(view);
-                ChooseAssignee(view, dev);
-                return;
-            }
-            var col = DropColumnAt(screen, cam);
-            if (col != null && col.Column.Index == view.Card.ColumnIndex && CanReorder(col.Column) && State.CanAct)
-            {
-                int index = State.Def.weeklyFlow ? col.InsertionAt(screen, cam) : col.SlotAt(screen, cam);
-                if (State.Def.weeklyFlow && index > col.Column.Cards.IndexOf(view.Card)) index--;
-                if (!State.Reorder(view.Card.Id, index)) SnapBack(view);
-                return;
-            }
-            if (col == null || col.Column.Index == view.Card.ColumnIndex || !State.CanAct)
-            {
-                SnapBack(view);
-                return;
-            }
-            State.TryMove(view.Card.Id, col.Column.Index,
-                State.Def.weeklyFlow && col.Column.Kind != ColumnKind.Done ? col.InsertionAt(screen, cam) : -1);
-        }
-
-        public void PullNext(CardView view)
-        {
-            if (view.Card.ColumnIndex + 1 < columns.Count) State.TryMove(view.Card.Id, view.Card.ColumnIndex + 1);
-        }
-
-        ColumnView ColumnAt(Vector2 screen, Camera cam)
-        {
-            foreach (var c in columns)
-                if (RectTransformUtility.RectangleContainsScreenPoint(c.Rect, screen, cam)) return c;
-            return null;
-        }
-
-        void SnapBack(CardView view)
-        {
-            var col = columns[view.Card.ColumnIndex];
-            view.Rect.SetParent(col.CardArea, true);
-            int idx = col.Column.Cards.IndexOf(view.Card);
-            view.Rect.SetSiblingIndex(Mathf.Max(0, idx));
-            Tween.Move(view.Rect, col.SlotPosition(idx), 0.18f, Ease.OutQuad);
-        }
 
         // ---- Reações ao modelo ----------------------------------------------------------------
 
@@ -287,7 +186,14 @@ namespace KanbanFactory.UI
                 audioService.Play(o.Delivered ? Sfx.Deliver : Sfx.Drop);
                 columns[o.To].PulseHeader();
                 view.FlashBody(Theme.Ok);
-                if (o.Delivered) Tween.Pop(view.Rect, 1.1f, 0.3f);
+                if (o.Delivered)
+                {
+                    // ADR-0106, etapa 6: a entrega é o que mais se celebra. Na campanha a pontuação fica por dentro.
+                    Tween.Pop(view.Rect, 1.1f, 0.3f);
+                    Fx.Confetti(view.Rect);
+                    Fx.Float(view.Rect, State.Def.tradeOffEvents ? GameText.Get("quadro.fx.delivered")
+                        : GameText.Format("quadro.fx.points", o.ScoreDelta), Theme.Safety);
+                }
             }
             else
             {
@@ -312,8 +218,13 @@ namespace KanbanFactory.UI
             bool ready = false;
             foreach (var col in columns) ready |= col.ShowXp(report);
             if (ready) audioService.Play(Sfx.LevelUp);
+            else if (report.Finished.Count > 0) audioService.Play(Sfx.Finish);
             foreach (var c in report.Finished)
-                if (cards.TryGetValue(c.Id, out var v)) Tween.Pop(v.Rect, 1.06f, 0.28f);
+                if (cards.TryGetValue(c.Id, out var v))
+                {
+                    Tween.Pop(v.Rect, 1.06f, 0.28f);
+                    Fx.Sparkle(v.Rect);
+                }
             foreach (var c in report.Delayed)
                 if (cards.TryGetValue(c.Id, out var v))
                 {
@@ -328,94 +239,6 @@ namespace KanbanFactory.UI
                 }
         }
 
-        IReadOnlyDictionary<string, int> weeklyForecast;
 
-        public int? WeeksFor(Card card, int stage)
-        {
-            if (State.WorkPointsRemaining(card, stage) == 0) return 0;
-            var column = State.Board.Columns[card.ColumnIndex];
-            return column.WorkStage == stage && weeklyForecast != null && weeklyForecast.TryGetValue(card.Id, out int weeks)
-                ? weeks : (int?)null;
-        }
-
-        public string UnavailableReason(Card card, int stage)
-        {
-            var column = State.Board.Columns[card.ColumnIndex];
-            if (column.WorkStage != stage) return GameText.Get("quadro.week.awaiting_assignee");
-            if (column.Stopped) return GameText.Get("quadro.week.environment_stopped");
-            var owners = State.Team.On(card);
-            if (owners.Count == 0) return GameText.Get("quadro.week.awaiting_assignee");
-            return GameText.Get(State.Team.CanWorkThisTurn(owners[0]) ? "quadro.week.no_capacity" : "quadro.week.assignee_unavailable");
-        }
-
-        string WeeklyStageDetail(Card card, int stage)
-        {
-            int total = State.WorkPointsTotal(card, stage);
-            int done = total - State.WorkPointsRemaining(card, stage);
-            var weeks = WeeksFor(card, stage);
-            string estimate = weeks == 0 ? GameText.Get("quadro.week.stage_complete") :
-                weeks.HasValue ? GameText.Format("quadro.week.estimate_weeks", weeks.Value > GameState.ForecastLimit
-                    ? ">" + GameState.ForecastLimit : weeks.Value.ToString()) :
-                UnavailableReason(card, stage);
-            return GameText.Format("quadro.week.stage_detail", done, total, estimate);
-        }
-
-        string WeeklyEstimate(Card card, int stage)
-        {
-            int weeks = State.EstimatedWeeksRemaining(card, stage);
-            return weeks < 0 ? GameText.Get("quadro.week.est_unavailable") : weeks.ToString();
-        }
-
-        public bool MilestoneHighlighted { get; private set; }
-
-        public void HighlightMilestone(bool on)
-        {
-            MilestoneHighlighted = on;
-            foreach (var card in cards.Values) card.Refresh();
-        }
-
-        public void ShowCardDetail(CardView view)
-        {
-            if (tooltip == null) return;
-            if (view == null || selectedStaffCard != null || draggedStaffCard != null) { tooltip.gameObject.SetActive(false); return; }
-            var card = view.Card;
-            string work = (GameText.Get("quadro.board_view.dev") + " ") + card.TotalWork(0) + (GameText.Get("quadro.board_view.d_testes") + " ") + card.TotalWork(1) + "d";
-            if (State.IsWeekly) work = GameText.Format("quadro.week.card_effort", card.TotalWork(0) * State.Team.Def.pointsPerDay, card.TotalWork(1) * State.Team.Def.pointsPerDay);
-            if (card.DueDay >= 0) work += " " + GameText.Get(State.IsWeekly ? "quadro.week.deadline" : "quadro.board_view.prazo_dia") + " " + card.DueDay;
-            if (card.DependencyKnown) work += (GameText.Get("quadro.board_view.ndepende_de") + " ") + card.Def.dependsOn + (card.IsBlocked ? (" " + GameText.Get("quadro.board_view.travado")) : (" " + GameText.Get("quadro.board_view.liberado")));
-            if (State.Def.weeklyPlanning)
-            {
-                work = GameText.Format("quadro.week.plan_detail", WeeklyStageDetail(card, 0), WeeklyStageDetail(card, 1));
-                var dependency = State.Board.Find(card.Def.dependsOn);
-                if (dependency != null && State.WaitsForDependency(card))
-                    work += "\n" + GameText.Format("quadro.week.depends_detail", dependency.Title, dependency.Id);
-                if (State.Team.On(card).Count > 0 && State.Board.Columns[card.ColumnIndex].Area == Skill.Development)
-                    work += "\n" + GameText.Format("quadro.week.bug_risk", Theme.Number(State.Team.GetBugModifier(State.Team.On(card), card, State.Board)));
-                tooltip.sizeDelta = new Vector2(390, 186);
-            }
-            else if (State.Def.progressiveContracts)
-            {
-                string dev = WeeklyEstimate(card, 0);
-                string qa = WeeklyEstimate(card, 1);
-                work = GameText.Format("quadro.week.card_weeks_detail", dev, qa);
-                var dependency = State.Board.Find(card.Def.dependsOn);
-                if (dependency != null && State.WaitsForDependency(card))
-                    work += "\n" + GameText.Format("quadro.week.depends_detail", dependency.Title, dependency.Id);
-                if (card.Def.milestone > 0 && State.HasMilestones)
-                    work += "\n" + GameText.Format("quadro.week.milestone_tag", State.Milestones[0].Def.name);
-                tooltip.sizeDelta = new Vector2(340, 158);
-            }
-            tooltipText.text = "<b>" + card.Title + "</b>\n" + card.Def.detail + "\n<color=#959CA6>" + work + "</color>";
-            tooltip.gameObject.SetActive(true);
-            tooltip.SetAsLastSibling();
-            // Ao lado do cartão; na última coluna, à esquerda.
-            var corners = new Vector3[4];
-            view.Rect.GetWorldCorners(corners);
-            bool left = view.Card.ColumnIndex >= columns.Count - 1;
-            var world = left ? corners[1] : corners[2];
-            tooltip.position = world;
-            var p = tooltip.anchoredPosition;
-            tooltip.anchoredPosition = new Vector2(left ? p.x - tooltip.sizeDelta.x - 8 : p.x + 8, p.y);
-        }
     }
 }

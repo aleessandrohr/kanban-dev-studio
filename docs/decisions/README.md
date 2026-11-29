@@ -5,6 +5,21 @@ Cada decisão estrutural vira um arquivo `ADR-NNNN-<titulo>.md` com o [template]
 - **ADR-0002 a ADR-0020:** decisões da Fase 1 (P2/T3), convertidas do antigo `DECISIONS.md` (KF-001 a KF-019; KF-NNN = ADR-(NNN+1)).
 - **ADR-0021 em diante:** reformulação ([plano](../plans/reformulacao.md)).
 
+## Campanha atual
+
+| Assunto | Referência em vigor | Histórico afetado |
+|---|---|---|
+| Fundação e progressão | [0103](ADR-0103-progressao-pelo-porte-e-leitura-da-campanha.md) | A campanha começa na Startup. Porte e propostas determinam o desafio. Substitui em parte [0022](ADR-0022-dificuldade-define-a-campanha.md), [0045](ADR-0045-menu-e-saves-da-campanha.md) e [0101](ADR-0101-um-dev-por-tarefa-complexidade-e-projetos-por-setor.md). |
+| Calendário, custos e atribuição | [0083](ADR-0083-campanha-semanal.md) | A campanha usa semanas. Modos e cenários próprios têm regras específicas. |
+| Capacidade e disponibilidade | [0104](ADR-0104-capacidade-semanal-nos-perfis.md) | Escritório e Kanban usam a mesma capacidade semanal. A falta parcial é revelada na abertura da semana. |
+| Propostas e prazo | [0095](ADR-0095-preco-pelo-escopo-e-aditivo.md) e [0098](ADR-0098-o-porte-exige-uma-equipe-a-altura.md) | Preço pelo escopo, prazo pelo mercado do porte e opções de menor a maior risco. |
+| Dependências e fases | [0085](ADR-0085-previsao-e-fases-jogaveis.md), [0092](ADR-0092-escopo-das-fases.md) e [0093](ADR-0093-prorrogacao-de-contrato.md) | [0076](ADR-0076-marcos-e-mapa-de-dependencias.md) e [0084](ADR-0084-escopo-e-marco-no-kanban.md) foram parcialmente substituídos na campanha. Dependências aparecem nos cartões e o escritório dá acesso à fase seguinte. |
+| Introdução e eventos | [0094](ADR-0094-mentor-e-ritmo-dos-eventos.md) | O mentor explica a primeira dependência visível. Eventos de decisão têm intervalo. |
+| Histórico e caixa | [0106](ADR-0106-contratos-vivos-eventos-como-trocas-e-entrega-ao-cliente.md), [0105](ADR-0105-evolucao-de-caixa-e-reputacao.md) e [0102](ADR-0102-menos-e-mais-sem-banco-sem-moral.md) | Ranking em Reputação e Valor (o caixa de hoje). Cada card da visão geral abre o detalhe: o Caixa traz o histórico e, com o ERP, o planejamento; Entregas traz o histórico de reputação. Marcos da empresa em quadradinhos. |
+| Saves, testes e builds | [0100](ADR-0100-saves-validacao-e-builds.md) | Substitui as migrações antigas de [0045](ADR-0045-menu-e-saves-da-campanha.md) e [0046](ADR-0046-nome-kanban-dev-studio.md). |
+| Equipe, complexidade e projetos | [0101](ADR-0101-um-dev-por-tarefa-complexidade-e-projetos-por-setor.md) | Um cartão por pessoa (substitui o WIP por vagas da [0062](ADR-0062-equipe-se-escala-acoes-e-dependencias.md)), escada de senioridade, complexidade C1–C5, projetos por setor e builds em `Documents\Unity\Kanban\Builds`. |
+| Economia, risco e melhorias | [0102](ADR-0102-menos-e-mais-sem-banco-sem-moral.md) | Sem moral nem capacidade de mercado; multa e risco pelo porte, melhorias que se substituem por nível e contratos de até 52 semanas. |
+
 ## Fase 1 (P2/T3)
 | ADR | Decisão |
 |---|---|
@@ -108,3 +123,12 @@ Cada decisão estrutural vira um arquivo `ADR-NNNN-<titulo>.md` com o [template]
 | [0092](ADR-0092-escopo-das-fases.md) | Escopo das fases no Kanban | usuário | Ajustes 7 |
 | [0093](ADR-0093-prorrogacao-de-contrato.md) | Entrada por fase e prorrogação de contrato | usuário | Ajustes 7 |
 | [0094](ADR-0094-mentor-e-ritmo-dos-eventos.md) | Dependências no primeiro contato e ritmo dos eventos | usuário | Ajustes 7 |
+| [0095](ADR-0095-preco-pelo-escopo-e-aditivo.md) | O preço paga o escopo, o pedido urgente é aditivo e rivais fictícios | usuário | Ajustes 7 |
+| [0096](ADR-0096-legibilidade-e-espacamento-da-interface.md) | Texto legível e espaçamento entre as pessoas | usuário | Ajustes 7 |
+| [0097](ADR-0097-equipe-por-area-e-textos-que-somem.md) | Até 4 pessoas por área, um Tech Lead por área e texto que não some | usuário | Ajustes 7 |
+| [0098](ADR-0098-o-porte-exige-uma-equipe-a-altura.md) | O porte da empresa exige uma equipe à altura | usuário | Ajustes 7 |
+| [0099](ADR-0099-projetos-no-lugar-de-financas-e-cartao-escondido.md) | Projetos no lugar de Finanças, e o cartão que sumia ao encerrar a semana | usuário | Ajustes 7 |
+| [0101](ADR-0101-um-dev-por-tarefa-complexidade-e-projetos-por-setor.md) | Um dev por tarefa, complexidade de 1 a 5 e projetos de vários setores | usuário | Ajustes 7 |
+| [0102](ADR-0102-menos-e-mais-sem-banco-sem-moral.md) | Menos é mais: sem banco, sem moral e sem capacidade de mercado; contratos que crescem com o porte | usuário | Ajustes 7 |
+| [0105](ADR-0105-evolucao-de-caixa-e-reputacao.md) | Caixa real e evolução por projeto | usuário | Polimento |
+| [0106](ADR-0106-contratos-vivos-eventos-como-trocas-e-entrega-ao-cliente.md) | Contratos vivos: eventos como trocas, entrega ao cliente e um jogo mais livre (beta.78 a beta.84) | usuário | Ajustes 8 |

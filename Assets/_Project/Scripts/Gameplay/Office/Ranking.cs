@@ -4,8 +4,8 @@ using System.Collections.Generic;
 namespace KanbanFactory.Gameplay
 {
     /// <summary>
-    /// Concorrente do ranking (ADR-0048): nome que lembra uma gigante de tecnologia com letras trocadas,
-    /// sem marca, logo nem produto real. Tem reputação e valor de mercado.
+    /// Concorrente do ranking (ADR-0048): estúdio fictício, sem marca, logo nem produto real (os nomes que imitavam
+    /// marcas saíram na beta.67). Tem reputação e valor de mercado.
     /// </summary>
     [Serializable]
     public class Competitor
@@ -47,18 +47,26 @@ namespace KanbanFactory.Gameplay
     /// </summary>
     public static class Ranking
     {
-        /// <summary>Quanto cada ponto de reputação soma ao valor de mercado da empresa do jogador.</summary>
-        public const int ValuePerReputation = 1250;
-
         public static List<Competitor> Start() => new List<Competitor>
         {
-            new Competitor(GameText.Get("escritorio.ranking.googly"), 70, 1050000),
-            new Competitor(GameText.Get("escritorio.ranking.macrosoft"), 62, 900000),
-            new Competitor(GameText.Get("escritorio.ranking.amazom"), 55, 650000),
-            new Competitor(GameText.Get("escritorio.ranking.oraclo"), 46, 400000),
-            new Competitor(GameText.Get("escritorio.ranking.somy"), 36, 225000),
-            new Competitor(GameText.Get("escritorio.ranking.totvz"), 24, 100000)
+            new Competitor(GameText.Get("escritorio.ranking.rival_1"), 70, 1050000),
+            new Competitor(GameText.Get("escritorio.ranking.rival_2"), 62, 900000),
+            new Competitor(GameText.Get("escritorio.ranking.rival_3"), 55, 650000),
+            new Competitor(GameText.Get("escritorio.ranking.rival_4"), 46, 400000),
+            new Competitor(GameText.Get("escritorio.ranking.rival_5"), 36, 225000),
+            new Competitor(GameText.Get("escritorio.ranking.rival_6"), 24, 100000)
         };
+
+        /// <summary>
+        /// Os rivais ficam no save na ordem da lista inicial: o nome vem sempre da tabela de textos (beta.67). Assim os
+        /// saves com os nomes antigos, que imitavam marcas reais, passam aos nomes fictícios, e o nome segue o idioma.
+        /// </summary>
+        public static void Rename(List<Competitor> list)
+        {
+            var names = Start();
+            if (list.Count != names.Count) return;
+            for (int i = 0; i < list.Count; i++) list[i].name = names[i].name;
+        }
 
         public static List<Competitor> StartCampaign()
         {
@@ -86,9 +94,6 @@ namespace KanbanFactory.Gameplay
             rival.value = (int)Math.Min(int.MaxValue, rival.value + growth);
         }
 
-        /// <summary>Valor de mercado da empresa: caixa menos dívida, mais a reputação.</summary>
-        public static int MarketValue(int cash, int debt, int reputation) => cash - debt + ValuePerReputation * reputation;
-
         /// <summary>
         /// Depois do contrato número <paramref name="contracts"/>: reputação sobe de 1 a 5 (metade acima de 60,
         /// até 100) e o valor sobe de 2% a 5%.
@@ -110,7 +115,11 @@ namespace KanbanFactory.Gameplay
         /// </summary>
         public static bool Upgrade(List<Competitor> list, int contracts)
         {
-            if (list.Count > 0 && list.TrueForAll(c => c.value > 0)) return false;
+            if (list.Count > 0 && list.TrueForAll(c => c.value > 0))
+            {
+                Rename(list);
+                return false;
+            }
 
             list.Clear();
             list.AddRange(Start());

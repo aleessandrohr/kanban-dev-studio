@@ -43,6 +43,7 @@ namespace KanbanFactory.UI
 
         void Build(GameState s, Card c, RectTransform canvasRoot, RectTransform at)
         {
+            DialogEscape.Bind(transform, Close);
             state = s;
             card = c;
             root = canvasRoot;
@@ -66,8 +67,7 @@ namespace KanbanFactory.UI
 
         void Update()
         {
-            var k = UnityEngine.InputSystem.Keyboard.current;
-            if (anchor == null || (k != null && k.escapeKey.wasPressedThisFrame)) Close();
+            if (anchor == null) Close();
         }
 
         void Rebuild()
@@ -159,12 +159,11 @@ namespace KanbanFactory.UI
             var (tag, color) = TagOf(option);
             Ui.Label("Tag", row.Rect, tag, Theme.MonoBold, 12, on ? Theme.Ink : color, TextAnchor.MiddleRight)
                 .rectTransform.Place(new Vector2(1, 1), new Vector2(-12, -8), new Vector2(StatsW, 16));
-            Bar(row.Rect, "Stamina", GameText.Get("quadro.assign_menu.energia"), d.Stamina, 30, on);
-            Bar(row.Rect, "Morale", GameText.Get("quadro.assign_menu.moral"), d.Morale, 52, on);
+            Bar(row.Rect, "Stamina", GameText.Get("quadro.assign_menu.energia"), d.Stamina, 40, on);
             if (on) Ui.Box("Check", row.Rect, Theme.Ok).rectTransform.VBand(true, 0, 5);
         }
 
-        /// <summary>Barrinha de 0 a 100, verde, amarela ou vermelha pelos limites de cansaço e moral do jogo.</summary>
+        /// <summary>Barrinha de 0 a 100, verde, amarela ou vermelha pelos limites de cansaço do jogo.</summary>
         static void Bar(RectTransform row, string name, string caption, int value, float y, bool onPaper)
         {
             var label = Ui.Label(name + "Caption", row, caption, Theme.Mono, 10, onPaper ? Theme.InkMuted : Theme.TextMuted);
@@ -207,12 +206,11 @@ namespace KanbanFactory.UI
         {
             if (d.OnVacation) return GameText.Get("quadro.assign_menu.de_ferias");
             if (d.Absent) return GameText.Get("quadro.assign_menu.faltou_hoje");
-            if (state.IsWeekly) return GameText.Format("quadro.week.slots", d.AssignedCount, state.Team.AssignmentLimit(d));
+            if (state.IsWeekly) return d.IsFree ? GameText.Get("quadro.assign_menu.livre") : d.HasCard(card.Id) ? GameText.Get("quadro.assign_menu.neste_cartao") : (GameText.Get("quadro.assign_menu.em") + " ") + d.CardId;
             if (d.Resting) return GameText.Get("quadro.assign_menu.de_folga_hoje");
             string where = d.IsFree ? GameText.Get("quadro.assign_menu.livre") : d.CardId == card.Id ? GameText.Get("quadro.assign_menu.neste_cartao") : (GameText.Get("quadro.assign_menu.em") + " ") + d.CardId;
             if (d.IsExhausted) return where + (" " + GameText.Get("quadro.assign_menu.exausto"));
             if (d.IsTired) return where + (" " + GameText.Get("quadro.assign_menu.cansado"));
-            if (d.IsUnhappy) return where + (" " + GameText.Get("quadro.assign_menu.moral_baixa"));
             return where;
         }
 

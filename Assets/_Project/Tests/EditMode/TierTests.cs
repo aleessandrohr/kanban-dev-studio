@@ -5,18 +5,17 @@ using UnityEngine;
 
 namespace KanbanFactory.Tests
 {
-    /// <summary>ADR-0055: porte da empresa, da garagem ao Gigante do software, o que cada porte libera e o modo desenvolvedor.</summary>
+    /// <summary>ADR-0055: porte da empresa, da Startup à Multinacional (beta.76), o que cada porte libera e o modo desenvolvedor.</summary>
     public class TierTests
     {
         [Test]
-        public void LastTier_IsTheSoftwareGiant()
+        public void Tiers_GoFromStartupToMultinational()
         {
-            var last = Tiers.Get(Tiers.Max);
-
-            Assert.AreEqual(Tiers.Giant, last.Level);
-            Assert.AreEqual("Gigante do software", last.Name, "ADR-0066: empresa de software, não Big Tech.");
-            Assert.AreEqual("Gigante", last.Short);
-            StringAssert.Contains("GIGANTE DO SOFTWARE", KanbanFactory.Gameplay.GameText.Get("tier.ladder"));
+            CollectionAssert.AreEqual(
+                new[] { "Startup", "Microempresa", "Pequena Empresa", "Média Empresa", "Grande Empresa", "Multinacional" },
+                Array.ConvertAll(Tiers.All, t => t.Name), "Beta.76: nomes dos portes pedidos pelo usuário.");
+            Assert.AreEqual(Tiers.Giant, Tiers.Get(Tiers.Max).Level);
+            StringAssert.Contains("MULTINACIONAL", KanbanFactory.Gameplay.GameText.Get("tier.ladder"));
         }
 
         [Test]
@@ -26,7 +25,9 @@ namespace KanbanFactory.Tests
 
             Assert.AreEqual(Tiers.Garage, c.Tier);
             Assert.IsFalse(c.HasNewTier);
-            Assert.IsTrue(c.Offers.TrueForAll(o => o.template == ProjectTemplates.Academic));
+            // Beta.75: a Garagem tem o sistema acadêmico e o site institucional; a Segura é sempre o acadêmico.
+            Assert.IsTrue(c.Offers.TrueForAll(o => System.Array.IndexOf(ProjectCatalog.ForTier(Tiers.Garage), o.template) >= 0));
+            Assert.AreEqual(ProjectTemplates.Academic, c.Offers[0].template);
             Assert.IsFalse(c.IsAiUnlocked(AiPlan.Assistant));
             Assert.IsFalse(c.IsUpgradeUnlocked(Tools.StalledUpgrade));
             Assert.AreEqual(Tiers.Micro, c.NextTier.Level);
@@ -53,18 +54,19 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void SmallCompany_NeedsNoDebt()
+        public void SmallCompany_NeedsTwoContractsInARowOnTime()
         {
             var c = Company.New(Difficulty.Normal);
             c.Data.tier = Tiers.Micro;
             c.Data.completed = 5;
             c.Data.reputation = 30;
-            c.Data.debt = 500;
+            c.Data.onTimeStreak = 1;
 
-            Assert.IsFalse(c.CheckTier(), "Com dívida não sobe.");
-            c.Repay(500);
+            Assert.IsFalse(c.CheckTier(), "Sem banco (beta.76), a Pequena pede 2 contratos seguidos no prazo.");
+            c.Data.onTimeStreak = 2;
 
-            Assert.AreEqual(Tiers.Small, c.Tier, "Quitar a dívida confere as metas de novo.");
+            Assert.IsTrue(c.CheckTier());
+            Assert.AreEqual(Tiers.Small, c.Tier);
         }
 
         [Test]
@@ -175,7 +177,6 @@ namespace KanbanFactory.Tests
             for (int t = 0; t <= Tiers.Max; t++)
             {
                 var c = Company.New(Difficulty.Normal);
-                c.Data.debt = 2000;
 
                 DevTools.JumpToTier(c, t);
 

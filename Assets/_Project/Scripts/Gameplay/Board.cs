@@ -26,7 +26,10 @@ namespace KanbanFactory.Gameplay
         public readonly int[] Points;
         /// <summary>Modo com equipe: multiplicador da chance de bug na entrega, vindo de quem desenvolveu.</summary>
         public double BugModifier = 1.0;
-        /// <summary>Modo com equipe: dias seguidos pronto para puxar e parado (custa moral a partir de 3).</summary>
+        internal string BugRiskFactors;
+        public string BugFeedback { get; internal set; }
+        public string DelayFeedback { get; internal set; }
+        /// <summary>Modo com equipe: dias seguidos pronto para puxar e parado (o quadro avisa a partir de 3).</summary>
         public int WaitingDays;
         /// <summary>Desenvolvido com IA por alguém (ADR-0037).</summary>
         public bool AiTouched;
@@ -34,7 +37,7 @@ namespace KanbanFactory.Gameplay
         public string BlockedBy;
         /// <summary>A dependência já foi descoberta (o cartão mostra o aviso daí em diante).</summary>
         public bool DependencyKnown;
-        /// <summary>Modo com equipe (ADR-0063): quem já trabalhou no cartão; o bug da entrega pesa na moral dessas pessoas.</summary>
+        /// <summary>Modo com equipe (ADR-0063): quem já trabalhou no cartão.</summary>
         public readonly List<string> WorkedBy = new List<string>();
         /// <summary>Vezes que o QA reprovou o cartão (ADR-0064), no máximo <see cref="GameState.MaxRejections"/>.</summary>
         public int Rejections;

@@ -22,6 +22,13 @@ namespace KanbanFactory.Gameplay
         Full
     }
 
+    public enum FaceShape
+    {
+        Straight,
+        Rounded,
+        Tapered
+    }
+
     public enum Accessory
     {
         None,
@@ -49,6 +56,7 @@ namespace KanbanFactory.Gameplay
     {
         public int Skin, HairColor, Shirt, Gear;
         public HairStyle Hair;
+        public FaceShape Face;
         public Beard Beard;
         public bool Glasses;
         public Accessory Accessory;
@@ -56,8 +64,7 @@ namespace KanbanFactory.Gameplay
     }
 
     /// <summary>
-    /// Aparência de cada pessoa (ADR-0080). A equipe inicial e o Téo têm desenho fixo; todo o resto sai de um hash
-    /// do índice, com 6 tons de pele, 8 cores e 10 cortes de cabelo, barba, óculos, acessório e objeto de mesa.
+    /// Aparência de cada pessoa (ADR-0080): elenco com modelos fixos e variação por índice para figuras anônimas.
     /// </summary>
     public static class Looks
     {
@@ -68,11 +75,32 @@ namespace KanbanFactory.Gameplay
 
         static readonly Look[] fixedLooks =
         {
-            new Look { Skin = 0, HairColor = 1, Shirt = 0, Hair = HairStyle.Long, Prop = DeskProp.Coffee },                                        // Ana
-            new Look { Skin = 3, HairColor = 0, Shirt = 1, Hair = HairStyle.Spiky, Accessory = Accessory.Headphones, Prop = DeskProp.Phone },     // Beto
+            new Look { Skin = 0, HairColor = 1, Shirt = 0, Hair = HairStyle.Long, Face = FaceShape.Tapered, Prop = DeskProp.Coffee },               // Ana
+            new Look { Skin = 3, HairColor = 0, Shirt = 1, Hair = HairStyle.Spiky, Face = FaceShape.Rounded, Accessory = Accessory.Headphones, Prop = DeskProp.Phone }, // Beto
             new Look { Skin = 1, HairColor = 3, Shirt = 2, Hair = HairStyle.Curly, Beard = Beard.Full, Prop = DeskProp.Book },                     // Caio
-            new Look { Skin = 2, HairColor = 4, Shirt = 3, Hair = HairStyle.Bun, Glasses = true, Accessory = Accessory.Earring, Prop = DeskProp.Duck }, // Duda
-            new Look { Skin = 4, HairColor = 2, Shirt = 4, Hair = HairStyle.Ponytail, Prop = DeskProp.Tea }                                        // Eli
+            new Look { Skin = 2, HairColor = 4, Shirt = 3, Hair = HairStyle.Bun, Face = FaceShape.Rounded, Glasses = true, Accessory = Accessory.Earring, Prop = DeskProp.Duck }, // Duda
+            new Look { Skin = 4, HairColor = 2, Shirt = 4, Hair = HairStyle.Ponytail, Face = FaceShape.Tapered, Prop = DeskProp.Tea },             // Eli
+
+            // Mesma ordem dos nomes de Hiring, incluindo os nomes de reserva.
+            new Look { Skin = 4, HairColor = 0, Shirt = 2, Hair = HairStyle.Afro, Face = FaceShape.Rounded, Accessory = Accessory.Earring, Prop = DeskProp.Book }, // Fia
+            new Look { Skin = 3, HairColor = 1, Shirt = 4, Hair = HairStyle.Curly, Face = FaceShape.Rounded, Beard = Beard.Stubble, Prop = DeskProp.Tea }, // Gui
+            new Look { Skin = 1, HairColor = 3, Shirt = 6, Hair = HairStyle.Bob, Face = FaceShape.Tapered, Glasses = true, Prop = DeskProp.Phone }, // Hana
+            new Look { Skin = 0, HairColor = 3, Shirt = 2, Hair = HairStyle.Short, Beard = Beard.Full, Prop = DeskProp.Coffee },                   // Igor
+            new Look { Skin = 0, HairColor = 4, Shirt = 1, Hair = HairStyle.Buzz, Face = FaceShape.Rounded, Accessory = Accessory.Earring, Prop = DeskProp.Duck }, // Ju
+            new Look { Skin = 2, HairColor = 3, Shirt = 4, Hair = HairStyle.Long, Beard = Beard.Mustache, Face = FaceShape.Tapered, Prop = DeskProp.Tea }, // Kai
+            new Look { Skin = 3, HairColor = 7, Shirt = 3, Hair = HairStyle.Ponytail, Face = FaceShape.Rounded, Accessory = Accessory.Headphones, Prop = DeskProp.Phone }, // Lia
+            new Look { Skin = 3, HairColor = 0, Shirt = 5, Hair = HairStyle.Bald, Glasses = true, Prop = DeskProp.Duck },                           // Max
+            new Look { Skin = 5, HairColor = 2, Shirt = 0, Hair = HairStyle.Curly, Face = FaceShape.Tapered, Prop = DeskProp.Book },                // Nina
+            new Look { Skin = 1, HairColor = 4, Shirt = 7, Hair = HairStyle.Long, Face = FaceShape.Rounded, Accessory = Accessory.Earring, Prop = DeskProp.Tea }, // Bia
+            new Look { Skin = 1, HairColor = 3, Shirt = 6, Hair = HairStyle.Curly, Beard = Beard.Full, Prop = DeskProp.Book },                      // Caio (reserva)
+            new Look { Skin = 2, HairColor = 3, Shirt = 5, Hair = HairStyle.Bob, Face = FaceShape.Rounded, Accessory = Accessory.Earring, Prop = DeskProp.Phone }, // Dani
+            new Look { Skin = 5, HairColor = 1, Shirt = 4, Hair = HairStyle.Short, Face = FaceShape.Tapered, Accessory = Accessory.Cap, Prop = DeskProp.Coffee }, // Enzo
+            new Look { Skin = 3, HairColor = 4, Shirt = 7, Hair = HairStyle.Buzz, Beard = Beard.Mustache, Prop = DeskProp.Duck },                   // Luca
+            new Look { Skin = 2, HairColor = 0, Shirt = 1, Hair = HairStyle.Bun, Face = FaceShape.Tapered, Prop = DeskProp.Book },                  // Mel
+            new Look { Skin = 4, HairColor = 1, Shirt = 0, Hair = HairStyle.Bald, Beard = Beard.Full, Prop = DeskProp.Phone },                     // Oto
+            new Look { Skin = 0, HairColor = 5, Shirt = 3, Hair = HairStyle.Short, Beard = Beard.Stubble, Glasses = true, Prop = DeskProp.Coffee }, // Rui
+            new Look { Skin = 1, HairColor = 2, Shirt = 5, Hair = HairStyle.Short, Face = FaceShape.Tapered, Accessory = Accessory.Beanie, Prop = DeskProp.Tea }, // Sol
+            new Look { Skin = 4, HairColor = 3, Shirt = 7, Hair = HairStyle.Afro, Face = FaceShape.Tapered, Glasses = true, Prop = DeskProp.Duck }  // Tetê
         };
 
         public static int FixedCount => fixedLooks.Length;
@@ -91,6 +119,7 @@ namespace KanbanFactory.Gameplay
                 Skin = (int)(h % Skins),
                 HairColor = (int)((h >> 3) % HairColors),
                 Hair = (HairStyle)((h >> 6) % 10),
+                Face = (FaceShape)(h % 3),
                 Shirt = (int)((h >> 10) % Shirts),
                 Gear = (int)((h >> 13) % Gears),
                 Glasses = (h >> 15) % 10 < 3,

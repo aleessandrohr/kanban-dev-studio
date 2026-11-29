@@ -122,7 +122,15 @@ namespace KanbanFactory.Gameplay
         /// <summary>Soma dias de trabalho a todos os cartões das colunas de trabalho.</summary>
         AddWorkToAllColumns,
         /// <summary>Reduz o limite de WIP da coluna <c>columnId</c> (mínimo 1).</summary>
-        ReduceWip
+        ReduceWip,
+        /// <summary>Campanha (ADR-0106): o cliente aceita <c>effectAmount</c> semanas a mais no prazo original.</summary>
+        ExtendDeadline,
+        /// <summary>Campanha (ADR-0106): soma <c>effectAmount</c> reais ao valor do contrato (negativo desconta).</summary>
+        ChangeContractValue,
+        /// <summary>Campanha (ADR-0106): muda a chance de bug no resto do contrato em <c>effectAmount</c>% (negativo reduz).</summary>
+        BugRisk,
+        /// <summary>Campanha (ADR-0106): o cartão-alvo vai para o topo da sua coluna.</summary>
+        PrioritizeTarget
     }
 
     public enum EventTarget
@@ -131,7 +139,9 @@ namespace KanbanFactory.Gameplay
         /// <summary>Um cartão da última coluna de trabalho (Testes); se não houver, de qualquer coluna de trabalho.</summary>
         CardInLastWorkColumn,
         /// <summary>Um cartão da primeira coluna de trabalho (Desenvolvimento); se não houver, de qualquer uma.</summary>
-        CardInFirstWorkColumn
+        CardInFirstWorkColumn,
+        /// <summary>Campanha (ADR-0106): o último cartão do Backlog, quando há pelo menos dois.</summary>
+        CardInBacklog
     }
 
     [Serializable]
@@ -143,6 +153,11 @@ namespace KanbanFactory.Gameplay
         public OutcomeKind outcome;
         public int scoreDelta;
         public int budgetDelta;
+        /// <summary>
+        /// Campanha (ADR-0106): quanto a escolha melhora (+) ou piora (-) a relação com o cliente, de -2 a +2. Entra na
+        /// nota de comunicação da entrega. Zero quando o cliente não percebe a escolha.
+        /// </summary>
+        public int clientDelta;
         public EventEffect effect;
         public int effectAmount;
         public string columnId;
@@ -166,6 +181,12 @@ namespace KanbanFactory.Gameplay
         public EventOptionDef[] options;
         /// <summary>Quem traz o problema na caixa de diálogo (ADR-0038). Vazio usa o padrão do conceito.</summary>
         public string speaker;
+        /// <summary>
+        /// Campanha (ADR-0106): porte mínimo do evento e a melhoria que reduz a chance dele ("bug", "review" ou "delay",
+        /// como em <see cref="ToolEffects"/>). Vazio: nenhuma melhoria muda a chance.
+        /// </summary>
+        public int minTier;
+        public string reducedBy;
 
         public string Speaker => !string.IsNullOrEmpty(speaker) ? speaker : Speakers.For(concept);
     }
@@ -304,6 +325,15 @@ namespace KanbanFactory.Gameplay
         /// <summary>Campanha (ADR-0049): chance de o cliente pedir ajuste ao revisar um cartão. 0 desliga.</summary>
         public double clientReviewChance;
         public int maxClientReviews = 2;
+        /// <summary>
+        /// Campanha (ADR-0106): eventos são trocas, sem resposta certa. A escolha não conta como erro nem entra na nota
+        /// por conceito; o cliente avalia o projeto na entrega.
+        /// </summary>
+        public bool tradeOffEvents;
+        /// <summary>Campanha (ADR-0106): eventos que podem ser sorteados nas semanas do contrato, já filtrados pelo porte.</summary>
+        public EventDef[] campaignEvents;
+        /// <summary>Campanha (ADR-0106): porte da empresa no contrato; -1 fora da campanha.</summary>
+        public int campaignTier = -1;
         /// <summary>Melhoria do quadro (ADR-0053): marca o cartão pronto e parado há alguns dias.</summary>
         public bool stalledAlert;
         /// <summary>Ferramenta (ADR-0056): o resultado mostra o diagrama de fluxo cumulativo do projeto.</summary>

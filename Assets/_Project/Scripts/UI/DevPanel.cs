@@ -11,7 +11,7 @@ namespace KanbanFactory.UI
 {
     /// <summary>
     /// Modo desenvolvedor (ADR-0055), aberto com F2 ou Ctrl+Shift+D no escritório: pula para qualquer porte, dá
-    /// dinheiro, reputação e XP, quita dívidas e joga contratos com o robô. O cenário de porte tem uma campanha própria.
+    /// dinheiro, reputação e XP e joga contratos com o robô. O cenário de porte tem uma campanha própria.
     /// </summary>
     public class DevPanel : OfficeModal
     {
@@ -49,9 +49,8 @@ namespace KanbanFactory.UI
             Button("Cash", "+ R$ 10 MIL", 0, 0, 176, () => Do(() => DevTools.AddCash(Company, 10000), "+ R$ 10 mil no caixa"));
             Button("Rep", "+ 10 REPUTAÇÃO", 1, 0, 176, () => Do(() => DevTools.AddReputation(Company, 10), "+ 10 de reputação"));
             Button("Xp", "+ 100 XP NA EQUIPE", 2, 0, 176, () => Do(() => DevTools.GiveXp(Company, 100), "+ 100 XP para cada pessoa"));
-            Button("Debt", "QUITAR DÍVIDAS", 0, 1, 176, () => Do(() => DevTools.ClearDebt(Company), "Dívidas e empréstimos zerados"));
-            Button("Check", "CONFERIR METAS", 1, 1, 176, () => Do(() => Company.CheckTier(), "Metas conferidas"));
-            leaveScenario = Button("LeaveScenario", GameText.Get("office.scenario.return"), 2, 1, 176, () =>
+            Button("Check", "CONFERIR METAS", 0, 1, 176, () => Do(() => Company.CheckTier(), "Metas conferidas"));
+            leaveScenario = Button("LeaveScenario", GameText.Get("office.scenario.return"), 1, 1, 176, () =>
             {
                 CompanyStore.LeaveScenario();
                 SceneManager.LoadScene(GameSession.OfficeScene);
@@ -156,7 +155,7 @@ namespace KanbanFactory.UI
             leaveScenario.Rect.gameObject.SetActive(CompanyStore.IsScenario);
             status.text =
                 "PORTE " + (d.tier + 1) + " · " + Company.CurrentTier.Name.ToUpperInvariant() + "\n" +
-                "Caixa " + Theme.Money(d.cash) + " · dívida " + Theme.Money(Company.TotalDebt) + "\n" +
+                "Caixa " + Theme.Money(d.cash) + " · valor " + Theme.MoneyShort(Company.MarketValue) + "\n" +
                 "Reputação " + Company.ReputationPoints + " · " + Company.Position + "º no ranking\n" +
                 "Entregues " + d.completed + " · falhas " + d.failed + "\n" +
                 "Seguidos no prazo " + d.onTimeStreak + " · promoções " + d.promotions + "\n" +

@@ -96,9 +96,12 @@ namespace KanbanFactory.Gameplay
             rng = new Random(Seed);
             ResetLeave();
             nextBug = newBugs = clientReviews = 0;
+            ClientEvents = ClientRelation = 0;
             AiBugs = 0;
             firedEvents.Clear();
             nextDecisionEventWeek = 1;
+            ClearScopeAdditions();
+            ResetCampaignEvents();
             CreateTeam();
             ResetMilestones();
 
@@ -111,8 +114,9 @@ namespace KanbanFactory.Gameplay
             if (Phase != GamePhase.Briefing) return;
 
             Phase = GamePhase.Playing;
-            StaffNow();
             Log.Add(new LogEntry { Day = Day, Kind = LogKind.Start, Message = Def.id });
+            RevealWeeklyAbsence();
+            StaffNow();
             CheckEvents();
 
             Changed?.Invoke();
@@ -163,7 +167,6 @@ namespace KanbanFactory.Gameplay
             Budget += outcome.BudgetDelta;
             Streak = 0;
             errorsToday++;
-            if (!dependency) ChangeMorale(MoraleDeltas.MoveError);
             Log.Add(new LogEntry
             {
                 Day = Day, Kind = LogKind.Error, HasConcept = true, Concept = outcome.Check.Concept, Outcome = OutcomeKind.Wrong,
@@ -213,9 +216,7 @@ namespace KanbanFactory.Gameplay
             });
             if (outcome.Delivered)
             {
-                ScoreDeliveryMorale(card, outcome);
                 outcome.NewBug = RollNewBug(card);
-                if (outcome.NewBug != null) ChargeBugMorale(card);
                 CountAiBug(card, outcome.NewBug);
             }
 

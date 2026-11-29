@@ -11,8 +11,8 @@ namespace KanbanFactory.UI
     /// Tour guiado do mentor (ADR-0075), como nos tutoriais de jogos 2D: o resto da tela escurece (sem desfoque, o jogo
     /// continua legível), a parte que o Téo cita fica acesa, com uma
     /// moldura pulsando, e no passo de clique uma etiqueta "CLIQUE AQUI" quica em cima dela. Só o destaque recebe o
-    /// clique; quando o painel abre, ele vira o destaque e o
-    /// Téo detalha a mecânica. No fim do passo, o painel fecha. "PULAR" encerra o tour e conta como visto.
+    /// clique; quando o painel abre, ele vira o destaque e o Téo detalha a mecânica.
+    /// No fim, o painel fica pronto para jogar. "PULAR" encerra o tour e conta como visto.
     /// </summary>
     public class MentorTour : MonoBehaviour
     {
@@ -27,12 +27,12 @@ namespace KanbanFactory.UI
         Image[] edges = new Image[4];
         DialogueBox dialogue;
         Canvas canvas;
-        RectTransform target;
         readonly List<RectTransform> targets = new List<RectTransform>();
+        readonly Vector3[] corners = new Vector3[4];
         MentorTopic topic;
         Action finished;
         int stepIndex;
-        bool waitingPanel, inDetails, dialogueOnTop;
+        bool waitingPanel, dialogueOnTop;
         Image holeBlock;
         RectTransform pointer;
         Button clickTarget;
@@ -78,7 +78,7 @@ namespace KanbanFactory.UI
             {
                 dim[i] = Ui.Box("Dim" + i, root, new Color(0.03f, 0.035f, 0.045f, 0.78f), raycast: true);
             }
-            // Na fala, o destaque só se mostra; no passo de clique e nos detalhes, o clique passa para a tela.
+            // Só o passo de clique libera a passagem para a tela enquanto o tour está ativo.
             holeBlock = Ui.Box("Spotlight", root, new Color(0, 0, 0, 0), raycast: true);
             hole = holeBlock.rectTransform;
             frame = Ui.Rect("Frame", root);
@@ -131,11 +131,12 @@ namespace KanbanFactory.UI
         {
             var step = CurrentStep;
             Unlisten();
-            target = Aim(step.Target);
-            waitingPanel = step.WaitsForClick;
-            if (waitingPanel && target != null && (clickTarget = target.GetComponent<Button>()) != null) clickTarget.onClick.AddListener(OnTargetClicked);
-            inDetails = false;
-            dialogue.Say(Speakers.Mentor, Crew.MentorHead(), true, new[] { step.Text }, step.WaitsForClick ? step.Task : null, NextStep);
+            var target = Aim(step.Target);
+            if (step.WaitsForClick && target != null)
+                clickTarget = target.GetComponent<Button>();
+            waitingPanel = clickTarget != null && clickTarget.isActiveAndEnabled && clickTarget.IsInteractable();
+            if (waitingPanel) clickTarget.onClick.AddListener(OnTargetClicked);
+            dialogue.Say(Speakers.Mentor, Crew.MentorHead(), true, new[] { step.Text }, waitingPanel ? step.Task : null, NextStep);
         }
 
         void NextStep()
@@ -155,19 +156,13 @@ namespace KanbanFactory.UI
             var step = CurrentStep;
             Unlisten();
             waitingPanel = false;
-            inDetails = true;
-            target = Aim(step.Panel);
+            Aim(step.Panel);
             if (step.Details.Length == 0)
             {
-                ClosePanel();
                 NextStep();
                 return;
             }
-            dialogue.Say(Speakers.Mentor, Crew.MentorHead(), true, step.Details, null, () =>
-            {
-                ClosePanel();
-                NextStep();
-            });
+            dialogue.Say(Speakers.Mentor, Crew.MentorHead(), true, step.Details, null, NextStep);
         }
 
         void OnTargetClicked() => clickedAt = Time.unscaledTime;
@@ -177,13 +172,6 @@ namespace KanbanFactory.UI
             if (clickTarget != null) clickTarget.onClick.RemoveListener(OnTargetClicked);
             clickTarget = null;
             clickedAt = -1;
-        }
-
-        void ClosePanel()
-        {
-            var close = Find(CurrentStep.Close);
-            var button = close != null ? close.GetComponent<Button>() : null;
-            if (button != null && close.gameObject.activeInHierarchy) button.onClick.Invoke();
         }
 
         /// <summary>O último tour terminou pelo PULAR TOUR: a tela não emenda a apresentação seguinte (ADR-0080).</summary>
@@ -223,13 +211,12 @@ namespace KanbanFactory.UI
 
         // ---- Destaque -----------------------------------------------------------------------------
 
-        /// <summary>Recorta o desfoque em volta do alvo, põe a moldura e tira a caixa de diálogo de cima dele.</summary>
+        /// <summary>Recorta a sombra em volta do alvo, põe a moldura e tira a caixa de diálogo de cima dele.</summary>
         void Layout()
         {
             var r = root.rect;
             Rect spot = new Rect(r.center, Vector2.zero);
             Vector2 min = new Vector2(float.MaxValue, float.MaxValue), max = new Vector2(float.MinValue, float.MinValue);
-            var corners = new Vector3[4];
             foreach (var t in targets)
             {
                 if (t == null || !t.gameObject.activeInHierarchy) continue;
@@ -250,7 +237,7 @@ namespace KanbanFactory.UI
             Place(hole, spot);
             Place(frame, spot);
             frame.gameObject.SetActive(has);
-            holeBlock.raycastTarget = !(waitingPanel || inDetails);
+            holeBlock.raycastTarget = !waitingPanel;
 
             // "CLIQUE AQUI" quica em cima do destaque (embaixo dele, se não couber em cima).
             pointer.gameObject.SetActive(has && waitingPanel);

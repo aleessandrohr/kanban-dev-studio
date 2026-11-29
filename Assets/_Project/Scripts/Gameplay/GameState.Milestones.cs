@@ -49,32 +49,37 @@ namespace KanbanFactory.Gameplay
         public string ContractPhaseName => !Def.sequentialDelivery ? Def.projectName
             : ContractPhaseIndex == 1 ? milestones[0].Def.name : Def.finalDeliveryName;
         public int PhaseCards => Board.CardCount - (Def.sequentialDelivery && ContractPhaseIndex == 2
-            ? Board.DeliveredCount - Board.DoneColumn.Count : 0);
+            ? Board.DeliveredCount - Board.DoneColumn.Count + CarriedAdditions : 0);
 
         public (int PhaseAccepted, int PhaseTotal, int ProjectAccepted) ContractProgress()
         {
             int phaseAccepted = 0, phaseTotal = 0, projectAccepted = 0;
-            foreach (var definition in Def.cards)
+            foreach (var definition in ContractCardDefs)
             {
                 bool accepted = IsAcceptedForContract(Board.Find(definition.id));
                 if (accepted) projectAccepted++;
-                if ((definition.milestone == 1) != (ContractPhaseIndex == 1)) continue;
+                if ((ContractPhaseOf(definition) == 1) != (ContractPhaseIndex == 1)) continue;
                 phaseTotal++;
                 if (accepted) phaseAccepted++;
             }
             return (phaseAccepted, phaseTotal, projectAccepted);
         }
 
-        public int FinalDeadline => Def.totalDays + ExtensionWeeks;
+        public int FinalDeadline => ContractDeadline + ExtensionWeeks;
         public int ExtensionWeeks { get; private set; }
         public int DeadlineFine { get; private set; }
         public bool OriginalDeadlineMissed { get; private set; }
         public int AvailableExtensionWeeks => Math.Max(1, Math.Min(4, (Def.totalDays + 4) / 5));
         bool CanNegotiateDeadline => IsWeekly && Def.projectResults && Def.contractValue > 0 && !OriginalDeadlineMissed;
 
-        int AcceptedContractValue()
+        int AcceptedContractValue() => AcceptedOriginalValue() + AcceptedAdditions() * ScopeCardValue;
+
+        int AcceptedAdditions() => scopeAdditions.FindAll(c => IsAcceptedForContract(Board.Find(c.id))).Count;
+
+        int AcceptedOriginalValue()
         {
             var progress = ContractProgress();
+            progress.ProjectAccepted -= AcceptedAdditions();
             if (!Def.sequentialDelivery)
                 return (int)Math.Round((double)Def.contractValue * progress.ProjectAccepted / Math.Max(1, Def.cards.Length));
 
@@ -101,7 +106,7 @@ namespace KanbanFactory.Gameplay
             }
 
             OriginalDeadlineMissed = true;
-            int pending = Def.contractValue - AcceptedContractValue();
+            int pending = ContractValueWithScope - AcceptedContractValue();
             DeadlineFine = (int)Math.Round((double)pending * Def.contractFinePercent / 100);
             Phase = GamePhase.DeadlineReview;
             Changed?.Invoke();
@@ -122,6 +127,7 @@ namespace KanbanFactory.Gameplay
             {
                 Day = DaysPlayed + 1;
                 Phase = GamePhase.Playing;
+                RevealWeeklyAbsence();
                 StaffNow();
             }
             Changed?.Invoke();
@@ -142,7 +148,8 @@ namespace KanbanFactory.Gameplay
             if (Phase != GamePhase.BetweenPhases || (IsFinalWeekDelivery && !CanNegotiateDeadline)) return false;
             Record("phase-open");
             ContractPhaseIndex = 2;
-            Board.DoneColumn.Cards.Clear();
+            // Os aditivos entregues na fase I continuam no quadro: eles são do contrato e ainda contam no acerto.
+            Board.DoneColumn.Cards.RemoveAll(c => !scopeAdditions.Exists(a => a.id == c.Id));
             foreach (var column in Board.Columns) column.Stopped = false;
             foreach (var definition in Def.cards)
                 if (definition.milestone == 0)

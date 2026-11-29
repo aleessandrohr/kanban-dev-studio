@@ -29,6 +29,7 @@ namespace KanbanFactory.UI
         void Build(Transform parent)
         {
             BuildFrame(parent, new Vector2(Width, Height));
+            DialogEscape.Bind(transform, Hide);
             Caption(GameText.Get("quadro.project_map.mapa_do_projeto_dependencias_e"), 44);
             Ui.Label("Sub", Panel, GameText.Get("quadro.project_map.a_seta_mostra_o_que"),
                 Theme.Body, 18, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true).rectTransform.HBand(true, 78, 52, 56, 240);
@@ -37,12 +38,6 @@ namespace KanbanFactory.UI
             content = Ui.Rect("Content", Panel);
             content.Anchor(0, 0, 1, 1, 56, 40, 56, Top);
             Hide();
-        }
-
-        void Update()
-        {
-            var k = UnityEngine.InputSystem.Keyboard.current;
-            if (k != null && k.escapeKey.wasPressedThisFrame) Hide();
         }
 
         /// <summary>Redesenha o mapa com o quadro de agora e abre.</summary>

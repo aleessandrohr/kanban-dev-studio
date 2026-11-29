@@ -6,44 +6,49 @@ using UnityEngine.UI;
 namespace KanbanFactory.UI
 {
     /// <summary>
-    /// Perfil da pessoa no quadro (ADR-0063), no mesmo desenho do perfil do escritório: retrato, área e nível, o traço,
-    /// stamina e moral em barras e o rendimento que sai dos dois, o que fez no último dia, a folga e, na escala manual
-    /// (ADR-0068), o cartão em que a pessoa trabalha.
-    /// Hora extra, falta e férias acontecem sozinhas.
+    /// Perfil da pessoa no quadro. Na campanha, mostra a capacidade da semana, a energia, a escala e as férias.
     /// </summary>
     public class DevMenu : Overlay
     {
         const float Width = 1300, Height = 900, Side = 56, CardW = 380, InfoX = Side + CardW + 40, InfoW = Width - InfoX - Side;
 
+        const float CompactWidth = 1120, CompactHeight = 648, CompactSide = 32, CompactCard = 240;
+        const float CompactInfoX = CompactSide + CompactCard + 32, CompactInfoW = CompactWidth - CompactInfoX - CompactSide;
+
+        bool compact;
         GameState state;
         Developer dev;
         RectTransform content;
-        Text caption;
+        Text heading, caption;
         Ui.UiButton rest;
         Action onClose;
 
-        /// <summary>Campanha (ADR-0082): a folga é pedida no café do escritório; aqui só dá para cancelar a pausa marcada.</summary>
-
-        public static DevMenu Create(Transform parent, Action onClose)
+        public static DevMenu Create(Transform parent, bool compact, Action onClose)
         {
             var go = new GameObject("DevMenu", typeof(RectTransform));
             var m = go.AddComponent<DevMenu>();
             m.onClose = onClose;
+            m.compact = compact;
             m.Build(parent);
             return m;
         }
 
         void Build(Transform parent)
         {
-            BuildFrame(parent, new Vector2(Width, Height));
-            caption = Caption("", 30);
+            BuildFrame(parent, compact ? new Vector2(CompactWidth, CompactHeight) : new Vector2(Width, Height));
+            DialogEscape.Bind(transform, onClose);
+            float margin = compact ? CompactSide : Side;
+            heading = Ui.Label("Heading", Panel, GameText.Get("pessoas.profile.team_title"), Theme.Display, compact ? 34 : 42, Theme.Text);
+            heading.rectTransform.HBand(true, compact ? 20 : 24, compact ? 40 : 47, margin, margin);
+            caption = Caption("", 30, margin);
             content = Ui.Rect("Content", Panel);
-            content.Anchor(0, 0, 1, 1, 0, 120, 0, 60);
 
-            rest = Ui.Button("DevRest", Panel, GameText.Get("pessoas.dev_menu.dar_folga_hoje"), Ui.ButtonStyle.Secondary, ToggleRest, 24);
-            rest.Rect.Place(new Vector2(0, 0), new Vector2(InfoX, 36), new Vector2(340, 64));
-            var close = Ui.Button("CloseDevMenu", Panel, GameText.Get("pessoas.dev_menu.voltar_ao_quadro"), Ui.ButtonStyle.Primary, () => onClose?.Invoke(), 26);
-            close.Rect.Place(new Vector2(1, 0), new Vector2(-Side, 36), new Vector2(340, 64));
+            rest = Ui.Button("DevRest", Panel, GameText.Get("pessoas.dev_menu.dar_folga_hoje"), Ui.ButtonStyle.Secondary, ToggleRest, compact ? 20 : 24);
+            rest.Rect.Place(new Vector2(0, 0), new Vector2(compact ? CompactInfoX : InfoX, compact ? 24 : 36),
+                compact ? new Vector2(240, 48) : new Vector2(340, 64));
+            var close = Ui.Button("CloseDevMenu", Panel, GameText.Get("pessoas.dev_menu.voltar_ao_quadro"), Ui.ButtonStyle.Primary, onClose, compact ? 20 : 26);
+            close.Rect.Place(new Vector2(1, 0), new Vector2(-margin, compact ? 24 : 36),
+                compact ? new Vector2(240, 48) : new Vector2(340, 64));
         }
 
         public void ShowFor(GameState s, Developer d)
@@ -62,16 +67,96 @@ namespace KanbanFactory.UI
 
         void Refresh()
         {
-            caption.text = (GameText.Get(state.IsWeekly ? "quadro.week.label" : "pessoas.dev_menu.dia") + " ") + state.Day.ToString("00") + (" " + GameText.Get("pessoas.dev_menu.equipe_moral") + " ") + state.Team.Morale + (" " + GameText.Get("pessoas.dev_menu.rendimento") + " ") + state.Team.PerformancePercent + "%";
+            caption.text = (GameText.Get(state.IsWeekly ? "quadro.week.label" : "pessoas.dev_menu.dia") + " ") + state.Day.ToString("00");
             for (int i = content.childCount - 1; i >= 0; i--) Destroy(content.GetChild(i).gameObject);
 
-            BuildCard();
-            BuildToday();
-            BuildBars();
-            BuildTrait();
-            BuildProfile();
-            BuildAssign();
+            bool campaign = state.UsesWeeklyAvailability;
+            heading.gameObject.SetActive(campaign);
+            float margin = compact ? CompactSide : Side;
+            caption.rectTransform.HBand(true, campaign ? 64 : 30, 20, margin, margin);
+            content.Anchor(0, 0, 1, 1, 0, compact ? 88 : 120, 0, campaign ? 96 : 60);
+            if (campaign) BuildWeekly();
+            else
+            {
+                BuildCard();
+                BuildToday();
+                BuildBars();
+                BuildTrait();
+                BuildProfile();
+                BuildAssign();
+            }
             RefreshRest();
+        }
+
+        void BuildWeekly()
+        {
+            var card = state.Board.Find(dev.CardId);
+            PeopleUi.TeamIdentity(content, dev.Def, CompactSide, CompactCard, 360, PortraitPose(card), compact: true);
+            var summary = Ui.Rect("WeekSummary", content);
+            summary.Place(new Vector2(0, 1), new Vector2(CompactInfoX, 0), new Vector2(CompactInfoW, 464));
+            ProfileProduction.Build(summary, state.Team.ProductionThisWeek(dev), dev.Def, state.Team.Def, dev, state);
+
+            var (status, color) = StatusFor(state, dev);
+            PeopleUi.Label(summary, status, Theme.Display, 28, color, 0, 272, 440, 32).Shrink();
+            if (dev.AbsentLastWeek)
+                PeopleUi.Label(summary, GameText.Format("pessoas.availability.absence_details", dev.LastPoints),
+                    Theme.Body, 18, Theme.TextMuted, 0, 306, 440, 32, true);
+            else if (!dev.IsFree && dev.VacationStartsIn > 0)
+                PeopleUi.Label(summary, GameText.Get("pessoas.availability.vacation_next"),
+                    Theme.Body, 18, Theme.Partial, 0, 306, 440, 32).Shrink();
+
+            Ui.Label("EnergyLabel", summary, GameText.Get("pessoas.production.energy"), Theme.MonoBold, 16, Theme.Safety)
+                .rectTransform.HBand(true, 272, 24, 0, 0, 0.62f);
+            Ui.Label("EnergyValue", summary, GameText.Format("pessoas.production.energy_value", dev.Stamina),
+                Theme.MonoBold, 18, Theme.Text, TextAnchor.MiddleRight).rectTransform.HBand(true, 272, 24, 0, 0, 0.62f);
+            var track = Ui.Box("Energy", summary, Theme.Rule).rectTransform;
+            track.HBand(true, 304, 12, 0, 0, 0.62f);
+            Ui.Box("Fill", track, WorkerView.StaminaColor(dev.Stamina)).rectTransform.Anchor(0, 0, dev.Stamina / 100f, 1);
+
+            Ui.Box("CardRule", summary, Theme.Rule).rectTransform.HBand(true, 344, 1);
+            PeopleUi.Label(summary, GameText.Get("pessoas.production.card"), Theme.MonoBold, 16, Theme.Safety, 0, 360, CompactInfoW, 22);
+            if (card != null)
+            {
+                PeopleUi.Label(summary, card.Id + " · " + card.Title, Theme.Display, 24, Theme.Text, 0, 386, CompactInfoW, 44, true).Shrink();
+                var column = state.Board.Columns[card.ColumnIndex];
+                string detail = column.Title;
+                if (card.IsBlocked || state.WaitsForDependency(card))
+                    detail += " · " + GameText.Get("pessoas.production.blocked");
+                else if (column.Kind == ColumnKind.Work)
+                {
+                    int weeks = state.EstimatedWeeksRemaining(card, column.WorkStage);
+                    if (weeks > 0) detail += " · " + GameText.Format("pessoas.production.card_eta", weeks);
+                }
+                PeopleUi.Label(summary, detail, Theme.Body, 18, Theme.TextMuted, 0, 432, CompactInfoW, 28).Shrink();
+            }
+            else
+            {
+                PeopleUi.Label(summary, GameText.Get("pessoas.production.no_card"), Theme.Body, 20, Theme.Text, 0, 386, CompactInfoW, 32);
+                if (state.Team.CanWorkThisTurn(dev))
+                    PeopleUi.Label(summary, GameText.Get("pessoas.availability.assign"), Theme.Body, 18, Theme.TextMuted, 0, 422, CompactInfoW, 40, true).Shrink();
+            }
+        }
+
+        Pose PortraitPose(Card card)
+        {
+            var usual = PeopleUi.PortraitPose(dev.Def.trait);
+            if (dev.OnVacation) return usual;
+            if (dev.IsTired) return Pose.Tired;
+            if (card == null) return usual;
+            if (card.Delayed || card.IsBlocked || state.WaitsForDependency(card)) return Pose.Stuck;
+            var column = state.Board.Columns[card.ColumnIndex];
+            return column.Kind == ColumnKind.Work && card.Remaining[column.WorkStage] <= 0 ? Pose.Happy : Pose.Work;
+        }
+
+        internal static (string, Color) StatusFor(GameState state, Developer dev)
+        {
+            if (!state.UsesWeeklyAvailability) return TodayText(state, dev);
+            if (dev.OnVacation) return (GameText.Get("pessoas.availability.vacation_now"), Theme.Steel);
+            if (dev.IsExhausted) return (GameText.Get("pessoas.availability.exhausted"), Theme.Error);
+            if (dev.Absent || dev.HasPartialAbsence)
+                return (GameText.Get(dev.HasPartialAbsence ? "pessoas.production.partial_absence" : "pessoas.production.absence"), Theme.Partial);
+            if (!dev.IsFree) return (GameText.Get("pessoas.production.assigned"), Theme.Text);
+            return TodayText(state, dev);
         }
 
         // ---- Cartão da pessoa (igual ao do escritório) ---------------------------------------------
@@ -115,12 +200,12 @@ namespace KanbanFactory.UI
         void BuildToday()
         {
             Label("TodayCaption", GameText.Get(state.IsWeekly ? "quadro.week.label" : "pessoas.dev_menu.hoje_2"), Theme.MonoBold, 13, Theme.Safety, 20, 18);
-            var (text, color) = TodayText();
+            var (text, color) = TodayText(state, dev);
             Label("Today", text, Theme.Display, 30, color, 42, 40);
             Label("Last", LastDayText(), Theme.Body, 18, Theme.TextMuted, 86, 50, true);
         }
 
-        (string, Color) TodayText()
+        static (string, Color) TodayText(GameState state, Developer dev)
         {
             if (state.UsesWeeklyAvailability && dev.OnVacation) return (GameText.Get("pessoas.availability.vacation_now"), Theme.Steel);
             if (state.UsesWeeklyAvailability && dev.IsExhausted) return (GameText.Get("pessoas.availability.exhausted"), Theme.Error);
@@ -146,23 +231,23 @@ namespace KanbanFactory.UI
             return (GameText.Get("pessoas.dev_menu.no_ultimo_dia_trabalhou_em") + " ") + dev.LastCardId + title + (" " + GameText.Get("pessoas.dev_menu.e_rendeu") + " ") + dev.LastPoints + (" " + GameText.Get("pessoas.dev_menu.pontos_um_dia_de_trabalho") + " ") + state.Team.Def.pointsPerDay + ").";
         }
 
-        // ---- Stamina, moral e rendimento ------------------------------------------------------------
+        // ---- Energia e pontos ------------------------------------------------------------------------
 
         void BuildBars()
         {
             var team = state.Team;
-            Label("WellCaption", GameText.Get("pessoas.dev_menu.energia_e_felicidade"), Theme.MonoBold, 13, Theme.Safety, 150, 18);
+            Label("WellCaption", GameText.Get("pessoas.dev_menu.energy_caption"), Theme.MonoBold, 13, Theme.Safety, 150, 18);
             Bar("Stamina", GameText.Get("pessoas.dev_menu.stamina"), dev.Stamina, WorkerView.StaminaColor(dev.Stamina), 176);
-            Bar("Morale", GameText.Get("pessoas.dev_menu.moral"), dev.Morale, WorkerView.MoraleColor(dev.Morale), 214);
             bool unavailable = state.UsesWeeklyAvailability && !team.CanWorkThisTurn(dev);
             Label("PerformanceWhy", GameText.Get(unavailable ? "pessoas.availability.no_output" : "pessoas.availability.output_factors"), Theme.Mono, 14, Theme.TextMuted, 240, 20)
                 .rectTransform.sizeDelta = new Vector2(InfoW - 220, 20);
 
             int performance = unavailable ? 0 : team.PerformancePercentOf(dev);
+            int points = unavailable ? 0 : team.PointsPerDayOf(dev) * (state.IsWeekly ? GameState.WorkUnitsPerWeek : 1);
             var box = Ui.Box("Performance", content, Theme.PanelRaised).rectTransform;
             box.Place(new Vector2(1, 1), new Vector2(-Side, -170), new Vector2(200, 82));
-            Ui.Label("Caption", box, GameText.Get("pessoas.dev_menu.rendimento_2"), Theme.MonoBold, 12, Theme.TextMuted, TextAnchor.MiddleCenter).rectTransform.HBand(true, 8, 16);
-            Ui.Label("Value", box, performance + "%", Theme.Display, 44, performance >= 80 ? Theme.Ok : performance >= 60 ? Theme.Text : Theme.Partial, TextAnchor.MiddleCenter)
+            Ui.Label("Caption", box, GameText.Get(state.IsWeekly ? "pessoas.dev_menu.points_week" : "pessoas.dev_menu.points_day"), Theme.MonoBold, 12, Theme.TextMuted, TextAnchor.MiddleCenter).rectTransform.HBand(true, 8, 16);
+            Ui.Label("Value", box, points.ToString(), Theme.Display, 44, performance >= 80 ? Theme.Ok : performance >= 60 ? Theme.Text : Theme.Partial, TextAnchor.MiddleCenter)
                 .rectTransform.HBand(true, 26, 50);
         }
 
@@ -195,9 +280,9 @@ namespace KanbanFactory.UI
             Label("ProfileCaption", GameText.Get("pessoas.dev_menu.no_quadro"), Theme.MonoBold, 13, Theme.Safety, 386, 18);
             string ai = dev.UsingAi ? (" " + GameText.Get("pessoas.dev_menu.trabalha_com_a_ia_do")) : "";
             string profile = state.IsWeekly
-                ? GameText.Format("pessoas.availability.profile", level.output * GameState.WorkUnitsPerWeek, level.maxComplexity)
+                ? GameText.Format("pessoas.availability.profile", level.output * GameState.WorkUnitsPerWeek)
                 : (GameText.Get("pessoas.dev_menu.rende") + " ") + level.output + (" " + GameText.Get("pessoas.dev_menu.pontos_por_dia_no_nivel") + " ") + PeopleUi.Level(dev.Def.seniority).ToLowerInvariant() + (GameText.Get("pessoas.dev_menu.vezes_o_rendimento_de_hoje") + " ") +
-                (GameText.Get("pessoas.dev_menu.da_conta_de_cartoes_ate") + " ") + level.maxComplexity + GameText.Get("pessoas.dev_menu.acima_disso_rende_metade_e") + level.bugModifier.ToString("0.0") + "." + ai;
+                GameText.Get("pessoas.dev_menu.hard_tasks") + ai;
             Label("Numbers", profile, Theme.Body, 18, Theme.Text, 410, 80, true);
             Label("Advice", Advice(), Theme.Body, 18, Theme.Safety, 496, 60, true);
         }
@@ -222,7 +307,6 @@ namespace KanbanFactory.UI
             if (dev.OnVacation || dev.Absent) return "";
             if (dev.IsExhausted) return GameText.Get(state.UsesWeeklyAvailability ? "pessoas.availability.exhausted_advice" : "pessoas.dev_menu.exausto_rende_pouco_e_erra");
             if (state.UsesWeeklyAvailability && dev.IsTired) return GameText.Get("pessoas.availability.tired_advice");
-            if (dev.IsUnhappy) return GameText.Get("pessoas.dev_menu.moral_baixa_rende_menos_erra");
             if (dev.Overtime) return GameText.Get("pessoas.dev_menu.hora_extra_cansa_o_quadruplo");
             if (dev.IsTired) return GameText.Get("pessoas.dev_menu.cansado_se_nao_houver_cartao");
             return "";

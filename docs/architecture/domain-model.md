@@ -110,10 +110,10 @@ classDiagram
 
 ## Ordem de resolução do fim do dia (com equipe)
 1. **Trabalho:** a equipe se escala (só na própria área) e, para cada dev com cartão, `saída = base da senioridade × traço × complexidade × ferramentas × par × rendimento ((stamina + moral) ÷ 2 da pessoa) × hora extra × IA`, em pontos inteiros; desconta do cartão. Atraso no último dia põe quem estava no cartão em hora extra no dia seguinte ([ADR-0032](../decisions/ADR-0032-senioridade.md), [ADR-0063](../decisions/ADR-0063-avisos-no-canto-hora-extra-automatica-e-moral-por-pessoa.md)).
-2. **Riscos:** atraso e bug da entrega, com a chance ajustada por senioridade, stamina, moral e IA ([ADR-0019](../decisions/ADR-0019-atraso-de-etapa-e-bug-depois-da-entrega-por-dificu.md), [ADR-0037](../decisions/ADR-0037-ia-no-desenvolvimento.md)).
+2. **Riscos:** atraso e bug da entrega, com a chance ajustada por senioridade, energia, porte e IA ([ADR-0019](../decisions/ADR-0019-atraso-de-etapa-e-bug-depois-da-entrega-por-dificu.md), [ADR-0037](../decisions/ADR-0037-ia-no-desenvolvimento.md)).
 3. **Stamina:** quem trabalhou perde, quem descansou recupera ([ADR-0033](../decisions/ADR-0033-stamina-e-hora-extra.md)).
-4. **Custos:** salários + licenças de IA + juros da dívida ([ADR-0035](../decisions/ADR-0035-salario-e-custo-do-dia.md), [ADR-0025](../decisions/ADR-0025-banco-emprestimo-e-juros.md)).
-5. **Moral:** ajusta pelo resultado do dia ([ADR-0034](../decisions/ADR-0034-moral-da-equipe.md)).
+4. **Custos:** salários + licenças de IA (sem juros desde a beta.76) ([ADR-0035](../decisions/ADR-0035-salario-e-custo-do-dia.md), [ADR-0025](../decisions/ADR-0025-banco-emprestimo-e-juros.md)).
+5. **Moral:** saiu na beta.76 ([ADR-0102](../decisions/ADR-0102-menos-e-mais-sem-banco-sem-moral.md)); o rendimento é a média da energia com o foco fixo da equipe.
 6. **Dia organizado, contratempos, prazos críticos, eventos** (regras atuais).
 
 ## Onde cada parte mora
@@ -140,6 +140,6 @@ classDiagram
 |---|---|
 | Modo clássico | golden master igual antes e depois de cada fase |
 | Team | atribuição respeita WIP; cartão sem dev não anda; saída por senioridade; troca de cartão custa meio dia; especialidade fora da área rende menos |
-| Stamina/moral/salário | perda e recuperação; limites 0–100; efeito na saída e no risco; custo do dia = soma dos salários |
+| Energia/salário (sem moral desde a beta.76) | perda e recuperação; limites 0–100; efeito na saída e no risco; custo do dia = soma dos salários |
 | Campaign | mural com 3 faixas; previsão bate com o throughput; sinal, pagamento parcial, devolução e multa; juros diários; falência; ranking |
 | Progress/Storage | save e load mantêm o estado; versão do save; histórico acumula; conquista desbloqueia uma vez |

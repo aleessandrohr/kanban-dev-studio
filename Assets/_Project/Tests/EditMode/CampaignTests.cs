@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace KanbanFactory.Tests
 {
-    /// <summary>Campanha (ADR-0022 a ADR-0027): dificuldade, banco, falência, ranking e equipe da empresa.</summary>
+    /// <summary>Campanha (ADR-0022 a ADR-0027): dificuldade, caixa, falência, ranking e equipe da empresa (sem banco desde a beta.76).</summary>
     public class CampaignTests
     {
         static GameResult ResultOf(int delivered, int total, EndReason reason, int budgetLeft, int stars = 0) =>
@@ -20,86 +20,35 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void Difficulty_SetsCashInterestAndSalaries()
+        public void Difficulty_SetsCashAndSalaries()
         {
             var easy = Company.New(Difficulty.Facil);
             var hard = Company.New(Difficulty.Dificil);
 
             Assert.Greater(easy.Cash, hard.Cash);
-            Assert.Less(easy.Settings.dailyInterestPermille, hard.Settings.dailyInterestPermille);
             Assert.Less(easy.Payroll, hard.Payroll, "Salários mais caros no Difícil.");
             Assert.IsTrue(easy.Settings.forecastVisible);
             Assert.IsFalse(hard.Settings.forecastVisible, "Previsão oculta no Difícil (ADR-0022).");
             Assert.IsFalse(CampaignRules.For(Difficulty.Normal).forecastVisible, "Previsão só no Fácil (ADR-0047).");
         }
 
+        /// <summary>Beta.76: na campanha o caixa pode ficar negativo no quadro; o acerto do contrato decide a falência.</summary>
         [Test]
-        public void CreditLimit_GrowsWithReputation()
-        {
-            var c = Company.New(Difficulty.Normal);
-            int before = c.CreditLimit;
-
-            Assert.AreEqual(0, c.ReputationPoints);
-            c.Data.reputation = CampaignRules.StartReputation;
-            Assert.AreEqual(before, c.CreditLimit);
-
-            c.Data.reputation += 20;
-            Assert.AreEqual(before + 20 * c.Settings.creditPerReputation, c.CreditLimit);
-        }
-
-        [Test]
-        public void Borrow_RespectsTheLimit_AndRepayLowersTheDebt()
-        {
-            var c = Company.New(Difficulty.Normal);
-            int cash = c.Cash;
-
-            int lent = c.Borrow(1000000);
-
-            Assert.AreEqual(c.CreditLimit, lent);
-            Assert.AreEqual(cash + lent, c.Cash);
-            Assert.AreEqual(0, c.CreditAvailable);
-            Assert.AreEqual(500, c.Repay(500));
-            Assert.AreEqual(lent - 500, c.Data.debt);
-        }
-
-        [Test]
-        public void Interest_IsChargedEveryDay_InTheBoard()
-        {
-            var c = Accepted();
-            c.Borrow(2000);
-            var def = c.CreateProject();
-            def.events = new EventDef[0];
-            var s = new GameState(def);
-            s.UseCredit(c.CreateCredit());
-            s.Begin();
-            int budget = s.Budget;
-
-            var report = s.EndDay();
-
-            Assert.AreEqual(20, report.Interest, "1% ao dia sobre R$ 2.000 no Normal.");
-            Assert.AreEqual(budget - report.Cost - 20, s.Budget);
-        }
-
-        [Test]
-        public void EmptyCash_InTheBoard_TakesAnEmergencyLoan()
+        public void CompanyCash_InTheBoard_CanGoNegative_WithoutEnding()
         {
             var c = Accepted();
             var def = c.CreateProject();
             def.events = new EventDef[0];
+            def.campaignEvents = null;
             def.startBudget = 100;
             var s = new GameState(def);
-            var credit = c.CreateCredit();
-            s.UseCredit(credit);
+            s.UseCompanyCash();
             s.Begin();
-            int lent = 0;
-            s.LoanGranted += a => lent = a;
 
             s.EndDay();
 
-            Assert.Greater(lent, 0, "O banco cobre o caixa em vez de encerrar.");
-            Assert.AreEqual(GamePhase.Playing, s.Phase);
-            Assert.Greater(s.Budget, 0);
-            Assert.AreEqual(lent, credit.Debt);
+            Assert.AreEqual(GamePhase.Playing, s.Phase, "Sem banco, o caixa negativo não encerra o contrato.");
+            Assert.Less(s.Budget, 0);
         }
 
         [Test]
@@ -116,23 +65,9 @@ namespace KanbanFactory.Tests
             Assert.AreEqual(EndReason.OutOfBudget, s.EndReason, "Partida rápida: orçamento esgotado encerra.");
         }
 
-        [Test]
-        public void Settle_UsesHalfTheProfitToRepayTheDebt()
-        {
-            var c = Accepted();
-            var credit = c.CreateCredit();
-            credit.Borrow(2000);
-
-            var s = c.Settle(ResultOf(9, 9, EndReason.AllDelivered, c.Data.projectBudget + 2000 - 5000, 2), credit);
-
-            Assert.AreEqual(5000, s.cost, "Gasto conta o que veio do banco.");
-            Assert.AreEqual(2000, s.repaid, "Metade do lucro abate a dívida, até zerar.");
-            Assert.AreEqual(0, c.Data.debt);
-        }
-
-        [TestCase(false, 3)]
-        [TestCase(true, 2)]
-        public void ProjectStars_RequireAllFourMedalsForThreeStars(bool skipsStage, int stars)
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ProjectStars_ComeFromTheClient_NotFromTheMedals(bool skipsStage)
         {
             var company = Company.New(Difficulty.Normal);
             Assert.IsTrue(company.Accept(company.Offers[0].id));
@@ -148,10 +83,12 @@ namespace KanbanFactory.Tests
 
             var result = AutoPlayer.PlayToEnd(board, true);
             Assert.AreEqual(EndReason.AllDelivered, result.Reason);
-            Assert.That(result.Score, Is.GreaterThanOrEqualTo(180 * result.ContractCards));
             Assert.AreEqual(4, result.Medals.Count);
             Assert.AreEqual(!skipsStage, result.Medals.Single(m => m.Medal == Medal.FluxoPuxado).Earned);
-            Assert.AreEqual(stars, result.Stars);
+            // ADR-0106: a nota é do cliente. Pular etapa custa a medalha e aparece na retrospectiva, mas não muda a nota.
+            Assert.IsNotNull(result.Rating);
+            Assert.AreEqual(result.Rating.stars, result.Stars);
+            Assert.GreaterOrEqual(result.Stars, 4);
         }
 
         [Test]
@@ -169,12 +106,13 @@ namespace KanbanFactory.Tests
                 else board.EndDay();
             }
 
-            Assert.AreEqual(0, board.Result.Stars);
+            Assert.AreEqual(1, board.Result.Stars, "Nada entregue: a nota do cliente é a mínima.");
             Assert.AreEqual(4, board.Result.Medals.Count);
             Assert.AreEqual(0, board.Result.MedalsEarned);
             Assert.AreEqual(-200 * scope, board.Log.Entries.First(e => e.Kind == LogKind.End).ScoreDelta);
-            var settlement = company.Settle(board.Result, board.Credit);
-            Assert.AreEqual(board.Result.Score, settlement.reputationAfter - settlement.reputationBefore);
+            var settlement = company.Settle(board.Result);
+            Assert.AreEqual(ClientRating.ReputationPoints(board.Result), settlement.reputationAfter - settlement.reputationBefore);
+            Assert.Less(settlement.reputationAfter, settlement.reputationBefore, "Contrato sem entrega tira reputação.");
         }
 
         [Test]
@@ -198,32 +136,28 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void Settle_NegativeCashBeyondTheLimit_IsBankruptcy()
+        public void Settle_NegativeCash_IsBankruptcy()
         {
             var c = Accepted(Difficulty.Normal, 2);
-            var credit = c.CreateCredit();
-            credit.Borrow(credit.Limit);
 
-            c.Settle(ResultOf(0, 9, EndReason.OutOfBudget, -5000), credit);
+            c.Settle(ResultOf(0, 9, EndReason.OutOfBudget, -5000));
 
-            Assert.IsTrue(c.IsBankrupt, "Caixa negativo com o crédito no limite (ADR-0026).");
+            Assert.IsTrue(c.IsBankrupt, "Caixa negativo no acerto do contrato é falência (beta.76).");
             Assert.IsFalse(c.Accept(c.Offers[0].id), "Empresa falida não aceita contrato.");
-            Assert.AreEqual(0, c.Borrow(100));
         }
 
         [Test]
-        public void Settle_NegativeCashWithinTheLimit_BorrowsInstead()
+        public void Settle_CashBackAboveZero_IsNotBankruptcy()
         {
             var c = Accepted();
 
-            // O que 8 de 9 entregues pagam, menos sinal e multa, deixa o caixa em −R$ 1.450.
+            // O quadro terminou no negativo, mas o que o cliente paga por 8 de 9 entregues deixa o caixa em R$ 1.450.
             var offer = c.Data.active;
             int payment = (int)System.Math.Round((double)offer.value * 8 / 9) - offer.Deposit - offer.Fine;
-            c.Settle(ResultOf(8, 9, EndReason.OutOfDays, -payment - 1450));
+            c.Settle(ResultOf(8, 9, EndReason.OutOfDays, -payment + 1450));
 
             Assert.IsFalse(c.IsBankrupt);
-            Assert.GreaterOrEqual(c.Cash, 0);
-            Assert.Greater(c.Data.debt, 0);
+            Assert.AreEqual(1450, c.Cash);
         }
 
         [Test]
@@ -265,14 +199,14 @@ namespace KanbanFactory.Tests
             Assert.Less(c.Tier, Tiers.Giant);
         }
 
-        /// <summary>ADR-0048: valor de mercado = caixa − dívida + R$ 1.250 × reputação (ADR-0079), num ranking à parte.</summary>
+        /// <summary>ADR-0106, etapa 5: o valor da empresa no ranking é o caixa de hoje, num ranking à parte da reputação.</summary>
         [Test]
-        public void MarketValue_IsCashMinusDebtPlusReputation_AndHasItsOwnRanking()
+        public void MarketValue_IsTodaysCash_AndHasItsOwnRanking()
         {
             var c = Company.New(Difficulty.Normal);
-            c.Data.debt = 2000;
+            c.Data.reputation = 20;
 
-            Assert.AreEqual(c.Cash - 2000 + Ranking.ValuePerReputation * c.Data.reputation, c.MarketValue);
+            Assert.AreEqual(c.Cash, c.MarketValue, "A reputação não entra no valor.");
             var byValue = c.RankingBy(RankingKind.MarketValue);
             for (int i = 1; i < byValue.Count; i++) Assert.GreaterOrEqual(byValue[i - 1].Value, byValue[i].Value);
 
@@ -365,13 +299,13 @@ namespace KanbanFactory.Tests
             var c = Company.New(Difficulty.Dificil);
             c.OpenVacancy();
             c.Hire(c.Candidates[1].id);
-            c.Borrow(1000);
+            c.Data.cash = 12345;
 
             var copy = new Company(JsonUtility.FromJson<CompanyData>(JsonUtility.ToJson(c.Data)));
 
             Assert.AreEqual(Difficulty.Dificil, copy.Data.difficulty);
             Assert.AreEqual(c.Data.team.Count, copy.Data.team.Count);
-            Assert.AreEqual(1000, copy.Data.debt);
+            Assert.AreEqual(12345, copy.Data.cash);
             Assert.AreEqual(c.Data.competitors.Count, copy.Data.competitors.Count);
         }
     }

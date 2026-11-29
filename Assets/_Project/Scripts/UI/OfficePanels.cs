@@ -35,6 +35,7 @@ namespace KanbanFactory.UI
         public void Hide() => Rect.gameObject.SetActive(false);
 
         protected abstract void Refresh();
+        protected virtual void OnEscape() => Hide();
 
         // ---- Contrato ativo (ADR-0070): o que o painel trava, dito no alto ------------------------
 
@@ -61,7 +62,7 @@ namespace KanbanFactory.UI
                 lockBanner = Ui.Box("LockBanner", Panel, Theme.Safety);
                 lockBanner.rectTransform.HBand(true, 22, 52, 470, 230);
                 lockText = Ui.Label("LockText", lockBanner.transform, "", Theme.MonoBold, 14, Theme.Ink, TextAnchor.MiddleLeft, wrap: true);
-                lockText.rectTransform.Fill(12);
+                lockText.rectTransform.Anchor(0, 0, 1, 1, 12, 4, 12, 4);
             }
             lockText.text = ((GameText.Get("escritorio.office_panels.contrato_em_andamento") + " ") + text).ToUpperInvariant();
             lockBanner.gameObject.SetActive(true);
@@ -70,11 +71,17 @@ namespace KanbanFactory.UI
         /// <summary>Rótulo do botão: o normal, ou "SÓ ENTRE PROJETOS" quando o contrato ativo trava a ação.</summary>
         protected string LockedOr(string label) => Company != null && Company.HasActive ? BetweenProjects : label;
 
+        /// <summary>Rótulo do botão de contratar: o preço, ou a área cheia (4 de 4) quando não cabe mais ninguém nela.</summary>
+        protected string HireLabel(DeveloperDef d, int cost) => Company.AreaFull(d.skill)
+            ? GameText.Format("pessoas.area_full", GameText.Get(d.skill == Skill.Development ? "office.area.dev" : "office.area.test"), CampaignRules.MaxPerArea)
+            : LockedOr((GameText.Get("pessoas.people_panels.contratar") + " ") + Theme.Money(cost));
+
         protected void BuildFrame(RectTransform root, string name, string heading, Vector2 size, bool closable)
         {
             var dim = Ui.Box(name, root, Theme.Shadow, raycast: true);
             dim.rectTransform.Fill();
             Rect = dim.rectTransform;
+            DialogEscape.Bind(Rect, closable ? (Action)OnEscape : null);
             Panel = Ui.Box("Panel", Rect, Theme.Panel, raycast: true).rectTransform;
             Panel.Place(new Vector2(0.5f, 0.5f), Vector2.zero, size);
             Ui.Box("Rule", Panel, Theme.Safety).rectTransform.HBand(true, 0, 4);
@@ -91,13 +98,9 @@ namespace KanbanFactory.UI
 
         // ---- Menus da empresa (ADR-0058, ADR-0060): cada um abre sozinho, pelo seu objeto no escritório ----
 
-        public const int HubOverview = 0, HubFinance = 1, HubStack = 2, HubTier = 3;
-
-        static readonly string[] HubNames = { GameText.Get("escritorio.office_panels.visao_geral"), GameText.Get("escritorio.office_panels.financas"), GameText.Get("escritorio.office_panels.melhorias"), GameText.Get("escritorio.office_panels.porte") };
-
         /// <summary>Moldura de um menu da empresa: só o título dele, sem abas para os outros (ADR-0060).</summary>
-        protected void BuildHubFrame(RectTransform root, string name, int tab) =>
-            BuildFrame(root, name, HubNames[tab], new Vector2(1500, 840), true);
+        protected void BuildHubFrame(RectTransform root, string name, string title) =>
+            BuildFrame(root, name, title, new Vector2(1500, 840), true);
 
         /// <summary>Executa a ação do jogador e, se mudou algo, salva e redesenha.</summary>
         protected void Act(Func<bool> action, Sfx sound = Sfx.Purchase)
@@ -157,7 +160,7 @@ namespace KanbanFactory.UI
         protected override void Refresh()
         {
             var d = Company.Data;
-            intro.text = GameText.Plural("bankrupt.body", d.completed, d.name, d.failed, Theme.Money(d.interestPaid), Company.Position);
+            intro.text = GameText.Plural("bankrupt.body", d.completed, d.name, d.failed, Theme.Money(d.cash), Company.Position);
         }
     }
 }

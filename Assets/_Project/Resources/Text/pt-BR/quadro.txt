@@ -7,7 +7,7 @@ quadro.game_screen.contrato_2	CONTRATO ·
 quadro.game_screen.entregue_tudo_no_prazo_para	Entregue tudo no prazo para receber o valor cheio. A escala é sua: clique no + do cartão e escolha alguém no rodapé, ou arraste o cartão até a pessoa. Cartão sem ninguém não anda; a escala automática é uma melhoria.
 quadro.game_screen.equipe	EQUIPE
 quadro.game_screen.como_jogar_com_equipe	COMO JOGAR COM EQUIPE
-quadro.game_screen.cada_coluna_cabe_tantos_cartoes	Cada coluna cabe tantos cartões quanto as pessoas da área. Clique no avatar do cartão para escolher quem trabalha nele; clique numa pessoa para ver stamina e moral e dar folga. Cartão sem ninguém não anda.
+quadro.game_screen.cada_coluna_cabe_tantos_cartoes	Cada coluna cabe tantos cartões quanto as pessoas da área. Clique no avatar do cartão para escolher quem trabalha nele; clique numa pessoa para ver a energia e dar folga. Cartão sem ninguém não anda.
 quadro.game_screen.pronto	PRONTO
 quadro.game_screen.como_jogar	COMO JOGAR
 quadro.game_screen.arraste_um_cartao_do_backlog	Arraste um cartão do Backlog para A Fazer. Depois puxe-o para Desenvolvimento.
@@ -23,12 +23,6 @@ quadro.game_screen.da_parcela	% da parcela,
 quadro.game_screen.no_caixa_agora	no caixa agora.
 quadro.game_screen.no_prazo_o_cliente_pagou	No prazo: o cliente pagou a parcela,
 quadro.game_screen.no_caixa_agora_o_sinal	no caixa agora (o sinal já cobria o resto).
-quadro.game_screen.banco	BANCO
-quadro.game_screen.emprestimo_de_emergencia	EMPRÉSTIMO DE EMERGÊNCIA
-quadro.game_screen.o_caixa_zerou_e_o	O caixa zerou e o banco cobriu
-quadro.game_screen.a_divida_agora_e	. A dívida agora é
-quadro.game_screen.e_cobra	e cobra
-quadro.game_screen.de_juros_por_dia_ate	de juros por dia até ser paga.
 quadro.game_screen.nova_tentativa	NOVA TENTATIVA
 quadro.game_screen.o_mesmo_projeto_do_zero	O mesmo projeto, do zero. Desta vez, tente entregar mais rápido e errar menos.
 quadro.game_screen.color_5fa777_b	<color=#5FA777><b>
@@ -45,8 +39,7 @@ quadro.game_screen.foi_entregue_mas_gerou	foi entregue, mas gerou
 quadro.game_screen.o_bug_entrou_no_topo	. O bug entrou no topo do Backlog e também precisa ser entregue.
 quadro.game_screen.erro	ERRO
 quadro.game_screen.pts	PTS ·
-quadro.game_screen.a_moral_de	A moral de
-quadro.game_screen.caiu	caiu
+quadro.game_screen.who_did	Quem fez: {0}.
 quadro.game_screen.pts_2	PTS
 quadro.game_screen.ninguem_trabalhou_porque_nao_havia	Ninguém trabalhou porque não havia cartão em Desenvolvimento nem em Testes, e os salários do dia foram pagos mesmo assim.
 quadro.game_screen.a_equipe_trabalhou_mas_nenhuma	A equipe trabalhou, mas nenhuma etapa terminou. O cartão precisa de mais um dia.
@@ -77,8 +70,7 @@ quadro.hud.concluidos	CONCLUÍDOS
 quadro.hud.wip	WIP
 quadro.hud.dica	DICA ·
 quadro.hud.ritmo	RITMO
-quadro.hud.moral	MORAL
-quadro.hud.rendimento	RENDIMENTO
+quadro.hud.cost_day	CUSTO/DIA
 quadro.hud.marcos	MARCOS
 quadro.hud.todos_pagos	TODOS PAGOS
 quadro.hud.mapa_do_projeto	MAPA DO PROJETO
@@ -127,9 +119,8 @@ quadro.column_view_team.faltou	FALTOU
 quadro.column_view_team.folga	FOLGA
 quadro.column_view_team.sem_ambiente	SEM AMBIENTE
 quadro.column_view_team.hora_extra	HORA EXTRA
-quadro.column_view_team.desanimado	DESANIMADO
 quadro.column_view_team.ferias_em	FÉRIAS EM
-quadro.column_view_team.livre_atribuir	LIVRE · ATRIBUIR
+quadro.column_view_team.livre_atribuir	ATRIBUIR
 quadro.column_view_team.em	EM
 quadro.column_view_team.sem_cartao	SEM CARTÃO ·
 quadro.column_view_team.jr	JR
@@ -199,7 +190,6 @@ quadro.assign_menu.uma_pessoa_por_cartao_clique	Uma pessoa por cartão. Clique p
 quadro.assign_menu.ninguem_desta_area_na_equipe	Ninguém desta área na equipe.
 quadro.assign_menu.trocar_de_cartao_comecado_custa	Trocar de cartão começado custa rendimento amanhã.
 quadro.assign_menu.energia	ENERGIA
-quadro.assign_menu.moral	MORAL
 quadro.assign_menu.nao_rende_hoje	NÃO RENDE HOJE
 quadro.assign_menu.rende	RENDE
 quadro.assign_menu.pts	PTS ·
@@ -214,7 +204,6 @@ quadro.assign_menu.neste_cartao	NESTE CARTÃO
 quadro.assign_menu.em	EM
 quadro.assign_menu.exausto	· EXAUSTO
 quadro.assign_menu.cansado	· CANSADO
-quadro.assign_menu.moral_baixa	· MORAL BAIXA
 quadro.assign_menu.no_cartao_tirar	NO CARTÃO · TIRAR
 quadro.assign_menu.atribuir	ATRIBUIR
 quadro.assign_menu.colocar_no_lugar	COLOCAR NO LUGAR
@@ -244,7 +233,6 @@ quadro.day_notices.falta	FALTA
 quadro.day_notices.faltou	FALTOU
 quadro.day_notices.nao_vem_no_dia	não vem no dia
 quadro.day_notices.sem_aviso	, sem aviso.
-quadro.day_notices.com_a_moral_baixa_faltar	Com a moral baixa, faltar fica mais provável.
 quadro.day_notices.ferias	FÉRIAS
 quadro.day_notices.marcou_ferias	MARCOU FÉRIAS
 quadro.day_notices.sai_de_ferias_no_dia	sai de férias no dia
@@ -258,8 +246,7 @@ quadro.day_notices.voltou_das_ferias	VOLTOU DAS FÉRIAS
 quadro.day_notices.volta_descansado_e_mais_animado	volta descansado e mais animado.
 quadro.day_notices.fazem	fazem
 quadro.day_notices.faz	faz
-quadro.day_notices.hora_extra_amanha_para_terminar	hora extra amanhã para terminar: rende 150%, cansa o quádruplo, custa 50% a mais e baixa a moral. A moral caiu
-quadro.day_notices.com_o_atraso	com o atraso.
+quadro.day_notices.hora_extra_amanha_para_terminar	hora extra amanhã para terminar: rende 150%, cansa o quádruplo e custa 50% a mais.
 quadro.day_notices.atraso	ATRASO
 quadro.day_notices.atraso_2	ATRASO ·
 quadro.day_notices.nao_terminou_hoje_falta_1	" não terminou hoje: falta 1 dia na etapa.
@@ -268,8 +255,7 @@ quadro.day_notices.sem_cartao	: sem cartão
 quadro.day_notices.um_dia_de_trabalho_sao	. Um dia de trabalho são
 quadro.day_notices.pontos_o_rendimento_de_amanha	pontos; o rendimento de amanhã está sob cada pessoa.
 quadro.day_notices.equipe	EQUIPE
-quadro.day_notices.quem_fez_o_que_moral	QUEM FEZ O QUÊ · MORAL
-quadro.day_notices.rendimento	· RENDIMENTO
+quadro.day_notices.quem_fez_o_que	QUEM FEZ O QUÊ
 quadro.day_notices.cada_etapa_concluida_da	. Cada etapa concluída dá
 quadro.day_notices.xp_e	XP, e
 quadro.day_notices.em_cartao_grande_ou_critico	em cartão grande ou crítico. O XP sobe a carreira no fim do projeto.
@@ -293,16 +279,24 @@ quadro.game_state_client_review.o_conserto_saiu_em_hora	O conserto saiu em hora 
 quadro.game_state_client_review.recusar_o_ajuste	Recusar o ajuste
 quadro.game_state_client_review.entregue_nao_e_aceito_o	Entregue não é aceito: o cliente desconta do pagamento o que não cumpre o critério de aceite.
 
-# ---- game_state_credit ----
-quadro.game_state_credit.juros_do_dia_sobre_a	Juros do dia sobre a dívida de R$ {0}.
-quadro.game_state_credit.emprestimo_de_emergencia	Empréstimo de emergência
-quadro.game_state_credit.o_caixa_zerou_e_o	O caixa zerou e o banco emprestou R$ {0}. A dívida passa a R$ {1} e rende juros todo dia.
 
 # ---- game_state_day ----
 quadro.game_state_day.dia_n_encerrado_n_dia	Dia {0} encerrado · dias de trabalho: {1} · etapas concluídas: {2}.
 quadro.game_state_day.atraso	ATRASO
 quadro.game_state_day.dia_organizado	Dia organizado.
 quadro.game_state_day.o_pipeline_de_ci_cd	O pipeline de CI/CD evitou que "{0}" travasse na integração.
+quadro.tool_help.active	Melhorias ativas
+quadro.tool_help.delay	{0}: atraso evitado em {1}.
+quadro.tool_help.bug	{0}: bug evitado na entrega de {1}.
+quadro.tool_help.review	{0}: ajuste do cliente evitado em {1}.
+quadro.tool_help.diagnosed	Monitoramento diagnosticou {0}. O conserto pula Testes.
+quadro.risk_factor.seniority	senioridade
+quadro.risk_factor.ai	uso de IA
+quadro.risk_factor.delay_seniority	A senioridade aumentou o risco de atraso nesta etapa.
+quadro.risk_factor.delay_contract	O risco de atraso do contrato se confirmou nesta etapa.
+quadro.risk_factor.escaped	O defeito passou pelos Testes.
+quadro.risk_factor.delivery	O risco de defeito se confirmou na entrega.
+quadro.risk_factor.bug_factors	Fatores que elevaram o risco: {0}.
 quadro.game_state_day.n_nao_terminou_n_no	"{0}" não terminou {1} no dia previsto.
 quadro.game_state_day.nao_terminou_hoje_falta_1	não terminou hoje: falta 1 dia na etapa.
 quadro.game_state_day.nao_terminaram_hoje_falta_1	não terminaram hoje: falta 1 dia na etapa.
@@ -382,7 +376,6 @@ quadro.rule_engine.n_entrou_em_n_pronto	"{0}" entrou em {1}, pronto para ser pux
 # ---- hint_advisor ----
 quadro.hint_advisor.n_esta_travado_esperando_n	"{0}" está travado esperando {1}. Puxe {2} para o trabalho; se não houver vaga, devolva "{3}" para {4}.
 quadro.hint_advisor.n_esta_exausto_e_rende	{0} está exausto e rende menos, com mais bug. Clique em {1} e dê folga hoje.
-quadro.hint_advisor.a_moral_de_n_esta	A moral de {0} está baixa: rende menos, erra mais e pode faltar. Uma folga e etapas terminadas sem atraso animam.
 quadro.hint_advisor.impedimento_no_kanban_o_problema	Impedimento: no Kanban o problema fica visível e a equipe trata a causa. Esconder custa mais depois.
 quadro.hint_advisor.limite_de_wip_comecar_mais	Limite de WIP: começar mais tarefas não acelera a entrega. Use o quadro para negociar prioridades.
 quadro.hint_advisor.priorizacao_o_urgente_vai_para	Priorização: o urgente vai para o topo da fila e é puxado quando abrir vaga, sem furar o WIP.
@@ -441,7 +434,6 @@ quadro.week.briefing	Use o + do cartão ou arraste sobre a pessoa no rodapé. En
 quadro.week.budget	SEM. · ORÇAMENTO
 quadro.week.unit_plural	SEM.
 quadro.week.resume	O quadro voltou como você deixou, na semana {0}.
-quadro.week.slots	{0}/{1} CARTÕES ATRIBUÍDOS
 quadro.week.full	SEM VAGA
 quadro.week.planned_points	{0} PTS PREVISTOS
 quadro.week.potential_points	ATÉ {0} PTS/SEM.
@@ -454,11 +446,9 @@ quadro.week.report_cost	CUSTO {0}
 quadro.week.report_body	Avançaram: {0}. Etapas concluídas: {1}. Prontos sem mover: {2}.
 quadro.week.rework	RETRABALHO · {0} PTS
 quadro.week.remaining	FALTAM {0} PTS
-quadro.week.delayed	ATRASO · CONFIRA A ETAPA
-quadro.week.slots_short	{0}/{1} CARTÕES
-quadro.week.slots_compact	{0}/{1}
+quadro.week.delayed	ATRASO
 quadro.week.crew_free	LIVRE
-quadro.week.briefing_wip	Em Desenvolvimento e Testes, o limite soma as vagas da equipe da área.
+quadro.week.briefing_wip	Em Desenvolvimento e Testes, cada pessoa pega um cartão: o limite é o número de pessoas da área.
 quadro.week.briefing_delay	Um imprevisto pode atrasar a etapa (
 quadro.week.briefing_bonus	Uma semana sem erro nem cartão parado vale pontos extras. Entregar tudo rende medalhas.
 quadro.week.assign_switch	Trocar o responsável após iniciar a etapa reduz o rendimento.
@@ -469,6 +459,7 @@ quadro.week.qa_return	O cartão voltou para A Fazer. Desenvolvimento e testes re
 quadro.week.scope_at_capacity	O quadro atingiu 12 cartões ativos. A solicitação não entrou.
 quadro.week.milestone_classes	Consulta de turmas
 quadro.week.milestone_portal	Consulta do aluno
+quadro.week.milestone_base	Base do sistema
 quadro.week.milestone_paid_log	{0} entregue. Entrou R$ {1} no caixa.
 quadro.week.overtime_charge	Hora extra da equipe: R$ {0} incluídos no custo.
 quadro.week.qa_setback	O QA reprovou “{0}”. O cartão voltou para A Fazer para refazer Desenvolvimento e testes.
@@ -478,7 +469,7 @@ quadro.week.milestone_tag	Marco: {0}
 quadro.week.card_milestone_short	{0} · MARCO
 quadro.week.card_weeks_detail	Previsão restante · DEV {0} sem. · QA {1} sem.
 quadro.week.card_unit	 SEM.
-quadro.week.depends_detail	Depende de {0} ({1}).
+quadro.week.depends_detail	Libera quando {0} ({1}) chegar a Pronto.
 quadro.week.est_unavailable	—
 quadro.week.count	{0} de {1}
 quadro.week.final_label	ENTREGA FINAL
@@ -494,7 +485,7 @@ quadro.week.assignee_unavailable	Responsável indisponível
 quadro.week.delay_detail	Um imprevisto atrasou {0}. Restam {1} pontos. Veja a previsão atualizada no cartão.
 quadro.week.stage_detail	{0}/{1} pts · {2}
 quadro.week.plan_detail	DEV: {0}\nQA: {1}
-quadro.week.bug_risk	Risco de bug da equipe: {0}× a taxa-base.
+quadro.week.owner_detail	Responsável: {0} · Energia {1}%
 quadro.week.briefing_forecast	Os quadrados estimam as semanas com a escala atual. Só avance etapas concluídas e confira os pré-requisitos.
 quadro.week.report_plan	Etapas concluídas: {0}. Avanços parciais: {1}. Prontos sem mover: {2}.
 quadro.week.progress_stamp	EM ANDAMENTO
@@ -550,7 +541,7 @@ quadro.project.briefing_summary	Prazo do projeto: {0} semanas · caixa atual: {1
 quadro.week.delayed_work	{0} segue no quadro. Encerre a próxima semana com a tarefa atribuída para retomar o trabalho.
 quadro.week.delayed_card	{0} atrasou em {1}. O progresso foi mantido.
 quadro.staff.confirmed	Atribuído
-quadro.availability.partial_absence	{0} faltou parte da semana {1} e trabalhou com 80% da capacidade.
+quadro.availability.partial_absence	{0} faltou parte da semana {1} e vai trabalhar com 80% da capacidade.
 quadro.availability.exhausted	{0} ficou fora da escala até recuperar energia. Você pode reatribuir os cartões e agendar férias.
 quadro.availability.vacation_started	{0} está de férias na semana {1}. As tarefas preservam o progresso e o salário foi mantido.
 quadro.availability.vacation_return	{0} voltou disponível e com energia recuperada.
@@ -560,3 +551,46 @@ quadro.availability.flow_button	FLUXO
 quadro.availability.flow_title	FLUXO DO PROJETO
 quadro.availability.flow_metrics	Em andamento: {0} · Entregas por semana: {1}\nCartão mais antigo em andamento: {2} sem. · ciclo médio das entregas: {3} sem.
 quadro.availability.flow_advice	Se o trabalho já iniciado envelhece e poucas entregas saem, termine ou desbloqueie os cartões em andamento antes de puxar mais.
+
+# ---- aditivo de escopo (beta.67) ----
+quadro.scope.added	Pedido fora do escopo: "{0}" entra no contrato, e o cliente paga mais R$ {1} por ele.
+quadro.staff.switch	TRAZER
+quadro.staff.switched	{0} saiu de {1} e veio para cá
+quadro.help.stamp	AJUDA
+quadro.help.title	{0} ajudou em {1}
+quadro.help.body	{0} terminou o próprio cartão antes do fim da semana e usou o resto do tempo em "{1}". Ajudar o colega a terminar vale mais que começar outro cartão: pare de começar, comece a terminar.
+quadro.cash.negative_stamp	CAIXA
+quadro.cash.negative_title	O caixa ficou negativo
+quadro.cash.negative_body	A empresa está com {0}. Dá para seguir até o fim do contrato, mas, se o acerto com o cliente não cobrir o rombo, a empresa vai à falência.
+quadro.availability.auto_vacation	{0} está sem energia e sem cartão: com as férias automáticas, sai de férias na próxima semana. Planeje a área sem essa pessoa.
+quadro.crew.points_week	{0} PTS/SEM
+quadro.crew.points_day	{0} PTS/DIA
+
+# ---- falas que nascem do quadro (ADR-0106, etapa 2) ----
+quadro.voice.dependency_title	Cartão parado na fila
+quadro.voice.dependency	O {0} está no topo da fila há {1} semanas esperando o {2} ({3}). Dá para adiantar o {2}?
+quadro.voice.aging_title	O cliente perguntou
+quadro.voice.aging	E o "{0}"? Já faz {1} semanas que começou.
+quadro.voice.bottleneck_title	Gargalo
+quadro.voice.bottleneck	{0} está cheio e tem cartão pronto esperando antes dele. Ajudar a esvaziar {0} anda mais que começar outro cartão.
+quadro.voice.idle_title	Sem cartão
+quadro.voice.idle	Estou sem cartão há {0} semanas e tem trabalho esperando na fila. O que eu puxo?
+quadro.voice.praise_title	Elogio do cliente
+quadro.voice.praise	Metade do contrato já está aceita antes da metade do prazo. O cliente gostou do ritmo.
+
+# ---- dicas sem o mentor (ADR-0106, etapa 3) ----
+quadro.tip.stamp	DICA
+quadro.tip.help	Ajuda entre colegas
+quadro.tip.auto_dev	Escala automática de Dev
+quadro.tip.auto_qa	Escala automática de Testes
+quadro.tip.stalled	Alerta de cartão parado
+quadro.tip.pull_request	Revisão por Pull Request
+quadro.tip.ai	Plano de IA
+quadro.tip.flow_diagram	Diagrama de fluxo cumulativo
+quadro.flow.delivered_stamp	ENTREGUE
+quadro.lesson.line	No Kanban: {0}
+
+# ---- efeitos de recompensa (ADR-0106, etapa 6) ----
+quadro.fx.delivered	ENTREGUE!
+quadro.fx.points	+{0} pts
+quadro.fx.milestone	MARCO NOVO

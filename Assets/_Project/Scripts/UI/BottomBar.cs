@@ -34,7 +34,8 @@ namespace KanbanFactory.UI
         public const float EndDayWidth = 360f;
         const int MaxNotices = 40;
 
-        RectTransform feedback, staffPrompt;
+        RectTransform feedback, staffPrompt, workerPreview;
+        Text workerName, workerStatus, workerMetrics, workerCard;
         Text staffMessage;
         Ui.UiButton removeStaff;
         Image stamp;
@@ -109,9 +110,50 @@ namespace KanbanFactory.UI
         {
             bool open = instruction != null;
             staffPrompt.gameObject.SetActive(open);
-            feedback.gameObject.SetActive(!open);
+            feedback.gameObject.SetActive(!open && (workerPreview == null || !workerPreview.gameObject.activeSelf));
             staffMessage.text = instruction ?? "";
             removeStaff.Rect.gameObject.SetActive(canRemove);
+        }
+
+        public void ShowWorkerPreview(string name, string status, Color color, string metrics, string card)
+        {
+            if (workerPreview == null) BuildWorkerPreview();
+            workerName.text = name;
+            workerStatus.text = status;
+            workerStatus.color = color;
+            workerMetrics.text = metrics;
+            workerCard.text = card;
+            workerPreview.sizeDelta = new Vector2(464, card.Length == 0 ? 112 : 152);
+            workerPreview.gameObject.SetActive(true);
+            feedback.gameObject.SetActive(false);
+        }
+
+        public void HideWorkerPreview()
+        {
+            if (workerPreview == null || !workerPreview.gameObject.activeSelf) return;
+            workerPreview.gameObject.SetActive(false);
+            feedback.gameObject.SetActive(!staffPrompt.gameObject.activeSelf);
+        }
+
+        void BuildWorkerPreview()
+        {
+            var area = Ui.Rect("WorkerPreviewArea", transform);
+            area.Anchor(0, 0, 1, 1, Theme.Gutter, 8, EndDayWidth + Theme.Gutter * 2, 8);
+            workerPreview = Ui.Box("WorkerTooltip", area, Theme.Floor).rectTransform;
+            workerPreview.Place(new Vector2(1, 0.5f), Vector2.zero, new Vector2(464, 152));
+            Ui.Box("Edge", workerPreview, Theme.Safety).rectTransform.HBand(true, 0, 3);
+            workerName = PreviewLine("WorkerName", 12, 28, Theme.Display, 23);
+            workerStatus = PreviewLine("WorkerStatus", 44, 24, Theme.BodyBold, 18);
+            workerMetrics = PreviewLine("WorkerMetrics", 72, 24, Theme.Mono, 17);
+            workerCard = PreviewLine("WorkerCard", 102, 42, Theme.Body, 18);
+
+            Text PreviewLine(string name, int top, int height, Font font, int size)
+            {
+                var text = Ui.Label(name, workerPreview, "", font, size, Theme.Text, wrap: true).Shrink();
+                text.supportRichText = false;
+                text.rectTransform.HBand(true, top, height, 16, 16);
+                return text;
+            }
         }
 
         public void SetDayInfo(int day, int cost, bool enabled, bool weekly, bool finalDelivery)

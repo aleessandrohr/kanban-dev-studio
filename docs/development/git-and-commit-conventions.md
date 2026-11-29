@@ -1,10 +1,9 @@
 # Git e commits
 
-O git é o Git for Windows, e os commits saem com a identidade global do autor ([development-setup](../operations/development-setup.md)). Versionar só `Assets/`, `Packages/`, `ProjectSettings/`, `docs/` e os `.md`/configurações da raiz.
+Use o Git for Windows com a identidade global do autor ([development-setup](../operations/development-setup.md)). Versione fontes, assets, configuração intencional, testes, documentação e ferramentas usadas pelo projeto.
 
 ## Branches
-- **`main`:** sempre jogável, com os testes verdes.
-- **Trabalho:** `<tipo>/<descricao-curta>` em kebab-case, uma branch por fase ou por cartão grande. Ex.: `refactor/split-game-state`, `feat/developer-entity`.
+- **`main`:** caminho de trabalho do projeto, em grupos jogáveis e verificáveis.
 - **Marcos:** tag ao concluir uma fase ou publicar (`checkpoint-v1-2026-11-12` é o marco da versão da P2/T3).
 
 ## Commits
@@ -37,3 +36,4 @@ Exemplos:
 - **Um assunto por commit.** Formatação geral vai num `style` separado.
 - **Mensagem em inglês ou português,** mas a mesma língua dentro de uma fase.
 - **Nunca commitar** builds, `Library/`, dados de jogadores ou registros JSON de validação.
+- Mantenha fora dos commits `Assets/_Recovery/`, cenas temporárias `Assets/InitTestScene*` e preferências locais dos pacotes Unity Learn e Unity AI em `ProjectSettings/Packages/`. Inclua cenas, manifestos e Player Settings quando o grupo exigir a alteração intencional.

@@ -109,7 +109,13 @@ namespace KanbanFactory.UI
             if (!typing) return;
 
             float speed = Core.OptionsStore.Current.CharsPerSecond;
-            shown = speed <= 0 ? float.MaxValue : shown + Time.unscaledDeltaTime * speed;
+            if (speed <= 0)
+            {
+                Skip();
+                return;
+            }
+
+            shown += Time.unscaledDeltaTime * speed;
             string full = lines.Length > 0 ? lines[line] : "";
             int n = Mathf.Min(full.Length, Mathf.FloorToInt(shown));
             body.text = full.Substring(0, n);

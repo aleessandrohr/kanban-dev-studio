@@ -138,7 +138,7 @@ namespace KanbanFactory.Tests
             Assert.Less(small[0].cards, big[0].cards);
             Assert.Less(small[1].cards, big[1].cards);
             foreach (var card in OfficeContent.ProjectFor(small[0], 0, Difficulty.Normal, c.BuildTeamDef()).cards)
-                Assert.LessOrEqual(card.Complexity, 2, "Júnior faz os cartões da segura sem penalidade: " + card.id);
+                Assert.LessOrEqual(card.Complexity, 2, "A proposta segura inicial recebe os cartões mais simples: " + card.id);
         }
 
         [Test]

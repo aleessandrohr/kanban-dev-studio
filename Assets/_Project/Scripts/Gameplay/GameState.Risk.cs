@@ -20,11 +20,14 @@ namespace KanbanFactory.Gameplay
             int prevented = ToolStats.BugsPrevented;
             // Aprovado pelo QA (ADR-0064): escapa só o defeito que o QA não achou.
             double chance = risk.bugChance * DefectModifier(origin) * (100 - origin.QaCatchPercent) / 100.0;
-            bool hit = Hit(rng.NextDouble(), chance, tools.bugPercent, ref prevented);
+            double roll = rng.NextDouble();
+            bool hit = Hit(roll, chance, tools.bugPercent, ref prevented);
             if (prevented > ToolStats.BugsPrevented)
             {
                 ToolStats.BugsPrevented = prevented;
-                ToolLog(origin.Id, GameText.Format("quadro.game_state_risk.as_ferramentas_de_qualidade_seguraram", origin.Id));
+                ToolLog(origin.Id, UsesWeeklyAvailability
+                    ? GameText.Format("quadro.tool_help.bug", PreventingTools(roll, chance, e => e.bugPercent), origin.Id)
+                    : GameText.Format("quadro.game_state_risk.as_ferramentas_de_qualidade_seguraram", origin.Id));
             }
             if (!hit) return null;
 
@@ -34,7 +37,17 @@ namespace KanbanFactory.Gameplay
             if (tools.smallBugs) ToolStats.DiagnosedBugs++;
             var def = new CardDef("BG-" + newBugs.ToString("00"), (GameText.Get("quadro.game_state_risk.bug_em") + " ") + origin.Title, (GameText.Get("quadro.game_state_risk.apareceu_depois_da_entrega_de") + " ") + origin.Id, CardKind.Defeito, 1, test) { rework = true };
             var bug = Board.Add(def, 0, atTop: true);
-            Log.Add(new LogEntry { Day = Day, Kind = LogKind.NewBug, CardId = bug.Id, Title = GameText.Get("quadro.game_state_risk.bug_novo"), Message = GameText.Format("quadro.game_state_risk.a_entrega_de_n_gerou", origin.Id, bug.Id) });
+            if (UsesWeeklyAvailability)
+            {
+                bug.BugFeedback = GameText.Get(origin.QaCatchPercent > 0 ? "quadro.risk_factor.escaped" : "quadro.risk_factor.delivery");
+                if (!string.IsNullOrEmpty(origin.BugRiskFactors))
+                    bug.BugFeedback += " " + GameText.Format("quadro.risk_factor.bug_factors", origin.BugRiskFactors);
+                if (tools.smallBugs)
+                    ToolLog(bug.Id, GameText.Format("quadro.tool_help.diagnosed", bug.Id));
+            }
+            string message = GameText.Format("quadro.game_state_risk.a_entrega_de_n_gerou", origin.Id, bug.Id);
+            if (!string.IsNullOrEmpty(bug.BugFeedback)) message += " " + bug.BugFeedback;
+            Log.Add(new LogEntry { Day = Day, Kind = LogKind.NewBug, CardId = bug.Id, Title = GameText.Get("quadro.game_state_risk.bug_novo"), Message = message });
             return bug;
         }
 
@@ -47,7 +60,6 @@ namespace KanbanFactory.Gameplay
                 if (!card.IsCritical || card.IsDelivered || card.MissedDue || card.DueDay < 0 || Day <= card.DueDay) continue;
 
                 card.MissedDue = true;
-                ChangeMorale(MoraleDeltas.CriticalMissed);
                 Score += s.criticalMissed;
                 Budget += s.criticalMissedBudget;
                 var text = GameText.Format("quadro.game_state_risk.n_passou_do_prazo_em", card.Title, Math.Abs(s.criticalMissed), Math.Abs(s.criticalMissedBudget));

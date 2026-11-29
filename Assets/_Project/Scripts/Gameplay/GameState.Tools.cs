@@ -56,6 +56,21 @@ namespace KanbanFactory.Gameplay
             ToolHelped?.Invoke(message);
         }
 
+        // Reutiliza o sorteio original e testa se o problema voltaria ao retirar cada melhoria.
+        string PreventingTools(double roll, double chance, Func<ToolEffects, int> percent)
+        {
+            var decisive = new List<string>();
+            foreach (var upgrade in Def.team.activeUpgrades)
+            {
+                if (percent(upgrade.Effects) >= 100) continue;
+                int without = 100;
+                foreach (var other in Def.team.activeUpgrades)
+                    if (other != upgrade) without = without * percent(other.Effects) / 100;
+                if (roll < chance * without / 100.0) decisive.Add(upgrade.Name);
+            }
+            return decisive.Count == 0 ? GameText.Get("quadro.tool_help.active") : string.Join(" + ", decisive);
+        }
+
         /// <summary>Soma ao relatório os pontos que as ferramentas mudaram no trabalho de hoje.</summary>
         void CountToolPoints(int output, Column col)
         {

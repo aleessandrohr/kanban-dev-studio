@@ -35,10 +35,29 @@ namespace KanbanFactory.Gameplay
             {
                 case GoalKind.Delivered: d.completed = Math.Max(d.completed, target); break;
                 case GoalKind.Reputation: c.SetReputationPoints(Math.Max(c.ReputationPoints, target * CampaignRules.PointsPerReputation)); break;
-                case GoalKind.NoDebt: ClearDebt(c); break;
                 case GoalKind.Promotions: d.promotions = Math.Max(d.promotions, target); break;
                 case GoalKind.Cash: d.cash = Math.Max(d.cash, target); break;
                 case GoalKind.OnTimeStreak: d.onTimeStreak = Math.Max(d.onTimeStreak, target); break;
+                case GoalKind.TeamSize:
+                    for (int i = 0; d.team.Count < target && i < 2 * CampaignRules.MaxPerArea; i++)
+                    {
+                        var area = c.AreaCount(Skill.Testing) < c.AreaCount(Skill.Development) ? Skill.Testing : Skill.Development;
+                        if (c.AreaFull(area)) area = area == Skill.Testing ? Skill.Development : Skill.Testing;
+                        if (c.AreaFull(area)) break;
+                        var hire = new DeveloperDef("dev" + d.team.Count + "-" + i, d.team.Count > 0 ? d.team[0].name : "DEV", Seniority.Pleno, area, 10 + d.team.Count);
+                        var named = new List<DeveloperDef> { hire };
+                        Hiring.AvoidNames(named, d.team);
+                        d.team.Add(hire);
+                    }
+                    break;
+                case GoalKind.TechLeads:
+                    foreach (var area in new[] { Skill.Development, Skill.Testing })
+                    {
+                        if (c.HasTechLeadIn(area)) continue;
+                        var lead = d.team.Find(m => m.skill == area && m.seniority != Seniority.TechLead);
+                        if (lead != null) lead.seniority = Seniority.TechLead;
+                    }
+                    break;
                 case GoalKind.RankingTop:
                     var rivals = c.Ranking.FindAll(entry => !entry.IsPlayer);
                     if (target <= rivals.Count)
@@ -78,33 +97,26 @@ namespace KanbanFactory.Gameplay
         {
             if (!company.CanChangeTeam || company.Data.Contracts == 0) return;
 
-            for (int i = company.Data.loans.Count - 1; i >= 0; i--)
-                if (company.Cash - company.Data.loans[i].Remaining >= 8 * company.WeeklyOperatingCost)
-                    company.PayOffLoan(i);
-
-            int spending = company.Cash - 8 * company.WeeklyOperatingCost;
-            if (company.Data.debt > 0 && spending > 0)
-                company.Repay(Math.Min(company.Data.debt, spending));
-
             int targetPeople = 3 + company.Tier;
             if (company.Data.team.Count < targetPeople)
             {
-                int testers = company.Data.team.FindAll(d => d.skill == Skill.Testing).Count;
-                var area = testers < (targetPeople + 1) / 3 ? Skill.Testing : Skill.Development;
+                // Equipe equilibrada: a área com menos gente contrata primeiro, e nenhuma passa de 4.
+                var area = company.AreaCount(Skill.Testing) < company.AreaCount(Skill.Development) ? Skill.Testing : Skill.Development;
+                if (company.AreaFull(area)) area = area == Skill.Testing ? Skill.Development : Skill.Testing;
                 var candidate = company.Candidates.Find(d => d.skill == area
-                    && company.Cash >= company.RecruitCost + Hiring.HireCost(d, company.Settings) + 10 * company.WeeklyOperatingCost);
+                    && company.Cash >= company.RecruitCost + Hiring.HireCost(d, company.Settings) + 6 * company.WeeklyOperatingCost);
                 if (candidate != null && (company.IsRecruiting || company.OpenVacancy())) company.Hire(candidate.id);
             }
 
             var promotion = company.Data.team.Find(d => company.CanPromote(d)
-                && company.Cash >= Hiring.PromoteCost(d, company.Settings) + 9 * company.WeeklyOperatingCost);
+                && company.Cash >= Hiring.PromoteCost(d, company.Settings) + 6 * company.WeeklyOperatingCost);
             if (promotion != null) company.Promote(promotion.id);
 
             foreach (var id in ScenarioUpgrades)
             {
                 var tool = Tools.Upgrade(id);
                 if (!company.HasUpgrade(id) && company.CanTakeLevel(tool)
-                    && company.Cash >= Tools.UpgradePrice(tool, company.Settings) + 8 * company.WeeklyOperatingCost)
+                    && company.Cash >= Tools.UpgradePrice(tool, company.Settings) + 6 * company.WeeklyOperatingCost)
                 {
                     company.BuyUpgrade(id);
                     break;
@@ -113,7 +125,7 @@ namespace KanbanFactory.Gameplay
 
             var nextAi = company.Data.aiPlan + 1;
             if (nextAi <= AiPlan.Squad && company.CanBuyAiPlan(nextAi)
-                && company.Cash >= Tools.AiPrice(nextAi, company.Settings) + 10 * company.WeeklyOperatingCost)
+                && company.Cash >= Tools.AiPrice(nextAi, company.Settings) + 6 * company.WeeklyOperatingCost)
                 company.BuyAiPlan(nextAi);
         }
 
@@ -124,12 +136,6 @@ namespace KanbanFactory.Gameplay
         public static void GiveXp(Company c, int xp)
         {
             foreach (var m in c.Data.team) m.xp += xp;
-        }
-
-        public static void ClearDebt(Company c)
-        {
-            c.Data.debt = 0;
-            c.Data.loans.Clear();
         }
 
         /// <summary>
@@ -151,9 +157,9 @@ namespace KanbanFactory.Gameplay
             var def = c.CreateProject();
             def.seed = seed;
             var s = new GameState(def);
-            s.UseCredit(c.CreateCredit());
+            s.UseCompanyCash();
             var r = AutoPlayer.PlayToEnd(s, true);
-            return c.Settle(r, s.Credit);
+            return c.Settle(r);
         }
 
         /// <summary>Joga vários contratos seguidos; para na falência. Devolve os acertos.</summary>

@@ -24,6 +24,7 @@ namespace KanbanFactory.UI
         WeeklyFlowOverlay weeklyFlow;
         bool milestoneHighlighted;
         int shownScore, shownTier;
+        GameObject[] scoreParts;
 
         /// <param name="title">Nome no canto: a empresa na Campanha, o jogo fora dela.</param>
         /// <param name="backLabel">Rótulo do botão de volta (ao escritório ou ao menu).</param>
@@ -59,6 +60,9 @@ namespace KanbanFactory.UI
             project.verticalOverflow = VerticalWrapMode.Truncate;
             budget = Segment(top.transform, ref x, 200, GameText.Get("quadro.hud.orcamento"), "");
             score = Segment(top.transform, ref x, 200, GameText.Get("quadro.hud.pontuacao"), "");
+            // Campanha (ADR-0106, etapa 4): a pontuação fica só por dentro; o separador, a legenda e o valor somem juntos.
+            scoreParts = new GameObject[3];
+            for (int i = 0; i < 3; i++) scoreParts[i] = top.transform.GetChild(top.transform.childCount - 3 + i).gameObject;
 
             back = Ui.Button("Menu", top.transform, backLabel, Ui.ButtonStyle.Ghost, onBack, 20);
             back.Rect.Place(new Vector2(1, 0.5f), new Vector2(-Theme.Gutter, 0), new Vector2(BackWidth, 44));
@@ -123,6 +127,7 @@ namespace KanbanFactory.UI
             project.text = s.Def.projectName;
             shownScore = s.Score;
             shownTier = s.StreakTier;
+            foreach (var part in scoreParts) part.SetActive(!s.Def.tradeOffEvents);
             score.text = Theme.Thousands(shownScore);
             Refresh();
         }
@@ -138,9 +143,9 @@ namespace KanbanFactory.UI
             int currentWeek = Mathf.Min(state.Day, state.FinalDeadline);
             day.text = d.weekly ? (state.IsFinalWeekDelivery ? GameText.Get("quadro.week.final_label")
                 : GameText.Format("quadro.week.count", currentWeek, state.FinalDeadline))
-                : currentWeek.ToString("00") + "/" + d.totalDays.ToString("00");
+                : currentWeek.ToString("00") + "/" + state.ContractDeadline.ToString("00");
             day.resizeTextForBestFit = true;
-            day.resizeTextMinSize = 14;
+            day.resizeTextMinSize = Ui.MinFont - 3;
             day.resizeTextMaxSize = 24;
             project.text = state.ContractPhaseName;
             project.resizeTextForBestFit = true;
@@ -171,7 +176,7 @@ namespace KanbanFactory.UI
 
             int tier = state.StreakTier;
             streak.text = state.Def.sequentialDelivery ? M(GameText.Get("quadro.phase.caption"), state.ContractPhaseIndex + "/2")
-                + "  " + M(GameText.Get("quadro.phase.project_progress"), contract.ProjectAccepted + "/" + d.cards.Length)
+                + "  " + M(GameText.Get("quadro.phase.project_progress"), contract.ProjectAccepted + "/" + state.ContractCardCount)
                 : state.HasMilestones && !state.Def.progressiveContracts ? MilestoneText() : M(GameText.Get("quadro.hud.ritmo"), state.Streak.ToString(), tier > 0 ? "#F2B705" : "#E9E6DF");
             if (tier > shownTier) Tween.Pop(streak.transform, 1.3f, 0.3f);
             shownTier = tier;
@@ -199,17 +204,8 @@ namespace KanbanFactory.UI
             Refresh();
         }
 
-        /// <summary>Com equipe, a ponta da faixa mostra moral e rendimento médios (ADR-0063) e o custo do próximo dia (ADR-0035).</summary>
-        string TeamText()
-        {
-            var team = state.Team;
-            int morale = team.Morale;
-            string moraleColor = morale < TeamState.LowMoraleBelow ? "#E0533D" : morale > TeamState.HighMoraleAbove ? "#5FA777" : "#E9E6DF";
-            int performance = team.PerformancePercent;
-            string performanceColor = performance < 60 ? "#E0533D" : performance >= 80 ? "#5FA777" : "#E9E6DF";
-            return M(GameText.Get("quadro.hud.moral"), morale.ToString(), moraleColor) + "    " + M(GameText.Get("quadro.hud.rendimento"), performance + "%", performanceColor) + "    " +
-                   M(state.IsWeekly ? GameText.Get("quadro.week.cost_short") : "CUSTO/DIA", Theme.Money(state.DailyCost));
-        }
+        /// <summary>Com equipe, a ponta da faixa mostra o custo do próximo dia ou semana (ADR-0035); os pontos ficam em cada pessoa (beta.76).</summary>
+        string TeamText() => M(state.IsWeekly ? GameText.Get("quadro.week.cost_short") : GameText.Get("quadro.hud.cost_day"), Theme.Money(state.DailyCost));
 
         /// <summary>Com marcos (ADR-0076), a faixa troca o ritmo pelo próximo marco: quantos cartões da camada já foram entregues e até que dia.</summary>
         string MilestoneText()
@@ -238,6 +234,9 @@ namespace KanbanFactory.UI
             help.rectTransform.offsetMax = new Vector2(-206, help.rectTransform.offsetMax.y);
         }
 
+        /// <summary>Onde o caixa aparece no topo, para as moedas chegarem (ADR-0106, etapa 6).</summary>
+        public RectTransform BudgetRect => budget.rectTransform;
+
         public void PulseDay() => Tween.Pop(day.transform, 1.15f, 0.3f);
     }
 
@@ -250,6 +249,7 @@ namespace KanbanFactory.UI
         {
             var panel = new GameObject("WeeklyFlow", typeof(RectTransform)).AddComponent<WeeklyFlowOverlay>();
             panel.BuildFrame(parent, new Vector2(860, 580));
+            DialogEscape.Bind(panel.transform, panel.Hide);
             panel.Caption(GameText.Get("quadro.availability.flow_title"), 34);
             panel.metrics = Ui.Label("Metrics", panel.Panel, "", Theme.Body, 22, Theme.Text, TextAnchor.UpperLeft, wrap: true);
             panel.metrics.rectTransform.HBand(true, 78, 105, 56, 56);

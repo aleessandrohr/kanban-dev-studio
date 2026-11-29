@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace KanbanFactory.Gameplay
 {
@@ -58,14 +59,6 @@ namespace KanbanFactory.Gameplay
         public int fine;
         /// <summary>Gasto do projeto pago pelo caixa: salários, multas e imprevistos do quadro (ADR-0035).</summary>
         public int cost;
-        /// <summary>Campanha: emprestado e juros pagos durante o projeto, e o que o lucro abateu da dívida.</summary>
-        public int borrowed;
-        public int interest;
-        public int repaid;
-        /// <summary>Parcelas de empréstimo cobradas no fim deste projeto (ADR-0050).</summary>
-        public int loanPaid;
-        /// <summary>Parte do lucro repassada aos investidores (ADR-0058).</summary>
-        public int investors;
         /// <summary>Marcos (ADR-0076): o que já entrou no caixa durante o projeto, parcela a parcela.</summary>
         public int milestonePaid;
         public int milestonePaidWeek;
@@ -77,8 +70,40 @@ namespace KanbanFactory.Gameplay
         public int reputationBefore;
         public int reputationAfter;
         public int performanceBonus;
+        /// <summary>Quanto os aditivos de escopo somaram ao valor do contrato (beta.67).</summary>
+        public int scopeAdded;
         public int cashAfter;
         public int positionAfter;
+        /// <summary>Valor da empresa e posição no ranking de valor depois do acerto (beta.76), para o Financeiro.</summary>
+        public int valueAfter;
+        public int valuePositionAfter;
+
+        // ---- O que aconteceu no projeto (beta.71), para o painel de Projetos ----
+        /// <summary><see cref="OfferFit"/> da proposta aceita.</summary>
+        public int fit;
+        public int plannedWeeks;
+        public int stars;
+        /// <summary>Nota do cliente por critério (ADR-0106). Em saves antigos vem zerada.</summary>
+        public ClientRating rating;
+        public int score;
+        public int bugs;
+        public int delays;
+        public int setbacks;
+        public int clientReviews;
+        public int errors;
+        public int organizedWeeks;
+        public int bugsPrevented, reviewsPrevented, delaysPrevented;
+        /// <summary>Coluna onde o fluxo acumulou e a média de cartões nela, em décimos (sem gargalo: null).</summary>
+        public string bottleneck;
+        public int bottleneckTenths;
+        public List<ProjectEvent> events = new List<ProjectEvent>();
+        public List<ProjectPerson> people = new List<ProjectPerson>();
+        /// <summary>Beta.76: medalhas avaliadas, aproveitamento por conceito e cartões prontos semana a semana.</summary>
+        public List<ProjectMedal> medals = new List<ProjectMedal>();
+        public List<ProjectConcept> concepts = new List<ProjectConcept>();
+        public List<int> doneByWeek = new List<int>();
+        /// <summary>Marcos da empresa que este contrato conquistou (ADR-0106, etapa 4).</summary>
+        public List<string> milestones = new List<string>();
 
         /// <summary>O que entra (ou sai) do caixa agora: o sinal já tinha entrado ao aceitar. Com marcos, as parcelas também.</summary>
         public int Payment => Net - deposit - milestonePaid;
@@ -128,6 +153,14 @@ namespace KanbanFactory.Gameplay
                 s.earned = r.MilestoneEarned;
                 s.milestonePaid = r.MilestonePaid;
             }
+            // Aditivos de escopo (beta.67): o pedido urgente acrescentado durante o projeto aumenta o contrato.
+            int value = offer.value + (offer.Progressive ? r.ScopeAddedValue : 0);
+            if (value != offer.value)
+            {
+                s.value = value;
+                s.scopeAdded = r.ScopeAddedValue;
+                if (s.completed) s.earned = value;
+            }
             if (offer.Progressive)
             {
                 s.milestonePaid = r.MilestonePaid;
@@ -140,11 +173,11 @@ namespace KanbanFactory.Gameplay
                     int remainingCards = r.ContractCards - r.MilestoneCards;
                     int delivered = r.ContractDelivered - r.MilestoneDelivered;
                     s.earned = r.MilestoneEarned + (remainingCards > 0
-                        ? (int)Math.Round((double)(offer.value - milestoneValue) * delivered / remainingCards) : 0);
+                        ? (int)Math.Round((double)(value - milestoneValue) * delivered / remainingCards) : 0);
                 }
             }
             if (r.Weekly && !s.completed)
-                s.fine = offer.FineOn(Math.Max(0, offer.value - s.earned));
+                s.fine = offer.FineOn(Math.Max(0, value - s.earned));
 
             if (r.OriginalDeadlineMissed)
             {
@@ -160,8 +193,8 @@ namespace KanbanFactory.Gameplay
                 s.total = r.ContractCards;
                 if (s.completed && !s.deliveredLate)
                 {
-                    int percent = r.Stars == 3 ? 5 : r.Stars == 2 ? 2 : 0;
-                    s.performanceBonus = (int)Math.Round(offer.value * percent / 100.0);
+                    int percent = r.Stars >= 5 ? 5 : r.Stars == 4 ? 2 : 0;
+                    s.performanceBonus = (int)Math.Round(value * percent / 100.0);
                 }
             }
 

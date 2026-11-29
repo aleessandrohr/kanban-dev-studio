@@ -139,13 +139,13 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void AutomationLine_HasDevQaAndReview_InThatOrder()
+        public void AutomationLine_HasDevQaReviewAndVacation_InThatOrder()
         {
             var line = Tools.FindLine("escala");
 
             Assert.AreEqual(ToolTab.Flow, line.Tab);
-            Assert.AreEqual(new[] { Tools.AutoDev, Tools.AutoQa, Tools.AutoReview }, line.Levels.Select(l => l.Id).ToArray());
-            Assert.IsTrue(line.Levels[0].Effects.autoDev && line.Levels[1].Effects.autoQa && line.Levels[2].Effects.autoReview);
+            Assert.AreEqual(new[] { Tools.AutoDev, Tools.AutoQa, Tools.AutoReview, Tools.AutoVacation }, line.Levels.Select(l => l.Id).ToArray());
+            Assert.IsTrue(line.Levels[0].Effects.autoDev && line.Levels[1].Effects.autoQa && line.Levels[2].Effects.autoReview && line.Levels[3].Effects.autoVacation);
         }
 
         [Test]

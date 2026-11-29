@@ -152,7 +152,7 @@ namespace KanbanFactory.Gameplay
                 }
             }
             else if (medal == Medal.QuadroOrganizado) earned &= Check(s, medal);
-            else earned &= !s.OriginalDeadlineMissed && s.DaysPlayed <= s.Def.totalDays;
+            else earned &= !s.OriginalDeadlineMissed && s.DaysPlayed <= s.ContractDeadline;
             return new MedalResult
             {
                 Medal = medal, Earned = earned, Bonus = Bonus(s.Def.scoring, medal),
@@ -186,7 +186,7 @@ namespace KanbanFactory.Gameplay
                 case Medal.QuadroOrganizado:
                     return s.DaysPlayed > 0 && s.OrganizedDays * 5 >= s.DaysPlayed * 4;
                 case Medal.EntregaAntecipada:
-                    return s.IsWeekly ? s.DaysPlayed < s.Def.totalDays : s.Day <= s.Def.scoring.earlyDeliveryDay;
+                    return s.IsWeekly ? s.DaysPlayed < s.ContractDeadline : s.Day <= s.Def.scoring.earlyDeliveryDay;
                 default:
                     return false;
             }

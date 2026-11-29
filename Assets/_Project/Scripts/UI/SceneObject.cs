@@ -16,8 +16,8 @@ namespace KanbanFactory.UI
         GameObject frame, hint;
         Button button;
 
-        /// <summary>Objeto novo: área transparente com o desenho e, se houver, uma placa com título e detalhe.</summary>
-        public static SceneObject Create(string name, RectTransform parent, Sprite sprite, Vector2 artSize, string hint, Action onClick)
+        /// <summary>Cria um objeto clicável com seu desenho.</summary>
+        public static RectTransform Create(string name, RectTransform parent, Sprite sprite, Vector2 artSize, Action onClick)
         {
             var rt = Ui.Rect(name, parent);
             var hit = rt.gameObject.AddComponent<Image>();
@@ -32,7 +32,7 @@ namespace KanbanFactory.UI
             art.raycastTarget = false;
             art.rectTransform.Place(Vector2.zero, Vector2.zero, artSize);
             rt.sizeDelta = artSize;
-            return Attach(rt, hint);
+            return rt;
         }
 
         /// <summary>Dá a qualquer retângulo clicável a moldura e a etiqueta de hover.</summary>
@@ -40,8 +40,7 @@ namespace KanbanFactory.UI
         {
             var o = target.gameObject.AddComponent<SceneObject>();
             o.button = target.GetComponent<Button>();
-            o.frame = Ui.Rect("HoverFrame", target).gameObject;
-            var f = (RectTransform)o.frame.transform;
+            var f = Ui.Rect("HoverFrame", target);
             f.Fill();
             f.offsetMin = new Vector2(-Border * 2, -Border * 2);
             f.offsetMax = new Vector2(Border * 2, Border * 2);
@@ -49,6 +48,7 @@ namespace KanbanFactory.UI
             Edge(f, true, false);
             Edge(f, false, true);
             Edge(f, false, false);
+            o.frame = f.gameObject;
             o.frame.SetActive(false);
 
             var chip = Ui.Box("Hint", target, Theme.Safety).rectTransform;
@@ -78,7 +78,7 @@ namespace KanbanFactory.UI
         {
             if (button != null && !button.IsInteractable()) return;
 
-            frame.SetActive(true);
+            if (frame != null) frame.SetActive(true);
             hint.SetActive(true);
             hint.transform.SetAsLastSibling();
             Tween.Pop(transform, 1.03f, 0.18f);
@@ -87,7 +87,7 @@ namespace KanbanFactory.UI
 
         public void OnPointerExit(PointerEventData e)
         {
-            frame.SetActive(false);
+            if (frame != null) frame.SetActive(false);
             hint.SetActive(false);
         }
 

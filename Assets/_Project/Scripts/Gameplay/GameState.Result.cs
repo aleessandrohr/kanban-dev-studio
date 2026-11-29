@@ -20,7 +20,8 @@ namespace KanbanFactory.Gameplay
 
             if (Def.projectResults && reason != EndReason.AllDelivered)
             {
-                int missing = Array.FindAll(Def.cards, card => !IsAcceptedForContract(Board.Find(card.id))).Length;
+                int missing = 0;
+                foreach (var card in ContractCardDefs) if (!IsAcceptedForContract(Board.Find(card.id))) missing++;
                 bonus = -200 * missing;
                 Score += bonus;
             }
@@ -48,14 +49,6 @@ namespace KanbanFactory.Gameplay
 
         public GameResult BuildPhaseResult() => Phase == GamePhase.PhaseAccepted ? BuildResult(true) : null;
 
-        static int ProjectStars(GameResult result)
-        {
-            int scope = Math.Max(result.ContractCards, 1);
-            if (result.Reason != EndReason.AllDelivered || result.Score < 70 * scope) return 0;
-            if (result.Score < 120 * scope) return 1;
-            return result.Score >= 180 * scope && result.Medals.Count > 0 && result.MedalsEarned == result.Medals.Count ? 3 : 2;
-        }
-
         GameResult BuildResult(bool partial)
         {
             var r = new GameResult
@@ -76,7 +69,7 @@ namespace KanbanFactory.Gameplay
                 ExtensionWeeks = ExtensionWeeks,
                 DeadlineFine = DeadlineFine,
                 AcceptedContractValue = OriginalDeadlineMissed ? AcceptedContractValue() : 0,
-                DaysUsed = IsWeekly ? DaysPlayed : Math.Min(Day, Def.totalDays),
+                DaysUsed = IsWeekly ? DaysPlayed : Math.Min(Day, ContractDeadline),
                 BudgetLeft = Budget,
                 AverageCycleTime = Board.AverageCycleTime,
                 HintsUsed = Log.HintsUsed,
@@ -88,8 +81,17 @@ namespace KanbanFactory.Gameplay
                 DaysPlayed = DaysPlayed,
                 HasMilestones = HasMilestones,
                 MilestoneEarned = MilestoneEarned(),
-                MilestonePaid = MilestonePaid()
+                MilestonePaid = MilestonePaid(),
+                ScopeAddedValue = ScopeAddedValue,
+                ScopeAddedCards = scopeAdditions.Count
             };
+
+            if (partial)
+            {
+                var progress = ContractProgress();
+                r.Delivered = progress.PhaseAccepted;
+                r.TotalCards = progress.PhaseTotal;
+            }
 
             if (Def.progressiveContracts)
             {
@@ -98,7 +100,7 @@ namespace KanbanFactory.Gameplay
                     r.MilestonePaidWeek = Milestones[0].ClosedDay;
                     r.MilestoneName = Milestones[0].Def.name;
                 }
-                foreach (var card in Def.cards)
+                foreach (var card in ContractCardDefs)
                 {
                     bool delivered = IsAcceptedForContract(Board.Find(card.id));
                     r.ContractCards++;
@@ -125,7 +127,18 @@ namespace KanbanFactory.Gameplay
                 if (m.Earned) r.MedalBonus += m.Bonus;
             }
 
-            if (Def.projectResults || partial) r.Stars = partial ? 0 : ProjectStars(r);
+            r.ScopeAddedValue += contractValueDelta;
+            r.ClientReviews = clientReviews;
+            r.ClientEvents = ClientEvents;
+            r.ClientRelation = ClientRelation;
+            r.DeadlineDays = ContractDeadline;
+            // ADR-0106: na campanha as estrelas são a nota do cliente (prazo, qualidade, comunicação e valor).
+            if (Def.projectResults && !partial)
+            {
+                r.Rating = ClientRating.Of(r);
+                r.Stars = r.Rating.stars;
+            }
+            else if (partial) r.Stars = 0;
 
             if (HasTeam)
                 foreach (var d in Team.Members)
@@ -134,8 +147,8 @@ namespace KanbanFactory.Gameplay
                     r.XpByDeveloper[d.Id] = d.XpEarned;
                     if (UsesWeeklyAvailability) r.Wellbeing.Add(new DeveloperWellbeing
                     {
-                        id = d.Id, stamina = d.Stamina, morale = d.Morale,
-                        vacationStartsIn = d.VacationStartsIn, vacationWeeksLeft = d.VacationDaysLeft, bugs = d.BugCount,
+                        id = d.Id, stamina = d.Stamina,
+                        vacationStartsIn = d.VacationStartsIn, vacationWeeksLeft = d.VacationDaysLeft,
                         absentLastWeek = d.AbsentLastWeek
                     });
                 }
@@ -148,7 +161,15 @@ namespace KanbanFactory.Gameplay
 
             r.Tools = ToolStats;
             r.Flow.AddRange(Flow);
-            foreach (var col in Board.Columns) r.FlowColumns.Add(col.Def.shortTitle);
+            r.ClientReviews = clientReviews;
+            foreach (var entry in Log.Entries)
+                if (entry.Kind == LogKind.Event)
+                    r.Events.Add(new ProjectEvent { week = entry.Day, text = entry.Title, outcome = entry.HasConcept ? (int)entry.Outcome : -1 });
+            foreach (var col in Board.Columns)
+            {
+                r.FlowColumns.Add(col.Def.shortTitle);
+                r.FlowQueues.Add(col.Kind == ColumnKind.Queue);
+            }
             return r;
         }
 

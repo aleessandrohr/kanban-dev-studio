@@ -24,8 +24,8 @@ namespace KanbanFactory.Gameplay
 
     /// <summary>
     /// Um nível de uma linha de melhoria (ADR-0056, ADR-0067, ADR-0073): compra única
-    /// (prática, equipamento, ambiente ou ferramenta). O efeito vale em todo projeto depois da compra, e os níveis
-    /// de uma linha somam: o nível II acrescenta ao I.
+    /// (prática, equipamento, ambiente ou ferramenta). O efeito vale em todo projeto depois da compra. Desde a beta.76
+    /// o efeito de cada nível já é o total da linha: o nível II substitui o I, com números maiores ou algo a mais.
     /// </summary>
     public class ToolDef
     {
@@ -108,7 +108,7 @@ namespace KanbanFactory.Gameplay
         public const string DefinitionOfDone = "dod", Prototype = "prototipo", Portfolio = "portfolio";
         // Fluxo e métricas
         public const string StalledUpgrade = "parados", FlowDiagram = "cfd", ForecastUpgrade = "previsao";
-        public const string AutoDev = "escaladev", AutoQa = "escalaqa", AutoReview = "escalarevisao";
+        public const string AutoDev = "escaladev", AutoQa = "escalaqa", AutoReview = "escalarevisao", AutoVacation = "feriasauto";
         // IA: o que reduz o risco do plano de IA (o plano se escolhe à parte)
         public const string AiReview = "iarevisao", AiCodebase = "iabase";
 
@@ -143,56 +143,56 @@ namespace KanbanFactory.Gameplay
             Purchase(Pipeline, GameText.Get("escritorio.tools.pipeline_de_ci_cd"), GameText.Get("escritorio.tools.build_testes_e_publicacao_automaticos"),
                 GameText.Get("escritorio.tools.caro_so_se_paga_quando"), GameText.Get("escritorio.tools.entrega_continua"), Tiers.Small, 8750, new ToolEffects { delayPercent = 60 }),
             Purchase(Platform, GameText.Get("escritorio.tools.plataforma_interna_de_engenharia"), GameText.Get("escritorio.tools.deploy_banco_e_logs_em"),
-                GameText.Get("escritorio.tools.o_nivel_mais_caro_da"), GameText.Get("escritorio.tools.engenharia_de_plataforma"), Tiers.Giant, 15000, new ToolEffects { delayPercent = 60 }),
+                GameText.Get("escritorio.tools.o_nivel_mais_caro_da"), GameText.Get("escritorio.tools.engenharia_de_plataforma"), Tiers.Giant, 15000, new ToolEffects { delayPercent = 60, bugPercent = 90 }),
 
             // ---- Equipe ----
             Purchase(Pantry, GameText.Get("escritorio.tools.copa_com_cafe_e_lanche"), GameText.Get("escritorio.tools.a_equipe_comeca_cada_projeto"),
-                GameText.Get("escritorio.tools.vale_so_no_comeco_bug"), GameText.Get("escritorio.tools.clima_da_equipe"), Tiers.Micro, 3750, new ToolEffects { moraleStartBonus = 20 }),
+                GameText.Get("escritorio.tools.vale_so_no_comeco_bug"), GameText.Get("escritorio.tools.clima_da_equipe"), Tiers.Micro, 3750, new ToolEffects { staminaCostPercent = 90 }),
             Purchase(Ergonomics, GameText.Get("escritorio.tools.mesas_ergonomicas"), GameText.Get("escritorio.tools.cadeira_boa_e_monitor_extra"),
                 GameText.Get("escritorio.tools.nao_recupera_stamina_quem_esta"), GameText.Get("escritorio.tools.ritmo_sustentavel"), Tiers.Small, 5000, new ToolEffects { staminaCostPercent = 80 }),
             Purchase(RestRoom, GameText.Get("escritorio.tools.sala_de_descanso"), GameText.Get("escritorio.tools.quem_descansa_ou_fica_livre"),
-                GameText.Get("escritorio.tools.so_ajuda_quem_esta_livre"), GameText.Get("escritorio.tools.ritmo_sustentavel"), Tiers.Medium, 7500, new ToolEffects { restGainBonus = 10 }),
+                GameText.Get("escritorio.tools.so_ajuda_quem_esta_livre"), GameText.Get("escritorio.tools.ritmo_sustentavel"), Tiers.Medium, 7500, new ToolEffects { staminaCostPercent = 80, restGainBonus = 10 }),
             Purchase(Hybrid, GameText.Get("escritorio.tools.escritorio_hibrido"), GameText.Get("escritorio.tools.casa_e_escritorio_10_de"),
                 GameText.Get("escritorio.tools.o_nivel_mais_caro_da_2"), GameText.Get("escritorio.tools.pessoas_no_centro"), Tiers.Giant, 22500,
-                new ToolEffects { moraleStartBonus = 10, staminaCostPercent = 90 }),
+                new ToolEffects { staminaCostPercent = 70, restGainBonus = 10 }),
             Purchase(Chat, GameText.Get("escritorio.tools.chat_da_equipe"), GameText.Get("escritorio.tools.duvida_resolvida_na_hora_trocar"),
-                GameText.Get("escritorio.tools.so_ajuda_quando_alguem_troca"), GameText.Get("escritorio.tools.comunicacao"), Tiers.Garage, 2000, new ToolEffects { contextSwitchBonus = 10 }),
+                GameText.Get("escritorio.tools.so_ajuda_quando_alguem_troca"), GameText.Get("escritorio.tools.comunicacao"), Tiers.Garage, 2000, new ToolEffects { contextSwitchBonus = 12 }),
             Purchase(Wiki, GameText.Get("escritorio.tools.wiki_da_equipe"), GameText.Get("escritorio.tools.contexto_escrito_trocar_de_cartao"),
                 GameText.Get("escritorio.tools.so_ajuda_na_troca_de"), GameText.Get("escritorio.tools.conhecimento_compartilhado"), Tiers.Garage, 2000,
                 new ToolEffects { contextSwitchBonus = 25 }),
             Purchase(DevEnv, GameText.Get("escritorio.tools.ambiente_de_dev_na_nuvem"), GameText.Get("escritorio.tools.o_ambiente_sobe_pronto_trocar"),
-                GameText.Get("escritorio.tools.o_mesmo_tipo_de_ganho"), GameText.Get("escritorio.tools.onboarding_rapido"), Tiers.Medium, 3000, new ToolEffects { contextSwitchBonus = 15 }),
+                GameText.Get("escritorio.tools.o_mesmo_tipo_de_ganho"), GameText.Get("escritorio.tools.onboarding_rapido"), Tiers.Medium, 3000, new ToolEffects { contextSwitchBonus = 38 }),
             Purchase(Retro, "Retrospectiva", GameText.Get("escritorio.tools.a_equipe_ajusta_o_processo"),
-                GameText.Get("escritorio.tools.efeito_pequeno_vale_pelo_habito"), GameText.Get("escritorio.tools.melhoria_continua"), Tiers.Small, 3750, new ToolEffects { moraleStartBonus = 5, delayPercent = 90 }),
+                GameText.Get("escritorio.tools.efeito_pequeno_vale_pelo_habito"), GameText.Get("escritorio.tools.melhoria_continua"), Tiers.Small, 3750, new ToolEffects { delayPercent = 90 }),
             Purchase(Mentoring, GameText.Get("escritorio.tools.programa_de_mentoria"), GameText.Get("escritorio.tools.quem_e_mais_experiente_ensina"),
-                GameText.Get("escritorio.tools.xp_nao_entrega_projeto_o"), GameText.Get("escritorio.tools.crescimento_da_equipe"), Tiers.Small, 5000, new ToolEffects { xpPercent = 125 }),
+                GameText.Get("escritorio.tools.xp_nao_entrega_projeto_o"), GameText.Get("escritorio.tools.crescimento_da_equipe"), Tiers.Small, 5000, new ToolEffects { delayPercent = 90, xpPercent = 125 }),
             Purchase(Dojo, GameText.Get("escritorio.tools.dojo_de_codigo"), GameText.Get("escritorio.tools.a_equipe_treina_junto_toda"),
-                GameText.Get("escritorio.tools.uma_tarde_parada_por_semana"), GameText.Get("escritorio.tools.aprendizado_continuo"), Tiers.Large, 10000, new ToolEffects { bugPercent = 90, xpPercent = 110 }),
+                GameText.Get("escritorio.tools.uma_tarde_parada_por_semana"), GameText.Get("escritorio.tools.aprendizado_continuo"), Tiers.Large, 10000, new ToolEffects { delayPercent = 90, bugPercent = 90, xpPercent = 135 }),
 
             // ---- Qualidade ----
             Purchase(PullRequest, GameText.Get("escritorio.tools.revisao_por_pull_request"), GameText.Get("escritorio.tools.outra_pessoa_revisa_cada_mudanca"),
                 GameText.Get("escritorio.tools.nao_acelera_o_ganho_e"), GameText.Get("escritorio.tools.code_review"), Tiers.Micro, 5000,
-                new ToolEffects { bugPercent = 70, codeReview = true }),
+                new ToolEffects { bugPercent = 90, codeReview = true }),
             Purchase(Lint, GameText.Get("escritorio.tools.analise_estatica_de_codigo"), GameText.Get("escritorio.tools.aponta_erro_comum_antes_do"),
-                GameText.Get("escritorio.tools.nao_acelera_o_quadro_so_2"), GameText.Get("escritorio.tools.qualidade_na_origem"), Tiers.Small, 2000, new ToolEffects { bugPercent = 70 }),
+                GameText.Get("escritorio.tools.nao_acelera_o_quadro_so_2"), GameText.Get("escritorio.tools.qualidade_na_origem"), Tiers.Small, 2000, new ToolEffects { bugPercent = 75, codeReview = true }),
             Purchase(TestKit, GameText.Get("escritorio.tools.testes_automatizados"), GameText.Get("escritorio.tools.qa_rende_15_a_mais"),
                 GameText.Get("escritorio.tools.so_ajuda_nas_colunas_de"), GameText.Get("escritorio.tools.testes_de_regressao"), Tiers.Small, 6250,
-                new ToolEffects { testPercent = TestKitPercent, bugPercent = 85 }),
+                new ToolEffects { testPercent = TestKitPercent, bugPercent = 90 }),
             Purchase(Staging, GameText.Get("escritorio.tools.ambiente_de_homologacao"), GameText.Get("escritorio.tools.o_cliente_testa_antes_40"),
                 GameText.Get("escritorio.tools.nao_acelera_o_quadro_so_3"), GameText.Get("escritorio.tools.validacao_antes_da_producao"), Tiers.Medium, 6250,
-                new ToolEffects { clientReviewPercent = 60, bugPercent = 85 }),
+                new ToolEffects { testPercent = TestKitPercent, bugPercent = 90, clientReviewPercent = 85 }),
             Purchase(Canary, GameText.Get("escritorio.tools.deploy_canario_e_feature_flags"), GameText.Get("escritorio.tools.a_mudanca_vai_para_poucos"),
                 GameText.Get("escritorio.tools.caro_para_o_efeito_vale"), GameText.Get("escritorio.tools.entrega_segura"), Tiers.Large, 8750,
-                new ToolEffects { bugPercent = 85, clientReviewPercent = 80 }),
+                new ToolEffects { testPercent = 125, bugPercent = 80, clientReviewPercent = 70 }),
             Purchase(Monitoring, GameText.Get("escritorio.tools.monitoramento_e_alertas"), GameText.Get("escritorio.tools.bug_em_producao_chega_diagnosticado"),
-                GameText.Get("escritorio.tools.nao_evita_o_bug_so"), "Observabilidade", Tiers.Large, 10000, new ToolEffects { smallBugs = true }),
+                GameText.Get("escritorio.tools.nao_evita_o_bug_so"), "Observabilidade", Tiers.Large, 10000, new ToolEffects { testPercent = 125, bugPercent = 80, clientReviewPercent = 70, smallBugs = true }),
             Purchase(DefinitionOfDone, GameText.Get("escritorio.tools.definicao_de_pronto"), GameText.Get("escritorio.tools.criterio_de_aceite_combinado_o"),
-                GameText.Get("escritorio.tools.nao_muda_bug_nem_prazo"), GameText.Get("escritorio.tools.criterio_de_aceite"), Tiers.Micro, 3000, new ToolEffects { clientReviewPercent = 60 }),
+                GameText.Get("escritorio.tools.nao_muda_bug_nem_prazo"), GameText.Get("escritorio.tools.criterio_de_aceite"), Tiers.Micro, 3000, new ToolEffects { clientReviewPercent = 80 }),
             Purchase(Prototype, GameText.Get("escritorio.tools.prototipo_de_telas"), GameText.Get("escritorio.tools.o_cliente_aprova_o_desenho"),
-                GameText.Get("escritorio.tools.so_ajuda_nos_ajustes_do"), GameText.Get("escritorio.tools.validar_cedo"), Tiers.Micro, 5000, new ToolEffects { clientReviewPercent = 80 }),
+                GameText.Get("escritorio.tools.so_ajuda_nos_ajustes_do"), GameText.Get("escritorio.tools.validar_cedo"), Tiers.Micro, 5000, new ToolEffects { clientReviewPercent = 60 }),
             Purchase(Portfolio, GameText.Get("escritorio.tools.kanban_de_portfolio"), GameText.Get("escritorio.tools.o_cliente_prioriza_com_voce"),
                 GameText.Get("escritorio.tools.o_nivel_mais_caro_da_3"), GameText.Get("escritorio.tools.kanban_upstream"), Tiers.Giant, 17500,
-                new ToolEffects { clientReviewPercent = 70, delayPercent = 90 }),
+                new ToolEffects { clientReviewPercent = 60, delayPercent = 90 }),
 
             // ---- Fluxo e métricas ----
             Purchase(StalledUpgrade, GameText.Get("escritorio.tools.alerta_de_cartao_parado"), GameText.Get("escritorio.tools.marca_no_quadro_o_cartao"),
@@ -204,31 +204,34 @@ namespace KanbanFactory.Gameplay
             Purchase(AutoDev, GameText.Get("escritorio.tools.escala_automatica_de_dev"), GameText.Get("escritorio.tools.o_botao_da_coluna_deixa"),
                 GameText.Get("escritorio.tools.voce_deixa_de_escolher_quem"), GameText.Get("escritorio.tools.automacao_do_processo"), Tiers.Micro, 3750, new ToolEffects { autoDev = true }),
             Purchase(AutoQa, GameText.Get("escritorio.tools.escala_automatica_de_qa"), GameText.Get("escritorio.tools.a_escala_dos_testes_tambem"),
-                GameText.Get("escritorio.tools.voce_deixa_de_escolher_quem_2"), GameText.Get("escritorio.tools.automacao_do_processo"), Tiers.Small, 6250, new ToolEffects { autoQa = true }),
+                GameText.Get("escritorio.tools.voce_deixa_de_escolher_quem_2"), GameText.Get("escritorio.tools.automacao_do_processo"), Tiers.Small, 6250, new ToolEffects { autoDev = true, autoQa = true }),
             Purchase(AutoReview, GameText.Get("escritorio.tools.escala_automatica_de_code_review"), GameText.Get("escritorio.tools.nos_projetos_com_coluna_de"),
-                GameText.Get("escritorio.tools.voce_deixa_de_escolher_quem_3"), GameText.Get("escritorio.tools.automacao_do_processo"), Tiers.Medium, 5000, new ToolEffects { autoReview = true }),
+                GameText.Get("escritorio.tools.voce_deixa_de_escolher_quem_3"), GameText.Get("escritorio.tools.automacao_do_processo"), Tiers.Medium, 5000, new ToolEffects { autoDev = true, autoQa = true, autoReview = true }),
+            Purchase(AutoVacation, GameText.Get("escritorio.tools.auto_vacation"), GameText.Get("escritorio.tools.auto_vacation.detail"),
+                GameText.Get("escritorio.tools.auto_vacation.downside"), GameText.Get("escritorio.tools.ritmo_sustentavel"), Tiers.Large, 6250,
+                new ToolEffects { autoDev = true, autoQa = true, autoReview = true, autoVacation = true }),
 
             // ---- IA: o plano se escolhe no cartão "Plano de IA"; aqui, o que reduz o risco dele ----
             Purchase(AiReview, GameText.Get("escritorio.tools.revisao_de_codigo_por_ia"), GameText.Get("escritorio.tools.uma_ia_revisa_cada_mudanca"),
                 GameText.Get("escritorio.tools.sem_plano_de_ia_nao"), GameText.Get("escritorio.tools.code_review"), Tiers.Small, 5000, new ToolEffects { aiRiskPercent = 70 }),
             Purchase(AiCodebase, GameText.Get("escritorio.tools.ia_treinada_no_codigo_da"), GameText.Get("escritorio.tools.conhece_a_base_inteira_o"),
                 GameText.Get("escritorio.tools.caro_so_vale_com_plano"), GameText.Get("escritorio.tools.conhecimento_do_sistema"), Tiers.Large, 12500,
-                new ToolEffects { aiRiskPercent = 60, contextSwitchBonus = 10 })
+                new ToolEffects { aiRiskPercent = 60 })
         };
 
-        /// <summary>As linhas de melhoria, na ordem da tela (ADR-0067, ADR-0071). Toda linha é compra; os níveis somam o efeito.</summary>
+        /// <summary>As linhas de melhoria, na ordem da tela (ADR-0067, ADR-0071). Toda linha é compra; o nível mais alto vale (beta.76).</summary>
         public static readonly ToolLine[] Lines =
         {
             Line("entrega", ToolTab.Infrastructure, GameText.Get("escritorio.tools.entrega_continua"), GameText.Get("escritorio.tools.menos_etapa_travada_no_ultimo"), Backup, Pipeline, Platform),
             Line("financas", ToolTab.Infrastructure, GameText.Get("escritorio.tools.gestao_financeira"), GameText.Get("escritorio.tools.ver_o_caixa_antes_de"), Erp),
-            Line("bemestar", ToolTab.Team, "Bem-estar", GameText.Get("escritorio.tools.moral_e_stamina_aguentam_mais"), Pantry, Ergonomics, RestRoom, Hybrid),
+            Line("bemestar", ToolTab.Team, GameText.Get("escritorio.tools.energy_line"), GameText.Get("escritorio.tools.energy_line.summary"), Pantry, Ergonomics, RestRoom, Hybrid),
             Line("comunicacao", ToolTab.Team, GameText.Get("escritorio.tools.comunicacao"), GameText.Get("escritorio.tools.trocar_de_cartao_custa_menos"), Chat, Wiki, DevEnv),
             Line("crescimento", ToolTab.Team, GameText.Get("escritorio.tools.crescimento_da_equipe"), GameText.Get("escritorio.tools.a_equipe_aprende_e_se"), Retro, Mentoring, Dojo),
             Line("revisao", ToolTab.Quality, GameText.Get("escritorio.tools.revisao_de_codigo"), GameText.Get("escritorio.tools.o_defeito_e_achado_antes"), PullRequest, Lint),
             Line("testes", ToolTab.Quality, GameText.Get("escritorio.tools.testes_e_producao"), GameText.Get("escritorio.tools.menos_bug_chega_ao_cliente"), TestKit, Staging, Canary, Monitoring),
             Line("cliente", ToolTab.Quality, GameText.Get("escritorio.tools.validacao_com_o_cliente"), GameText.Get("escritorio.tools.menos_ajuste_pedido_no_pronto"), DefinitionOfDone, Prototype, Portfolio),
             Line("visao", ToolTab.Flow, GameText.Get("escritorio.tools.visao_do_fluxo"), GameText.Get("escritorio.tools.ver_o_gargalo_e_prever"), StalledUpgrade, FlowDiagram, ForecastUpgrade),
-            Line("escala", ToolTab.Flow, GameText.Get("escritorio.tools.automacao_da_escala"), GameText.Get("escritorio.tools.quem_pega_cada_cartao_sem"), AutoDev, AutoQa, AutoReview),
+            Line("escala", ToolTab.Flow, GameText.Get("escritorio.tools.automacao_da_escala"), GameText.Get("escritorio.tools.quem_pega_cada_cartao_sem"), AutoDev, AutoQa, AutoReview, AutoVacation),
             Line("ia", ToolTab.Ai, GameText.Get("escritorio.tools.seguranca_da_ia"), GameText.Get("escritorio.tools.o_codigo_feito_com_ia"), AiReview, AiCodebase)
         };
 
@@ -293,12 +296,34 @@ namespace KanbanFactory.Gameplay
 
         public static AiPlanDef Ai(AiPlan plan) => Array.Find(AiPlans, p => p.Plan == plan) ?? AiPlans[0];
 
-        /// <summary>Efeito somado das compras feitas, para o quadro.</summary>
-        public static ToolEffects EffectsOf(IEnumerable<string> upgrades)
+        /// <summary>
+        /// Efeito das compras feitas, para o quadro (beta.76): de cada linha vale só o nível mais alto, porque o efeito de
+        /// cada nível já é o total da linha; linhas diferentes se somam.
+        /// </summary>
+        public static ToolEffects EffectsOf(IEnumerable<string> upgrades) => Combine(ActiveLevels(upgrades));
+
+        public static ToolEffects Combine(IEnumerable<ToolDef> upgrades)
         {
             var total = new ToolEffects();
-            foreach (var id in upgrades) total.Add(Find(id)?.Effects);
+            foreach (var upgrade in upgrades) total.Add(upgrade.Effects);
             return total;
+        }
+
+        public static IEnumerable<ToolDef> ActiveLevels(IEnumerable<string> upgrades)
+        {
+            var owned = new HashSet<string>(upgrades);
+            foreach (var line in Lines)
+            {
+                ToolDef top = null;
+                foreach (var level in line.Levels)
+                    if (owned.Contains(level.Id)) top = level;
+                if (top != null) yield return top;
+            }
+            foreach (var id in owned)
+            {
+                var t = Find(id);
+                if (t != null && LineOf(t) == null) yield return t;
+            }
         }
 
         public static int UpgradePrice(ToolDef u, CampaignSettings s)

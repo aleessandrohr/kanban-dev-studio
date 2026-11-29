@@ -172,16 +172,6 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void Pantry_RaisesTheStartingMorale()
-        {
-            var def = TeamContent.Create();
-            int plain = new TeamState(def.team).Morale;
-            def.team.tools = Tools.Find(Tools.Pantry).Effects;
-
-            Assert.AreEqual(plain + 20, new TeamState(def.team).Morale);
-        }
-
-        [Test]
         public void Dojo_CutsBugsAndRaisesXp()
         {
             var dojo = Tools.Find(Tools.Dojo).Effects;
@@ -287,7 +277,7 @@ namespace KanbanFactory.Tests
         {
             var def = ProjectTemplates.Create(ProjectTemplates.Academic, 0);
             def.team.testToolPercent = Tools.TestKitPercent;
-            def.team.moraleStart = 100; // rendimento 100%: o arredondamento não esconde o ganho
+            def.team.focusPercent = 100; // rendimento 100%: o arredondamento não esconde o ganho
             var team = new TeamState(def.team);
             var board = new Board(def.columns);
             var card = board.Add(new CardDef("T", "T", "", CardKind.Funcionalidade, 1, 1, 2), 0);
@@ -372,7 +362,7 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void Effects_StackOnTheTeam()
+        public void Effects_TopLevelOfEachLineReachesTheTeam()
         {
             var c = Company.New(Difficulty.Normal);
             c.Data.tier = Tiers.Medium;
@@ -382,11 +372,49 @@ namespace KanbanFactory.Tests
             c.BuyUpgrade(Tools.Backup);
             c.BuyUpgrade(Tools.Pipeline);
 
-            var t = c.BuildTeamDef().tools;
+            var team = c.BuildTeamDef();
+            var t = team.tools;
 
-            Assert.AreEqual(70 * 70 / 100, t.bugPercent, "Análise estática e PR somam.");
-            Assert.AreEqual(85 * 60 / 100, t.delayPercent, "Nobreak (nível I) e CI/CD (nível II) somam.");
+            Assert.AreEqual(75, t.bugPercent, "O nível II da revisão (PR e análise estática) já traz o total: 25% menos bugs.");
+            Assert.AreEqual(60, t.delayPercent, "O CI/CD (nível II) substitui o nobreak (nível I): 40% menos atrasos.");
             Assert.IsTrue(t.codeReview);
+            CollectionAssert.AreEquivalent(new[] { Tools.Lint, Tools.Pipeline }, System.Array.ConvertAll(team.activeUpgrades, u => u.Id));
+            Assert.IsEmpty(team.WithoutTools().activeUpgrades);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void WeeklyDelayNotice_UsesTheSameRollToIdentifyDecisiveImprovements(bool combined)
+        {
+            var company = Company.New(Difficulty.Normal);
+            company.Data.upgrades.Add(Tools.Backup);
+            if (combined) company.Data.upgrades.Add(Tools.Retro);
+            Assert.IsTrue(company.Accept(company.Offers[0].id));
+            var def = company.CreateProject();
+            def.cards = new[] { new CardDef("A", "Primeira entrega", "", CardKind.Funcionalidade, 1, 1) };
+            def.events = System.Array.Empty<EventDef>();
+            def.risk = new RiskDef(0.6, 0, 0);
+            var notices = new System.Collections.Generic.HashSet<string>();
+            for (int seed = 1; seed <= 128; seed++)
+            {
+                def.seed = seed;
+                var board = new GameState(def);
+                board.ToolHelped += text => notices.Add(text);
+                board.Begin();
+                Assert.IsTrue(board.TryMove("A", 1).Check.Ok);
+                Assert.IsTrue(board.TryMove("A", 2).Check.Ok);
+                Assert.IsTrue(board.SetWeeklyAssignee("A", board.Team.Members[0].Id));
+                board.EndDay();
+            }
+            string backup = Tools.Find(Tools.Backup).Name;
+            CollectionAssert.Contains(notices, GameText.Format("quadro.tool_help.delay", backup, "A"));
+            if (combined)
+            {
+                CollectionAssert.Contains(notices, GameText.Format("quadro.tool_help.delay",
+                    backup + " + " + Tools.Find(Tools.Retro).Name, "A"));
+                CollectionAssert.Contains(notices, GameText.Format("quadro.tool_help.delay", GameText.Get("quadro.tool_help.active"), "A"));
+            }
+            else Assert.AreEqual(1, notices.Count);
         }
 
         [Test]

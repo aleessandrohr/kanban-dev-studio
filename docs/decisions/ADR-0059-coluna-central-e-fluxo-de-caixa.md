@@ -37,6 +37,7 @@
 - A licença **Gestão financeira (ERP)** libera na Micro e custa R$ 8 por dia. Ela mostra em Finanças:
   - **Projeção do caixa nos próximos 4 projetos:** barras apagadas depois das reais, usando o lucro médio dos últimos 4 projetos sem a parte dos investidores, menos as parcelas e o abatimento da dívida. Mostra também em quantos projetos os empréstimos acabam.
   - **Orçamento de cada proposta do mural:** prazo, folha no prazo e quanto sobra, mais até quantos dias o valor paga a folha.
+  - **Revisão em 23/11/2026.** O orçamento mostra o prazo contratual, o custo de salários e serviços ativos até o prazo e a margem prevista. O limite de semanas que o valor pagaria foi retirado da tela, pois podia ser confundido com o prazo.
 - Sem a licença, a área mostra o que ela faria e um atalho para Melhorias.
 - O básico (caixa, demonstrativo, fôlego e despesa) continua de graça. Assim o jogador novo não precisa de nada a mais para entender o caixa.
 

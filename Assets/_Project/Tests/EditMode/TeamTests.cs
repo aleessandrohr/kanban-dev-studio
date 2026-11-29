@@ -143,15 +143,15 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void AboveMaxComplexity_YieldsHalf_AndDoublesTheBugRisk()
+        public void DemandingCard_UsesTheDeveloperOutputAndBugModifier()
         {
             var s = Team(Card("A", 3, 1, complexity: 3));
             Pull(s, "A", Dev);
             var card = s.Board.Find("A");
             var junior = s.Team.Find("beto");
 
-            Assert.AreEqual(5, s.Team.GetOutput(junior, card, s.Board, false), "12 × 50% × 90%, arredondado para baixo.");
-            Assert.AreEqual(3.0, s.Team.GetBugModifier(new System.Collections.Generic.List<Developer> { junior }, card), 1e-9, "1,5 × 2.");
+            Assert.AreEqual(10, s.Team.GetOutput(junior, card, s.Board, false), "A complexidade não reduz a produção da pessoa.");
+            Assert.AreEqual(1.5, s.Team.GetBugModifier(new System.Collections.Generic.List<Developer> { junior }), 1e-9);
         }
 
         [Test]
@@ -161,7 +161,7 @@ namespace KanbanFactory.Tests
             var team = s.Team;
             var devs = new System.Collections.Generic.List<Developer> { team.Find("beto"), team.Find("caio") };
 
-            Assert.AreEqual(1.0, team.GetBugModifier(devs, s.Board.Find("A")), 1e-9);
+            Assert.AreEqual(1.0, team.GetBugModifier(devs), 1e-9);
         }
 
         [Test]
@@ -299,6 +299,7 @@ namespace KanbanFactory.Tests
             def.events = new EventDef[0];
             def.cards = new[] { Card("A", 1, 1, complexity: 3) };
             def.team.members = def.team.members.Where(m => m.id == "beto" || m.id == "duda").ToArray();
+            def.team.levels.Single(l => l.seniority == Seniority.Junior).output = 6;
             var s = new GameState(def);
             s.Begin();
             Pull(s, "A", Dev);
@@ -306,7 +307,7 @@ namespace KanbanFactory.Tests
 
             s.EndDay();
 
-            Assert.AreEqual(1, card.Remaining[0], "Júnior acima da complexidade faz 5 de 10 pontos no primeiro dia (12 × 50% × 90%).");
+            Assert.AreEqual(1, card.Remaining[0], "A produção no primeiro dia cobre 5 dos 10 pontos necessários.");
             Assert.AreEqual(5, card.Points[0]);
 
             s.EndDay();

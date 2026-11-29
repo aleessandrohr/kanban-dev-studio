@@ -7,6 +7,7 @@ eventos.event_overlay.pedir_dica	PEDIR DICA
 eventos.event_overlay.como_resolver	COMO RESOLVER
 eventos.event_overlay.obrigatorio	OBRIGATÓRIO
 eventos.event_overlay.dia	· DIA
+eventos.event_overlay.semana	· SEMANA
 eventos.event_overlay.dica	DICA ·
 eventos.event_overlay.opcao	OPÇÃO
 eventos.event_overlay.escolher	ESCOLHER
@@ -98,3 +99,123 @@ eventos.nightmare_content.negociar_para_depois	Negociar para depois
 eventos.nightmare_content.acerto_o_quadro_mostra_que	Acerto. O quadro mostrou que não cabia, e o pedido foi para a próxima entrega.
 eventos.nightmare_content.aceitar_no_backlog	Aceitar no Backlog
 eventos.nightmare_content.erro_mais_um_cartao_para	Erro. Mais um cartão para entregar no mesmo prazo.
+
+# ---- trocas da campanha (ADR-0106): consequência e princípio, sem nota ----
+eventos.trocas.ev_defeito_critico.0	A equipe parou para achar a causa. Custou um bloco de trabalho e R$ 300, mas o impedimento ficou à vista e o cliente gostou da transparência.
+eventos.trocas.ev_defeito_critico.1	Alguém de fora apagou o incêndio por R$ 1.500. O cartão andou, mas a causa do defeito continua lá. O cliente nem percebeu.
+eventos.trocas.ev_defeito_critico.2	O cartão seguiu sem atraso agora, mas o defeito escondido chegou ao cliente e custou R$ 2.500 de retrabalho. Impedimento que não aparece no quadro não é resolvido.
+eventos.trocas.ev_gerente_wip.0	O quadro mostrou o que já está em andamento e o pedido entra quando abrir vaga. Ninguém começou nada a mais, e a conversa melhorou a relação com o cliente.
+eventos.trocas.ev_gerente_wip.1	Tudo começou junto: cada cartão em Desenvolvimento ganhou um bloco de trabalho e R$ 500 de custo. Mais trabalho começado ao mesmo tempo significa mais troca de contexto.
+eventos.trocas.ev_gerente_wip.2	O pedido foi feito por fora, sem cartão: custou R$ 800 e o quadro deixou de mostrar a verdade. Quando o cliente descobrir, a confiança cai.
+eventos.trocas.ev_pedido_urgente.0	O urgente foi para o topo da fila e sai assim que abrir vaga, sem passar do limite de WIP. O cliente ficou satisfeito com a prioridade.
+eventos.trocas.ev_pedido_urgente.1	O pedido entrou no fim do Backlog e espera a vez. Nada parou, mas o cliente esperava mais pressa.
+eventos.trocas.ev_pedido_urgente.2	Um cartão em andamento parou para atender o pedido na hora. O cliente gostou da rapidez, mas o trabalho parado custou R$ 500 e vai atrasar o resto.
+eventos.trocas.revisao_cliente.0	O ajuste virou cartão de retrabalho no topo do Backlog e passa pelo fluxo inteiro. Leva mais tempo, mas o cliente vê o pedido no quadro.
+eventos.trocas.revisao_cliente.1	O conserto saiu em hora extra, fora do quadro, por R$ 300. O cliente recebeu o ajuste, mas o fluxo parece melhor do que é.
+eventos.trocas.revisao_cliente.2	A entrega ficou como estava e o cliente descontou R$ 600. O prazo foi poupado, mas a relação com o cliente piorou.
+
+# ---- custo da troca, antes da escolha (ADR-0106) ----
+eventos.costs.money_out	Custa R$ {0}
+eventos.costs.money_in	Rende R$ {0}
+eventos.costs.work_card	+{0} blocos no cartão
+eventos.costs.work_card.one	+{0} bloco no cartão
+eventos.costs.work_column	+{0} blocos em cada cartão da coluna
+eventos.costs.work_column.one	+{0} bloco em cada cartão da coluna
+eventos.costs.work_all	+{0} blocos em cada cartão em andamento
+eventos.costs.work_all.one	+{0} bloco em cada cartão em andamento
+eventos.costs.new_card	+1 cartão no quadro
+eventos.costs.wip	WIP {0} menor
+eventos.costs.client_up	Cliente: melhora
+eventos.costs.client_up_2	Cliente: melhora muito
+eventos.costs.client_down	Cliente: piora
+eventos.costs.client_down_2	Cliente: piora muito
+eventos.costs.none	Sem custo agora
+eventos.event_overlay.decisao	DECISÃO
+
+# ---- eventos da campanha (ADR-0106, etapa 2): casos reais e eventos bons, sem resposta certa ----
+eventos.campanha.aprovacao.title	Aprovação atrasada
+eventos.campanha.aprovacao.text	O cliente ainda não aprovou o layout de "{card}". Sem a aprovação, o cartão não pode seguir com segurança.
+eventos.campanha.aprovacao.0.label	Esperar a aprovação
+eventos.campanha.aprovacao.0.detail	O cartão fica parado até o cliente responder, e a equipe perde tempo nele.
+eventos.campanha.aprovacao.0.result	O impedimento ficou à vista e o cartão esperou: custou um bloco de trabalho. Esperar com o bloqueio visível evita refazer depois.
+eventos.campanha.aprovacao.1.label	Pedir uma semana a mais
+eventos.campanha.aprovacao.1.detail	Você explica o atraso e pede mais uma semana de prazo ao cliente.
+eventos.campanha.aprovacao.1.result	O cliente deu mais uma semana, mas não gostou de ouvir que o prazo mudou. Bloqueio externo também é motivo para renegociar.
+eventos.campanha.aprovacao.2.label	Seguir sem aprovação
+eventos.campanha.aprovacao.2.detail	A equipe continua com o layout que tem e torce para o cliente concordar.
+eventos.campanha.aprovacao.2.result	O cartão andou e o cliente gostou da pressa, mas trabalho feito sem critério de aceite claro aumenta a chance de bug e de ajuste.
+eventos.campanha.prioridade.title	Mudança de prioridade
+eventos.campanha.prioridade.text	O cliente quer "{card}" antes do resto. Hoje ele está no fim do Backlog.
+eventos.campanha.prioridade.0.label	Reordenar o Backlog
+eventos.campanha.prioridade.0.detail	O cartão vai para o topo do Backlog e é o próximo a ser puxado.
+eventos.campanha.prioridade.0.result	O pedido foi para o topo da fila. A ordem da fila é a prioridade: mudá-la não interrompe o que já está em andamento.
+eventos.campanha.prioridade.1.label	Manter a ordem e explicar
+eventos.campanha.prioridade.1.detail	Você mostra o quadro e mantém a ordem combinada no começo.
+eventos.campanha.prioridade.1.result	O plano ficou igual, mas o cliente sentiu que não foi ouvido. Prioridade é do cliente; o quadro mostra o custo de cada troca.
+eventos.campanha.aditivo.title	O cliente quer mais
+eventos.campanha.aditivo.text	O cliente gostou do que viu e quer mais uma funcionalidade, pagando à parte.
+eventos.campanha.aditivo.card	Funcionalidade extra do cliente
+eventos.campanha.aditivo.card_detail	Pedido a mais, pago como aditivo
+eventos.campanha.aditivo.0.label	Aceitar como aditivo
+eventos.campanha.aditivo.0.detail	O pedido vira um cartão no Backlog, e o cliente paga o valor médio de um cartão.
+eventos.campanha.aditivo.0.result	Mais um cartão no Backlog e mais dinheiro no contrato. O quadro precisa caber o pedido: o limite de WIP continua valendo.
+eventos.campanha.aditivo.1.label	Recusar por agora
+eventos.campanha.aditivo.1.detail	Você agradece e deixa o pedido para um próximo contrato.
+eventos.campanha.aditivo.1.result	O escopo ficou como estava. Dizer não com o quadro cheio protege o prazo do que já foi combinado.
+eventos.campanha.divida.title	Dívida técnica
+eventos.campanha.divida.text	A revisão encontrou código frágil em "{card}". Funciona, mas vai dar trabalho mais tarde.
+eventos.campanha.divida.0.label	Refatorar agora
+eventos.campanha.divida.0.detail	A equipe arruma o código antes de seguir, com um bloco de trabalho a mais.
+eventos.campanha.divida.0.result	Custou um bloco de trabalho agora. Qualidade feita no próprio cartão sai mais barata que o bug depois.
+eventos.campanha.divida.1.label	Anotar e seguir
+eventos.campanha.divida.1.detail	O problema fica anotado para depois, e o cartão segue no ritmo de agora.
+eventos.campanha.divida.1.result	O cartão não atrasou, mas a dívida aumenta a chance de bug no resto do contrato.
+eventos.campanha.api.title	A API mudou
+eventos.campanha.api.text	O fornecedor mudou a API que "{card}" usa. O que estava pronto parou de funcionar.
+eventos.campanha.api.0.label	Adaptar agora
+eventos.campanha.api.0.detail	A equipe refaz a integração com a API nova.
+eventos.campanha.api.0.result	Dois blocos de retrabalho no cartão. Mudança externa também é trabalho: ela entra no quadro e no fluxo.
+eventos.campanha.api.1.label	Pagar o suporte do fornecedor
+eventos.campanha.api.1.detail	O suporte do fornecedor ajuda na adaptação, por um custo.
+eventos.campanha.api.1.result	O suporte cortou metade do retrabalho, mas saiu do caixa.
+eventos.campanha.api.2.label	Contornar e seguir
+eventos.campanha.api.2.detail	A equipe faz um ajuste rápido para a API velha continuar funcionando.
+eventos.campanha.api.2.result	O cartão seguiu, mas o contorno aumenta a chance de bug no resto do contrato.
+eventos.campanha.garantia.title	Bug na garantia
+eventos.campanha.garantia.text	Um cliente antigo achou um bug num sistema que a empresa entregou. A correção é garantia.
+eventos.campanha.garantia.card	Correção de garantia
+eventos.campanha.garantia.card_detail	Bug de um projeto entregue
+eventos.campanha.garantia.0.label	Topo do A Fazer
+eventos.campanha.garantia.0.detail	A correção vira um cartão no topo do A Fazer e é puxada assim que abrir vaga.
+eventos.campanha.garantia.0.result	A garantia foi atendida primeiro, sem passar do limite de WIP. Correção de garantia é uma classe de serviço própria.
+eventos.campanha.garantia.1.label	Fim do Backlog
+eventos.campanha.garantia.1.detail	A correção vira um cartão no fim do Backlog e espera a vez.
+eventos.campanha.garantia.1.result	O contrato atual não perdeu ritmo, e a correção vai sair quando chegar a vez.
+eventos.campanha.garantia.2.label	Cobrar como serviço à parte
+eventos.campanha.garantia.2.detail	Você diz ao cliente antigo que a correção precisa de um contrato novo.
+eventos.campanha.garantia.2.result	Nenhum trabalho a mais agora, mas cobrar a garantia pesou na reputação.
+eventos.campanha.ideia.title	Ideia da equipe
+eventos.campanha.ideia.text	A equipe sugeriu automatizar os testes do build para pegar defeitos mais cedo.
+eventos.campanha.ideia.0.label	Testar a ideia nesta semana
+eventos.campanha.ideia.0.detail	A equipe gasta tempo montando a automação, e isso tem um custo.
+eventos.campanha.ideia.0.result	A automação custou dinheiro agora e reduziu a chance de bug no resto do contrato. Melhoria contínua também é trabalho.
+eventos.campanha.ideia.1.label	Deixar para depois
+eventos.campanha.ideia.1.detail	A ideia fica anotada e a equipe segue no ritmo de agora.
+eventos.campanha.ideia.1.result	Nada mudou nesta semana. A ideia fica para quando o fluxo tiver folga.
+eventos.campanha.lgpd.title	Exigência legal
+eventos.campanha.lgpd.text	Uma regra nova de proteção de dados exige que o sistema peça consentimento. O cliente precisa disso em 3 semanas.
+eventos.campanha.lgpd.card	Consentimento de dados
+eventos.campanha.lgpd.card_detail	Exigência legal com data fixa
+eventos.campanha.lgpd.0.label	Aceitar como aditivo
+eventos.campanha.lgpd.0.detail	O pedido vira um cartão com data fixa no topo do A Fazer, pago como aditivo.
+eventos.campanha.lgpd.0.result	Mais um cartão, com data marcada, e mais dinheiro no contrato. Data fixa é uma classe de serviço: atrasar custa caro.
+eventos.campanha.lgpd.1.label	Deixar para a próxima versão
+eventos.campanha.lgpd.1.detail	Você explica que o pedido fica para depois deste contrato.
+eventos.campanha.lgpd.1.result	O escopo ficou como estava, mas o cliente ficou exposto à regra nova e não gostou.
+eventos.costs.deadline	+{0} semanas de prazo
+eventos.costs.deadline.one	+{0} semana de prazo
+eventos.costs.value_up	Contrato +R$ {0}
+eventos.costs.value_down	Contrato -R$ {0}
+eventos.costs.bugs_up	Bugs +{0}%
+eventos.costs.bugs_down	Bugs -{0}%
+eventos.costs.priority	Vai para o topo da fila

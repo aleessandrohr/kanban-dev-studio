@@ -209,6 +209,120 @@ A explicação de dependência acompanha o primeiro cartão com **PRECISA DE** e
 
 Passaram 435 testes EditMode, incluindo os 33 cenários de referência, e 18 PlayMode. Os testes novos cobrem a primeira dependência acadêmica, a retomada pelo diário e o intervalo compartilhado com a revisão do cliente. Builds Windows e WebGL gerados. No Edge, em 1874 × 922, Téo explicou **PRECISA DE** na semana 1 do primeiro Sistema Acadêmico, com a dependência KF-02 → KF-03 visível. A introdução anterior ainda diz «Encerrar dia» ao apontar para «Encerrar semana»; incluir essa fala na revisão de textos do tour. O intervalo entre eventos foi conferido nos testes automatizados.
 
+## Revisão integrada — beta.66
+
+Revisão das betas 54 a 65 (changelog, ADRs 0083 a 0094 e código), com uma campanha nova jogada no Editor: fundação no Normal, primeiro contrato Seguro (3/3 em 5 de 7 semanas), segundo No tamanho (4/4 em 12 de 13 semanas), eventos nas semanas 2, 4 e 6, e saída do Play no meio da semana com retomada.
+
+**Situação dos achados**
+
+| ID | Situação na beta.66 |
+|---|---|
+| REV-01 | Resolvido. A campanha salva o diário a cada mudança do quadro (`RefreshChrome`). Saí do Play no meio da semana 1, voltei e o quadro, a atribuição, a pontuação e o caixa estavam iguais. |
+| REV-02 | Resolvido pelo `Company.OperatingCash`: o escritório e o menu mostram o caixa do projeto em andamento. |
+| REV-03 | Resolvido na campanha: resultado e finanças usam semanas ("SEMANAS USADAS 5/7"). |
+| REV-04 | Resolvido: o resultado da campanha reúne acerto, medalhas e conceitos numa tela (ADR-0089). |
+| REV-05 | Resolvido na campanha: o evento de Testes espera um cartão em Testes (`CheckEvents`). Nas partidas avulsas diárias segue a regra antiga. |
+| REV-06 | **Corrigido nesta versão.** A lista pagina de sete em sete; teste `Load_WithNineSaves_PagesToTheOldest`. |
+| REV-07 | Superado: a atribuição semanal é pelo rodapé (ADR-0086). |
+| REV-08 | Parcial. No Editor, pelo sistema de eventos da UI, funcionaram o arrasto de A Fazer para Desenvolvimento, a reordenação em A Fazer (entrou no diário como `order`) e a soltura sobre a Ana no rodapé (`weekly-assignee`). Na WebGL, o arrasto do navegador interno moveu cartões do Backlog para A Fazer, mas não caiu de forma confiável no cartão mostrado na captura: um arrasto a partir do KF-02 moveu o KF-03. Os cliques em botões funcionaram. Falta confirmar à mão, com mouse de verdade. |
+
+**Corrigido nesta versão:** paginação dos saves, progresso da meta única no selo e no bloco do porte, cabeçalho de evento com SEMANA, juros por semana no empréstimo de emergência, descrições de melhorias em semanas e três textos de evento neutros quanto ao tempo (golden regravado só por texto, 31 campos `message`).
+
+**Verificação.** EditMode 435/435, PlayMode 19/19 (com `Load_WithNineSaves_PagesToTheOldest`; o `LayoutTests` pegou a primeira versão do selo, larga demais, e ela foi encurtada), golden 33/33 depois da regravação só de texto. Builds WebGL e Windows gerados no Editor; a DLL do Windows tem a beta.66. Na WebGL: fundação, selo “META 0/2 PARA MICRO”, mural, aceite, duas semanas encerradas (R$ 39.175 para R$ 31.675), o escritório mostrando o mesmo caixa do quadro (REV-02) e, depois de recarregar a página, o quadro de volta na semana 3, com os mesmos cartões e pontos. Console sem erros.
+
+**Para decidir (não alterado; os três primeiros foram resolvidos na beta.67):**
+- **Proporção das propostas na Garagem.** No Normal, a Segura rende R$ 3.950 de lucro previsto em 7 semanas, a No tamanho R$ 13.500 em 9 e a Ambiciosa R$ 28.150 em 10. O lucro previsto usa a folha até o prazo inteiro, e a Segura entrega antes (5 semanas na partida), mas a diferença ainda empurra para a Ambiciosa.
+- **Cartão urgente fora da contagem.** O pedido da reitoria entra no quadro, conta em "CONCLUÍDOS 5/5", mas não nas entregas contratadas (4/4) nem no valor. Decidir se ele paga algo ou se o rótulo do quadro deve separar contrato e extras.
+- **Nomes dos rivais do ranking.** GOOGLY, MACROSOFT, AMAZOM, ORACLO, SOMY e TOTVZ imitam marcas reais. Para distribuição, trocar por nomes fictícios.
+- **Textos de eventos e perfis do modo diário.** Outros textos ainda falam em dia (eventos do Pesadelo, menu do perfil no quadro diário). Eles aparecem nos modos avulsos, onde o turno é o dia; conferir se algum chega à campanha.
+
+## Preço pelo escopo, aditivo e rivais — beta.67
+
+Resolve três itens de "Para decidir" da beta.66, a pedido do usuário. A decisão está no [ADR-0095](../decisions/ADR-0095-preco-pelo-escopo-e-aditivo.md).
+
+- **Propostas.** Na campanha semanal, o plano é pago com a margem do risco (150%, 170% e 190%). Cada semana de reserva paga 50% da folha, e o piso é 105% da folha do prazo inteiro. Na Garagem, no Normal, o lucro do plano ficou em R$ 13.150, R$ 21.400 e R$ 27.750. Usando a reserva toda, o lucro fica em R$ 1.900, R$ 10.150 e R$ 12.750. Antes, a Ambiciosa valia sete Seguras; agora vale cerca de duas. O mural destaca o lucro do plano e mostra o lucro com a reserva toda logo abaixo.
+- **Pedido urgente.** O cartão Urgente que entra por evento, fora do aceite, vira aditivo de escopo. O valor do contrato sobe no preço médio de um cartão, e ele passa a contar como entrega contratada. O acerto mostra "Inclui o aditivo de escopo". Bug, correção crítica e ajuste de aceite continuam imprevistos, sem pagamento.
+- **Rivais.** FORJA DIGITAL, NUVEM ALTA, BAOBÁ TECH, CÓDIGO NORTE, SINAPSE LABS e QUARTZO SOFTWARE. Os saves antigos são renomeados ao carregar, sem mexer nos pontos.
+- **Clique durante a caminhada.** ENTRAR NO PROJETO funciona enquanto a equipe volta. Ao entrar, um clique em qualquer lugar pula a animação.
+
+**Verificação até aqui.**
+- Golden master: 33/33 sem mudança, porque as regras novas só valem na campanha semanal.
+- Testes puros fora da Unity (Gameplay e os EditMode sem Unity, com os 7 de `ScopeAndOffersTests`): 272/272.
+- Simulador `tiers`: 15 de 16 campanhas chegam à Gigante entre os contratos 21 e 26, sem falência. Uma semente do Pesadelo não chega em 30 contratos; na beta.66 eram 16 de 16, entre os contratos 21 e 25.
+- No Editor: EditMode 443/443 e PlayMode 19/19.
+  - O `LayoutTests` pegou a linha da reserva do mural, 6 px mais larga que o espaço. Ela foi encurtada para "Folha R$ 22.500 · reserva toda: lucro R$ 10.150".
+  - O teste de contrato grande em duas fases mostrou que o aditivo pedido na fase I era contado como cartão da fase II. Agora o aditivo pertence à fase em que foi pedido. Entregue, ele continua em Pronto para valer no acerto. O HUD e o aviso de prazo contam os cartões do contrato com o aditivo. Teste novo: `ScopeAddition_BelongsToThePhaseItWasRequestedIn`.
+- O test runner tinha travado depois de uma falha interna ("cannot be used during play mode"). Ele voltou depois que o Editor recarregou.
+- Builds WebGL e Windows gerados no Editor; a DLL do Windows tem a beta.67.
+- Na WebGL, empresa nova no Normal:
+  - o ranking mostra os seis rivais novos;
+  - o mural mostra lucro de R$ 13.150, R$ 21.400 e R$ 27.750 no plano;
+  - a linha da reserva cabe;
+  - depois de aceitar a Ambiciosa, ENTRAR NO PROJETO no meio da caminhada abriu o quadro na hora.
+  - Console sem erros.
+- O aditivo dentro de uma partida no navegador não foi jogado até o evento; ele está coberto pelos testes EditMode e PlayMode.
+- Pendente (REV-08): o arrasto foi conferido no Editor por eventos sintéticos. Ainda falta o arrasto com o mouse de verdade.
+
+**Ainda para decidir:**
+- Textos de eventos e perfis do modo diário (item da beta.66).
+## Texto legível e pessoas com espaço — beta.68
+
+Pedido do usuário depois da beta.67: textos pequenos e borrados em todas as telas, informações coladas ou desnecessárias, falta de padding e de centralização, e devs grudados no escritório e no quadro quando são quatro. A decisão está no [ADR-0096](../decisions/ADR-0096-legibilidade-e-espacamento-da-interface.md).
+
+- **Causa.** Referência de 1920×1080 e cerca de 130 textos entre 9 e 15 pontos. Em 1280×720 eles viram 6 a 10 pixels. As mesas usavam distância fixa, e quatro pessoas ficavam a 32 px uma da outra.
+- **Correção.** Piso de 18 em `Ui.Label`, texto corrido que encolhe até 16, áreas e mesas que seguem a largura da tela, rótulos do quadro em banda própria com as barras acima, e menos texto repetido.
+- **Teste.** `LayoutTests` agora mede o texto que encolhe no menor tamanho e falha abaixo do piso. Com o piso de 18 ele achou 14 pontos, todos corrigidos.
+- **Verificação.** EditMode 443/443, PlayMode 19/19, golden 33/33. Na WebGL em 1280×720: escritório, mural, briefing e quadro com seis pessoas (quatro devs e dois QAs), sem sobreposição de nomes.
+- **Ainda para conferir pelo usuário, tela por tela:** o tamanho dos bonecos do quadro com quatro ou mais pessoas por coluna (escala 3) e os painéis que não estão no `LayoutTests` (RH, perfil e resultado com textos longos).
+## Equipe por área e textos de volta — beta.69
+
+Pedido do usuário depois de jogar a beta.68: no máximo 4 devs e 4 QA, um Tech Lead por área, e conserto dos textos que sumiram, ficaram grandes ou vazavam. A decisão está no [ADR-0097](../decisions/ADR-0097-equipe-por-area-e-textos-que-somem.md).
+
+- **Equipe.** 4 por área no RH, nas mesas e no cenário do modo desenvolvedor, que contratava dois devs para cada QA. Um Tech Lead em cada área. Candidato com nome repetido ganha um nome de reserva.
+- **Textos que sumiam.** Caixas mais baixas que uma linha escondiam o tipo do cartão, o PRECISA DE e o estado da semana. Elas ganharam altura. `LayoutTests` mede o texto que corta sem folga e joga algumas semanas do quadro.
+- **Hierarquia.** A legenda em mono tem piso de 16 e o texto de 18. O botão MANUAL ganhou banda própria, porque cobria a quinta pessoa da coluna.
+- **Verificação.** EditMode 445/445, PlayMode 19/19, golden 33/33. O simulador `tiers` levou 16 de 16 campanhas à Gigante entre os contratos 21 e 26. Na WebGL em 1280×720, no cenário Gigante, apareceram 4 devs e 4 QA nas mesas e na faixa do quadro, com PRECISA DE e o tipo de cada cartão visíveis.
+- **Conferência pelo computer use:** pedida pelo usuário, mas o acesso à Unity foi negado na caixa de permissão. A conferência visual foi feita pela WebGL.
+## O porte exige uma equipe à altura — beta.70
+
+Pedido do usuário: o jogo deve forçar a equipe a crescer com a empresa, contratando, promovendo e comprando melhorias. Também confirmou que saber se a própria equipe dá conta do contrato depende da melhoria Previsão de entrega. A decisão está no [ADR-0098](../decisions/ADR-0098-o-porte-exige-uma-equipe-a-altura.md).
+
+- **Mural.**
+  - O prazo e o plano saem da equipe de mercado do porte (`Tiers.MarketTeam`).
+  - O valor usa a maior folha entre a do mercado e a da empresa.
+  - O selo de capacidade mostra o gargalo.
+  - A previsão "com a sua equipe" fica com a melhoria.
+- **Alavancas visíveis.** O perfil mostra o rendimento e o ganho da promoção. O candidato mostra a capacidade antes e depois. A melhoria mostra "+X% CAPACIDADE".
+- **Metas.** A Grande pede 6 pessoas, e a Gigante pede um Tech Lead em cada área. O Téo explica quando a capacidade fica abaixo de 90%.
+- **Simulador `tiers`.**
+  - Ganhou três estratégias: `cresce`, `parada` e `so-contrata`.
+  - "Cresce" chegou à Gigante em 16 de 16 campanhas, entre os contratos 20 e 24.
+  - "Parada" ficou presa na Pequena, com 3 a 6 entregas no prazo em 30 contratos. Na beta.69 eram 21 a 27.
+- **Verificação.** EditMode 449/449 (com `MarketTeamTests`), PlayMode 19/19 e golden 33/33. `LayoutTests` passou a abrir o perfil de um membro da equipe.
+- **Revisão das outras telas.** O usuário pediu para usar o computer use, mas o acesso à Unity foi negado de novo, então a revisão foi feita na WebGL em 1280×720. Telas revistas: escritório, mural, visão geral, finanças nas três abas, melhorias, porte, perfil do dev e mesa livre.
+  - Na empresa salva e no cenário Média do modo desenvolvedor.
+  - Corrigido:
+    - quebras no meio do valor na visão geral;
+    - "deve R$ 0";
+    - a linha da Gigante cortada no porte;
+    - o ATUAL encostado no nível das melhorias;
+    - o selo de capacidade com pouco contraste.
+  - Os candidatos não foram abertos na WebGL, porque abrir a vaga gastaria caixa da empresa salva. Eles ficam cobertos pelo `LayoutTests`.
+## Projetos e o cartão que sumia — beta.71
+
+O usuário fez dois pedidos:
+- trocar Finanças por um histórico de projetos, sem retrocompatibilidade;
+- caçar bugs, como encerrar a semana sem efeito e o cartão que some e reaparece quando um evento cria outro.
+
+A decisão está no [ADR-0099](../decisions/ADR-0099-projetos-no-lugar-de-financas-e-cartao-escondido.md).
+
+- **Bug do cartão.**
+  - A tremida de atraso devolvia o cartão à vaga antiga depois do `Move`.
+  - `BoardFlowTests` reproduziu o bug sem a correção (PA-03 fora da vaga na semana 7) e passa com ela, em quatro portes e dificuldades.
+  - O comando `probe` do simulador jogou 432 contratos sem achar semana bloqueada nem Encerrar semana sem efeito nas regras.
+- **Projetos.** O `ContractSettlement` guarda a história do projeto, preenchida por `ProjectStory`, com testes EditMode. O painel novo é `ProjectsPanel`.
+- **Caixa e banco.** O `FinancePanel` ficou com duas abas e abre pela visão geral.
+- **Banco.** A descrição dos investidores estava cortada; o `LayoutTests` passou a abrir essa aba.
 ## Retomada
 
 Continuar a calibração da curva e revisar fila, movimento e WIP com o turno semanal. Em cada rodada, atualizar os achados correspondentes com resultado, plataforma, resolução e cenário. Fechar a decisão da mecânica e dos controles antes de planejar a integração. Alterações no jogo seguem ADR, versão, changelog, testes, builds e validação pelo navegador conforme a [definição de pronto](../development/definition-of-done.md).

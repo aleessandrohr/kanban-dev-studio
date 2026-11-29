@@ -33,34 +33,32 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void Projection_AddsTheAverageProfit_AndPaysTheInstallments()
+        public void Projection_AddsTheAverageProfit()
         {
             var c = Company.New(Difficulty.Normal);
             DevTools.PlayContract(c, 0, 2);
             int profit = CashPlanning.AverageProfit(c.Data);
-            c.TakeLoan("giro");
-            var loan = c.Data.loans[0];
 
             var p = CashPlanning.Projection(c, 5);
 
             Assert.AreEqual(6, p.Count);
             Assert.AreEqual(c.Cash, p[0]);
-            Assert.AreEqual(c.Cash + profit - loan.NextInstallment, p[1]);
-            Assert.AreEqual(p[4] + profit, p[5], "Depois das 3 parcelas, só entra o lucro.");
-            Assert.AreEqual(3, CashPlanning.LoansEndAfter(c.Data));
+            Assert.AreEqual(c.Cash + profit, p[1]);
+            Assert.AreEqual(p[4] + profit, p[5]);
         }
 
         [Test]
-        public void Budget_IsThePayrollTimesTheDeadline()
+        public void Budget_IncludesWeeklyServicesThroughTheDeadline()
         {
             var c = Company.New(Difficulty.Normal);
+            c.Data.aiPlan = AiPlan.Assistant;
             var offer = c.Offers[0];
 
             var b = CashPlanning.BudgetOf(c, offer);
 
-            Assert.AreEqual(c.Payroll * offer.days, b.Cost);
+            Assert.That(c.WeeklyOperatingCost, Is.GreaterThan(c.Payroll));
+            Assert.AreEqual(c.WeeklyOperatingCost * offer.days, b.Cost);
             Assert.AreEqual(offer.value - b.Cost, b.Margin);
-            Assert.AreEqual(offer.value / c.Payroll, b.BreakEvenDays);
         }
     }
 }

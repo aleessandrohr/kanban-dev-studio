@@ -32,10 +32,11 @@ namespace KanbanFactory.Core
             var result = state.Result ?? state.BuildResult();
             LastFileName = "kanban-factory_" + id + ".json";
             LastJson = state.Log.ToJson(result, id, now.ToString("yyyy-MM-ddTHH:mm:ssZ"), GameVersion.Current, mode);
-            if (IsWeb)
+            var storage = Storage.Current;
+            if (IsWeb || storage is MemoryStorage)
             {
-                // No navegador o registro fica no localStorage (os 20 mais recentes) e pode ser baixado.
-                SessionArchive.Add(Storage.Current, id, LastJson);
+                // Com armazenamento em memória, o teste também mantém seus registros fora do diretório do jogador.
+                SessionArchive.Add(storage, id, LastJson);
                 return null;
             }
 

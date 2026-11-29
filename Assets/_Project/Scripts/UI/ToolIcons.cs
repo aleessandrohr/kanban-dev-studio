@@ -252,7 +252,109 @@ namespace KanbanFactory.UI
                     "....kkkk....",
                     "............"
                 }
-            }
+            },
+            {
+                "profile-base", new[]
+                {
+                    "............",
+                    "........kkk.",
+                    "........kwk.",
+                    ".....kkkkwk.",
+                    ".....kckkwk.",
+                    "..kkkkckkwk.",
+                    "..kbkkckkwk.",
+                    "..kbkkckkwk.",
+                    "..kbkkckkwk.",
+                    ".kkkkkkkkkk.",
+                    "............",
+                    "............"
+                }
+            },
+            {
+                "profile-trait", new[]
+                {
+                    "............",
+                    "..kkkk......",
+                    ".kcccck.....",
+                    "kccwccck....",
+                    "kccbccck....",
+                    "kcccccck....",
+                    ".kcccckkk...",
+                    "..kkkkkokk..",
+                    "......kkok..",
+                    ".......kkok.",
+                    "........kkk.",
+                    ".........k..",
+                }
+            },
+            {
+                "profile-tools", new[]
+                {
+                    "............",
+                    ".......kk.k.",
+                    "......kwkkk.",
+                    "......kwwkk.",
+                    "......kwwk..",
+                    ".....kwwk...",
+                    "....kwwk....",
+                    "...kwwk.....",
+                    "..kwwk......",
+                    ".kwwk.......",
+                    ".kkk........",
+                    "............",
+                }
+            },
+            {
+                "profile-energy", new[]
+                {
+                    "............",
+                    "............",
+                    "............",
+                    ".kkkkkkkkk..",
+                    ".kwwwwwwwk..",
+                    ".kr.....wk..",
+                    ".kr.....wkk.",
+                    ".kwwwwwwwk..",
+                    ".kkkkkkkkk..",
+                    "............",
+                    "............",
+                    "............",
+                }
+            },
+            {
+                "profile-away", new[]
+                {
+                    "............",
+                    "...k....k...",
+                    "..kwkkkkwk..",
+                    ".krrrrrrrrk.",
+                    ".kwwwwwwwwk.",
+                    ".kwbwbbwbwk.",
+                    ".kwwwwwwwwk.",
+                    ".kwbwbwrwrk.",
+                    ".kwwwwwwrwk.",
+                    ".kwwwwrwrwk.",
+                    ".kkkkkkkkkk.",
+                    "............",
+                }
+            },
+            {
+                "profile-overtime", new[]
+                {
+                    "............",
+                    "......kk....",
+                    ".....kyk....",
+                    "....kyk.....",
+                    "...kyk......",
+                    "..kyykkkk...",
+                    "..kkkyyk....",
+                    "....kyk.....",
+                    "...kyk......",
+                    "..kyk.......",
+                    "..kk........",
+                    "............",
+                }
+            },
         };
 
         static readonly Dictionary<string, Sprite> cache = new Dictionary<string, Sprite>();

@@ -1,14 +1,14 @@
 # Como publicar e testar o Kanban Dev Studio no navegador
 
 O alvo principal é **WebGL**: quem for testar (colegas, professor) só abre um link, sem instalar nada.
-O build fica em `C:\Users\topri\Documents\Unity\Kanban\Builds\WebGL\` (e compactado em `../outputs/KanbanFactory-WebGL.zip`).
+O build fica em `C:\Users\topri\Documents\Unity\Kanban\Builds\WebGL\`. Ao preparar um ZIP para distribuição, salve-o também em `C:\Users\topri\Documents\Unity\Kanban\Builds\`.
 Ele usa Gzip com descompressão no navegador, então funciona em qualquer hospedagem estática, sem configurar o servidor.
 
 > Publicar deixa o jogo público. Faça isso quando a equipe decidir; nada foi publicado ainda.
 
 ## Opção 1 — itch.io (mais simples para compartilhar)
 1. Crie um projeto em itch.io → *Upload new project*.
-2. *Kind of project*: **HTML**. Envie o `KanbanFactory-WebGL.zip`.
+2. *Kind of project*: **HTML**. Compacte o conteúdo de `Builds/WebGL/`, com o `index.html` na raiz do ZIP, e envie o arquivo.
 3. Marque *This file will be played in the browser*.
 4. *Embed options*: tamanho **1600 × 900**, marque *Mobile friendly* (paisagem) e *Fullscreen button*.
 5. Visibilidade: **Restricted** ou **Unlisted** para só quem tiver o link (colegas e professor).
@@ -29,7 +29,7 @@ Depois abra `http://localhost:8137`. Com Python instalado, `python -m http.serve
 
 ## Ao publicar uma versão nova
 - Suba o número em `Assets/_Project/Scripts/Core/GameVersion.cs` (versionamento semântico; `2.0.0-beta.N` durante a reformulação, `2.0.0` depois da Fase 12) e registre no `CHANGELOG.md`. O build copia o número para o Player Settings; o menu mostra no canto e o JSON da partida grava `game_version`.
-- Troque o **conteúdo inteiro** do site pelo novo `Builds/WebGL/`, sem manter arquivos soltos de versões anteriores.
+- Troque o **conteúdo inteiro** do site pelo novo `Documents\Unity\Kanban\Builds\WebGL\`, sem manter arquivos soltos de versões anteriores.
 - Os arquivos em `Build/` têm nome pelo conteúdo, então um navegador não junta arquivos de versões diferentes.
 - O GitHub Pages guarda o `index.html` por até 10 minutos. Quem abrir nesse intervalo pode ver "Não foi possível iniciar o jogo"; o botão **LIMPAR CACHE E RECARREGAR** resolve depois que o site atualizar.
 
@@ -46,16 +46,25 @@ Peça a cada participante que envie esse arquivo junto com o formulário (por ex
 - No celular o jogo abre, mas a interface foi pensada para tela grande; a página avisa isso.
 
 ## Comandos de build e teste
-Os builds saem sempre no próprio projeto: `Builds\WebGL` e `Builds\Windows\KanbanDevStudio.exe`. Não há mais cópia do projeto (a `KanbanBuild` do [ADR-0013](../decisions/ADR-0013-builds-numa-copia-do-projeto-quando-o-editor-esta.md) saiu).
+Os builds saem sempre em `C:\Users\topri\Documents\Unity\Kanban\Builds`: `WebGL` e `Windows\KanbanDevStudio.exe`. Não há mais cópia do projeto (a `KanbanBuild` do [ADR-0013](../decisions/ADR-0013-builds-numa-copia-do-projeto-quando-o-editor-esta.md) saiu).
 
-**Com o Editor aberto (o normal):** pela Unity CLI, no próprio Editor. Os comandos abaixo valem com `--caller plugin --skill unity-cli --project-path .`:
+**Fluxo principal de testes.** Use a Unity CLI para rodar EditMode e PlayMode no Unity Editor. Execute os comandos da raiz em PowerShell, com o Editor aberto e fora do modo Play. Use a Game View para inspeções visuais e reproduções pontuais.
+
+```powershell
+./Tools/Agent/validate.ps1 -Mode Golden
+./Tools/Agent/validate.ps1 -Mode EditMode -Filter CampaignFlowTests
+./Tools/Agent/validate.ps1 -Mode PlayMode -Filter BoardFlowTests
+```
+
+O filtro é opcional. O comando mostra a versão, a revisão, o total e os primeiros erros, com saída completa em `Logs/`. O Golden complementa a validação com cenários de referência das regras. Use o executável e o navegador para conferir o que depende do build, como entrada do mouse, foco, persistência e diferenças de renderização.
+
+**Build com o Editor aberto.** Use as cenas atuais com `ProjectSetup.BuildWebGL()` e `ProjectSetup.Build()`. Reserve `SetupAndBuild*` para configurar ou regenerar cenas intencionalmente. Confira a versão em Player Settings e o resultado do build da execução no console.
 
 ```
+unity recompile                                              # carrega as mudanças locais, inclusive GameVersion
 unity status --until-ready                                   # Editor conectado e pronto
-unity command test run -- --mode editor                      # 324 testes EditMode, ~3 s
-unity command test run -- --mode playmode --async_tests true # PlayMode: assíncrono; acompanhe com "unity command test status"
-unity command script eval -- --code "KanbanFactory.EditorTools.ProjectSetup.SetupAndBuildWebGL(); return 0;" --timeout 2300000
-unity command script eval -- --code "KanbanFactory.EditorTools.ProjectSetup.SetupAndBuild(); return 0;" --timeout 2300000
+unity command script eval --timeout 1200 -- --code "KanbanFactory.EditorTools.ProjectSetup.BuildWebGL(); return 0;"
+unity command script eval --timeout 1200 -- --code "KanbanFactory.EditorTools.ProjectSetup.Build(); return 0;"
 unity command editor.playmode start                          # jogar no Editor; "editor set_auto_tick" antes, "editor.playmode stop" depois
 unity command capture game_view -- --source screen --save_path Shots~/tela.png   # cai em Assets/Shots~, que a Unity não importa e o git ignora
 unity command console get -- --tail 50 --level error

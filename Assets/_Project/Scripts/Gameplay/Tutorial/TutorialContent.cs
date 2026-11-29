@@ -132,8 +132,8 @@ namespace KanbanFactory.Gameplay
         {
             absenceChance = 0,
             vacationChance = 0,
-            // Começa feliz (rendimento 100%), para cada cartão fechar o desenvolvimento em um dia.
-            moraleStart = 100,
+            // Foco total (rendimento 100%), para cada cartão fechar o desenvolvimento em um dia.
+            focusPercent = 100,
             members = new[]
             {
                 new DeveloperDef("ana", GameText.Get("mentor.tutorial_content.ana"), Seniority.Pleno, Skill.Development, 0),

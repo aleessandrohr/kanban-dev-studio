@@ -8,7 +8,8 @@ namespace KanbanFactory.Gameplay
         readonly HashSet<string> weekDependencyWarnings = new HashSet<string>();
         public event System.Action<Card, Card, int> WeekDependencyBlocked;
 
-        internal Card WorkWaitingForDependency()
+        /// <summary>Cartão numa coluna de trabalho esperando a dependência: com ele, a semana não fecha.</summary>
+        public Card WorkWaitingForDependency()
         {
             foreach (var column in Board.Columns)
                 if (column.Kind == ColumnKind.Work)
@@ -57,13 +58,15 @@ namespace KanbanFactory.Gameplay
             // Com equipe, o custo do dia são os salários de hoje (com a hora extra de quem atrasou ontem).
             int cost = DailyCost;
             int overtime = WeeklyOvertimeCost;
-            var report = new DayReport { Day = Day, Cost = cost, Errors = errorsToday, MoraleBefore = HasTeam ? Team.Morale : 0 };
+            var report = new DayReport { Day = Day, Cost = cost, Errors = errorsToday };
 
             // Antes de trabalhar: algum cartão pronto podia ter sido puxado e ficou esquecido?
             CollectWaitingCards(report);
             TrackWaitingCards(report);
 
-            if (UsesWeeklyAvailability) RollPartialAbsences(report);
+            if (UsesWeeklyAvailability && HasTeam)
+                foreach (var dev in Team.Members)
+                    if (dev.HasPartialAbsence) report.Absent.Add(dev);
 
             // Trabalho do dia
             if (HasTeam) WorkColumnsWithTeam(report);
@@ -71,7 +74,6 @@ namespace KanbanFactory.Gameplay
             Unblock(report);
 
             // Custo e recompensa
-            if (IsWeekly && Credit != null) Credit.PayWeeklyInstallment(DaysPlayed);
             Budget -= cost;
             Log.Add(new LogEntry
             {
@@ -80,7 +82,6 @@ namespace KanbanFactory.Gameplay
             });
             if (overtime > 0)
                 Log.Add(new LogEntry { Day = Day, Kind = LogKind.Info, Message = GameText.Format("quadro.week.overtime_charge", overtime.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("pt-BR"))) });
-            ChargeInterest(report);
             DaysPlayed++;
             ScoreOrganizedDay(report);
             errorsToday = 0;
@@ -100,13 +101,18 @@ namespace KanbanFactory.Gameplay
                 });
             CheckCriticalDeadlines(report);
             RollSetbacks(report);
-            if (HasTeam) report.MoraleAfter = Team.Morale;
+
+            ListenToTheTeam(report);
 
             // Avisos
             DayEnded?.Invoke(report);
             if (IsBroke()) Finish(EndReason.OutOfBudget);
             else if (Day > FinalDeadline) Finish(EndReason.OutOfDays);
-            else if (!IsFinalWeekDelivery) CheckEvents();
+            else if (!IsFinalWeekDelivery)
+            {
+                if (Phase == GamePhase.Playing) RevealWeeklyAbsence();
+                CheckEvents();
+            }
             if (Phase == GamePhase.Playing) StaffNow();
             Changed?.Invoke();
             return report;
@@ -166,28 +172,47 @@ namespace KanbanFactory.Gameplay
             if (!report.Organized) return;
 
             OrganizedDays++;
-            ChangeMorale(MoraleDeltas.OrganizedDay);
             report.Bonus = Def.scoring.organizedDay;
             Score += report.Bonus;
             Log.Add(new LogEntry { Day = Day, Kind = LogKind.Reward, Title = "dia_organizado", Message = GameText.Get("quadro.game_state_day.dia_organizado"), ScoreDelta = report.Bonus });
         }
 
         /// <summary>Sorteia se o cartão, no último dia da etapa, deixa de terminar hoje.</summary>
+        /// <summary>Na campanha (beta.72), o nível de quem faz a etapa muda a chance de atrasar: júnior mais, Tech Lead menos.</summary>
+        double SeniorityDelayModifier(Card card)
+        {
+            if (!Def.progressiveContracts || !HasTeam) return 1.0;
+            var owners = Team.On(card);
+            return owners.Count == 0 ? 1.0 : Team.LevelOf(owners[0]).delayModifier;
+        }
+
         bool RollDelay(Card card, Column col)
         {
             if (card.Remaining[col.WorkStage] != 1 || Def.risk == null) return false;
 
             int prevented = ToolStats.DelaysPrevented;
-            bool hit = Hit(rng.NextDouble(), Def.risk.delayChance, ActiveTools.delayPercent, ref prevented);
+            double roll = rng.NextDouble();
+            double chance = Def.risk.delayChance * SeniorityDelayModifier(card);
+            bool hit = Hit(roll, chance, ActiveTools.delayPercent, ref prevented);
             if (prevented > ToolStats.DelaysPrevented)
             {
                 ToolStats.DelaysPrevented = prevented;
-                ToolLog(card.Id, GameText.Format("quadro.game_state_day.o_pipeline_de_ci_cd", card.Title));
+                ToolLog(card.Id, UsesWeeklyAvailability
+                    ? GameText.Format("quadro.tool_help.delay", PreventingTools(roll, chance, e => e.delayPercent), card.Id)
+                    : GameText.Format("quadro.game_state_day.o_pipeline_de_ci_cd", card.Title));
             }
             if (!hit) return false;
 
             card.Delayed = true;
-            Log.Add(new LogEntry { Day = Day, Kind = LogKind.Delay, CardId = card.Id, Title = "Atraso", Message = GameText.Format(UsesWeeklyAvailability ? "quadro.week.delayed_card" : "quadro.game_state_day.n_nao_terminou_n_no", card.Title, col.Title) });
+            if (UsesWeeklyAvailability)
+            {
+                double withoutSeniorityPenalty = Def.risk.delayChance * ActiveTools.delayPercent / 100.0;
+                card.DelayFeedback = GameText.Get(chance > Def.risk.delayChance && roll >= withoutSeniorityPenalty
+                    ? "quadro.risk_factor.delay_seniority" : "quadro.risk_factor.delay_contract");
+            }
+            string message = GameText.Format(UsesWeeklyAvailability ? "quadro.week.delayed_card" : "quadro.game_state_day.n_nao_terminou_n_no", card.Title, col.Title);
+            if (!string.IsNullOrEmpty(card.DelayFeedback)) message += " " + card.DelayFeedback;
+            Log.Add(new LogEntry { Day = Day, Kind = LogKind.Delay, CardId = card.Id, Title = "Atraso", Message = message });
             return true;
         }
 

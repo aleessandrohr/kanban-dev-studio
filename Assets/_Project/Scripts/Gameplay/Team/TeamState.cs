@@ -30,29 +30,26 @@ namespace KanbanFactory.Gameplay
         /// <summary>0 a 100 (ADR-0033). Trabalhar gasta; ficar livre, folgar ou tirar férias recupera.</summary>
         public int Stamina { get; internal set; } = 100;
 
-        /// <summary>Moral da pessoa, 0 a 100: a felicidade dela (ADR-0063). Bug e atraso baixam; etapa terminada e folga sobem.</summary>
-        public int Morale { get; internal set; }
 
         /// <summary>Entrou no cartão para ajudar quem já estava (par); sai no próximo arranjo da equipe.</summary>
         public bool Helping { get; internal set; }
 
         /// <summary>
         /// Hora extra de hoje (ADR-0063): entra sozinha no dia seguinte a um atraso, para terminar o cartão.
-        /// Rende 150%, cansa o quádruplo, custa 150% e baixa a moral. Vale um dia.
+        /// Rende 150%, cansa o quádruplo e custa 150%. Vale um dia.
         /// </summary>
         public bool Overtime { get; internal set; }
 
         /// <summary>Atrasou hoje: amanhã entra em hora extra.</summary>
         internal bool OvertimeNext;
 
-        /// <summary>Folga dada pelo jogador: não trabalha hoje, recupera stamina e moral; volta no dia seguinte.</summary>
+        /// <summary>Folga dada pelo jogador: não trabalha hoje, recupera energia; volta no dia seguinte.</summary>
         public bool Resting { get; internal set; }
 
-        /// <summary>Faltou hoje, sem aviso (ADR-0063): mais provável com a moral baixa.</summary>
+        /// <summary>Faltou hoje, sem aviso (ADR-0063).</summary>
         public bool Absent { get; internal set; }
         internal bool PartialAbsence;
-        internal int BugCount;
-        internal int LastBugMoraleWeek;
+        public bool HasPartialAbsence => PartialAbsence;
 
         /// <summary>Dias de férias que faltam, contando hoje (0 = trabalhando).</summary>
         public int VacationDaysLeft { get; internal set; }
@@ -87,7 +84,21 @@ namespace KanbanFactory.Gameplay
         public bool NeedsVacation => Stamina < TeamState.VacationRecommendedBelow && !OnVacation && VacationStartsIn == 0;
         public bool IsTired => Stamina < TeamState.TiredBelow;
         public bool IsExhausted => Stamina < TeamState.ExhaustedBelow;
-        public bool IsUnhappy => Morale < TeamState.LowMoraleBelow;
+    }
+
+    public readonly struct WeeklyProduction
+    {
+        public readonly int Level, WithTrait, WithTools, WithEnergy, WorkRate, Total;
+
+        internal WeeklyProduction(int level, int withTrait, int withTools, int withEnergy, int workRate, int total)
+        {
+            Level = level;
+            WithTrait = withTrait;
+            WithTools = withTools;
+            WithEnergy = withEnergy;
+            WorkRate = workRate;
+            Total = total;
+        }
     }
 
     /// <summary>Papel na escala (ADR-0068): cada um pode ser manual ou automático.</summary>
@@ -127,7 +138,6 @@ namespace KanbanFactory.Gameplay
         /// <summary>Uma pessoa por cartão (ajustes, parte 6): trabalho em par saiu.</summary>
         public const int MaxPerCard = 1;
         public const int VacationRecommendedBelow = 60, TiredBelow = 50, ExhaustedBelow = 25;
-        public const int HighMoraleAbove = 75, LowMoraleBelow = 40, CrisisMoraleBelow = 20;
 
         public readonly TeamDef Def;
         public readonly List<Developer> Members = new List<Developer>();
@@ -139,12 +149,10 @@ namespace KanbanFactory.Gameplay
             Def = def;
             this.weeklyAvailability = weeklyAvailability;
             foreach (var m in def.members)
-                Members.Add(new Developer(m) { Morale = Clamp(def.moraleStart + Tools.moraleStartBonus), UsingAi = def.aiAvailable && (!def.weekly || m.skill == Skill.Development) });
+                Members.Add(new Developer(m) { UsingAi = def.aiAvailable && (!def.weekly || m.skill == Skill.Development) });
             StartStaffing();
         }
 
-        /// <summary>Moral da equipe: a média das pessoas (ADR-0063).</summary>
-        public int Morale => Average(d => d.Morale);
 
         /// <summary>Rendimento da equipe: a média do rendimento das pessoas, em %.</summary>
         public int PerformancePercent => Average(PerformancePercentOf);
@@ -158,21 +166,49 @@ namespace KanbanFactory.Gameplay
             return (int)Math.Round(total / (double)Members.Count, MidpointRounding.AwayFromZero);
         }
 
-        /// <summary>Muda a moral de todo mundo (dia organizado, erro de movimento, prazo crítico).</summary>
-        internal void ChangeMorale(int delta)
-        {
-            foreach (var d in Members) ChangeMorale(d, delta);
-        }
-
-        internal static void ChangeMorale(Developer d, int delta) => d.Morale = Clamp(d.Morale + Traits.MoraleDelta(d.Def.trait, delta));
 
         internal static int Clamp(int value) => value < 0 ? 0 : value > 100 ? 100 : value;
 
         /// <summary>
-        /// Rendimento de hoje, em % (ADR-0063): a média entre a stamina e a moral da pessoa. Stamina 100 e a moral inicial 80
+        /// Rendimento de hoje, em % (beta.76): a média entre a energia da pessoa e o foco da equipe. Energia 100 e foco 80
         /// rendem 90%. O perfil (nível, traço, complexidade) vem por cima, em <see cref="GetOutput"/>.
         /// </summary>
-        public int PerformancePercentOf(Developer d) => (d.Stamina + d.Morale) / 2;
+        public int PerformancePercentOf(Developer d) => (d.Stamina + (weeklyAvailability ? 100 : Def.focusPercent)) / 2;
+
+        public WeeklyProduction ProductionThisWeek(Developer dev) => ProductionThisWeek(dev, false);
+
+        WeeklyProduction ProductionThisWeek(Developer dev, bool forecastAfterLeave)
+        {
+            bool testing = dev.Def.skill == Skill.Testing;
+            int level = LevelOf(dev).output * GameState.WorkUnitsPerWeek;
+            decimal trait = level * Traits.Get(dev.Def.trait).OutputPercent / 100m;
+            decimal tools = trait * (testing ? Tools.testPercent * Def.testToolPercent / 100m : Tools.devPercent) / 100m;
+            if (dev.UsingAi) tools *= (testing ? Def.aiTestPercent : Def.aiDevPercent) / 100m;
+            decimal energy = tools * PerformancePercentOf(dev) / 100m;
+            int rate = WeeklyPoints(dev.Overtime ? energy * Def.overtimePercent / 100m : energy);
+            int total = forecastAfterLeave || CanWorkThisTurn(dev) ? rate * WeekTimePercent(dev) / 100 : 0;
+            return new WeeklyProduction(level, WeeklyPoints(trait), WeeklyPoints(tools), WeeklyPoints(energy), rate, total);
+        }
+
+        internal static int WeekTimePercent(Developer dev) => dev.PartialAbsence || dev.Resting ? 80 : 100;
+
+        static int WeeklyPoints(decimal value) => (int)Math.Round(value, MidpointRounding.AwayFromZero);
+
+        internal int WeeklyCardRate(Developer dev, Card card, Board board, bool isSecondOnCard, bool forecastAfterLeave = false)
+        {
+            if (!weeklyAvailability)
+                return GetOutput(dev, card, board, isSecondOnCard, forecastAfterLeave) * GameState.WorkUnitsPerWeek;
+            if (!forecastAfterLeave && !CanWorkThisTurn(dev)) return 0;
+
+            decimal rate = ProductionThisWeek(dev, forecastAfterLeave).WorkRate;
+            var trait = Traits.Get(dev.Def.trait);
+            if (dev.SwitchedContext)
+                rate *= Math.Min(100, Def.contextSwitchPercent + Tools.contextSwitchBonus + trait.SwitchBonus) / 100m;
+            if (board.Columns[card.ColumnIndex].IsReview && dev.Def.seniority == Seniority.TechLead)
+                rate *= Def.techLeadReviewPercent / 100m;
+            if (isSecondOnCard) rate *= Def.pairPercent / 100m;
+            return WeeklyPoints(rate);
+        }
 
         public int BasePayroll
         {
@@ -230,8 +266,11 @@ namespace KanbanFactory.Gameplay
             ? !d.Absent && !d.OnVacation && (!weeklyAvailability || !d.IsExhausted)
             : d.WorksToday;
 
-        public int AssignmentLimit(Developer d) => !Def.weekly || d.Def.seniority == Seniority.Junior ? 1
-            : d.Def.seniority == Seniority.TechLead ? 3 : 2;
+        /// <summary>
+        /// Um cartão por pessoa em todo nível (beta.72): a senioridade dá velocidade e qualidade, não mais trabalho em
+        /// andamento. O tempo que sobra na semana vira ajuda no cartão de um colega (ver GameState.AllocateWeeklyWork).
+        /// </summary>
+        public int AssignmentLimit(Developer d) => 1;
 
         public Developer Find(string id) => Members.Find(d => d.Id == id);
 
@@ -239,7 +278,7 @@ namespace KanbanFactory.Gameplay
 
         public SeniorityDef LevelOf(Developer d) => Def.Level(d.Def.seniority);
 
-        /// <summary>Quantas pessoas são da área: é o limite de WIP das colunas de trabalho dela (ADR-0062).</summary>
+        /// <summary>Pessoas da área, uma vaga de cartão cada (beta.72): é o limite de WIP das colunas de trabalho dela (ADR-0062).</summary>
         public int AreaCount(Skill area)
         {
             int slots = 0;
@@ -315,9 +354,15 @@ namespace KanbanFactory.Gameplay
         }
 
         /// <summary>Tudo automático: jogador automático e simulação jogam como a escala da beta.32.</summary>
-        internal void UseAutomaticForAll()
+        internal bool UseAutomaticForAll()
         {
-            for (int i = 0; i < automatic.Length; i++) automatic[i] = true;
+            bool changed = false;
+            for (int i = 0; i < automatic.Length; i++)
+            {
+                changed |= !automatic[i];
+                automatic[i] = true;
+            }
+            return changed;
         }
 
         /// <summary>Quem já começa automático: tudo, se a fase escala sozinha; senão, os papéis com a melhoria.</summary>
@@ -348,6 +393,18 @@ namespace KanbanFactory.Gameplay
             Put(d, card);
             d.Helping = pair;
             return true;
+        }
+
+        /// <summary>
+        /// Leva a pessoa de outro cartão para este (beta.72): o cartão antigo fica livre, e sair de uma etapa começada
+        /// custa a troca de contexto, como no modo diário.
+        /// </summary>
+        internal void MoveAssignee(Developer d, Card card, Board board)
+        {
+            var old = board.Find(d.CardId);
+            if (old != null && !IsStageDone(old, board) && IsStarted(old, board.Columns[old.ColumnIndex].WorkStage)) d.SwitchedContext = true;
+            Release(d);
+            ReplaceAssignee(card, d);
         }
 
         internal void ReplaceAssignee(Card card, Developer owner)
@@ -461,7 +518,8 @@ namespace KanbanFactory.Gameplay
             if (!CanWorkThisTurn(d)) return AssignOption.Away;
             if (Def.weekly)
             {
-                if (d.AssignedCount >= AssignmentLimit(d)) return AssignOption.Full;
+                // Um cartão por pessoa (beta.72): quem já está em outro cartão pode ser trazido para este.
+                if (d.AssignedCount >= AssignmentLimit(d)) return AssignOption.Switch;
                 return On(card).Count >= MaxPerCard ? AssignOption.Replace : AssignOption.Free;
             }
             if (!d.IsFree) return AssignOption.Switch;
@@ -469,8 +527,8 @@ namespace KanbanFactory.Gameplay
         }
 
         /// <summary>
-        /// Pontos que a pessoa produz hoje no cartão: base da senioridade × traço × complexidade × troca de contexto
-        /// × ferramentas × par × rendimento (stamina e moral) × hora extra × IA. Contas inteiras, para o replay ser determinístico.
+        /// Pontos que a pessoa produz hoje no cartão: base da senioridade × traço × troca de contexto
+        /// × ferramentas × par × rendimento (energia e foco) × hora extra × IA. Contas inteiras, para o replay ser determinístico.
         /// </summary>
         public int GetOutput(Developer dev, Card card, Board board, bool isSecondOnCard, bool forecastAfterLeave = false)
         {
@@ -482,7 +540,6 @@ namespace KanbanFactory.Gameplay
             if (trait.OutputPercent != 100) output = output * trait.OutputPercent / 100;
 
             var col = board.Columns[card.ColumnIndex];
-            if (card.Def.Complexity > level.maxComplexity) output = output * (Def.overComplexityPercent + trait.OverComplexityBonus) / 100;
             if (dev.SwitchedContext) output = output * Math.Min(100, Def.contextSwitchPercent + Tools.contextSwitchBonus + trait.SwitchBonus) / 100;
             if (col.IsReview && dev.Def.seniority == Seniority.TechLead) output = output * Def.techLeadReviewPercent / 100;
             if (col.Area == Skill.Testing && Def.testToolPercent != 100) output = output * Def.testToolPercent / 100;
@@ -497,11 +554,14 @@ namespace KanbanFactory.Gameplay
 
         /// <summary>
         /// Multiplicador de bug que o cartão leva de quem trabalhou nele: o pior entre as pessoas, mas júnior
-        /// acompanhado de sênior não piora (ADR-0032). Cartão acima da complexidade de alguém dobra; quem está
-        /// exausto ou infeliz erra mais.
+        /// acompanhado de sênior não piora (ADR-0032). Quem está exausto erra mais.
         /// </summary>
-        public double GetBugModifier(List<Developer> devs, Card card, Board board = null)
+        public double GetBugModifier(List<Developer> devs, Board board = null) =>
+            GetBugModifier(devs, board, out _);
+
+        internal double GetBugModifier(List<Developer> devs, Board board, out Developer source)
         {
+            source = null;
             if (devs.Count == 0) return 1.0;
 
             bool hasSenior = devs.Exists(d => d.Def.seniority == Seniority.Senior);
@@ -510,15 +570,30 @@ namespace KanbanFactory.Gameplay
             {
                 var level = LevelOf(d);
                 double m = d.Def.seniority == Seniority.Junior && hasSenior ? 1.0 : level.bugModifier;
-                if (card.Def.Complexity > level.maxComplexity) m *= Def.overComplexityBugModifier;
                 if (d.IsExhausted) m *= Def.exhaustedBugModifier;
-                if (d.IsUnhappy) m *= Def.lowMoraleBugModifier;
                 double traitBug = Traits.Get(d.Def.trait).BugModifier;
                 if (traitBug != 1.0) m *= traitBug;
                 if (d.UsingAi) m *= AiBugModifier(d, hasSenior, board);
-                if (m > worst) worst = m;
+                if (m > worst)
+                {
+                    worst = m;
+                    source = d;
+                }
             }
             return worst;
+        }
+
+        internal string BugRiskFactors(Developer source, List<Developer> devs, Board board)
+        {
+            bool hasSenior = devs.Exists(d => d.Def.seniority == Seniority.Senior);
+            var factors = new List<string>();
+            if (!(source.Def.seniority == Seniority.Junior && hasSenior) && LevelOf(source).bugModifier > 1)
+                factors.Add(GameText.Get("quadro.risk_factor.seniority"));
+            var trait = Traits.Get(source.Def.trait);
+            if (trait.BugModifier > 1) factors.Add(trait.Name);
+            if (source.UsingAi && AiBugModifier(source, hasSenior, board) > 1)
+                factors.Add(GameText.Get("quadro.risk_factor.ai"));
+            return string.Join(" · ", factors);
         }
 
         /// <summary>
@@ -539,6 +614,28 @@ namespace KanbanFactory.Gameplay
 
         /// <summary>Ferramentas da empresa neste projeto (ADR-0056); no modo clássico e nas fases sem empresa, neutras.</summary>
         public ToolEffects Tools => Def.tools ?? NoTools;
+
+        /// <summary>
+        /// Pontos que a pessoa rende num dia de trabalho na própria área, sem olhar o cartão (beta.76): nível, traço,
+        /// ferramentas da área, energia, hora extra e IA. O quadro e o perfil mostram isso no lugar da porcentagem;
+        /// a troca de contexto entra só no cartão (<see cref="GetOutput"/>).
+        /// </summary>
+        public int PointsPerDayOf(Developer dev)
+        {
+            if (!CanWorkThisTurn(dev)) return 0;
+
+            var trait = Traits.Get(dev.Def.trait);
+            int output = LevelOf(dev).output;
+            if (trait.OutputPercent != 100) output = output * trait.OutputPercent / 100;
+            bool testing = dev.Def.skill == Skill.Testing;
+            if (testing && Def.testToolPercent != 100) output = output * Def.testToolPercent / 100;
+            int tool = testing ? Tools.testPercent : Tools.devPercent;
+            if (tool != 100) output = output * tool / 100;
+            output = output * PerformancePercentOf(dev) / 100;
+            if (dev.Overtime) output = output * Def.overtimePercent / 100;
+            if (dev.UsingAi) output = output * (testing ? Def.aiTestPercent : Def.aiDevPercent) / 100;
+            return output;
+        }
 
         /// <summary>Quanto as ferramentas mudam o rendimento na coluna, em %.</summary>
         public int ToolPercent(Column col) =>

@@ -1,54 +1,19 @@
-using System;
-
 namespace KanbanFactory.Gameplay
 {
-    // Banco na campanha (ADR-0025): juros por dia e empréstimo de emergência quando o caixa zera.
-    // Sem linha de crédito (Partida rápida, modo clássico), nada disto acontece e o orçamento esgotado encerra.
+    // Caixa da empresa na campanha (beta.76): sem banco, o orçamento do quadro pode ficar negativo durante o projeto, e a
+    // falência só é decidida no acerto do contrato. Fora da campanha (Partida rápida, modo clássico), orçamento esgotado encerra.
     public partial class GameState
     {
-        /// <summary>Crédito da empresa no projeto do escritório; null fora da campanha.</summary>
-        public CreditLine Credit { get; private set; }
+        /// <summary>O quadro usa o caixa da empresa: o orçamento pode ficar abaixo de zero até o fim do contrato.</summary>
+        public bool UsesCompanyCash { get; private set; }
 
-        /// <summary>O banco cobriu o caixa (valor emprestado). A UI avisa o jogador.</summary>
-        public event Action<int> LoanGranted;
-
-        /// <summary>Liga o crédito da empresa antes de começar (só na campanha).</summary>
-        public void UseCredit(CreditLine credit)
+        /// <summary>Liga o caixa da empresa antes de começar (só na campanha).</summary>
+        public void UseCompanyCash()
         {
-            if (Phase == GamePhase.Briefing) Credit = credit;
+            if (Phase == GamePhase.Briefing) UsesCompanyCash = true;
         }
 
-        /// <summary>Juros do dia, pagos junto com os salários.</summary>
-        void ChargeInterest(DayReport report)
-        {
-            if (Credit == null || Credit.Debt <= 0) return;
-
-            int interest = Credit.DailyInterest;
-            Budget -= interest;
-            Credit.InterestPaid += interest;
-            report.Interest = interest;
-            Log.Add(new LogEntry { Day = Day, Kind = LogKind.Day, Title = "Juros", Message = GameText.Format("quadro.game_state_credit.juros_do_dia_sobre_a", Credit.Debt), BudgetDelta = -interest });
-        }
-
-        /// <summary>
-        /// Caixa zerado: com crédito disponível, o banco empresta o que falta mais três dias de custo e a partida
-        /// segue. Sem crédito, a partida acaba por orçamento esgotado.
-        /// </summary>
-        bool IsBroke()
-        {
-            if (Budget > 0) return false;
-            if (Credit == null || Credit.Available <= 0) return true;
-
-            int need = 1 - Budget + DailyCost * 3;
-            int lent = Credit.Borrow(need);
-            Budget += lent;
-            Log.Add(new LogEntry
-            {
-                Day = Day, Kind = LogKind.Setback, Title = GameText.Get("quadro.game_state_credit.emprestimo_de_emergencia"), BudgetDelta = lent,
-                Message = GameText.Format("quadro.game_state_credit.o_caixa_zerou_e_o", lent, Credit.Debt)
-            });
-            LoanGranted?.Invoke(lent);
-            return Budget <= 0;
-        }
+        /// <summary>Caixa zerado encerra a partida, menos na campanha, onde o acerto do contrato decide.</summary>
+        bool IsBroke() => Budget <= 0 && !UsesCompanyCash;
     }
 }

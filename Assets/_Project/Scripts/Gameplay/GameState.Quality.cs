@@ -36,6 +36,8 @@ namespace KanbanFactory.Gameplay
             if (risk == null || qas.Count == 0 || card.Def.kind == CardKind.Defeito || card.Def.rework || card.Rejections >= MaxRejections) return 0;
 
             double chance = risk.bugChance * DefectModifier(card) * ActiveTools.bugPercent / 100.0 * CatchPercent(qas) / 100.0;
+            // ADR-0106: escolhas de evento (seguir sem aprovação, contornar a API, testar a ideia do dev) mudam o risco.
+            if (BugRiskPercent != 100) chance = chance * BugRiskPercent / 100.0;
             return Math.Min(MaxRejectChance, chance);
         }
 
@@ -98,6 +100,7 @@ namespace KanbanFactory.Gameplay
                 card.QaCatchPercent = 0;
                 // O conserto é feito de novo por quem pegar: o risco de bug é recalculado.
                 card.BugModifier = 1.0;
+                card.BugRiskFactors = null;
                 if (!Def.progressiveContracts && !dev.IsFull) Board.Move(card, dev.Index);
                 else Board.MoveToTop(card, QueueBefore(dev));
                 report?.Returned.Add(card);

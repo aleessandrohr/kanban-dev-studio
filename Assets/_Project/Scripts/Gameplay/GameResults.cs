@@ -61,11 +61,9 @@ namespace KanbanFactory.Gameplay
     {
         public string id;
         public int stamina;
-        public int morale;
         public int vacationStartsIn;
         public int vacationWeeksLeft;
         public bool absentLastWeek;
-        public int bugs;
     }
 
     public class DayReport
@@ -87,6 +85,8 @@ namespace KanbanFactory.Gameplay
         public int Errors;
         /// <summary>Contratempos sorteados ao virar o dia e prazos críticos perdidos.</summary>
         public readonly List<SetbackResult> Setbacks = new List<SetbackResult>();
+        /// <summary>Campanha (ADR-0106): falas da equipe e do cliente que nasceram do quadro nesta semana.</summary>
+        public readonly List<TeamVoice> Voices = new List<TeamVoice>();
         /// <summary>Sem erro, com a equipe trabalhando e sem cartão pronto esquecido.</summary>
         public bool Organized;
         public int Bonus;
@@ -104,7 +104,6 @@ namespace KanbanFactory.Gameplay
         public readonly List<Card> Returned = new List<Card>();
         /// <summary>Quem ficou exausto hoje (passou do cansaço para a exaustão).</summary>
         public readonly List<Developer> Exhausted = new List<Developer>();
-        public int MoraleBefore, MoraleAfter;
         /// <summary>Quem atrasou hoje e entra em hora extra amanhã para terminar (ADR-0063).</summary>
         public readonly List<Developer> Overtime = new List<Developer>();
         /// <summary>Quem não vem amanhã, sem aviso.</summary>
@@ -113,6 +112,8 @@ namespace KanbanFactory.Gameplay
         public readonly List<Developer> VacationBooked = new List<Developer>();
         public readonly List<Developer> VacationStarts = new List<Developer>();
         public readonly List<Developer> VacationEnded = new List<Developer>();
+        /// <summary>Quem terminou o próprio cartão e ajudou no de um colega nesta semana (beta.72).</summary>
+        public readonly List<GameState.WeeklyHelp> Helps = new List<GameState.WeeklyHelp>();
     }
 
     /// <summary>XP de uma etapa concluída por uma pessoa (ADR-0065): o quadro anima "+XP" sobre ela.</summary>
@@ -161,6 +162,8 @@ namespace KanbanFactory.Gameplay
         public int ContractCards, ContractDelivered, MilestoneCards, MilestoneDelivered;
         public bool OriginalDeadlineMissed;
         public int ExtensionWeeks, DeadlineFine, AcceptedContractValue;
+        /// <summary>Aditivos de escopo (beta.67): pedidos urgentes que o cliente acrescentou ao contrato e o valor que somaram.</summary>
+        public int ScopeAddedValue, ScopeAddedCards;
         public int MilestonePaidWeek;
         public string MilestoneName;
         public double AverageCycleTime;
@@ -183,6 +186,16 @@ namespace KanbanFactory.Gameplay
         /// <summary>Cartões por coluna no fim de cada dia (diagrama de fluxo cumulativo) e o nome curto das colunas.</summary>
         public readonly List<int[]> Flow = new List<int[]>();
         public readonly List<string> FlowColumns = new List<string>();
+        /// <summary>Quais colunas do fluxo são filas (beta.71): o acúmulo numa fila aponta a etapa seguinte como gargalo.</summary>
+        public readonly List<bool> FlowQueues = new List<bool>();
+        /// <summary>Ajustes que o cliente pediu na revisão do Pronto (beta.71).</summary>
+        public int ClientReviews;
+        /// <summary>Campanha (ADR-0106): eventos que envolveram o cliente, a soma da relação nas escolhas e o prazo em semanas.</summary>
+        public int ClientEvents, ClientRelation, DeadlineDays;
+        /// <summary>Campanha (ADR-0106): a nota do cliente na entrega; as estrelas vêm dela. Nulo fora da campanha.</summary>
+        public ClientRating Rating;
+        /// <summary>Decisões de evento do projeto, na ordem (beta.71): semana, o que aconteceu → a escolha, e se foi boa.</summary>
+        public readonly List<ProjectEvent> Events = new List<ProjectEvent>();
 
         public int MedalsEarned
         {

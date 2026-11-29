@@ -1,0 +1,5 @@
+# Lista os Text (ativos e inativos) da cena que mostram uma chave faltando, "[area.item]".
+$p = 'C:\Users\topri\Documents\Unity\Kanban'
+$code = 'var sb = new System.Text.StringBuilder(); int n = 0; foreach (var t in UnityEngine.Object.FindObjectsByType<UnityEngine.UI.Text>(UnityEngine.FindObjectsInactive.Include)) { n++; if (System.Text.RegularExpressions.Regex.IsMatch(t.text ?? string.Empty, \"\\[[a-z0-9_]+\\.[a-z0-9_.]+\\]\")) sb.Append(t.name + (char)61 + t.text.Replace((char)10, (char)32) + \" | \"); } return UnityEngine.SceneManagement.SceneManager.GetActiveScene().name + \" textos=\" + n + \" faltando: \" + sb.ToString();'
+$r = & unity command script eval --caller plugin --skill unity-cli --project-path $p --no-banner --format json -- --code $code 2>&1 | Where-Object { $_ -notmatch 'claude-code-hint|At line|CategoryInfo|FullyQualified|~~~|^\s*\+ ' }
+try { $j = ($r -join "`n") | ConvertFrom-Json; $res = $j.data.result; if ($res.diagnostics) { $res.diagnostics | ForEach-Object { 'DIAG: ' + ($_ | ConvertTo-Json -Compress) } }; $res.result } catch { $r | Select-Object -Last 3 }

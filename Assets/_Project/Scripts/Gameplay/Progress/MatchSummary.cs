@@ -49,7 +49,7 @@ namespace KanbanFactory.Gameplay
                 phaseId = r.PhaseId,
                 difficulty = Difficulties.Code(r.Difficulty),
                 endReason = r.Reason.ToString(),
-                stars = r.Stars,
+                stars = ThreeStarScale(r),
                 score = r.Score,
                 delivered = r.Delivered,
                 totalCards = r.TotalCards,
@@ -64,5 +64,12 @@ namespace KanbanFactory.Gameplay
 
             return s;
         }
+
+        /// <summary>
+        /// O histórico e as conquistas contam de 0 a 3. A nota do cliente da campanha (ADR-0106) vai de 1 a 5: só a nota
+        /// máxima vale 3 estrelas aqui.
+        /// </summary>
+        public static int ThreeStarScale(GameResult r) =>
+            r.Rating == null ? r.Stars : r.Stars >= 5 ? 3 : r.Stars == 4 ? 2 : r.Stars >= 2 ? 1 : 0;
     }
 }

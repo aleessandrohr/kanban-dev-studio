@@ -34,16 +34,16 @@ cartoes.phase1content.lancamento_de_frequencia	Lançamento de frequência
 cartoes.phase1content.chamada_por_aula_com_faltas	Chamada por aula, com faltas no boletim
 cartoes.phase1content.defeito_critico_nos_testes	Defeito crítico nos testes
 cartoes.phase1content.os_testes_de_card_encontraram	Os testes de "{card}" acharam um defeito que apaga dados de aluno. O que a equipe faz?
-cartoes.phase1content.acerto_o_impedimento_fica_visivel	Acerto. O impedimento fica à vista no quadro, e a equipe corrige a causa: +1 dia agora poupa retrabalho em produção.
+cartoes.phase1content.acerto_o_impedimento_fica_visivel	Acerto. O impedimento fica à vista no quadro, e a equipe corrige a causa: +1 bloco de trabalho agora poupa retrabalho em produção.
 cartoes.phase1content.realocar_profissional	Puxar alguém de outro projeto
 cartoes.phase1content.parcial_trazer_alguem_de_outro	Parcial. Resolve, mas sai caro (R$ 1.500) e não mexe na causa do defeito.
 cartoes.phase1content.erro_esconder_um_impedimento_nao	Erro. O impedimento escondido continua lá: o defeito chega ao cliente, e o retrabalho custa R$ 2.500.
 cartoes.phase1content.pressao_para_comecar_mais_tarefas	"Começa logo mais duas!"
-cartoes.phase1content.o_gerente_quer_duas_tarefas	A gerência quer duas tarefas novas em Desenvolvimento hoje, "para ganhar tempo".
+cartoes.phase1content.o_gerente_quer_duas_tarefas	A gerência quer duas tarefas novas em Desenvolvimento já, "para ganhar tempo".
 cartoes.phase1content.mostrar_o_quadro_e_negociar	Mostrar o quadro e negociar
-cartoes.phase1content.acerto_o_quadro_mostra_que	Acerto. O quadro mostra Desenvolvimento no limite. Terminar o que já começou entrega antes do que abrir mais frentes.
+cartoes.phase1content.acerto_o_quadro_mostra_que	Acerto. Use o quadro para conferir as vagas e combine o que entra quando houver espaço.
 cartoes.phase1content.aceitar_e_fazer_tudo_junto	Aceitar e tocar tudo junto
-cartoes.phase1content.erro_trabalhar_em_tudo_ao	Erro. Tudo ao mesmo tempo é troca de contexto o dia inteiro: cada cartão em Desenvolvimento ganhou +1 dia.
+cartoes.phase1content.erro_trabalhar_em_tudo_ao	Erro. Tudo ao mesmo tempo é troca de contexto sem parar: cada cartão em Desenvolvimento ganhou +1 bloco de trabalho.
 cartoes.phase1content.comecar_fora_do_quadro	Começar por fora do quadro
 cartoes.phase1content.erro_trabalho_invisivel_nao_aparece	Erro. Trabalho invisível não conta no WIP, mas cansa a equipe do mesmo jeito, e o quadro deixa de contar a verdade (R$ 800 perdidos).
 cartoes.phase1content.pedido_urgente_da_reitoria	Pedido urgente da reitoria
@@ -60,8 +60,6 @@ cartoes.phase1content.erro_interromper_trabalho_em_andamento	Erro. Parar o que e
 cartoes.project_templates.app_de_matricula	App de matrícula
 cartoes.project_templates.portal_do_aluno	Portal do aluno
 cartoes.project_templates.sistema_academico	Sistema acadêmico
-cartoes.project_templates.app	· APP
-cartoes.project_templates.portal	· PORTAL
 cartoes.project_templates.qualidade_com_aceleracao_ia_so	Qualidade com aceleração: IA só com revisão por PR
 cartoes.project_templates.criterio_de_aceite_o_cliente	Critério de aceite: o cliente revisa no Pronto
 cartoes.project_templates.fluxo_wip_e_qualidade	Fluxo, WIP e qualidade
@@ -122,3 +120,169 @@ cartoes.project_templates.horario_aparece_uma_hora_adiantado	Horário aparece um
 cartoes.project_templates.pagamento_por_pix	Pagamento por Pix
 cartoes.project_templates.mensalidade_direto_no_app	Mensalidade direto no app
 cartoes.project_templates.leitor_de_tela_e_fonte	Leitor de tela e fonte maior
+cartoes.catalog.site.name	Site institucional
+cartoes.catalog.site.final	Site no ar
+cartoes.catalog.site.client0	PADARIA BOM GRÃO
+cartoes.catalog.site.client1	ONG MÃOS DADAS
+cartoes.catalog.site.client2	ATELIÊ CORES DO SUL
+cartoes.catalog.site.si_01	Página inicial
+cartoes.catalog.site.si_01.detail	Logo, horário e endereço
+cartoes.catalog.site.si_02	Cardápio
+cartoes.catalog.site.si_02.detail	Produtos com foto e preço
+cartoes.catalog.site.si_03	Formulário de contato
+cartoes.catalog.site.si_03.detail	A mensagem chega no e-mail da equipe
+cartoes.catalog.site.si_04	Mapa e como chegar
+cartoes.catalog.site.si_04.detail	Endereço no mapa e o ônibus mais perto
+cartoes.catalog.site.si_05	Encomendas pelo WhatsApp
+cartoes.catalog.site.si_05.detail	Botão que monta o pedido numa mensagem
+cartoes.catalog.site.si_06	Corrigir menu no celular
+cartoes.catalog.site.si_06.detail	O menu abre por cima do conteúdo
+cartoes.catalog.site.si_07	Galeria de fotos
+cartoes.catalog.site.si_07.detail	Fotos da loja com carregamento leve
+cartoes.catalog.site.si_08	Newsletter
+cartoes.catalog.site.si_08.detail	Cadastro de e-mail para promoções
+cartoes.catalog.site.si_09	Página Quem somos
+cartoes.catalog.site.si_09.detail	História e equipe, com fotos
+cartoes.catalog.site.si_10	Avaliações de clientes
+cartoes.catalog.site.si_10.detail	Depoimentos aprovados pela equipe
+cartoes.catalog.loja.name	Loja virtual
+cartoes.catalog.loja.final	Loja aberta
+cartoes.catalog.loja.client0	LOJA VERDE CASA
+cartoes.catalog.loja.client1	PAPELARIA RISCO
+cartoes.catalog.loja.client2	PET AMIGO
+cartoes.catalog.loja.lv_01	Catálogo de produtos
+cartoes.catalog.loja.lv_01.detail	Busca e filtros por categoria
+cartoes.catalog.loja.lv_02	Cadastro de cliente
+cartoes.catalog.loja.lv_02.detail	Conta com e-mail e senha
+cartoes.catalog.loja.lv_03	Carrinho de compras
+cartoes.catalog.loja.lv_03.detail	Soma itens, frete e cupom
+cartoes.catalog.loja.lv_04	Página do produto
+cartoes.catalog.loja.lv_04.detail	Fotos, descrição e estoque
+cartoes.catalog.loja.lv_05	Cálculo de frete
+cartoes.catalog.loja.lv_05.detail	Consulta o CEP no serviço de entregas
+cartoes.catalog.loja.lv_06	Corrigir preço com desconto
+cartoes.catalog.loja.lv_06.detail	O desconto entra duas vezes no total
+cartoes.catalog.loja.lv_07	Pagamento com cartão
+cartoes.catalog.loja.lv_07.detail	Integração com o intermediador de pagamento
+cartoes.catalog.loja.lv_08	Meus pedidos
+cartoes.catalog.loja.lv_08.detail	Histórico e situação de cada compra
+cartoes.catalog.loja.lv_09	E-mail de confirmação
+cartoes.catalog.loja.lv_09.detail	Recibo enviado ao concluir a compra
+cartoes.catalog.loja.lv_10	Lista de desejos
+cartoes.catalog.loja.lv_10.detail	Salvar produtos para depois
+cartoes.catalog.clinica.name	Agenda de clínica
+cartoes.catalog.clinica.final	Agenda online
+cartoes.catalog.clinica.client0	CLÍNICA VIDA PLENA
+cartoes.catalog.clinica.client1	ODONTO SORRISO
+cartoes.catalog.clinica.client2	CENTRO MÉDICO ALTO
+cartoes.catalog.clinica.ac_01	Cadastro de pacientes
+cartoes.catalog.clinica.ac_01.detail	Dados pessoais e convênio
+cartoes.catalog.clinica.ac_02	Agenda dos médicos
+cartoes.catalog.clinica.ac_02.detail	Horários livres por especialidade
+cartoes.catalog.clinica.ac_03	Marcar consulta
+cartoes.catalog.clinica.ac_03.detail	Reserva o horário sem conflito entre médicos
+cartoes.catalog.clinica.ac_04	Lembrete por SMS
+cartoes.catalog.clinica.ac_04.detail	Integração com o serviço de mensagens
+cartoes.catalog.clinica.ac_05	Login da recepção
+cartoes.catalog.clinica.ac_05.detail	Acesso por perfil: recepção e médico
+cartoes.catalog.clinica.ac_06	Corrigir fuso da agenda
+cartoes.catalog.clinica.ac_06.detail	A consulta aparece uma hora antes
+cartoes.catalog.clinica.ac_07	Prontuário simples
+cartoes.catalog.clinica.ac_07.detail	Anotações do médico em cada consulta
+cartoes.catalog.clinica.ac_08	Integração com convênio
+cartoes.catalog.clinica.ac_08.detail	Confere a carteirinha na operadora
+cartoes.catalog.clinica.ac_09	Cancelar e remarcar
+cartoes.catalog.clinica.ac_09.detail	Libera o horário para outro paciente
+cartoes.catalog.clinica.ac_10	Relatório do mês
+cartoes.catalog.clinica.ac_10.detail	Consultas por médico e faltas
+cartoes.catalog.erp.name	Gestão para varejo
+cartoes.catalog.erp.final	Gestão completa
+cartoes.catalog.erp.client0	MERCADO BOA PRAÇA
+cartoes.catalog.erp.client1	REDE FARMAVIDA
+cartoes.catalog.erp.client2	MAGAZINE CENTRAL
+cartoes.catalog.erp.er_01	Cadastro de produtos
+cartoes.catalog.erp.er_01.detail	Código, preço e fornecedor
+cartoes.catalog.erp.er_02	Controle de estoque
+cartoes.catalog.erp.er_02.detail	Entrada, saída e estoque mínimo
+cartoes.catalog.erp.er_03	Ponto de venda
+cartoes.catalog.erp.er_03.detail	Caixa da loja com leitor de código
+cartoes.catalog.erp.er_04	Emissão de nota fiscal
+cartoes.catalog.erp.er_04.detail	Nota eletrônica validada pela Secretaria da Fazenda
+cartoes.catalog.erp.er_05	Usuários e permissões
+cartoes.catalog.erp.er_05.detail	Gerente, caixa e estoquista
+cartoes.catalog.erp.er_06	Corrigir estoque negativo
+cartoes.catalog.erp.er_06.detail	Duas vendas ao mesmo tempo baixam o mesmo item
+cartoes.catalog.erp.er_07	Pedido ao fornecedor
+cartoes.catalog.erp.er_07.detail	Sugere compra quando o estoque baixa
+cartoes.catalog.erp.er_08	Fechamento de caixa
+cartoes.catalog.erp.er_08.detail	Concilia cartão, Pix e dinheiro
+cartoes.catalog.erp.er_09	Relatórios de vendas
+cartoes.catalog.erp.er_09.detail	Por loja, produto e período
+cartoes.catalog.erp.er_10	Integração contábil
+cartoes.catalog.erp.er_10.detail	Envia notas e lançamentos ao contador
+cartoes.catalog.market.name	Marketplace
+cartoes.catalog.market.final	Marketplace aberto
+cartoes.catalog.market.client0	PRAÇA ONLINE
+cartoes.catalog.market.client1	VITRINE BRASIL
+cartoes.catalog.market.client2	BAZAR NACIONAL
+cartoes.catalog.market.mk_01	Cadastro de lojistas
+cartoes.catalog.market.mk_01.detail	Conta, documentos e aprovação
+cartoes.catalog.market.mk_02	Busca de produtos
+cartoes.catalog.market.mk_02.detail	Filtros e ordem por relevância
+cartoes.catalog.market.mk_03	Checkout com vários lojistas
+cartoes.catalog.market.mk_03.detail	Um carrinho dividido entre vendedores
+cartoes.catalog.market.mk_04	Repasse aos lojistas
+cartoes.catalog.market.mk_04.detail	Divide o pagamento e retém a comissão
+cartoes.catalog.market.mk_05	Avaliação de vendedores
+cartoes.catalog.market.mk_05.detail	Notas e comentários depois da entrega
+cartoes.catalog.market.mk_06	Corrigir busca lenta
+cartoes.catalog.market.mk_06.detail	A busca leva 8 segundos com muitos produtos
+cartoes.catalog.market.mk_07	Antifraude no cadastro
+cartoes.catalog.market.mk_07.detail	Checa documentos e padrões suspeitos
+cartoes.catalog.market.mk_08	Rastreio de entregas
+cartoes.catalog.market.mk_08.detail	Integração com as transportadoras
+cartoes.catalog.market.mk_09	Escala para a Black Friday
+cartoes.catalog.market.mk_09.detail	Cache e filas para 50 vezes o tráfego
+cartoes.catalog.market.mk_10	Disputas e reembolso
+cartoes.catalog.market.mk_10.detail	Mediação entre cliente e lojista
+cartoes.catalog.pagamentos.name	Plataforma de pagamentos
+cartoes.catalog.pagamentos.final	Plataforma no ar
+cartoes.catalog.pagamentos.client0	BANCO AURORA
+cartoes.catalog.pagamentos.client1	PAGAFÁCIL
+cartoes.catalog.pagamentos.client2	COOPERATIVA SERRA AZUL
+cartoes.catalog.pagamentos.pg_01	Cadastro de contas
+cartoes.catalog.pagamentos.pg_01.detail	Abertura com verificação de identidade
+cartoes.catalog.pagamentos.pg_02	Autenticação forte
+cartoes.catalog.pagamentos.pg_02.detail	Login com dois fatores e aparelho confiável
+cartoes.catalog.pagamentos.pg_03	Transferências Pix
+cartoes.catalog.pagamentos.pg_03.detail	Envio e recebimento em segundos
+cartoes.catalog.pagamentos.pg_04	Liquidação e conciliação
+cartoes.catalog.pagamentos.pg_04.detail	Fecha o saldo com o banco todo dia
+cartoes.catalog.pagamentos.pg_05	Extrato e comprovantes
+cartoes.catalog.pagamentos.pg_05.detail	Histórico com filtro e PDF
+cartoes.catalog.pagamentos.pg_06	Corrigir Pix duplicado
+cartoes.catalog.pagamentos.pg_06.detail	O clique duplo envia o Pix duas vezes
+cartoes.catalog.pagamentos.pg_07	Antifraude em tempo real
+cartoes.catalog.pagamentos.pg_07.detail	Bloqueia transação suspeita antes de liquidar
+cartoes.catalog.pagamentos.pg_08	API para lojistas
+cartoes.catalog.pagamentos.pg_08.detail	Cobranças por API, com chave e limite
+cartoes.catalog.pagamentos.pg_09	Alta disponibilidade
+cartoes.catalog.pagamentos.pg_09.detail	Duas regiões, sem parar quando uma falha
+cartoes.catalog.pagamentos.pg_10	Auditoria e conformidade
+cartoes.catalog.pagamentos.pg_10.detail	Trilha de auditoria exigida pelo regulador
+cartoes.catalog.event.ev_pedido_urgente.title	Pedido urgente do cliente
+cartoes.catalog.event.ev_pedido_urgente.text	O cliente precisa de um relatório extra até o fim do mês. Onde esse pedido entra?
+cartoes.catalog.event.ev_pedido_urgente.card	Relatório pedido pelo cliente
+cartoes.catalog.event.ev_pedido_urgente.card_detail	Pedido urgente do cliente, fora do escopo inicial
+cartoes.catalog.event.pes_hotfix_seguranca.text	Sessões de usuários estão vazando. A correção é crítica: entra agora, com 4 dias de prazo.
+cartoes.catalog.event.pes_auditoria.title	Auditoria do cliente
+cartoes.catalog.event.pes_hotfix_notas.title	Dados errados em produção
+cartoes.catalog.event.pes_hotfix_notas.text	A última atualização publicou dados errados. Correção crítica, com 3 dias de prazo.
+cartoes.catalog.event.pes_hotfix_notas.card	Corrigir os dados publicados
+cartoes.catalog.event.pes_escopo.title	O cliente pediu "só mais uma tela"
+cartoes.catalog.event.pes_escopo.card	Painel extra do cliente
+cartoes.catalog.bug.bug_01	Total do relatório soma em dobro
+cartoes.catalog.bug.bug_01.detail	Um usuário achou e mandou print
+cartoes.catalog.bug.bug_02	Tela trava no celular
+cartoes.catalog.bug.bug_02.detail	O suporte do cliente ligou reclamando
+cartoes.catalog.release	{0} (versão {1})

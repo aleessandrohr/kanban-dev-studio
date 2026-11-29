@@ -1,6 +1,6 @@
 # ADR-0075: Tour guiado do mentor
 
-- **Status:** Aceito; implementado em 18/11/2026 (beta.44). Na beta.45 o desfoque saiu, a pedido do usuário (veja "Revisão").
+- **Status:** Aceito. Implementado em 18/11/2026 (beta.44). Consulte as revisões para o destaque e o roteiro vigentes.
 - **Data:** 2026-11-18
 - **Origem:** usuário ([ajustes, parte 5](../plans/ajustes-parte-5.md), parte C). Pediu que o mentor:
   - "desfocar o fundo/app quando tiver aparecendo";
@@ -42,3 +42,10 @@ Téo falava numa caixa de diálogo sobre a tela inteira, que continuava nítida.
   - nos passos de clique, uma etiqueta "CLIQUE AQUI" com ponta quica em cima do destaque (embaixo dele, se não couber em cima);
   - o PULAR TOUR fica dentro da caixa de diálogo, para não cobrir o MENU.
 - **Consequência:** sem captura de tela, o tour fica mais leve e se comporta igual em todas as plataformas.
+
+## Revisão de 23/11/2026
+
+- O primeiro tour do escritório abre o mural e ensina a comparar propostas. Uma fala orienta a abertura e outra explica a escolha. O mural fica aberto ao concluir o tour para o jogador aceitar ou fechar.
+- O quadro apresenta quatro instruções sobre fluxo e WIP, atribuição, fechamento da semana e testes. A dica de dependência aparece na primeira vez em que uma tarefa exibe um pré-requisito pendente e explica a perda de pontos.
+- As falas de gestão continuam ligadas ao desbloqueio de cada mecânica. Ao terminar uma fala no escritório, outras aguardam uma nova ação de gestão ou visita.
+- O mural recebe o clique do passo guiado. Enquanto Téo explica a escolha, o aceite aguarda o fim da fala. Se o botão do passo estiver indisponível, a fala oferece **Continuar**.

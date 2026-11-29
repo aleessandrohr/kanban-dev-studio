@@ -45,6 +45,7 @@ namespace KanbanFactory.Gameplay
                     case "weekly-assignee": SetWeeklyAssignee(p[1], p[2]); break;
                     case "weekly-assignee-clear": ClearWeeklyAssignee(p[1]); break;
                     case "auto": SetAutoStaffing(Int(p[1]), p[2] == "1"); break;
+                    case "auto-all": UseAutomaticStaffing(); break;
                     case "rest": SetRest(p[1], p[2] == "1"); break;
                     case "vacation": SetVacation(p[1], p[2] == "1"); break;
                     case "order": Reorder(p[1], Int(p[2])); break;

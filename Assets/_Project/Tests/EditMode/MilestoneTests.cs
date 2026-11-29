@@ -420,9 +420,9 @@ namespace KanbanFactory.Tests
             Assert.AreEqual(10000 - fine, settlement.Payment);
         }
 
-        [TestCase(1, 0)]
-        [TestCase(2, 2000)]
-        [TestCase(3, 5000)]
+        [TestCase(3, 0)]
+        [TestCase(4, 2000)]
+        [TestCase(5, 5000)]
         public void ProjectStars_AddBonusOnlyToFinalPayment(int stars, int bonus)
         {
             var offer = new ProjectOffer { value = 100000, finePercent = 30, projectResults = true };

@@ -18,8 +18,38 @@ namespace KanbanFactory.UI
         public event Action<string, bool> StaffPromptChanged;
         CardView selectedStaffCard, draggedStaffCard;
 
+        WorkerView hoveredWorker;
+
+        void OnDeveloperHovered(WorkerView worker, Developer dev)
+        {
+            if (dev == null)
+            {
+                if (hoveredWorker == worker) HideWorkerTooltip();
+                return;
+            }
+            if (!State.CanAct || selectedStaffCard != null || activeDrag != null || AssignMenu.Current != null) return;
+            ShowCardDetail(null);
+            hoveredWorker = worker;
+            var card = State.Board.Find(dev.CardId);
+            var (status, color) = DevMenu.StatusFor(State, dev);
+            string name = dev.Name + " · " + ColumnView.SeniorityTag(dev.Def.seniority);
+            int points = State.IsWeekly ? State.Team.ProductionThisWeek(dev).Total
+                : State.Team.CanWorkThisTurn(dev) ? State.Team.PointsPerDayOf(dev) : 0;
+            string production = GameText.Format(State.IsWeekly ? "pessoas.profile.weekly_points" : "pessoas.profile.daily_points", points);
+            string metrics = GameText.Format("pessoas.profile.hover_metrics", production, dev.Stamina);
+            bottom.ShowWorkerPreview(name, status, color, metrics, card == null ? "" : card.Id + " · " + card.Title);
+        }
+
+        void HideWorkerTooltip()
+        {
+            if (hoveredWorker == null) return;
+            hoveredWorker = null;
+            if (bottom != null) bottom.HideWorkerPreview();
+        }
+
         void OnDeveloperClicked(Developer dev)
         {
+            HideWorkerTooltip();
             if (selectedStaffCard != null) ChooseAssignee(selectedStaffCard, dev);
             else if (State.CanAct) DeveloperClicked?.Invoke(dev);
         }
@@ -34,6 +64,7 @@ namespace KanbanFactory.UI
 
         void SetStaffSelection(CardView view)
         {
+            HideWorkerTooltip();
             selectedStaffCard?.SetStaffSelected(false);
             selectedStaffCard = view;
             view?.SetStaffSelected(true);
@@ -75,7 +106,7 @@ namespace KanbanFactory.UI
                 var canvas = GetComponentInParent<Canvas>();
                 HoverStaffTargets(mouse.position.ReadValue(), canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null);
             }
-            if (UnityEngine.InputSystem.Keyboard.current?.escapeKey.wasPressedThisFrame == true)
+            if (!DialogEscape.HandledThisFrame && UnityEngine.InputSystem.Keyboard.current?.escapeKey.wasPressedThisFrame == true)
                 CancelStaffSelection();
             else if (mouse?.leftButton.wasReleasedThisFrame == true)
             {
@@ -91,6 +122,7 @@ namespace KanbanFactory.UI
         {
             var card = view.Card;
             var option = State.WeeklyStaffOption(card, dev);
+            var from = State.Board.Find(dev.CardId);
             var owners = State.Team.On(card);
             string previous = owners.Count > 0 ? owners[0].Name : null;
             CancelStaffSelection();
@@ -105,12 +137,21 @@ namespace KanbanFactory.UI
             string estimate = weeks.HasValue ? GameText.Format("quadro.week.estimate_weeks",
                 weeks.Value > GameState.ForecastLimit ? ">" + GameState.ForecastLimit : weeks.Value.ToString())
                 : UnavailableReason(card, col.WorkStage);
-            string result = option == AssignOption.Replace ? GameText.Format("quadro.staff.replaced", previous, dev.Name)
+            string result = option == AssignOption.Switch && from != null ? GameText.Format("quadro.staff.switched", dev.Name, from.Title)
+                : option == AssignOption.Replace ? GameText.Format("quadro.staff.replaced", previous, dev.Name)
                 : GameText.Format("quadro.staff.assigned", dev.Name);
             columns[card.ColumnIndex].ConfirmStaff(dev);
             view.ConfirmStaff();
             audioService.Play(Sfx.Click);
             Feedback?.Invoke(stamp, Theme.Ok, card.Title, result + " · " + estimate);
+        }
+
+        /// <summary>O "×" do cartão: tira o responsável sem precisar selecionar antes (beta.72).</summary>
+        public void RemoveAssigneeOf(CardView view)
+        {
+            CancelStaffSelection();
+            if (State.ClearWeeklyAssignee(view.Card.Id))
+                Feedback?.Invoke(GameText.Get("quadro.board_view_team.escala"), Theme.Steel, view.Card.Title, GameText.Get("quadro.staff.removed"));
         }
 
         public void RemoveSelectedAssignee()
@@ -126,6 +167,7 @@ namespace KanbanFactory.UI
         {
             AssignOption.Free => "quadro.staff.ready",
             AssignOption.Replace => "quadro.staff.replace",
+            AssignOption.Switch => "quadro.staff.switch",
             AssignOption.OnCard => "quadro.staff.current",
             AssignOption.Full => "quadro.staff.full",
             AssignOption.Away => "quadro.staff.away",

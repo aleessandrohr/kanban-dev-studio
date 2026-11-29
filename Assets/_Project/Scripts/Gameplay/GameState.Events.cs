@@ -6,11 +6,16 @@ namespace KanbanFactory.Gameplay
         const int DecisionEventIntervalWeeks = 2;
         int nextDecisionEventWeek;
 
-        bool CanRaiseDecisionEvent => !IsWeekly || Day >= nextDecisionEventWeek;
+        /// <summary>Campanha (ADR-0106): eventos que envolveram o cliente e a soma da relação nas escolhas.</summary>
+        public int ClientEvents { get; private set; }
+        public int ClientRelation { get; private set; }
+
+        bool CanRaiseDecisionEvent => (!IsWeekly || Day >= nextDecisionEventWeek) && choiceEventsRaised < DecisionLimit;
 
         void RaiseDecisionEvent(EventDef ev, Card target)
         {
             if (IsWeekly) nextDecisionEventWeek = Day + DecisionEventIntervalWeeks;
+            if (Def.tradeOffEvents) choiceEventsRaised++;
             firedEvents.Add(ev.id);
             PendingEvent = new ActiveEvent { Def = ev, Target = target };
             Phase = GamePhase.Event;
@@ -31,14 +36,24 @@ namespace KanbanFactory.Gameplay
             if (!atCapacity)
             {
                 Rules.ApplyEffect(Board, ev.Def, opt, ev.Target);
+                ApplyContractEffect(opt);
                 SetInjectedCardDeadline(ev.Def, opt);
+                RecordScopeAddition(ev.Def, opt);
             }
             Score += opt.scoreDelta;
             Budget += opt.budgetDelta;
-            if (opt.outcome == OutcomeKind.Wrong) errorsToday++;
+            // ADR-0106: na campanha a escolha é uma troca. Não conta como erro nem entra na nota por conceito; a relação
+            // com o cliente vai para a nota de comunicação da entrega.
+            bool tradeOff = Def.tradeOffEvents;
+            if (!tradeOff && opt.outcome == OutcomeKind.Wrong) errorsToday++;
+            if (tradeOff && EventTradeOffs.InvolvesClient(ev.Def))
+            {
+                ClientEvents++;
+                ClientRelation += opt.clientDelta;
+            }
             Log.Add(new LogEntry
             {
-                Day = Day, Kind = LogKind.Event, HasConcept = true, Concept = ev.Def.concept, Outcome = opt.outcome,
+                Day = Day, Kind = LogKind.Event, HasConcept = !tradeOff, Concept = ev.Def.concept, Outcome = opt.outcome,
                 CardId = ev.Target?.Id, Title = ev.Def.title + " → " + opt.label, Message = atCapacity ? GameText.Get("quadro.week.scope_at_capacity") : opt.explanation,
                 ScoreDelta = opt.scoreDelta, BudgetDelta = opt.budgetDelta
             });
@@ -89,6 +104,8 @@ namespace KanbanFactory.Gameplay
                 RaiseDecisionEvent(ev, target);
                 return;
             }
+            // ADR-0106: sem evento marcado para a semana, a campanha pode sortear um do catálogo.
+            if (Def.tradeOffEvents) CheckCampaignEvents();
         }
     }
 }

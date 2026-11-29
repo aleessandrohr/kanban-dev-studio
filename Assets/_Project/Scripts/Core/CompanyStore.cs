@@ -6,9 +6,7 @@ using UnityEngine;
 namespace KanbanFactory.Core
 {
     /// <summary>
-    /// Saves da campanha (ADR-0040, ADR-0045): um por empresa, em <c>companies/&lt;id&gt;</c>, com um índice
-    /// (<c>companies/index</c>, do mais antigo ao mais recente) e o último aberto (<c>companies/last</c>). JOGAR abre
-    /// o último; CARREGAR escolhe outro. O save único das versões anteriores (<c>company</c>) é migrado na primeira leitura.
+    /// Saves da campanha semanal, um por empresa. JOGAR abre o último compatível; CARREGAR escolhe outro.
     /// </summary>
     public static class CompanyStore
     {
@@ -18,7 +16,8 @@ namespace KanbanFactory.Core
         public const string IndexKey = "companies/weekly/index";
         public const string LastKey = "companies/weekly/last";
         public static bool HasPreviousCampaign => !string.IsNullOrEmpty(Storage.Current.Read(PreviousIndexKey))
-            || !string.IsNullOrEmpty(Storage.Current.Read(LegacyKey));
+            || !string.IsNullOrEmpty(Storage.Current.Read(LegacyKey))
+            || Ids(Storage.Current).Count != 0;
 
         static Company cached, scenario;
         /// <summary>Campanha temporária em memória, sem slot no armazenamento.</summary>
@@ -61,7 +60,10 @@ namespace KanbanFactory.Core
             if (ids.Count == 0) return null;
 
             string last = storage.Read(LastKey);
-            return !string.IsNullOrEmpty(last) && ids.Contains(last) ? last : ids[ids.Count - 1];
+            if (ids.Contains(last) && Parse(storage.Read(SlotKey(last)), warn: false) != null) return last;
+            for (int i = ids.Count - 1; i >= 0; i--)
+                if (ids[i] != last && Parse(storage.Read(SlotKey(ids[i])), warn: false) != null) return ids[i];
+            return null;
         }
 
         /// <summary>Todos os saves válidos, do mais recente ao mais antigo.</summary>
@@ -77,10 +79,9 @@ namespace KanbanFactory.Core
             return list;
         }
 
-        /// <summary>Ids no índice, do mais antigo ao mais recente (migra o save antigo se for preciso).</summary>
+        /// <summary>Ids no índice semanal, do mais antigo ao mais recente.</summary>
         public static List<string> Ids(IStorage storage)
         {
-            MigrateLegacy(storage);
             var ids = new List<string>();
             string text = storage.Read(IndexKey);
             if (string.IsNullOrEmpty(text)) return ids;
@@ -146,6 +147,7 @@ namespace KanbanFactory.Core
         }
 
         /// <summary>Esquece a empresa em memória (testes e "apagar dados").</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void ResetCache()
         {
             cached = null;
@@ -154,7 +156,7 @@ namespace KanbanFactory.Core
 
         // ---- Interno ---------------------------------------------------------------------
 
-        static CompanyData Parse(string json)
+        static CompanyData Parse(string json, bool warn = true)
         {
             if (string.IsNullOrEmpty(json)) return null;
 
@@ -163,30 +165,13 @@ namespace KanbanFactory.Core
                 var data = JsonUtility.FromJson<CompanyData>(json);
                 if (data != null && data.version == CompanyData.CurrentVersion) return data;
 
-                Debug.LogWarning("Empresa de outra versão ignorada: " + data?.version);
+                if (warn) Debug.LogWarning("Empresa de outra versão ignorada: " + data?.version);
             }
             catch (Exception e)
             {
-                Debug.LogWarning("Empresa corrompida ignorada: " + e.Message);
+                if (warn) Debug.LogWarning("Empresa corrompida ignorada: " + e.Message);
             }
             return null;
-        }
-
-        /// <summary>O save único das versões até a beta.12 vira o primeiro slot.</summary>
-        static void MigrateLegacy(IStorage storage)
-        {
-            string json = storage.Read(LegacyKey);
-            if (string.IsNullOrEmpty(json)) return;
-
-            var data = Parse(json);
-            if (data == null) return;
-            storage.Delete(LegacyKey);
-
-            data.id = "e" + DateTime.UtcNow.ToString("yyyyMMddHHmmssfff");
-            storage.Write(SlotKey(data.id), JsonUtility.ToJson(data));
-            string index = storage.Read(IndexKey);
-            storage.Write(IndexKey, string.IsNullOrEmpty(index) ? data.id : index + "\n" + data.id);
-            storage.Write(LastKey, data.id);
         }
 
         static string NewId(List<string> existing)

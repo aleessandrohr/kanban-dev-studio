@@ -1,6 +1,6 @@
 # ADR-0077: Uma pessoa por cartão, atribuição só pelo cartão e contratos sem compra obrigatória
 
-- **Status:** Aceito; implementado em 18/11/2026 (beta.46)
+- **Status:** Aceito; implementado em 18/11/2026 (beta.46). Na campanha, a escada de rendimento foi revista na beta.75 (Tech Lead 24 pontos, complexidade até C5): ver [ADR-0101](ADR-0101-um-dev-por-tarefa-complexidade-e-projetos-por-setor.md)
 - **Data:** 2026-11-18
 - **Origem:** usuário ([ajustes, parte 6](../plans/ajustes-parte-6.md), grupos 1 e 2). Pediu:
   - "remova task em par pois não faz sentido, apenas uma pessoa por vez";

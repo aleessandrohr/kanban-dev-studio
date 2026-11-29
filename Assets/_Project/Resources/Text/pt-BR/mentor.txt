@@ -6,41 +6,24 @@ mentor.mentor_tour.clique_aqui	CLIQUE AQUI
 mentor.mentor_tour.pular_tour	PULAR TOUR
 
 # ---- mentor_guide ----
-mentor.mentor_guide.oi_eu_sou_o_teo	Oi! Eu sou o Téo, coach de agilidade. Vou te apresentar a casa, que hoje é uma garagem e amanhã quem sabe. Olhe para onde eu apontar.
-mentor.mentor_guide.o_mural_na_parede_tem	Tudo começa no mural da parede: é ali que os clientes deixam as propostas. Clique nele.
+mentor.office.open_offers	Oi, sou o Téo. Abra o mural e compare o que cada contrato pede, o prazo e o sinal.
+mentor.office.compare_offers	Antes de aceitar, compare as entregas, o prazo e o custo previsto. Escolha a proposta que sua equipe consegue entregar com o caixa que tem.
 mentor.mentor_guide.clique_no_mural	clique no mural
-mentor.mentor_guide.sao_tres_por_vez_a	Sempre tem três. A segura paga menos e dá folga no prazo; a ambiciosa paga bem e cobra caro de quem se enrola.
-mentor.mentor_guide.aceitar_paga_um_sinal_de	Aceitou, o cliente adianta 30% de sinal. Se o projeto não fechar no prazo, vem multa.
-mentor.mentor_guide.vamos_ver_o_resto_da	Calma, que ainda tem casa para ver. Eu fecho o mural; ele fica aí esperando por você.
-mentor.mentor_guide.o_caixa_paga_a_folha	Cada dia de projeto sai salário do caixa. Clique na placa de Finanças.
-mentor.mentor_guide.clique_em_financas	clique em finanças
-mentor.mentor_guide.aqui_voce_ve_quantos_dias	Aqui ficam o caixa, quantos dias de folha ele aguenta, o banco e os investidores.
-mentor.mentor_guide.sem_caixa_e_sem_credito	Acabou o caixa e o crédito, acabou a empresa. Antes de aceitar projeto longo, eu olharia esse fôlego.
-mentor.mentor_guide.esta_e_a_equipe_dois	Essa é a turma: dois devs e uma pessoa de QA, todos júniores. Cansaço e humor mexem no rendimento. Clique em alguém quando quiser conhecer melhor.
-mentor.mentor_guide.melhorias_deixam_o_trabalho_mais	Melhorias deixam a equipe mais rápida ou mais caprichosa. Clique na placa de Melhorias.
-mentor.mentor_guide.clique_em_melhorias	clique em melhorias
-mentor.mentor_guide.cada_cartao_e_uma_linha	Cada cartão tem níveis I, II e III. Clique num bloco e eu te conto o que ele muda no quadro.
-mentor.mentor_guide.tudo_e_compra_unica_paga	Comprou, é seu: vale em todo projeto dali em diante. Os níveis de cima esperam a empresa crescer.
-mentor.mentor_guide.o_porte_sobe_cumprindo_as	Esta placa mostra as metas para a empresa crescer. Cada porte novo traz mesa nova, gente mais experiente e melhoria nova.
-mentor.mentor_guide.durante_o_contrato_melhorias_e	Uma regra da casa: com contrato aberto, equipe e melhorias não mudam. Escolha uma proposta no mural e entre na sala do projeto, no centro. Boa sorte!
-mentor.mentor_guide.este_e_o_quadro_do	Chegamos ao quadro! Cada coluna é uma etapa, e o cartão caminha do Backlog até Pronto.
-mentor.mentor_guide.arraste_o_cartao_uma_coluna	Arraste um cartão de cada vez, uma coluna por vez. A coluna de trabalho só cabe o número de pessoas da área: esse é o limite de WIP.
-mentor.mentor_guide.a_escala_e_sua_no	Quem trabalha em quê é decisão sua. No cartão em Desenvolvimento, clique no + e escolha alguém em destaque no rodapé. Você também pode arrastar o cartão até a pessoa. Cartão sem ninguém fica parado.
-mentor.mentor_guide.o_qa_pode_reprovar_o	O QA não deixa passar defeito: o cartão volta para Desenvolvimento com retrabalho. E toda etapa terminada dá XP para quem fez.
-mentor.mentor_guide.encerrar_dia_faz_a_equipe	ENCERRAR DIA põe a equipe para trabalhar e paga a folha. Borda verde é cartão pronto para seguir. Agora é com você!
-mentor.dependencies.ready	Se o cartão diz PRECISA DE, espere a outra tarefa chegar a Pronto. Enquanto isso, puxe um cartão que a equipe já pode começar.
+mentor.board.pull	Leve um cartão do Backlog para A Fazer e puxe-o para Desenvolvimento quando houver vaga. WIP é o limite de cartões em andamento na coluna.
+mentor.board.assign	Em Desenvolvimento ou Testes, use o + do cartão e escolha alguém no rodapé. Também dá para arrastar o cartão até a pessoa. Sem responsável, ele fica parado.
+mentor.board.week	Encerrar semana avança o trabalho atribuído e cobra o custo da semana. Quando a borda ficar verde, o cartão pode seguir para a próxima etapa.
+mentor.board.qa	Depois de passar nos testes, leve o cartão a Pronto para entregar. Se o QA reprovar, ele volta para A Fazer e as etapas recomeçam.
+mentor.dependencies.ready	Se o cartão diz PRECISA DE, espere a outra tarefa chegar a Pronto. Tentar puxar antes custa pontos. Enquanto espera, escolha outro cartão.
 mentor.mentor_guide.agora_a_escala_de_dev	Novidade: a escala de Dev pode rodar sozinha. No canto da coluna, MANUAL vira AUTO, e quem estiver livre pega o cartão que chegar.
 mentor.mentor_guide.automatico_poupa_cliques_mas_voce	Poupa clique, mas quem escolhe passa a ser o quadro. Para pôr a pessoa sênior no cartão cabeludo, volte para o manual.
 mentor.mentor_guide.a_escala_dos_testes_tambem	Os testes também podem se escalar sozinhos agora. O botão fica no canto da coluna de Testes.
-mentor.mentor_guide.com_o_alerta_de_cartao	Agora, cartão pronto há 2 dias sem ninguém puxar ganha o selo PARADO. Ele aponta direto para o gargalo.
+mentor.mentor_guide.com_o_alerta_de_cartao	Um cartão que pode avançar e fica duas semanas sem ninguém puxar ganha o selo PARADO. Olhe a coluna seguinte para encontrar o gargalo.
 mentor.mentor_guide.no_fim_de_cada_projeto	No fim de cada projeto agora tem o diagrama de fluxo cumulativo. Onde a faixa engorda, o trabalho empilhou.
 mentor.mentor_guide.o_mural_agora_mostra_a	O mural ganhou previsão Monte Carlo: o jogo roda o projeto muitas vezes e conta em quantas a equipe fecha no prazo.
-mentor.mentor_guide.previsao_boa_vem_do_historico	Eu confio mais nesse número do que no meu palpite.
 mentor.mentor_guide.com_a_revisao_por_pull	Com Pull Request, cada mudança passa pelos olhos de outra pessoa antes do teste. Sai menos bug, o QA reprova menos, e o código feito com IA fica bem menos arriscado.
 mentor.mentor_guide.plano_de_ia_ligado_toda	IA ligada para a equipe toda! O dev rende mais, mas código sem revisão sai com mais bug.
-mentor.mentor_guide.junte_a_ia_com_a	Minha dica: junte a IA com a Revisão por Pull Request, na aba Qualidade, e com a Segurança da IA.
-mentor.mentor_guide.com_a_gestao_financeira_financas	Com a gestão financeira, Finanças mostra para onde o caixa vai e quanto cada proposta pesa nele. Dá uma olhada antes de pegar contrato grande.
-mentor.mentor_guide.em_melhorias_as_abas_com	Em Melhorias, as abas com NOVO têm o que já dá para comprar. As metas do próximo porte estão na placa Porte.
+mentor.mentor_guide.junte_a_ia_com_a	Combine a IA com a Revisão por Pull Request, na aba Qualidade, e com a Segurança da IA.
+mentor.mentor_guide.com_a_gestao_financeira_financas	Com a gestão financeira, clique no card Caixa da visão geral: ali estão a projeção e quanto cada proposta do mural pode custar.
 
 # ---- tutorial_content ----
 mentor.tutorial_content.licao_1_fluxo	Lição 1 · Fluxo
@@ -93,12 +76,12 @@ mentor.tutorial_content.puxe_e1_para_testes	Puxe E1 para Testes.
 mentor.tutorial_content.os_dois_terminaram_o_desenvolvimento	Os dois terminaram o desenvolvimento, mas Testes só cabe um. Puxe E1 para Testes.
 mentor.tutorial_content.clique_em_ana_ou_caio	Clique em Ana ou Caio e dê folga.
 mentor.tutorial_content.repare_ana_e_caio_ficaram	Repare: Ana e Caio ficaram sem trabalho, e E2 espera. Testes é o gargalo, porque só Duda testa.
-mentor.tutorial_content.clique_em_ana_ou_caio_2	Clique em Ana ou Caio para ver o perfil: stamina, moral e o rendimento que sai dos dois. Quem está parado pode folgar: recupera energia e fica mais feliz, sem atrasar nada.
+mentor.tutorial_content.clique_em_ana_ou_caio_2	Clique em Ana ou Caio para ver o perfil: a energia e os pontos que a pessoa rende. Quem está parado pode folgar: recupera energia sem atrasar nada.
 mentor.tutorial_content.a_folga_vale_um_dia	A folga vale um dia. Encerre o dia.
 mentor.tutorial_content.leve_e1_e_e2_ate_2	Leve E1 e E2 até Pronto.
 mentor.tutorial_content.agora_leve_os_dois_ate	Agora leve os dois até Pronto.
-mentor.tutorial_content.e_isso_voce_gerencia_o	É isso: você gerencia o fluxo e cuida das pessoas, não de quem faz cada tarefa. Se um cartão atrasa, quem está nele faz hora extra para terminar, e isso cansa e baixa a moral.
-mentor.tutorial_content.no_jogo_completo_ainda_tem	No jogo completo ainda tem cartões que dependem de outros, férias, faltas, salário e banco. Agora dá para encarar a Partida rápida e a Campanha!
+mentor.tutorial_content.e_isso_voce_gerencia_o	É isso: você gerencia o fluxo e cuida das pessoas, não de quem faz cada tarefa. Se um cartão atrasa, quem está nele faz hora extra para terminar, e isso cansa.
+mentor.tutorial_content.no_jogo_completo_ainda_tem	No jogo completo ainda tem cartões que dependem de outros, férias, faltas e salário. Agora dá para encarar a Partida rápida e a Campanha!
 mentor.tutorial_content.licao_guiada_pelo_mentor	Lição guiada pelo mentor.
 mentor.tutorial_content.desenv	DESENV.
 mentor.tutorial_content.ana	ANA
@@ -117,4 +100,8 @@ mentor.concepts.problema_visivel_no_quadro_e	Problema visível no quadro é trat
 mentor.concepts.o_urgente_entra_no_topo	O urgente entra no topo da fila, sem furar o limite de WIP.
 
 # ---- reescrita (ADR-0081) ----
-mentor.guide.tier_up	Olha só, viramos {0}! O porte novo liberou níveis de melhoria, mais mesas e candidatos mais experientes.
+mentor.guide.tier_up	A empresa virou {0}. O porte novo liberou níveis de melhoria, mais mesas e candidatos mais experientes.
+mentor.demand.levers	Contratos maiores pedem gente mais experiente e mais gente: promova quem já tem XP, contrate quando faltar mão de obra e use as melhorias para errar menos.
+mentor.one_card.rule	Aqui cada pessoa pega um cartão por vez. Começar muitos ao mesmo tempo só aumenta a fila e atrasa todos: termine um, puxe o próximo.
+mentor.help.first	Viu o aviso de AJUDA? Quem termina o próprio cartão antes do fim da semana usa o resto do tempo no cartão de um colega. É o swarming: pare de começar, comece a terminar.
+mentor.upgrades.levels	Em cada linha de melhoria, o nível novo substitui o anterior com um número maior: o card diz exatamente quanto muda. Linhas diferentes somam entre si.

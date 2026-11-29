@@ -175,7 +175,7 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void Senior_BecomesTechLead_OnlyOnePerCompany()
+        public void Senior_BecomesTechLead_OnlyOnePerArea()
         {
             var c = Company.New(Difficulty.Normal);
             int xp = Hiring.XpToPromote(Seniority.Senior);
@@ -190,7 +190,45 @@ namespace KanbanFactory.Tests
 
             var other = new DeveloperDef("x", "X", Seniority.Senior, Skill.Development, 9) { xp = xp };
             c.Data.team.Add(other);
-            Assert.IsFalse(c.Promote("x"), "Só um Tech Lead.");
+            Assert.IsFalse(c.Promote("x"), "Só um Tech Lead no Desenvolvimento.");
+
+            var tester = new DeveloperDef("q", "Q", Seniority.Senior, Skill.Testing, 10) { xp = xp };
+            c.Data.team.Add(tester);
+            Assert.IsTrue(c.Promote("q"), "Testes tem o próprio Tech Lead.");
+            Assert.IsTrue(c.HasTechLeadIn(Skill.Testing));
+        }
+
+        [Test]
+        public void Candidates_NeverRepeatATeamName()
+        {
+            var c = Company.New(Difficulty.Normal);
+            for (int round = 0; round < 12; round++)
+            {
+                c.Data.completed = round;
+                var names = new System.Collections.Generic.HashSet<string>();
+                foreach (var m in c.Data.team) names.Add(m.name);
+                foreach (var cand in c.Candidates)
+                    Assert.IsTrue(names.Add(cand.name), "Rodada " + round + ": " + cand.name + " repete um nome.");
+                var next = c.Candidates[0];
+                c.Data.team.Add(next);
+                c.Data.hired.Add(next.id);
+            }
+        }
+
+        [Test]
+        public void Team_HasAtMostFourPeoplePerArea()
+        {
+            var c = Company.New(Difficulty.Normal);
+            c.Data.tier = Tiers.Giant;
+            c.Data.cash = 10000000;
+            for (int i = 0; c.AreaCount(Skill.Development) < CampaignRules.MaxPerArea; i++)
+                c.Data.team.Add(new DeveloperDef("d" + i, "D" + i, Seniority.Junior, Skill.Development, 20 + i));
+            Assert.IsTrue(c.OpenVacancy());
+
+            Assert.IsTrue(c.AreaFull(Skill.Development));
+            Assert.IsFalse(c.CanHire(new DeveloperDef("nd", "ND", Seniority.Junior, Skill.Development, 30)), "Desenvolvimento já tem 4.");
+            Assert.IsTrue(c.CanHire(new DeveloperDef("nq", "NQ", Seniority.Junior, Skill.Testing, 31)), "Testes ainda tem espaço.");
+            Assert.LessOrEqual(Tiers.SeatsFor(Tiers.Giant), 2 * CampaignRules.MaxPerArea, "As mesas cabem nas duas áreas.");
         }
     }
 }

@@ -16,16 +16,18 @@ namespace KanbanFactory.UI
         Board board;
         GameState crewState;
         Action<Developer> developerClicked;
+        Action<WorkerView, Developer> developerHovered;
         readonly List<string> shownIds = new List<string>();
 
         /// <summary>Liga a faixa da equipe ao modelo: quem está em cartão desta coluna, ou livre e desta área.</summary>
         /// <param name="onStaffToggle">Clique no botão Manual/Automático da coluna (ADR-0068).</param>
-        public void UseTeam(GameState state, Action<Developer> onClick, Action<Column> onStaffToggle = null)
+        public void UseTeam(GameState state, Action<Developer> onClick, Action<Column> onStaffToggle, Action<WorkerView, Developer> onHover)
         {
             crewState = state;
             team = state.Team;
             board = state.Board;
             developerClicked = onClick;
+            developerHovered = onHover;
             staffToggled = onStaffToggle;
             ClearWorkers();
             BuildStaffToggle();
@@ -42,7 +44,7 @@ namespace KanbanFactory.UI
             if (crewStrip == null || staffToggle != null) return;
 
             staffToggle = Ui.Button("StaffMode" + Column.Id, crewStrip, "", Ui.ButtonStyle.Ghost, () => staffToggled?.Invoke(Column), 11);
-            staffToggle.Rect.Place(new Vector2(1, 1), new Vector2(-4, -6), new Vector2(74, 22));
+            staffToggle.Rect.Place(new Vector2(1, 1), new Vector2(-4, -2), new Vector2(84, 24));
             staffToggle.Rect.SetAsLastSibling();
         }
 
@@ -150,6 +152,7 @@ namespace KanbanFactory.UI
                 else w.Rect.Place(new Vector2(0.5f, 0), new Vector2(0, 2), w.Rect.sizeDelta);
                 w.SetClickable(true);
                 w.Clicked += () => developerClicked?.Invoke(dev);
+                w.Hovered += (worker, over) => developerHovered?.Invoke(worker, over ? dev : null);
                 workers.Add(w);
                 shownIds.Add(dev.Id);
             }
@@ -188,14 +191,14 @@ namespace KanbanFactory.UI
         }
 
         /// <summary>
-        /// Nome, as duas barras e o estado da pessoa (ADR-0063). O cartão não aparece: quem pega cada um o jogo decide
+        /// Nome, a barra de energia e o estado da pessoa (ADR-0063). O cartão não aparece: quem pega cada um o jogo decide
         /// ao encerrar o dia, e o perfil conta o que a pessoa fez.
         /// </summary>
         void ShowDeveloper(WorkerView w, Developer d)
         {
             w.SetName(d.Name + " · " + SeniorityTag(d.Def.seniority));
             w.SetSelected(false);
-            w.SetWellbeing(d.Stamina, d.Morale);
+            w.SetWellbeing(d.Stamina);
 
             w.AllowAmbientCoffee(crewState.UsesWeeklyAvailability && team.CanWorkThisTurn(d));
             if (crewState.UsesWeeklyAvailability && d.IsExhausted && !d.OnVacation)
@@ -214,24 +217,34 @@ namespace KanbanFactory.UI
             else if (d.Resting) w.Set(Pose.Idle, GameText.Get("quadro.column_view_team.folga"), Theme.Ok);
             else if (Column.Stopped) w.Set(Pose.Stuck, GameText.Get("quadro.column_view_team.sem_ambiente"), Theme.Error);
             else if (d.Overtime) w.Set(WorkPose(d), LastWork(d, GameText.Get("quadro.column_view_team.hora_extra")), Theme.Safety);
-            // Exausto (abaixo de 25) troca a pose (ADR-0033); cansado e infeliz só mostram o aviso no texto.
+            // Exausto (abaixo de 25) troca a pose (ADR-0033); cansado só mostra o aviso no texto.
             else if (d.IsTired) w.Set(d.IsExhausted ? Pose.Tired : WorkPose(d), LastWork(d, GameText.Get(d.IsExhausted ? "crew.exhausted" : "crew.tired")), Theme.Partial);
-            else if (d.IsUnhappy) w.Set(Pose.Stuck, LastWork(d, GameText.Get("quadro.column_view_team.desanimado")), Theme.Partial);
             else if (d.VacationStartsIn > 0) w.Set(WorkPose(d), (GameText.Get("quadro.column_view_team.ferias_em") + " ") + d.VacationStartsIn + (team.Def.weekly ? " " + GameText.Get("quadro.week.unit_plural") : " D"), Theme.Partial);
             // Escala manual (ADR-0068): quem está livre fica em destaque, esperando o jogador escolher o cartão.
             else if (d.IsFree && !team.IsAuto(Column)) w.Set(Pose.Idle, GameText.Get("quadro.column_view_team.livre_atribuir"), Theme.Safety);
-            else if (team.Def.weekly && !d.IsFree) w.Set(WorkPose(d), GameText.Format(shownIds.Count >= 4 ? "quadro.week.slots_compact" : "quadro.week.slots_short", d.AssignedCount, team.AssignmentLimit(d)), Theme.Text);
-            else if (!d.IsFree && !team.IsAuto(Column)) w.Set(WorkPose(d), (GameText.Get("quadro.column_view_team.em") + " ") + d.CardId + " · " + team.PerformancePercentOf(d) + "%", Theme.Text);
+            else if (team.Def.weekly && !d.IsFree) w.Set(WorkPose(d), WeekPoints(d), Theme.Text);
+            else if (!d.IsFree && !team.IsAuto(Column)) w.Set(WorkPose(d), (GameText.Get("quadro.column_view_team.em") + " ") + d.CardId + " · " + DayPoints(d), Theme.Text);
             else if (team.Def.weekly && shownIds.Count >= 4) w.Set(Pose.Idle, GameText.Get("quadro.week.crew_free"), Theme.TextMuted);
-            else if (d.LastCardId != null) w.Set(WorkPose(d), LastWork(d, team.PerformancePercentOf(d) + "%"), Theme.Text);
-            else w.Set(Pose.Idle, (GameText.Get("quadro.column_view_team.sem_cartao") + " ") + team.PerformancePercentOf(d) + "%", Theme.TextMuted);
+            else if (d.LastCardId != null) w.Set(WorkPose(d), LastWork(d, DayPoints(d)), Theme.Text);
+            else w.Set(Pose.Idle, (GameText.Get("quadro.column_view_team.sem_cartao") + " ") + DayPoints(d), Theme.TextMuted);
         }
+
+        /// <summary>Beta.76: os pontos que a pessoa rende na semana, no lugar da porcentagem e da contagem de cartões.</summary>
+        string WeekPoints(Developer d) => GameText.Format("quadro.crew.points_week", crewState.UsesWeeklyAvailability
+            ? team.ProductionThisWeek(d).Total : team.PointsPerDayOf(d) * GameState.WorkUnitsPerWeek);
+
+        string DayPoints(Developer d) => GameText.Format("quadro.crew.points_day", team.PointsPerDayOf(d));
 
         void ShowWeeklyDeveloper(WorkerView w, Developer d)
         {
             var assigned = Column.Cards.FindAll(card => d.HasCard(card.Id));
             bool active = assigned.Exists(card => !card.IsBlocked && !crewState.WaitsForDependency(card)
                 && card.Remaining[Column.WorkStage] > 0);
+            if (d.HasPartialAbsence)
+            {
+                w.Set(active ? WorkPose(d) : Pose.Idle, GameText.Get("pessoas.production.partial_absence"), Theme.Partial);
+                return;
+            }
             if (d.AbsentLastWeek && d.VacationStartsIn == 0)
             {
                 w.Set(active ? WorkPose(d) : Pose.Idle, GameText.Get("pessoas.availability.absence_short"), Theme.Partial);
@@ -245,16 +258,15 @@ namespace KanbanFactory.UI
             if (!active && assigned.Count > 0)
             {
                 bool blocked = assigned.Exists(card => card.IsBlocked || crewState.WaitsForDependency(card));
-                w.Set(blocked ? Pose.Stuck : Pose.Idle,
+                w.Set(blocked ? Pose.Stuck : Pose.Happy,
                     GameText.Get(blocked ? "quadro.availability.blocked" : "quadro.availability.ready"), Theme.Partial);
                 return;
             }
 
             var pose = active ? WorkPose(d) : Pose.Idle;
             if (d.VacationStartsIn > 0) w.Set(pose, GameText.Get("pessoas.availability.vacation_next"), Theme.Partial);
-            else if (d.IsTired || d.IsUnhappy) w.Set(pose, GameText.Get(d.IsExhausted ? "crew.exhausted"
-                : d.IsTired ? "crew.tired" : "quadro.column_view_team.desanimado"), Theme.Partial);
-            else if (active) w.Set(pose, GameText.Format("quadro.week.slots_compact", d.AssignedCount, team.AssignmentLimit(d)), Theme.Text);
+            else if (d.IsTired) w.Set(pose, GameText.Get(d.IsExhausted ? "crew.exhausted" : "crew.tired"), Theme.Partial);
+            else if (active) w.Set(pose, WeekPoints(d), Theme.Text);
             else w.Set(pose, GameText.Get("quadro.column_view_team.livre_atribuir"), Theme.Safety);
         }
 

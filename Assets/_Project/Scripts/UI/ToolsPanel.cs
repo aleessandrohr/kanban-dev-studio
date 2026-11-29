@@ -17,7 +17,7 @@ namespace KanbanFactory.UI
     {
         protected override string LockedDuringProject => GameText.Get("escritorio.tools_panel.as_melhorias_e_o_plano");
 
-        const float TabHeight = 48, CardHeight = 290, Gap = 12, NoteHeight = 36, IconBox = 76, TextX = 108, PipW = 46;
+        const float TabHeight = 48, CardHeight = 320, Gap = 16, NoteHeight = 36, IconBox = 76, TextX = 108, PipW = 46;
 
         static readonly ToolTab[] Tabs = { ToolTab.Team, ToolTab.Quality, ToolTab.Flow, ToolTab.Infrastructure, ToolTab.Ai };
 
@@ -42,7 +42,7 @@ namespace KanbanFactory.UI
 
         void Build(RectTransform root)
         {
-            BuildHubFrame(root, "ToolsPanel", HubStack);
+            BuildHubFrame(root, "ToolsPanel", GameText.Get("escritorio.office_screen.melhorias"));
             tabButtons = new Ui.UiButton[Tabs.Length];
             for (int i = 0; i < Tabs.Length; i++)
             {
@@ -184,6 +184,14 @@ namespace KanbanFactory.UI
         static Text Write(RectTransform card, string name, string text, Font font, int size, Color color, float y, float h, float x = TextX, float right = 20)
         {
             var t = Ui.Label(name, card, text, font, size, color, TextAnchor.UpperLeft, wrap: true);
+            // Linha única: a caixa tem pelo menos a altura de uma linha e o texto encolhe na largura.
+            // Bloco de texto: pode encolher até 15 para caber nas linhas reservadas.
+            if (h < 24)
+            {
+                h = 22;
+                t.Shrink();
+            }
+            else t.resizeTextMinSize = Ui.MinFont - 3;
             t.rectTransform.anchorMin = new Vector2(0, 1);
             t.rectTransform.anchorMax = new Vector2(1, 1);
             t.rectTransform.pivot = new Vector2(0, 1);
@@ -198,13 +206,13 @@ namespace KanbanFactory.UI
         /// </summary>
         void Stages(RectTransform card, string id, string[] names, int owned, int current, int shown, Action<int> onPick)
         {
-            Write(card, "StagesCaption", GameText.Get("escritorio.tools_panel.estagios_clique_para_ver"), Theme.MonoBold, 11, Theme.TextMuted, 102, 14, TextX);
+            Write(card, "StagesCaption", GameText.Get("escritorio.tools_panel.estagios_clique_para_ver"), Theme.MonoBold, 11, Theme.TextMuted, 90, 22, TextX);
             for (int i = 0; i < names.Length; i++)
             {
                 int n = i;
                 bool has = i < owned, isShown = i == shown, isCurrent = i == current;
                 var frame = Ui.Box("Stage" + i, card, isShown ? Theme.Safety : Theme.Rule, raycast: true).rectTransform;
-                frame.Place(new Vector2(0, 1), new Vector2(TextX + i * (PipW + 6), -120), new Vector2(PipW, 30));
+                frame.Place(new Vector2(0, 1), new Vector2(TextX + i * (PipW + 6), -112), new Vector2(PipW, 30));
                 var fill = Ui.Box("Fill", frame, has ? Theme.Ok : isShown ? Theme.PanelRaised : Theme.Panel).rectTransform;
                 fill.Fill(isShown ? 3 : 1);
                 Ui.Label("Name", fill, names[i], Theme.MonoBold, 12, has ? Theme.Ink : isShown ? Theme.Text : Theme.TextMuted, TextAnchor.MiddleCenter).rectTransform.Fill();
@@ -216,8 +224,8 @@ namespace KanbanFactory.UI
                     onPick(n);
                 });
                 if (isCurrent)
-                    Ui.Label("Current", card, GameText.Get("escritorio.tools_panel.atual"), Theme.MonoBold, 10, Theme.Ok, TextAnchor.MiddleCenter)
-                        .rectTransform.Place(new Vector2(0, 1), new Vector2(TextX + i * (PipW + 6), -152), new Vector2(PipW, 12));
+                    Ui.Label("Current", card, GameText.Get("escritorio.tools_panel.atual"), Theme.MonoBold, 10, Theme.Ok, TextAnchor.MiddleCenter).Shrink()
+                        .rectTransform.Place(new Vector2(0, 1), new Vector2(TextX + i * (PipW + 6), -142), new Vector2(PipW, 22));
             }
         }
 
@@ -254,14 +262,18 @@ namespace KanbanFactory.UI
             Stages(card, line.Id, names, level, level - 1, shown, n => { picked[line.Id] = n; Refresh(); });
 
             var t = line.Levels[shown];
-            Write(card, "Level", (GameText.Get("escritorio.tools_panel.nivel") + " ") + Tools.Roman(t.Level) + " · " + t.Name.ToUpperInvariant() + "  (" + t.Concept + ")", Theme.MonoBold, 13, Theme.Text, 166, 18, 20);
-            Write(card, "Pro", "+ " + t.Detail, Theme.Body, 15, Theme.Ok, 186, 38, 20);
-            Write(card, "Con", "− " + t.Downside, Theme.Body, 15, Theme.Partial, 224, 36, 20, 290);
+            bool compare = level > 0 && t.Level > level;
+            var baseline = compare ? line.Levels[level - 1].Effects : ToolEffectText.Neutral;
+            string effects = ToolEffectText.Compare(baseline, t.Effects);
+            Write(card, "Level", Tools.Roman(t.Level) + " · " + t.Name.ToUpperInvariant(), Theme.MonoBold, 13, Theme.Text, 168, 20, 20);
+            Write(card, "EffectCaption", GameText.Get(compare ? "escritorio.tool_effect.new" : "escritorio.tool_effect.total"),
+                Theme.MonoBold, 12, Theme.TextMuted, 196, 18, 20);
+            Write(card, "Pro", effects.Length > 0 ? effects : t.Detail, Theme.Body, 17, Theme.Text, 216, 48, 20);
             int service = Tools.ServicePrice(t.Id, Company.Data.team.Count);
             string setup = Theme.Money(Tools.UpgradePrice(t, s));
             string price = service == 0 ? setup + " " + GameText.Get("escritorio.tools_panel.compra_unica")
                 : GameText.Format("escritorio.week.tool_pair", setup, Theme.Money(service));
-            Write(card, "Cost", price, Theme.MonoBold, 13, Theme.Text, 262, 22, 20, 290);
+            Write(card, "Cost", price, Theme.MonoBold, 13, Theme.Text, 284, 22, 20, 290);
 
             bool owned = t.Level <= level, isNext = next != null && t.Level == next.Level;
             string label = owned ? GameText.Get("escritorio.tools_panel.ja_tem_este_nivel")
@@ -318,11 +330,17 @@ namespace KanbanFactory.UI
             var t = plans[shown];
             bool has = Company.OwnsAiPlan(t.Plan), isCurrent = shown == current;
             Write(card, "Level", t.Name.ToUpperInvariant() + (t.Plan == AiPlan.None ? "" : "  (" + Tiers.Get(t.Tier).Name + ")"), Theme.MonoBold, 13, Theme.Text, 166, 18, 20);
-            Write(card, "Pro", "+ " + t.Detail + (t.Plan == AiPlan.None ? "" : (" " + GameText.Get("escritorio.tools_panel.dev_rende") + " ") + (t.DevPercent - 100) + GameText.Get("escritorio.tools_panel.a_mais")), Theme.Body, 15, Theme.Ok, 186, 38, 20);
-            Write(card, "Con", t.Plan == AiPlan.None ? GameText.Get("escritorio.tools_panel.sem_aceleracao") : "− " + GameText.Format("tools.ai.effect", t.DevPercent - 100, Number(t.UnreviewedBug), Number(t.ReviewedBug)),
-                Theme.Body, 15, Theme.Partial, 224, 36, 20, 290);
+            string output = ToolEffectText.Signed(t.DevPercent - 100) + "%";
+            if (!isCurrent && plans[current].DevPercent != 100)
+                output = ToolEffectText.Signed(plans[current].DevPercent - 100) + "% → " + output;
+            Write(card, "Pro", t.Plan == AiPlan.None ? GameText.Get("escritorio.tools_panel.sem_aceleracao")
+                : GameText.Format("escritorio.tool_effect.named", GameText.Get("escritorio.tool_effect.dev"), output),
+                Theme.Body, 17, Theme.Text, 198, 24, 20);
+            if (t.Plan != AiPlan.None)
+                Write(card, "Con", ToolEffectText.AiRisk(t.UnreviewedBug, t.ReviewedBug),
+                    Theme.Body, 16, Theme.Partial, 232, 34, 20);
             Write(card, "Cost", t.Plan == AiPlan.None ? GameText.Get("escritorio.tools_panel.sem_custo") : GameText.Format("escritorio.week.ai_price", Theme.Money(Tools.AiSeatCost(t.Plan))),
-                Theme.MonoBold, 13, has ? Theme.Ok : Theme.Text, 262, 22, 20, 290);
+                Theme.MonoBold, 13, has ? Theme.Ok : Theme.Text, 284, 22, 20, 290);
 
             string label;
             bool enabled;
@@ -339,6 +357,5 @@ namespace KanbanFactory.UI
             }, has ? Ui.ButtonStyle.Secondary : Ui.ButtonStyle.Primary);
         }
 
-        static string Number(double v) => v.ToString("0.0#", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',');
     }
 }

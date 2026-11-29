@@ -14,7 +14,7 @@ namespace KanbanFactory.UI
         RectTransform details, statement;
         Ui.UiButton download;
         bool officeResult;
-        readonly Image[] stars = new Image[3];
+        readonly Image[] stars = new Image[5];
         RectTransform stats, concepts, medals, toolsArea;
         Text conceptsTitle;
         Ui.UiButton conceptsTab, toolsTab;
@@ -46,7 +46,7 @@ namespace KanbanFactory.UI
             title = Ui.Label("Title", Panel, "", Theme.Display, 72, Theme.Text);
             title.rectTransform.HBand(true, 64, 80, 56, 420);
 
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < stars.Length; i++)
             {
                 var s = Ui.Rect("Star" + i, Panel);
                 s.Place(new Vector2(1, 1), new Vector2(-56 - (2 - i) * 112, -56), new Vector2(100, 100));
@@ -133,8 +133,8 @@ namespace KanbanFactory.UI
             foreach (Transform c in stats) Destroy(c.gameObject);
             var cells = new List<(string cap, string val)>
             {
-                (GameText.Get("resultado.result_overlay.entregues"), partial ? r.MilestoneDelivered + "/" + r.MilestoneCards
-                    : settlement != null ? settlement.delivered + "/" + settlement.total : r.Delivered + "/" + r.TotalCards),
+                (GameText.Get("resultado.result_overlay.entregues"), settlement != null
+                    ? settlement.delivered + "/" + settlement.total : r.Delivered + "/" + r.TotalCards),
                 (GameText.Get(r.Weekly ? "resultado.weeks_used" : "resultado.result_overlay.dias_usados"),
                     officeResult ? r.DaysUsed + "/" + ((phaseOffer?.days ?? settlement.deadline) + r.ExtensionWeeks) : r.DaysUsed.ToString()),
                 (GameText.Get(officeResult ? "resultado.project.balance" : "resultado.result_overlay.orcamento"),
@@ -192,15 +192,26 @@ namespace KanbanFactory.UI
 
             Show();
             Tween.Count(scoreValue, 0, r.Score, 1.2f, v => Theme.Thousands(v), 0.3f);
-            for (int i = 0; i < 3; i++)
+            // Campanha (ADR-0106): a nota do cliente vai de 1 a 5 estrelas, menores; o modo avulso continua com 3.
+            int maxStars = r.Rating != null ? 5 : 3;
+            float size = maxStars == 5 ? 64 : 100, step = maxStars == 5 ? 72 : 112;
+            for (int i = 0; i < stars.Length; i++)
             {
-                stars[i].gameObject.SetActive(!partial);
-                if (partial) continue;
+                stars[i].gameObject.SetActive(!partial && i < maxStars);
+                if (partial || i >= maxStars) continue;
+                stars[i].rectTransform.anchoredPosition = new Vector2(-56 - (maxStars - 1 - i) * step, -56 - (100 - size) / 2);
+                stars[i].rectTransform.sizeDelta = new Vector2(size, size);
                 bool on = i < r.Stars;
                 stars[i].sprite = on ? Sprites.Star : Sprites.StarOutline;
                 stars[i].color = on ? Theme.Safety : Theme.Rule;
                 stars[i].rectTransform.localScale = Vector3.zero;
                 Tween.Scale(stars[i].rectTransform, 1f, 0.4f, Ease.OutBack, 0.5f + i * 0.25f);
+                // ADR-0106, etapa 6: cada estrela cheia solta um pouco de confete ao aparecer.
+                if (on)
+                {
+                    Fx.Confetti(stars[i].rectTransform, 8, 90f, 0.55f + i * 0.25f);
+                    Tween.Run(stars[i], 950, 0.01f, Ease.Linear, _ => { }, () => SynthAudioService.Instance.Play(Sfx.Star), 0.55f + i * 0.25f);
+                }
             }
         }
 
@@ -212,60 +223,35 @@ namespace KanbanFactory.UI
                 Theme.Display, 44, partial ? Theme.Ok : s.deliveredLate ? Theme.Partial : s.completed ? Theme.Ok : Theme.Error);
             headline.rectTransform.HBand(true, 153, 58, 56, 56);
 
+            int reputation = partial ? 0 : s.reputationAfter - s.reputationBefore;
             var brief = Ui.Label("Outcome", statement,
                 partial ? GameText.Format("resultado.project.phase_score", Theme.Thousands(r.Score))
-                    : GameText.Format("resultado.project.reputation", Signed(s.reputationAfter - s.reputationBefore), Theme.Thousands(s.reputationAfter), s.positionAfter),
-                Theme.Body, 25, Theme.Text);
+                    : GameText.Format("resultado.project.reputation", Signed(reputation), Theme.Thousands(s.reputationAfter), s.positionAfter),
+                Theme.Body, 24, reputation < 0 ? Theme.Error : Theme.Text).Shrink();
             brief.rectTransform.HBand(true, 216, 40, 56, 56);
 
-            var receipt = Ui.Box("Receipt", statement, Theme.PanelRaised).rectTransform;
-            receipt.HBand(true, 335, partial ? 151 : 264, 56, 56);
-            var rows = new List<(string key, int amount, Color color)>();
-            if (partial)
-            {
-                rows.Add(("resultado.project.phase_payment", r.MilestonePaid, Theme.Ok));
-                int weeksLeft = phaseOffer.days + r.ExtensionWeeks - r.DaysUsed;
-                string nextText = weeksLeft > 0 ? GameText.Format("resultado.project.next_phase", weeksLeft)
-                    : GameText.Get("resultado.project.next_phase_negotiate");
-                var next = Ui.Label("Next", receipt, nextText, Theme.Body, 24, Theme.Text, TextAnchor.UpperLeft, wrap: true);
-                next.rectTransform.HBand(true, 100, 47, 30, 30);
-            }
-            else
-            {
-                rows.Add(("resultado.project.earned", s.earned, Theme.Text));
-                if (s.deposit > 0) rows.Add(("resultado.project.deposit", s.deposit, Theme.TextMuted));
-                if (s.milestonePaid > 0) rows.Add(("resultado.project.phase_already_paid", s.milestonePaid, Theme.TextMuted));
-                if (s.performanceBonus > 0) rows.Add(("resultado.project.bonus", s.performanceBonus, Theme.Ok));
-                if (s.fine > 0) rows.Add(("resultado.project.fine", -s.fine, Theme.Error));
-                rows.Add((s.Payment < 0 ? "resultado.project.charged" : "resultado.project.received", s.Payment,
-                    s.Payment < 0 ? Theme.Error : Theme.Ok));
-                rows.Add(("resultado.project.cost", -s.cost, Theme.Text));
-                rows.Add(("resultado.project.profit", s.Profit, s.Profit < 0 ? Theme.Error : Theme.Ok));
-                int deductions = s.loanPaid + s.repaid + s.investors;
-                if (deductions != 0) rows.Add(("resultado.project.deductions", -deductions, Theme.TextMuted));
-            }
-            var heading = Ui.Label("ReceiptTitle", receipt, GameText.Get("resultado.project.receipt"), Theme.MonoBold, 18, Theme.Safety);
-            heading.rectTransform.HBand(true, 22, 30, 30, 30);
-            for (int i = 0; i < rows.Count; i++)
-            {
-                var row = rows[i];
-                float y = 47 + i * 24;
-                Ui.Label("Item", receipt, GameText.Get(row.key), Theme.Body, 18, Theme.Text)
-                    .rectTransform.HBand(true, y, 24, 30, 290);
-                Ui.Label("Amount", receipt, Theme.Money(row.amount), Theme.MonoBold, 20, row.color, TextAnchor.MiddleRight)
-                    .rectTransform.HBand(true, y, 24, 880, 30);
-            }
             if (!partial)
             {
-                var cards = Ui.Rect("ProjectMedals", statement);
-                cards.HBand(true, 630, 112, 56, 56);
-                var label = GameText.Get("resultado.result_overlay.medalhas_2") + " " + r.MedalsEarned + "/" + r.Medals.Count;
-                Ui.Label("ProjectMedalsTitle", statement, label, Theme.MonoBold, 14, Theme.Safety)
-                    .rectTransform.HBand(true, 610, 20, 56, 56);
-                BuildMedalTiles(r, cards);
+                BindDelivery(s);
+                return;
             }
 
-            float feedbackY = partial ? 518 : 754;
+            // Aceite da fase: a parcela e o que falta; a entrega com nota e retrospectiva fica para o fim do contrato.
+            var receipt = Ui.Box("Receipt", statement, Theme.PanelRaised).rectTransform;
+            receipt.HBand(true, 335, 151, 56, 56);
+            int weeksLeft = phaseOffer.days + r.ExtensionWeeks - r.DaysUsed;
+            string nextText = weeksLeft > 0 ? GameText.Format("resultado.project.next_phase", weeksLeft)
+                : GameText.Get("resultado.project.next_phase_negotiate");
+            var next = Ui.Label("Next", receipt, nextText, Theme.Body, 24, Theme.Text, TextAnchor.UpperLeft, wrap: true);
+            next.rectTransform.HBand(true, 100, 47, 30, 30);
+            var heading = Ui.Label("ReceiptTitle", receipt, GameText.Get("resultado.project.receipt"), Theme.MonoBold, 18, Theme.Safety);
+            heading.rectTransform.HBand(true, 22, 30, 30, 30);
+            Ui.Label("Item", receipt, GameText.Get("resultado.project.phase_payment"), Theme.Body, 18, Theme.Text)
+                .rectTransform.HBand(true, 47, 24, 30, 290);
+            Ui.Label("Amount", receipt, Theme.Money(r.MilestonePaid), Theme.MonoBold, 20, Theme.Ok, TextAnchor.MiddleRight)
+                .rectTransform.HBand(true, 47, 24, 880, 30);
+
+            const float feedbackY = 518;
             var feedback = Ui.Rect("ProjectFeedback", statement);
             feedback.HBand(true, feedbackY, 140, 56, 56);
             Ui.Label("FeedbackTitle", feedback, GameText.Get("resultado.result_overlay.resultado_por_conceito"), Theme.MonoBold, 14, Theme.Safety)
@@ -280,11 +266,131 @@ namespace KanbanFactory.UI
                     .rectTransform.HBand(true, offset, 22, 0, 910);
                 var advice = Ui.Label("Lesson", feedback, Concepts.Lesson(concept.Concept), Theme.Body, 16, Theme.Text);
                 advice.resizeTextForBestFit = true;
-                advice.resizeTextMinSize = 12;
+                advice.resizeTextMinSize = Ui.MinFont - 2;
                 advice.resizeTextMaxSize = 16;
                 advice.rectTransform.HBand(true, offset, 22, 270, 0);
             }
             feedback.gameObject.SetActive(line > 0);
+        }
+
+        // ---- Entrega ao cliente (ADR-0106, etapa 4) ------------------------------------------
+
+        const float DeliveryTop = 350, DeliveryHeight = 470, DeliveryGap = 20;
+        static float DeliveryColumn => (1280 - 112 - 2 * DeliveryGap) / 3;
+
+        /// <summary>
+        /// Fim do contrato da campanha: o que o cliente disse em cada critério da nota, o acerto e a retrospectiva da
+        /// equipe. Sem medalhas e sem pontuação; os marcos da empresa conquistados aparecem embaixo.
+        /// </summary>
+        void BindDelivery(ContractSettlement s)
+        {
+            caption.text = GameText.Format("entrega.caption", s.client);
+            if (s.completed) Fx.Confetti(Panel, 36, 320f, 1.8f);
+            ClientColumn(Column(0, "entrega.section.client"), s);
+            ReceiptColumn(Column(1, "entrega.section.receipt"), s);
+            RetroColumn(Column(2, "entrega.section.retro"), s);
+
+            if (s.milestones == null || s.milestones.Count == 0) return;
+            var names = new List<string>();
+            foreach (var id in s.milestones) names.Add(CompanyMilestones.Get(id)?.Name.ToUpperInvariant() ?? id);
+            var band = Ui.Box("Milestones", statement, Theme.PanelRaised).rectTransform;
+            band.HBand(true, DeliveryTop + DeliveryHeight + 12, 40, 56, 56);
+            Ui.Box("Mark", band, Theme.Safety).rectTransform.VBand(true, 0, 6);
+            Ui.Label("Text", band, GameText.Format("entrega.milestones", string.Join(" · ", names)), Theme.MonoBold, 18, Theme.Safety)
+                .Shrink().rectTransform.HBand(true, 0, 40, 22, 16);
+            band.localScale = Vector3.one * 0.9f;
+            Tween.Scale(band, 1f, 0.35f, Ease.OutBack, 1.6f);
+            Fx.Glow(band, 1.7f);
+            Tween.Run(band, 951, 0.01f, Ease.Linear, _ => { }, () => SynthAudioService.Instance.Play(Sfx.Milestone), 1.7f);
+        }
+
+        RectTransform Column(int i, string titleKey)
+        {
+            var col = Ui.Box("Column" + i, statement, Theme.PanelRaised).rectTransform;
+            col.Place(new Vector2(0, 1), new Vector2(56 + i * (DeliveryColumn + DeliveryGap), -DeliveryTop), new Vector2(DeliveryColumn, DeliveryHeight));
+            Ui.Label("Title", col, GameText.Get(titleKey), Theme.MonoBold, 16, Theme.Safety).rectTransform.HBand(true, 14, 22, 20, 20);
+            return col;
+        }
+
+        static void ClientColumn(RectTransform col, ContractSettlement s)
+        {
+            var verdict = Ui.Label("Verdict", col, ContractDelivery.Verdict(s), Theme.BodyBold, 19, Theme.Text, TextAnchor.UpperLeft, wrap: true);
+            verdict.rectTransform.HBand(true, 44, 52, 20, 20);
+            verdict.Shrink();
+            float y = 104;
+            foreach (var c in ContractDelivery.Comments(s))
+            {
+                var color = c.Score >= 4 ? Theme.Ok : c.Score == 3 ? Theme.Partial : Theme.Error;
+                Ui.Label("Axis", col, c.Axis, Theme.BodyBold, 17, Theme.Text).rectTransform.HBand(true, y, 24, 20, 120);
+                Ui.Label("Score", col, GameText.Format("entrega.score", c.Score), Theme.MonoBold, 17, color, TextAnchor.MiddleRight)
+                    .rectTransform.HBand(true, y, 24, DeliveryColumn - 100, 20);
+                var text = Ui.Label("Comment", col, c.Text, Theme.Body, 16, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true);
+                text.rectTransform.HBand(true, y + 26, 54, 20, 20);
+                text.Shrink();
+                y += 88;
+            }
+        }
+
+        static void ReceiptColumn(RectTransform col, ContractSettlement s)
+        {
+            var rows = new List<(string key, int amount, Color color, bool total)>
+            {
+                ("resultado.project.earned", s.earned, Theme.Text, false)
+            };
+            if (s.scopeAdded > 0) rows.Add(("resultado.project.scope_added", s.scopeAdded, Theme.TextMuted, false));
+            if (s.deposit > 0) rows.Add(("resultado.project.deposit", s.deposit, Theme.TextMuted, false));
+            if (s.milestonePaid > 0) rows.Add(("resultado.project.phase_already_paid", s.milestonePaid, Theme.TextMuted, false));
+            if (s.performanceBonus > 0) rows.Add(("resultado.project.bonus", s.performanceBonus, Theme.Ok, false));
+            if (s.fine > 0) rows.Add(("resultado.project.fine", -s.fine, Theme.Error, false));
+            rows.Add((s.Payment < 0 ? "resultado.project.charged" : "resultado.project.received", s.Payment, s.Payment < 0 ? Theme.Error : Theme.Ok, false));
+            rows.Add(("resultado.project.cost", -s.cost, Theme.Text, false));
+            rows.Add(("resultado.project.profit", s.Profit, s.Profit < 0 ? Theme.Error : Theme.Ok, true));
+
+            float y = 50;
+            foreach (var row in rows)
+            {
+                if (row.total)
+                {
+                    Ui.Box("Rule", col, Theme.Rule).rectTransform.HBand(true, y + 4, 1, 20, 20);
+                    y += 12;
+                }
+                Ui.Label("Item", col, GameText.Get(row.key), row.total ? Theme.BodyBold : Theme.Body, 16, Theme.Text, TextAnchor.UpperLeft, wrap: true)
+                    .Shrink().rectTransform.HBand(true, y, 40, 20, 150);
+                var amount = Ui.Label("Amount", col, Theme.Money(row.amount), Theme.MonoBold, 18, row.color, TextAnchor.UpperRight).Shrink();
+                amount.rectTransform.HBand(true, y, 24, DeliveryColumn - 150, 20);
+                // O resultado conta até o valor final, depois das estrelas.
+                if (row.total) Tween.Count(amount, 0, row.amount, 1.0f, Theme.Money, 1.2f);
+                y += 44;
+            }
+        }
+
+        static void RetroColumn(RectTransform col, ContractSettlement s)
+        {
+            var retro = ContractDelivery.Retro(s);
+            float y = 48;
+            void Caption(string key)
+            {
+                Ui.Label("Caption", col, GameText.Get(key), Theme.MonoBold, 14, Theme.TextMuted).rectTransform.HBand(true, y, 20, 20, 20);
+                y += 22;
+            }
+            void Line(string text, Color color, float height = 42)
+            {
+                var t = Ui.Label("Line", col, text, Theme.Body, 15, color, TextAnchor.UpperLeft, wrap: true);
+                t.rectTransform.HBand(true, y, height, 20, 20);
+                t.Shrink();
+                y += height + 2;
+            }
+
+            Caption("entrega.retro.went");
+            for (int i = 0; i < Mathf.Min(3, retro.Went.Count); i++) Line(retro.Went[i], Theme.Ok);
+            y += 6;
+            Caption("entrega.retro.improve");
+            if (retro.Improve.Count == 0) Line(GameText.Get("entrega.retro.nothing"), Theme.Text);
+            for (int i = 0; i < Mathf.Min(2, retro.Improve.Count); i++) Line(retro.Improve[i], Theme.Text, 60);
+            y += 6;
+            Line(retro.BoardErrors > 0 ? GameText.Plural("entrega.retro.board_errors", retro.BoardErrors) : GameText.Get("entrega.retro.no_board_errors"),
+                retro.BoardErrors > 0 ? Theme.Partial : Theme.TextMuted);
+            if (retro.Lesson != null) Line(GameText.Format("entrega.retro.lesson", retro.Concept, retro.Lesson), Theme.Text, Mathf.Max(42, DeliveryHeight - y - 12));
         }
 
         static string Signed(int value) => (value > 0 ? "+" : "") + Theme.Thousands(value);

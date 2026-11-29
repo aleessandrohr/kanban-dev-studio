@@ -1,29 +1,23 @@
-# Escritório: mural, banco, melhorias e porte (ADR-0078). Formato: chave<TAB>texto. \n quebra a linha; {0}, {1}… são preenchidos pelo jogo.
+# Escritório: mural, projetos, ranking e evolução da empresa, melhorias e porte (ADR-0078, beta.76). Formato: chave<TAB>texto. \n quebra a linha; {0}, {1}… são preenchidos pelo jogo.
 # Guia de escrita: docs/design/guia-de-textos.md. Contagens: chave.one quando o número é 1.
 
-office.caption	CAMPANHA · DIFICULDADE {0}
+office.caption	CAMPANHA
 office.cash	CAIXA
 office.mural	MURAL DE PROPOSTAS
 office.mural.hint	CLIQUE PARA ABRIR
-office.last	ÚLTIMO CONTRATO
-office.last.none	Nenhum contrato ainda.\nNo mural, compare escopo, prazo e previsão com o tamanho da sua equipe.
+office.last	PROJETOS
+office.last.none	Nenhum contrato ainda. As propostas estão no mural.
 office.last.delivered_late	Entregue com atraso: {0} de {1} cartões
 office.last.delivered	Entregue: {0} de {1} cartões
 office.last.failed	Não concluído: {0} de {1} cartões
-office.last.revenue	Receita {0}
-office.last.fine	 · multa {0}
-office.last.cost	Custo do projeto {0}
-office.last.interest	 (juros {0})
-office.last.profit	<b>Lucro {0}</b>
-office.last.repaid	 · {0} foram para a dívida
-office.last.loan	 · parcelas {0}
+office.last.profit	<b>Resultado {0}</b>
 office.last.reputation	Reputação {0} → {1}
 office.ranking	RANKING DE MERCADO
-office.ranking.reputation	REPUTAÇÃO (PTS)
-office.ranking.value	VALOR
+office.ranking.reputation	REPUTAÇÃO
 office.door	SALA DO PROJETO
 office.door.enter	ENTRAR NO\nPROJETO
 office.door.none	SEM PROJETO\nATIVO
+office.door.pick	VER PROPOSTAS
 office.zone.dev	DEV
 office.zone.test	QA
 office.coffee	CAFÉ
@@ -32,7 +26,7 @@ office.state.project	NO PROJETO
 office.state.promote	PODE SUBIR
 office.state.delivered	ENTREGAMOS
 office.state.fined	DEU MULTA
-office.state.free	{0} · LIVRE
+office.state.free	LIVRE
 office.state.coffee	NO CAFÉ
 office.state.away	ANDANDO
 office.hint.mural	VER PROPOSTAS
@@ -49,15 +43,35 @@ tools.tab.infrastructure	INFRAESTRUTURA
 tools.tab.ai	IA
 tools.buy	COMPRAR
 tools.upgrade	UPGRADE P/ NÍVEL {0}
-tools.ai.effect	Dev +{0}%. Risco de bug ×{1} sem a melhoria Revisão por Pull Request (Qualidade), ×{2} com ela.
+tools.ai.effect	Risco de bug com IA: ×{0} sem revisão de código, ×{1} com revisão.
+escritorio.tool_effect.named	{0}: {1}
+escritorio.tool_effect.points_unit	pts
+escritorio.tool_effect.percentage_points_unit	p.p.
+escritorio.tool_effect.total	EFEITOS DESTE NÍVEL
+escritorio.tool_effect.new	O QUE MUDA DO NÍVEL ATUAL
+escritorio.tool_effect.dev	Produção em Dev
+escritorio.tool_effect.qa	Produção em Testes
+escritorio.tool_effect.bug	Risco de defeito
+escritorio.tool_effect.adjustments	Chance de ajuste do cliente
+escritorio.tool_effect.delay	Chance de atraso da etapa
+escritorio.tool_effect.energy	Gasto de energia ao trabalhar
+escritorio.tool_effect.rest	Energia extra em folga ou sem cartão
+escritorio.tool_effect.switch	Rendimento ao trocar de cartão
+escritorio.tool_effect.xp	XP ao fechar o projeto
+escritorio.tool_effect.ai_risk	Risco adicional de bug por IA
+escritorio.tool_effect.code_review	Menor risco com IA por revisão de código
+escritorio.tool_effect.diagnosed	Conserto de bug diagnosticado pula Testes
+escritorio.tool_effect.auto_dev	Escala automática em Dev
+escritorio.tool_effect.auto_qa	Escala automática em Testes
+escritorio.tool_effect.auto_review	Escala automática quando houver revisão de código
+escritorio.tool_effect.vacation	Agenda férias para quem está livre e com menos de 40 de energia
 tools.ai.current	EM USO
 tools.note	Custo atual por semana de projeto: {0}. Implantação e equipamento são pagos na compra. Serviços ativos entram no custo semanal.
 tier.locked	LIBERA: {0}
-tier.plaque	PORTE
 tier.next	PARA VIRAR {0}
 tier.unlocks	LIBERA
-tier.max	Sua empresa chegou ao topo: é uma gigante do software. As metas acabaram; agora é manter o fluxo saudável.
-tier.ladder	DA GARAGEM AO GIGANTE DO SOFTWARE
+tier.max	Sua empresa chegou ao topo: é uma multinacional. As metas acabaram; agora é manter o fluxo saudável.
+tier.ladder	DA STARTUP À MULTINACIONAL
 tier.up.title	A EMPRESA CRESCEU
 tier.up.body	Agora vocês são uma {0}. Bônus de {1} no caixa.
 tier.up.ok	VER O ESCRITÓRIO NOVO
@@ -93,103 +107,66 @@ office.chat.server.1	O CI passou de primeira.
 office.area.dev	DESENV.
 office.area.test	QA
 office.msg.bankrupt	A empresa faliu e não pode ser reaberta. Funde outra para continuar jogando.
-office.msg.active	O contrato com {0} está em andamento. Entre na sala do projeto para mexer no quadro. Até o fim dele, melhorias, contratações, promoções, empréstimos e investidores ficam travados; banco e finanças dá para consultar.
-office.msg.welcome	Este é o escritório. Clique no mural para ver as propostas. Clique numa pessoa para ver o perfil, numa mesa vazia para contratar. Na parede, o quadro resume a empresa e os blocos abrem finanças, melhorias e porte; a sala do projeto fica no centro.
-office.msg.ai	A empresa cresceu e a IA chegou: escolha um plano em Melhorias (bloco na parede do escritório) e toda a equipe passa a trabalhar com ela. Sem revisão por Pull Request, código feito com IA volta como bug.
-office.msg.debt	A dívida cobra {0} de juros por semana de projeto. Quando sobrar caixa, pague em Finanças.
-office.msg.delivered	Projeto entregue e pago. Há propostas novas no mural; escolha uma que caiba no ritmo da equipe.
-office.msg.failed	O projeto ficou incompleto. A empresa pagou multa e perdeu reputação. Compare o próximo escopo com o que a equipe entrega por semana.
-office.hint.hub	VISÃO GERAL COMPLETA
+office.msg.active	Projeto com {0} em andamento. Entre na sala do projeto para voltar ao quadro.
+office.msg.welcome	Abra o mural e escolha o primeiro projeto da empresa.
+office.msg.delivered	Projeto entregue. Veja o acerto em Projetos ou escolha uma nova proposta no mural.
+office.msg.failed	Projeto incompleto. Veja o que foi aceito em Projetos.
+office.msg.incomplete_fine	Projeto incompleto. Multa de {0}. Veja o acerto em Projetos.
+office.msg.late_fine	Projeto entregue com atraso. Multa de {0}. Veja o acerto em Projetos.
 office.overview	VISÃO GERAL
-office.hint.person	PERFIL DE {0}
-office.hint.desk	MESA LIVRE: CONTRATAR
+office.tier.progress	Metas {0}
+office.tile.weekly_cost	CUSTO SEMANAL
 office.desk.free	MESA LIVRE
 office.desk.open	VAGA ABERTA
 office.desk.hire	contratar
 
 # ---- office_screen ----
-escritorio.office_screen.financas	FINANÇAS
 escritorio.office_screen.melhorias	MELHORIAS
 escritorio.office_screen.porte	PORTE
-escritorio.office_screen.gigante_do_software	· GIGANTE DO SOFTWARE
-escritorio.office_screen.sem_folha	Sem folha
-escritorio.office_screen.folego_de	Fôlego de
-escritorio.office_screen.dias	sem.
-escritorio.office_screen.deve	Deve
-escritorio.office_screen.sem_dividas	Sem dívidas
+escritorio.office_screen.multinacional	· MULTINACIONAL
 escritorio.office_screen.em_uso_n	em uso\n
 escritorio.office_screen.travado_no_projeto	travado no projeto
 escritorio.office_screen.para_comprar	para comprar
 escritorio.office_screen.nada_novo	nada novo
-escritorio.office_screen.no_topo	· no topo
-escritorio.office_screen.nmetas	\nMetas
-escritorio.office_screen.de	de
-escritorio.office_screen.para_virar	para virar
-escritorio.office_screen.folego_b	Fôlego <b>
-escritorio.office_screen.b_de_folha_n	</b> de folha\n
-escritorio.office_screen.reputacao	Reputação
-escritorio.office_screen.no_ranking_n	º no ranking\n
-escritorio.office_screen.valor	Valor
-escritorio.office_screen.em_valor_n	º em valor\n
-escritorio.office_screen.color_e0533d_deve	<color=#E0533D>Deve
-escritorio.office_screen.folha	· folha
-escritorio.office_screen.entregas	entregas ·
-escritorio.office_screen.com_multa	incompletos
-escritorio.office_screen.metas	· METAS
-escritorio.office_screen.para	PARA
+escritorio.office_screen.no_topo	Porte máximo
 
 # ---- office_panels ----
 escritorio.office_panels.contrato_em_andamento	CONTRATO EM ANDAMENTO ·
 escritorio.office_panels.fechar	FECHAR
-escritorio.office_panels.visao_geral	VISÃO GERAL
-escritorio.office_panels.financas	FINANÇAS
-escritorio.office_panels.melhorias	MELHORIAS
-escritorio.office_panels.porte	PORTE
 
 # ---- offers_panel ----
 escritorio.offers_panel.mural_de_propostas	MURAL DE PROPOSTAS
 escritorio.offers_panel.fechar	FECHAR
 escritorio.offers_panel.valor	VALOR
-escritorio.offers_panel.sinal_ao_aceitar	SINAL AO ACEITAR
+escritorio.offers_panel.sinal_ao_aceitar	SINAL
 escritorio.phase.enter_i	ENTRAR NA FASE I
 escritorio.phase.enter_ii	ENTRAR NA FASE II
-escritorio.phase.received	Primeira fase · {0} · Semana {1} · +{2}
-escritorio.phase.due	{0} · +{1} quando o cliente aceitar a primeira fase.
-escritorio.phase.history	Primeira fase · Semana {0} · {1}
-escritorio.week.contract_cash	CAIXA DO CONTRATO ATIVO
-escritorio.week.cash_open	Saldo atual do quadro: {0}. Sinal recebido no aceite: {1}.
-escritorio.week.milestone_received	{0} · Semana {1} · +{2} no caixa
-escritorio.week.milestone_due	{0} · +{1} quando todos os cartões do marco estiverem em Pronto.
-escritorio.week.milestone_history	Marco na semana {0} · {1}
 escritorio.offers_panel.aceitar_contrato	ACEITAR CONTRATO
 escritorio.offers_panel.baixo	BAIXO
 escritorio.offers_panel.medio	MÉDIO
 escritorio.offers_panel.alto	ALTO
 escritorio.offers_panel.risco	RISCO
-escritorio.offers_panel.se_entregar_no_prazo	SE ENTREGAR NO PRAZO
 escritorio.offers_panel.lucro	LUCRO
+escritorio.offers_panel.prejuizo	PREJUÍZO
 
 # ---- tools_panel ----
-escritorio.tools_panel.as_melhorias_e_o_plano	as melhorias e o plano de IA ficam como estão até o fim do contrato. Volte aqui entre projetos.
+escritorio.tools_panel.as_melhorias_e_o_plano	melhorias e plano de IA só mudam entre projetos.
 escritorio.tools_panel.novo	NOVO
 escritorio.tools_panel.estagios_clique_para_ver	ESTÁGIOS · CLIQUE PARA VER
 escritorio.tools_panel.atual	ATUAL
 escritorio.tools_panel.nenhum_nivel_ainda	Nenhum nível ainda.
 escritorio.tools_panel.agora_nivel	AGORA · NÍVEL
 escritorio.tools_panel.de	DE
-escritorio.tools_panel.nivel	NÍVEL
 escritorio.tools_panel.compra_unica	· compra única
 escritorio.tools_panel.ja_tem_este_nivel	JÁ TEM ESTE NÍVEL
 escritorio.tools_panel.primeiro_o_nivel	PRIMEIRO O NÍVEL
 escritorio.tools_panel.nivel_i	NÍVEL I
-escritorio.tools_panel.capacidade_da_equipe	CAPACIDADE DA EQUIPE
+escritorio.tools_panel.capacidade_da_equipe	TAMANHO DA EQUIPE
 escritorio.tools_panel.plano_de_ia	Plano de IA
 escritorio.tools_panel.agora	AGORA ·
 escritorio.tools_panel.sem	SEM
 escritorio.tools_panel.ii	II
 escritorio.tools_panel.iii	III
-escritorio.tools_panel.dev_rende	Dev rende
-escritorio.tools_panel.a_mais	% a mais.
 escritorio.tools_panel.sem_aceleracao	− Sem aceleração.
 escritorio.tools_panel.sem_custo	Sem custo
 escritorio.tools_panel.usar_este_plano	USAR ESTE PLANO
@@ -198,80 +175,8 @@ escritorio.tools_panel.primeiro_o	PRIMEIRO O
 # ---- tool_icons ----
 
 # ---- finance_panel ----
-escritorio.finance_panel.emprestimos_e_investidores_so_entre	empréstimos e investidores só entre projetos. Caixa, dívidas e o fluxo de caixa você acompanha aqui.
-escritorio.finance_panel.fluxo_de_caixa	FLUXO DE CAIXA
-escritorio.finance_panel.projetos	PROJETOS
-escritorio.finance_panel.banco_e_investidores	BANCO E INVESTIDORES
-escritorio.finance_panel.caixa_projeto_a_projeto_e	CAIXA PROJETO A PROJETO · E A PROJEÇÃO DOS PRÓXIMOS 4
-escritorio.finance_panel.caixa_projeto_a_projeto	CAIXA PROJETO A PROJETO
-escritorio.finance_panel.cada_projeto_fechado_vira_uma	Cada projeto fechado vira uma barra: o caixa que sobrou no fim dele.
-escritorio.finance_panel.folego_de_caixa	FÔLEGO DE CAIXA
-escritorio.finance_panel.dias	sem.
-escritorio.finance_panel.de_folha_com_o_caixa	de folha com o caixa de hoje:
-escritorio.finance_panel.por_dia_de_projeto	por semana de projeto.
-escritorio.finance_panel.despesa_por_dia_de_projeto	DESPESA POR SEMANA DE PROJETO
-escritorio.finance_panel.color_4a7fa8_salarios_color	<color=#4A7FA8>SALÁRIOS</color>
-escritorio.finance_panel.despesas_so_correm_em_dia	A cobrança ocorre ao encerrar a semana. No escritório, o tempo fica parado.
-escritorio.finance_panel.demonstrativo_do_ultimo_projeto	DEMONSTRATIVO DO ÚLTIMO PROJETO
-escritorio.finance_panel.nenhum_projeto_fechado_ainda_aqui	Nenhum projeto fechado ainda. Aqui aparece, linha a linha, do valor do contrato até o que sobrou no caixa.
-escritorio.finance_panel.valor_do_contrato	Valor do contrato (
-escritorio.finance_panel.dos_quais_recebidos_nos_marcos	dos quais recebidos nos marcos, durante o projeto
-escritorio.finance_panel.multa_por_nao_concluir	Multa por não concluir
-escritorio.finance_panel.custo_do_projeto_salarios_e	Custo do projeto: salários e imprevistos
-escritorio.finance_panel.lucro_do_projeto	Lucro do projeto
-escritorio.finance_panel.parte_dos_investidores	Parte dos investidores
-escritorio.finance_panel.parcelas_de_emprestimo	Parcelas de empréstimo
-escritorio.finance_panel.abatimento_da_divida_de_emergencia	Abatimento da dívida de emergência
-escritorio.finance_panel.variacao_do_caixa	Variação do caixa
-escritorio.finance_panel.juros_de_emergencia_pagos_durante	Juros de emergência pagos durante o projeto (já no custo):
 escritorio.finance_panel.projecao_e_orcamento	PROJEÇÃO E ORÇAMENTO
-escritorio.finance_panel.com_a_melhoria	Com a melhoria
-escritorio.finance_panel.esta_area_mostra_para_onde	, esta área mostra para onde o caixa vai nos próximos projetos e o orçamento de cada proposta do mural:
-escritorio.finance_panel.quanto_a_folha_custa_no	quanto a folha custa no prazo e quanto sobra. Ela fica em Melhorias, na aba Infraestrutura.
-escritorio.finance_panel.ja_liberada_no_seu_porte	Já liberada no seu porte.
-escritorio.finance_panel.libera_na	Libera na
-escritorio.finance_panel.se_os_proximos_projetos_renderem	Se os próximos projetos renderem como a média dos últimos (lucro de
-escritorio.finance_panel.cada_ja_sem_investidores	cada, já sem investidores),
-escritorio.finance_panel.o_caixa_chega_a	o caixa chega a
-escritorio.finance_panel.em_4_projetos	em 4 projetos
-escritorio.finance_panel.proposta_prazo_folha_no_prazo	PROPOSTA          PRAZO   FOLHA NO PRAZO   SOBRA
-escritorio.finance_panel.a_folha_conta_salarios_e	Este caixa cobre salários e serviços ativos pelo número indicado de semanas.
-escritorio.finance_panel.receita_e_custo_de_cada	RECEITA E CUSTO DE CADA PROJETO
-escritorio.finance_panel.nenhum_projeto_fechado_ainda_cada	Nenhum projeto fechado. Aqui aparecem receita, custo e semanas usadas.
-escritorio.finance_panel.color_4a7fa8_receita_color_custo	<color=#4A7FA8>RECEITA</color>   CUSTO   <color=#E0533D>CUSTO COM MULTA</color>   semanas usadas/prazo embaixo
-escritorio.finance_panel.historico	HISTÓRICO
-escritorio.finance_panel.cliente	CLIENTE
-escritorio.finance_panel.prazo	PRAZO
-escritorio.finance_panel.receita	RECEITA
-escritorio.finance_panel.custo	CUSTO
-escritorio.finance_panel.lucro	LUCRO
-escritorio.finance_panel.nestes_projetos_receita	NESTES PROJETOS  receita
-escritorio.finance_panel.custo_2	· custo
-escritorio.finance_panel.lucro_2	· lucro
-escritorio.finance_panel.juros_de_emergencia_pagos	Juros de emergência pagos
-escritorio.finance_panel.repasse_a_investidores	· repasse a investidores
-escritorio.finance_panel.investidores_voce_tem	INVESTIDORES · VOCÊ TEM
-escritorio.finance_panel.da_empresa	% DA EMPRESA
-escritorio.finance_panel.por	por
-escritorio.finance_panel.aceito	ACEITO
-escritorio.finance_panel.aceitar	ACEITAR
-escritorio.finance_panel.investimento_nao_e_emprestimo_nao	Investimento não é empréstimo: não tem parcela nem juros, mas os investidores levam a parte deles do lucro de cada projeto, para sempre.
-escritorio.finance_panel.ja_repassado	Já repassado:
-escritorio.finance_panel.emprestimos_limite_disponivel	EMPRÉSTIMOS · LIMITE DISPONÍVEL
-escritorio.finance_panel.parcelas_de	parcelas de
-escritorio.finance_panel.total	· total
-escritorio.finance_panel.juros	(juros
-escritorio.finance_panel.contratar	CONTRATAR
-escritorio.finance_panel.em_aberto	EM ABERTO
-escritorio.finance_panel.emergencia	EMERGÊNCIA ·
-escritorio.finance_panel.juros_2	· juros
-escritorio.finance_panel.pagar_1_000	PAGAR 1.000
-escritorio.finance_panel.quitar	QUITAR
-escritorio.finance_panel.falta	· falta
-escritorio.finance_panel.parcelas	parcelas
-escritorio.finance_panel.nada_em_aberto_sem_emprestimos	Nada em aberto: sem empréstimos e sem dívida de emergência.
-escritorio.finance_panel.a_parcela_sai_do_caixa	Ao encerrar a semana, o banco cobra as parcelas. Se faltar caixa, o crédito de emergência pode cobrir a diferença.
-escritorio.finance_panel.metade_do_lucro_de_cada	Metade do lucro de cada projeto abate a dívida de emergência sozinha.
+escritorio.finance_panel.a_folha_conta_salarios_e	O custo inclui salários e serviços ativos durante o prazo.
 
 # ---- tier_panel ----
 escritorio.tier_panel.n_bonus_de	\n· Bônus de
@@ -304,26 +209,6 @@ escritorio.hiring.ana	ANA
 escritorio.hiring.beto	BETO
 escritorio.hiring.duda	DUDA
 
-# ---- investors ----
-escritorio.investors.uma_ex_cto_que_acredita	Uma ex-CTO que acredita na equipe
-escritorio.investors.dinheiro_para_sair_da_garagem	Dinheiro para sair da garagem. Ela pede uma parte pequena e paciência.
-escritorio.investors.rodada_seed	Rodada seed
-escritorio.investors.aceleradora_de_startups	Aceleradora de startups
-escritorio.investors.para_contratar_e_assinar_ferramentas	Para contratar e assinar ferramentas antes de os contratos grandes chegarem.
-escritorio.investors.serie_a	Série A
-escritorio.investors.fundo_de_venture_capital	Fundo de venture capital
-escritorio.investors.crescer_rapido_o_fundo_quer	Crescer rápido: o fundo quer escala e cobra uma fatia maior.
-escritorio.investors.serie_b	Série B
-escritorio.investors.fundo_internacional	Fundo internacional
-escritorio.investors.dinheiro_para_disputar_o_topo	Dinheiro para disputar o topo do ranking com as grandes.
-escritorio.investors.abertura_de_capital_ipo	Abertura de capital (IPO)
-escritorio.investors.bolsa_de_valores	Bolsa de valores
-escritorio.investors.a_empresa_vira_de_capital	A empresa vira de capital aberto: muito caixa, e os acionistas levam parte de cada lucro.
-
-# ---- loans ----
-escritorio.loans.capital_de_giro	Capital de giro
-escritorio.loans.expansao	Expansão
-
 # ---- office_content ----
 escritorio.office_content.colegio_aurora	COLÉGIO AURORA
 escritorio.office_content.escola_rio_claro	ESCOLA RIO CLARO
@@ -341,48 +226,46 @@ escritorio.office_content.ambiciosa	AMBICIOSA
 
 
 # ---- ranking ----
-escritorio.ranking.googly	GOOGLY
-escritorio.ranking.macrosoft	MACROSOFT
-escritorio.ranking.amazom	AMAZOM
-escritorio.ranking.oraclo	ORACLO
-escritorio.ranking.somy	SOMY
-escritorio.ranking.totvz	TOTVZ
+escritorio.ranking.rival_1	FORJA DIGITAL
+escritorio.ranking.rival_2	NUVEM ALTA
+escritorio.ranking.rival_3	BAOBÁ TECH
+escritorio.ranking.rival_4	CÓDIGO NORTE
+escritorio.ranking.rival_5	SINAPSE LABS
+escritorio.ranking.rival_6	QUARTZO SOFTWARE
 
 # ---- tiers ----
-escritorio.tiers.startup_de_garagem	Startup de garagem
-escritorio.tiers.sistema_academico	Sistema acadêmico
+escritorio.tiers.startup	Startup
+escritorio.tiers.sistema_academico	Sistema acadêmico e site institucional
 escritorio.tiers.candidatos_junior_e_pleno	Candidatos júnior e pleno
 escritorio.tiers.n4_estacoes	4 estações
 escritorio.tiers.nuvem_wiki_nobreak_e_chat	Nuvem, wiki, nobreak e chat de IA
-escritorio.tiers.portal_do_aluno	Portal do aluno
+escritorio.tiers.portal_do_aluno	Portal do aluno e loja virtual
 escritorio.tiers.n5_estacoes	5 estações
 escritorio.tiers.assistente_de_codigo_ia_e	Assistente de código (IA) e protótipo de telas
 escritorio.tiers.copa_revisao_por_pr_definicao	Copa, revisão por PR, Definição de Pronto e alerta de cartão parado
-escritorio.tiers.pequena_empresa	Pequena empresa
-escritorio.tiers.app_de_matricula	App de matrícula
+escritorio.tiers.pequena_empresa	Pequena Empresa
+escritorio.tiers.app_de_matricula	App de matrícula e agenda de clínica
 escritorio.tiers.n6_estacoes	6 estações
 escritorio.tiers.testes_automatizados_analise_estatica_e	Testes automatizados, análise estática e revisão por IA
 escritorio.tiers.ci_cd_mesas_ergonomicas_retrospectiva	CI/CD, mesas ergonômicas, retrospectiva e mentoria
-escritorio.tiers.media_empresa	Média empresa
+escritorio.tiers.media_empresa	Média Empresa
 escritorio.tiers.media	Média
 escritorio.tiers.candidatos_senior	Candidatos sênior
 escritorio.tiers.n7_estacoes	7 estações
 escritorio.tiers.agente_de_ia_e_ambiente	Agente de IA e ambiente de dev na nuvem
 escritorio.tiers.homologacao_sala_de_descanso_previsao	Homologação, sala de descanso, previsão de entrega (Monte Carlo) e CFD
-escritorio.tiers.grande_empresa	Grande empresa
+escritorio.tiers.grande_empresa	Grande Empresa
 escritorio.tiers.promocao_a_tech_lead	Promoção a Tech Lead
 escritorio.tiers.n8_estacoes	8 estações
 escritorio.tiers.monitoramento_e_ia_treinada_no	Monitoramento e IA treinada no código da empresa
 escritorio.tiers.deploy_canario_e_dojo_de	Deploy canário e dojo de código
-escritorio.tiers.gigante_do_software	Gigante do software
-escritorio.tiers.sede_de_gigante_do_software	Sede de gigante do software e o final da campanha
+escritorio.tiers.multinacional	Multinacional
+escritorio.tiers.sede_multinacional	Sede de multinacional e o final da campanha
 escritorio.tiers.squad_de_agentes_de_ia	Squad de agentes de IA e plataforma interna
 escritorio.tiers.escritorio_hibrido_e_kanban_de	Escritório híbrido e Kanban de portfólio
 escritorio.tiers.entregar	Entregar
 escritorio.tiers.projetos	projetos (
 escritorio.tiers.reputacao	Reputação
-escritorio.tiers.sem_dividas_no_banco	Sem dívidas no banco
-escritorio.tiers.sem_dividas_no_banco_deve	Sem dívidas no banco (deve R$
 escritorio.tiers.promover_alguem	Promover alguém (
 escritorio.tiers.em_caixa_r	em caixa (R$
 escritorio.tiers.n1_lugar_no_ranking	1º lugar no ranking
@@ -393,99 +276,99 @@ escritorio.tiers.contratos_seguidos_no_prazo	contratos seguidos no prazo (
 
 # ---- tools ----
 escritorio.tools.gestao_financeira_erp	Gestão financeira (ERP)
-escritorio.tools.em_financas_a_projecao_do	Em Finanças, a projeção do caixa nos próximos projetos e o orçamento de cada proposta.
+escritorio.tools.em_financas_a_projecao_do	Na Evolução, abra Caixa e selecione Planejamento para ver a projeção do caixa e o orçamento das propostas.
 escritorio.tools.nao_acelera_o_quadro_so	Não acelera o quadro: só mostra o caixa.
 escritorio.tools.planejamento_financeiro	Planejamento financeiro
 escritorio.tools.nobreak_e_backup	Nobreak e backup
-escritorio.tools.queda_de_energia_nao_derruba	Queda de energia não derruba o dia: 15% menos etapas travadas.
+escritorio.tools.queda_de_energia_nao_derruba	Queda de energia não derruba a semana: 15% menos etapas atrasadas.
 escritorio.tools.so_protege_contra_a_queda	Só protege contra a queda de energia; o resto do atraso continua.
 escritorio.tools.pipeline_de_ci_cd	Pipeline de CI/CD
-escritorio.tools.build_testes_e_publicacao_automaticos	Build, testes e publicação automáticos: 40% menos etapas travadas.
+escritorio.tools.build_testes_e_publicacao_automaticos	Build, testes e publicação automáticos: 40% menos etapas atrasadas (no lugar dos 15% do nível I).
 escritorio.tools.caro_so_se_paga_quando	Caro: só se paga quando o projeto tem muitas etapas para travar.
 escritorio.tools.entrega_continua	Entrega contínua
 escritorio.tools.plataforma_interna_de_engenharia	Plataforma interna de engenharia
-escritorio.tools.deploy_banco_e_logs_em	Deploy, banco e logs em autoatendimento: corta mais 40% das etapas travadas.
+escritorio.tools.deploy_banco_e_logs_em	Deploy, banco e logs em autoatendimento: 40% menos etapas atrasadas e 10% menos bugs.
 escritorio.tools.o_nivel_mais_caro_da	O nível mais caro da infraestrutura, só no topo.
 escritorio.tools.engenharia_de_plataforma	Engenharia de plataforma
 escritorio.tools.copa_com_cafe_e_lanche	Copa com café e lanche
-escritorio.tools.a_equipe_comeca_cada_projeto	A equipe começa cada projeto animada: 20 de moral a mais.
-escritorio.tools.vale_so_no_comeco_bug	Vale só no começo: bug e atraso ainda derrubam a moral.
+escritorio.tools.a_equipe_comeca_cada_projeto	Café e lanche à mão: a energia gasta por semana cai 10%.
+escritorio.tools.vale_so_no_comeco_bug	Não recupera energia: quem está exausto ainda precisa de folga.
 escritorio.tools.clima_da_equipe	Clima da equipe
 escritorio.tools.mesas_ergonomicas	Mesas ergonômicas
-escritorio.tools.cadeira_boa_e_monitor_extra	Cadeira boa e monitor extra: a stamina cai 20% mais devagar.
-escritorio.tools.nao_recupera_stamina_quem_esta	Não recupera stamina: quem está exausto ainda precisa de folga.
+escritorio.tools.cadeira_boa_e_monitor_extra	Cadeira boa e monitor extra: a energia gasta por semana cai 20%.
+escritorio.tools.nao_recupera_stamina_quem_esta	Não recupera energia: quem está exausto ainda precisa de folga.
 escritorio.tools.ritmo_sustentavel	Ritmo sustentável
 escritorio.tools.sala_de_descanso	Sala de descanso
-escritorio.tools.quem_descansa_ou_fica_livre	Quem descansa ou fica livre recupera 10 de stamina a mais por dia.
+escritorio.tools.quem_descansa_ou_fica_livre	Energia gasta 20% menor, e quem descansa ou fica livre recupera 10 a mais por semana.
 escritorio.tools.so_ajuda_quem_esta_livre	Só ajuda quem está livre ou de folga, não quem trabalha.
 escritorio.tools.escritorio_hibrido	Escritório híbrido
-escritorio.tools.casa_e_escritorio_10_de	Casa e escritório: +10 de moral no início e stamina 10% mais lenta.
-escritorio.tools.o_nivel_mais_caro_da_2	O nível mais caro da linha, com ganho menor que os anteriores.
+escritorio.tools.casa_e_escritorio_10_de	Casa e escritório: energia gasta 30% menor e +10 de recuperação por semana.
+escritorio.tools.o_nivel_mais_caro_da_2	O nível mais caro da linha.
 escritorio.tools.pessoas_no_centro	Pessoas no centro
 escritorio.tools.chat_da_equipe	Chat da equipe
-escritorio.tools.duvida_resolvida_na_hora_trocar	Dúvida resolvida na hora: trocar de cartão rende 10 pontos a mais.
+escritorio.tools.duvida_resolvida_na_hora_trocar	Dúvida resolvida na hora: a perda ao trocar de cartão cai 25%.
 escritorio.tools.so_ajuda_quando_alguem_troca	Só ajuda quando alguém troca de cartão.
 escritorio.tools.comunicacao	Comunicação
 escritorio.tools.wiki_da_equipe	Wiki da equipe
-escritorio.tools.contexto_escrito_trocar_de_cartao	Contexto escrito: trocar de cartão custa menos (mais 25 pontos de rendimento).
+escritorio.tools.contexto_escrito_trocar_de_cartao	Contexto escrito: a perda ao trocar de cartão cai 50%.
 escritorio.tools.so_ajuda_na_troca_de	Só ajuda na troca de cartão; não acelera quem continua no mesmo.
 escritorio.tools.conhecimento_compartilhado	Conhecimento compartilhado
 escritorio.tools.ambiente_de_dev_na_nuvem	Ambiente de dev na nuvem
-escritorio.tools.o_ambiente_sobe_pronto_trocar	O ambiente sobe pronto: trocar de cartão rende mais 15 pontos.
+escritorio.tools.o_ambiente_sobe_pronto_trocar	O ambiente sobe pronto: a perda ao trocar de cartão cai 75%.
 escritorio.tools.o_mesmo_tipo_de_ganho	O mesmo tipo de ganho do chat e da wiki, mais caro.
 escritorio.tools.onboarding_rapido	Onboarding rápido
-escritorio.tools.a_equipe_ajusta_o_processo	A equipe ajusta o processo a cada projeto: +5 de moral e 10% menos etapas travadas.
+escritorio.tools.a_equipe_ajusta_o_processo	A equipe ajusta o processo a cada projeto: 10% menos etapas atrasadas.
 escritorio.tools.efeito_pequeno_vale_pelo_habito	Efeito pequeno: vale pelo hábito de melhorar.
 escritorio.tools.melhoria_continua	Melhoria contínua
 escritorio.tools.programa_de_mentoria	Programa de mentoria
-escritorio.tools.quem_e_mais_experiente_ensina	Quem é mais experiente ensina: a equipe ganha 25% a mais de XP.
+escritorio.tools.quem_e_mais_experiente_ensina	10% menos etapas atrasadas e 25% a mais de XP para a equipe.
 escritorio.tools.xp_nao_entrega_projeto_o	XP não entrega projeto: o retorno vem nas promoções.
 escritorio.tools.crescimento_da_equipe	Crescimento da equipe
 escritorio.tools.dojo_de_codigo	Dojo de código
-escritorio.tools.a_equipe_treina_junto_toda	A equipe treina junto toda semana: 10% menos bug e 10% a mais de XP.
+escritorio.tools.a_equipe_treina_junto_toda	10% menos etapas atrasadas, 10% menos bugs e 35% a mais de XP.
 escritorio.tools.uma_tarde_parada_por_semana	Uma tarde parada por semana: o retorno vem com o tempo.
 escritorio.tools.aprendizado_continuo	Aprendizado contínuo
 escritorio.tools.revisao_por_pull_request	Revisão por Pull Request
-escritorio.tools.outra_pessoa_revisa_cada_mudanca	Outra pessoa revisa cada mudança antes do teste: 30% menos bugs, e o código feito com IA corre o risco baixo.
+escritorio.tools.outra_pessoa_revisa_cada_mudanca	Outra pessoa revisa cada mudança: 10% menos bugs, e o código feito com IA corre o risco baixo.
 escritorio.tools.nao_acelera_o_ganho_e	Não acelera: o ganho é menos bug e menos reprovação no QA.
 escritorio.tools.code_review	Code Review
 escritorio.tools.analise_estatica_de_codigo	Análise estática de código
-escritorio.tools.aponta_erro_comum_antes_do	Aponta erro comum antes do teste: corta mais 30% dos bugs.
+escritorio.tools.aponta_erro_comum_antes_do	Revisão por pull request mais análise estática: 25% menos bugs.
 escritorio.tools.nao_acelera_o_quadro_so_2	Não acelera o quadro: só evita bug.
 escritorio.tools.qualidade_na_origem	Qualidade na origem
 escritorio.tools.testes_automatizados	Testes automatizados
-escritorio.tools.qa_rende_15_a_mais	QA rende 15% a mais e 15% menos bugs escapam.
+escritorio.tools.qa_rende_15_a_mais	QA rende 15% a mais e 10% menos bugs escapam.
 escritorio.tools.so_ajuda_nas_colunas_de	Só ajuda nas colunas de Testes.
 escritorio.tools.testes_de_regressao	Testes de regressão
 escritorio.tools.ambiente_de_homologacao	Ambiente de homologação
-escritorio.tools.o_cliente_testa_antes_40	O cliente testa antes: 40% menos ajustes e 15% menos bugs.
+escritorio.tools.o_cliente_testa_antes_40	QA rende 15% a mais, 10% menos bugs e o cliente pede 15% menos ajustes.
 escritorio.tools.nao_acelera_o_quadro_so_3	Não acelera o quadro: só evita ajuste e bug.
 escritorio.tools.validacao_antes_da_producao	Validação antes da produção
 escritorio.tools.deploy_canario_e_feature_flags	Deploy canário e feature flags
-escritorio.tools.a_mudanca_vai_para_poucos	A mudança vai para poucos usuários antes: 15% menos bugs e 20% menos ajustes.
+escritorio.tools.a_mudanca_vai_para_poucos	QA rende 25% a mais, 20% menos bugs e o cliente pede 30% menos ajustes.
 escritorio.tools.caro_para_o_efeito_vale	Caro para o efeito; vale em projeto grande.
 escritorio.tools.entrega_segura	Entrega segura
 escritorio.tools.monitoramento_e_alertas	Monitoramento e alertas
-escritorio.tools.bug_em_producao_chega_diagnosticado	Bug em produção chega diagnosticado: o conserto pula os Testes.
+escritorio.tools.bug_em_producao_chega_diagnosticado	Tudo do nível III, e o bug em produção chega diagnosticado: o conserto pula os Testes.
 escritorio.tools.nao_evita_o_bug_so	Não evita o bug: só deixa o conserto menor.
 escritorio.tools.definicao_de_pronto	Definição de Pronto
-escritorio.tools.criterio_de_aceite_combinado_o	Critério de aceite combinado: o cliente pede 40% menos ajustes.
+escritorio.tools.criterio_de_aceite_combinado_o	Critério de aceite combinado: o cliente pede 20% menos ajustes.
 escritorio.tools.nao_muda_bug_nem_prazo	Não muda bug nem prazo, só os ajustes do cliente.
 escritorio.tools.criterio_de_aceite	Critério de aceite
 escritorio.tools.prototipo_de_telas	Protótipo de telas
-escritorio.tools.o_cliente_aprova_o_desenho	O cliente aprova o desenho antes do código: corta mais 20% dos ajustes.
+escritorio.tools.o_cliente_aprova_o_desenho	O cliente aprova o desenho antes do código: 40% menos ajustes.
 escritorio.tools.so_ajuda_nos_ajustes_do	Só ajuda nos ajustes do cliente.
 escritorio.tools.validar_cedo	Validar cedo
 escritorio.tools.kanban_de_portfolio	Kanban de portfólio
-escritorio.tools.o_cliente_prioriza_com_voce	O cliente prioriza com você antes de começar: 30% menos ajustes e 10% menos etapas travadas.
+escritorio.tools.o_cliente_prioriza_com_voce	O cliente prioriza com você: 40% menos ajustes e 10% menos etapas atrasadas.
 escritorio.tools.o_nivel_mais_caro_da_3	O nível mais caro da qualidade, só no topo.
 escritorio.tools.kanban_upstream	Kanban upstream
 escritorio.tools.alerta_de_cartao_parado	Alerta de cartão parado
-escritorio.tools.marca_no_quadro_o_cartao	Marca no quadro o cartão pronto há 2 dias sem ninguém puxar.
+escritorio.tools.marca_no_quadro_o_cartao	Marca no quadro o cartão pronto há 2 semanas sem ninguém puxar.
 escritorio.tools.so_avisa_puxar_o_cartao	Só avisa: puxar o cartão continua com você.
 escritorio.tools.fluxo_e_gargalo	Fluxo e gargalo
 escritorio.tools.diagrama_de_fluxo_cfd	Diagrama de fluxo (CFD)
-escritorio.tools.o_resultado_do_projeto_mostra	O resultado do projeto mostra o fluxo de cada dia: onde o trabalho acumulou.
+escritorio.tools.o_resultado_do_projeto_mostra	O resultado do projeto mostra o fluxo de cada semana: onde o trabalho acumulou.
 escritorio.tools.so_aparece_no_resultado_depois	Só aparece no resultado, depois do projeto.
 escritorio.tools.metricas_de_fluxo	Métricas de fluxo
 escritorio.tools.previsao_de_entrega_monte_carlo	Previsão de entrega (Monte Carlo)
@@ -493,26 +376,25 @@ escritorio.tools.o_mural_mostra_em_quantas	O mural mostra em quantas tentativas 
 escritorio.tools.so_informa_o_mural_nao	Só informa o mural; não muda o quadro.
 escritorio.tools.previsao_probabilistica	Previsão probabilística
 escritorio.tools.escala_automatica_de_dev	Escala automática de Dev
-escritorio.tools.o_botao_da_coluna_deixa	O botão da coluna deixa a escala de Dev automática: o jogo põe cada dev livre no cartão assim que ele chega.
+escritorio.tools.o_botao_da_coluna_deixa	Libera o automático na coluna de Desenvolvimento: o jogo põe cada dev livre no cartão que chega.
 escritorio.tools.voce_deixa_de_escolher_quem	Você deixa de escolher quem pega cada cartão de Dev.
 escritorio.tools.automacao_do_processo	Automação do processo
 escritorio.tools.escala_automatica_de_qa	Escala automática de QA
-escritorio.tools.a_escala_dos_testes_tambem	A escala dos testes também pode ficar automática.
+escritorio.tools.a_escala_dos_testes_tambem	Libera o automático em Desenvolvimento e em Testes.
 escritorio.tools.voce_deixa_de_escolher_quem_2	Você deixa de escolher quem testa cada cartão.
 escritorio.tools.escala_automatica_de_code_review	Escala automática de Code Review
-escritorio.tools.nos_projetos_com_coluna_de	Nos projetos com coluna de Code Review, a escala dela também pode ficar automática.
+escritorio.tools.nos_projetos_com_coluna_de	Libera o automático em Desenvolvimento, Testes e Code Review.
 escritorio.tools.voce_deixa_de_escolher_quem_3	Você deixa de escolher quem revisa cada cartão.
 escritorio.tools.revisao_de_codigo_por_ia	Revisão de código por IA
 escritorio.tools.uma_ia_revisa_cada_mudanca	Uma IA revisa cada mudança: o risco extra do código feito com IA cai 30%.
 escritorio.tools.sem_plano_de_ia_nao	Sem plano de IA, não rende nada.
 escritorio.tools.ia_treinada_no_codigo_da	IA treinada no código da empresa
-escritorio.tools.conhece_a_base_inteira_o	Conhece a base inteira: o risco extra da IA cai mais 40% e trocar de cartão rende 10 a mais.
+escritorio.tools.conhece_a_base_inteira_o	Conhece a base inteira: o risco extra do código feito com IA cai 40%.
 escritorio.tools.caro_so_vale_com_plano	Caro; só vale com plano de IA.
 escritorio.tools.conhecimento_do_sistema	Conhecimento do sistema
-escritorio.tools.menos_etapa_travada_no_ultimo	Menos etapa travada no último dia.
+escritorio.tools.menos_etapa_travada_no_ultimo	Menos etapa travada na última semana.
 escritorio.tools.gestao_financeira	Gestão financeira
 escritorio.tools.ver_o_caixa_antes_de	Ver o caixa antes de aceitar.
-escritorio.tools.moral_e_stamina_aguentam_mais	Moral e stamina aguentam mais.
 escritorio.tools.trocar_de_cartao_custa_menos	Trocar de cartão custa menos.
 escritorio.tools.a_equipe_aprende_e_se	A equipe aprende e se ajuda.
 escritorio.tools.revisao_de_codigo	Revisão de código
@@ -544,30 +426,197 @@ escritorio.office_panels.so_entre_projetos	SÓ ENTRE PROJETOS
 escritorio.company.minha_empresa	MINHA EMPRESA
 
 # ---- reescrita (ADR-0081) ----
-escritorio.office_screen.investors_waiting	{0} investidores à espera
-escritorio.office_screen.investors_waiting.one	{0} investidor à espera
-escritorio.finance_panel.history_line	Início {1} · agora {2}, em {0} projetos.
-escritorio.finance_panel.history_line.one	Início {1} · agora {2}, em {0} projeto.
 
 # ---- reescrita (ADR-0081) ----
-escritorio.offers.forecast_all	Previsão: cerca de {0} das {1} semanas, com lucro perto de {2}.
 
 # ---- reescrita (ADR-0081) ----
-escritorio.finance_panel.loans_end	; os empréstimos acabam em {0} projetos.
-escritorio.finance_panel.loans_end.one	; os empréstimos acabam no próximo projeto.
 
 # ---- reescrita (ADR-0081) ----
-escritorio.week.licenses	Serviços {0}
-escritorio.week.short	 sem.
 escritorio.week.ai_caption	VELOCIDADE, QUALIDADE E CUSTO SEMANAL
 escritorio.week.ai_price	{0}/dev por semana
 escritorio.week.tool_pair	Implantar {0} · {1}/sem.
 escritorio.week.activate_ai	ATIVAR PLANO
 
 escritorio.project.offer_intro	O sinal entra ao aceitar. A multa incide sobre o valor que ficar sem entrega.
-escritorio.project.offer_scope	{0} entregas · prazo de {1} semanas
 escritorio.project.offer_fine	MULTA
+escritorio.offers.deadline	PRAZO
+escritorio.offers.weeks	{0} semanas
 escritorio.project.offer_phase	Duas fases · {0} libera {1} no aceite.
-escritorio.project.offer_cost	Custo previsto até o prazo: {0}
 escritorio.project.forecast_risk	Previsão da equipe: risco alto de entregas pendentes.
 escritorio.project.forecast_uncertain	Previsão da equipe: a entrega cabe no prazo com pouca margem.
+escritorio.hiring.spare.0	BIA
+escritorio.hiring.spare.1	CAIO
+escritorio.hiring.spare.2	DANI
+escritorio.hiring.spare.3	ENZO
+escritorio.hiring.spare.4	LUCA
+escritorio.hiring.spare.5	MEL
+escritorio.hiring.spare.6	OTO
+escritorio.hiring.spare.7	RUI
+escritorio.hiring.spare.8	SOL
+escritorio.hiring.spare.9	TETÊ
+escritorio.tiers.team_size	Equipe de {0} pessoas ({1}/{0})
+escritorio.tiers.tech_leads	Tech Lead em Dev e em Testes ({0}/{1})
+escritorio.offers.your_team	Com a sua equipe: ~{0} de {1} semanas, lucro perto de {2}.
+tier.projects.caption	PROJETOS DO MURAL NA {0}
+projects.lesson.fine	Fechou com multa: o escopo era maior que o ritmo da equipe. Antes de aceitar, compare no mural o que a proposta pede com o nível da equipe.
+projects.lesson.late	A prorrogação permitiu concluir a entrega. A multa ficou registrada no acerto.
+projects.lesson.bottleneck	O gargalo foi {0}: reforce essa etapa (contrate, promova ou compre melhoria) ou segure o WIP antes dela.
+projects.lesson.bugs	{0} bugs escaparam: revisão e testes cedo evitam retrabalho.
+projects.lesson.reviews	O cliente pediu ajustes mais de uma vez: Definição de Pronto e homologação reduzem isso.
+projects.lesson.clean	Entregue sem acúmulo no quadro ou retrabalho relevante.
+projects.title	PROJETOS
+projects.empty	Os contratos concluídos aparecem aqui.
+projects.row.weeks	{0} de {1} sem.
+projects.status.on_time	NO PRAZO
+projects.status.late	COM ATRASO
+projects.status.fine	MULTA
+projects.detail.weeks	{0} de {1} semanas
+projects.tile.profit	LUCRO
+projects.tile.loss	PREJUÍZO
+projects.tile.reputation	REPUTAÇÃO
+projects.tile.stars	ESTRELAS
+projects.caption.story	O QUE ACONTECEU NO QUADRO
+projects.caption.decisions	DECISÕES
+projects.money.phase_included	Inclui {0} já recebidos em parcela.
+projects.money.fine	Multa
+projects.money.cost	Salários e imprevistos
+projects.money.profit	Resultado do projeto
+projects.story.cards	{0} de {1} cartões entregues
+projects.story.bugs	{0} bugs escaparam
+projects.story.reviews	{0} ajustes do cliente
+projects.story.delays	{0} etapas atrasaram
+projects.story.setbacks	{0} imprevistos
+projects.story.organized	{0} de {1} semanas organizadas
+projects.story.tools	As melhorias evitaram {0} bugs, {1} ajustes e {2} atrasos.
+projects.story.bottleneck	Gargalo: {0}, com {1} cartões esperando por semana.
+projects.story.no_bottleneck	Sem gargalo: o fluxo andou sem acumular.
+projects.decisions.none	Nenhum evento pediu decisão.
+projects.decisions.line	Sem. {0}: {1}
+projects.decisions.more	+{0} decisões
+projects.story.bugs.one	1 bug escapou
+projects.story.reviews.one	1 ajuste do cliente
+projects.story.delays.one	1 etapa atrasou
+projects.story.setbacks.one	1 imprevisto
+escritorio.tiers.projeto_erp	Gestão para varejo, com tarefas mais pesadas
+escritorio.tiers.projeto_marketplace	Marketplace, com as tarefas mais complexas
+escritorio.tiers.projeto_pagamentos	Plataforma de pagamentos
+finance.caption.cash	SALDO APÓS CADA PROJETO
+finance.current_cash	CAIXA ATUAL
+finance.current_reputation	REPUTAÇÃO ATUAL · PTS
+finance.last_profit	Último projeto
+finance.position	{0}º de {1}
+finance.weeks	{0} sem.
+finance.history_empty	O gráfico aparece após o primeiro projeto.
+finance.budget.client	PROPOSTA
+finance.budget.margin	MARGEM PREVISTA
+finance.projection	Se os próximos projetos renderem a média de {0} de lucro, o caixa chega a {1} em 4 projetos.
+escritorio.tools.auto_vacation	Férias automáticas
+escritorio.tools.auto_vacation.detail	Tudo do nível III, e quem fica com energia abaixo de 40 e sem cartão sai de férias na semana seguinte, sozinho.
+escritorio.tools.auto_vacation.downside	Você deixa de escolher quando cada pessoa descansa; sai uma pessoa por semana.
+escritorio.tools.energy_line	Energia
+escritorio.tools.energy_line.summary	A equipe gasta menos energia e recupera mais.
+office.last.open	ABRIR PROJETOS
+office.hint.projects	PROJETOS
+office.chat.self.none.0	Mais um cartão, mais um aprendizado.
+office.chat.self.none.1	Bora puxar o próximo?
+office.chat.self.fast.0	Já terminei! Tem mais?
+office.chat.self.fast.1	Feito rápido, agora é torcer pro QA.
+office.chat.self.careful.0	Vou testar de novo, só pra garantir.
+office.chat.self.careful.1	Devagar e sem bug.
+office.chat.self.tireless.0	Mais uma hora? Tranquilo.
+office.chat.self.tireless.1	Cansaço é pra amanhã.
+office.chat.self.mentor.0	Quer que eu te mostre esse atalho?
+office.chat.self.mentor.1	Explicar também é trabalhar.
+office.chat.self.versatile.0	Esse cartão é difícil? Eu encaro.
+office.chat.self.versatile.1	Front, back, teste... tanto faz.
+office.chat.self.communicator.0	Já alinhei com o cliente.
+office.chat.self.communicator.1	Troquei de cartão sem perder o fio.
+office.chat.self.ambitious.0	Quero chegar a Tech Lead.
+office.chat.self.ambitious.1	Mais XP, por favor.
+office.chat.self.calm.0	Deu ruim? A gente resolve.
+office.chat.self.calm.1	Respira. Um cartão por vez.
+office.chat.self.focused.0	Não me tira deste cartão, por favor.
+office.chat.self.focused.1	Foco total aqui.
+office.chat.self.newcomer.0	Onde fica o guia de estilo?
+office.chat.self.newcomer.1	Primeira vez nesse tipo de tarefa!
+office.chat.level.junior.0	Essa tarefa parece pesada. Vou precisar de ajuda.
+office.chat.level.junior.1	Um dia eu chego a pleno.
+office.chat.level.pleno.0	Regra de negócio eu faço tranquilo.
+office.chat.level.pleno.1	Falta pouco XP pra sênior.
+office.chat.level.senior.0	Deixa a parte de pagamento comigo.
+office.chat.level.senior.1	Revisei o código do pessoal.
+office.chat.level.techlead.0	Arquitetura primeiro: pensa antes de codar.
+office.chat.level.techlead.1	Menos bug, mais pontos por semana.
+tier.here	{0} · VOCÊS ESTÃO AQUI
+tier.reached	{0} · CONQUISTADO
+tier.locked_title	{0} · BLOQUEADO (DEPOIS DA {1})
+tier.locked_state	BLOQUEADO
+tier.locked_missing	FALTAM {0} METAS
+tier.locked_missing.one	FALTA 1 META
+projects.caption.progress	ENTREGAS SEMANA A SEMANA
+projects.progress.none	Sem registro semanal neste projeto.
+projects.progress.legend	Cartões prontos por semana · verde: plano ({0} sem.) · vermelho: prazo ({1} sem.) · usou {2} sem.
+projects.stars.points	{0} PONTOS
+projects.stars.client	NOTA {0}/5
+escritorio.offers.math_plan	ESTIMATIVA EM {0} SEM.
+office.tile.runway	FÔLEGO
+office.tile.deliveries	ENTREGAS
+escritorio.week.short	 sem.
+
+# ---- dicas sem o mentor (ADR-0106, etapa 3) ----
+office.tip.format	{0}: {1}
+office.tip.forecast	Previsão no mural
+office.tip.erp	Planejamento do caixa
+office.tip.levels	Níveis de melhoria
+office.tip.tier	Porte novo
+
+# ---- marcos da empresa (ADR-0106, etapa 4) ----
+marcos.primeira-entrega.name	Primeira entrega
+marcos.primeira-entrega.text	Concluir o primeiro contrato.
+marcos.no-prazo-5.name	Cinco no prazo
+marcos.no-prazo-5.text	Concluir 5 contratos no prazo original.
+marcos.sequencia-3.name	Ritmo constante
+marcos.sequencia-3.text	Concluir 3 contratos seguidos no prazo.
+marcos.sem-bug.name	Entrega limpa
+marcos.sem-bug.text	Concluir um contrato sem bug nem ajuste do cliente.
+marcos.cinco-estrelas.name	Cliente encantado
+marcos.cinco-estrelas.text	Receber 5 estrelas de um cliente.
+marcos.fluxo-limpo.name	Fluxo sem filas
+marcos.fluxo-limpo.text	Concluir um contrato sem gargalo no quadro.
+marcos.aditivo.name	Confiança do cliente
+marcos.aditivo.text	Concluir um contrato com aditivo pago.
+marcos.entregas-10.name	Dez entregas
+marcos.entregas-10.text	Concluir 10 contratos.
+marcos.cliente-fiel.name	Carteira fiel
+marcos.cliente-fiel.text	Receber 5 estrelas em 5 contratos.
+marcos.equipe-6.name	Time completo
+marcos.equipe-6.text	Ter 6 pessoas na equipe.
+marcos.porte-media.name	Média Empresa
+marcos.porte-media.text	Chegar ao porte Média Empresa.
+marcos.multinacional.name	Multinacional
+marcos.multinacional.text	Chegar ao porte Multinacional.
+
+# ---- escritório: ranking, visão geral e marcos (ADR-0106, etapa 5) ----
+office.ranking.value	VALOR
+office.milestones	MARCOS DA EMPRESA · {0}/{1}
+overview.title.cash	CAIXA
+overview.title.cost	CUSTO SEMANAL
+overview.title.deliveries	ENTREGAS E REPUTAÇÃO
+overview.title.milestones	MARCOS DA EMPRESA
+overview.value_position	RANKING DE VALOR
+overview.cash.about	O QUE É O VALOR DA EMPRESA
+overview.cash.note	No ranking de mercado, o valor da empresa é o caixa de hoje. Ele sobe com o lucro dos contratos e cai com salários, contratações e melhorias. A reputação tem um ranking só dela.
+overview.cash.erp	Com a gestão financeira (ERP), este detalhe mostra a projeção do caixa e quanto cada proposta do mural pode custar.
+overview.cost.salaries	SALÁRIOS
+overview.cost.services	SERVIÇOS
+overview.cost.team	SALÁRIO DE CADA PESSOA POR SEMANA
+overview.cost.about	COMO O CUSTO ENTRA NO CAIXA
+overview.cost.note	O custo semanal sai do caixa a cada semana de contrato: salários da equipe e serviços das melhorias e do plano de IA. O fôlego é quantas semanas o caixa paga esse custo sem receber nada.
+overview.deliveries.completed	CONCLUÍDOS
+overview.deliveries.on_time	NO PRAZO
+overview.deliveries.failed	INCOMPLETOS
+overview.deliveries.reputation_chart	REPUTAÇÃO APÓS CADA PROJETO
+overview.deliveries.position	{0}º de {1} no ranking de reputação.
+overview.deliveries.stars	Contratos com 5 estrelas do cliente: {0}.
+overview.deliveries.note	A reputação vem da nota do cliente na entrega: prazo, qualidade, comunicação e valor entregue. Contrato incompleto rende metade pelo entregue e perde um pouco pelo que ficou para trás.
+overview.milestones.count	{0} de {1} marcos conquistados

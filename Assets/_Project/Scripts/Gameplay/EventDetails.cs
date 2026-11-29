@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace KanbanFactory.Gameplay
@@ -47,6 +48,40 @@ namespace KanbanFactory.Gameplay
             ["Negociar para depois"] = "Você mostra o quadro e combina a tela nova para a próxima entrega.",
             ["Aceitar no Backlog"] = "A tela nova vira cartão no Backlog deste projeto."
         };
+
+        /// <summary>
+        /// Campanha (ADR-0106): o custo da troca, mostrado antes da escolha: dinheiro, trabalho no quadro e relação com o
+        /// cliente. Não diz qual opção é melhor.
+        /// </summary>
+        public static string Costs(EventOptionDef option)
+        {
+            var parts = new List<string>();
+            if (option.budgetDelta != 0)
+                parts.Add(GameText.Format(option.budgetDelta < 0 ? "eventos.costs.money_out" : "eventos.costs.money_in", Math.Abs(option.budgetDelta).ToString("N0", Pt)));
+            int n = Math.Max(1, option.effectAmount);
+            switch (option.effect)
+            {
+                case EventEffect.AddWorkToTarget: parts.Add(GameText.Plural("eventos.costs.work_card", n)); break;
+                case EventEffect.AddWorkToColumn: parts.Add(GameText.Plural("eventos.costs.work_column", n)); break;
+                case EventEffect.AddWorkToAllColumns: parts.Add(GameText.Plural("eventos.costs.work_all", n)); break;
+                case EventEffect.InjectCard: parts.Add(GameText.Get("eventos.costs.new_card")); break;
+                case EventEffect.ReduceWip: parts.Add(GameText.Format("eventos.costs.wip", n)); break;
+                case EventEffect.ExtendDeadline: parts.Add(GameText.Plural("eventos.costs.deadline", n)); break;
+                case EventEffect.ChangeContractValue:
+                    parts.Add(GameText.Format(option.effectAmount < 0 ? "eventos.costs.value_down" : "eventos.costs.value_up", Math.Abs(option.effectAmount).ToString("N0", Pt)));
+                    break;
+                case EventEffect.BugRisk:
+                    parts.Add(GameText.Format(option.effectAmount < 0 ? "eventos.costs.bugs_down" : "eventos.costs.bugs_up", Math.Abs(option.effectAmount)));
+                    break;
+                case EventEffect.PrioritizeTarget: parts.Add(GameText.Get("eventos.costs.priority")); break;
+            }
+            if (option.clientDelta != 0)
+                parts.Add(GameText.Get(option.clientDelta >= 2 ? "eventos.costs.client_up_2" : option.clientDelta == 1 ? "eventos.costs.client_up"
+                    : option.clientDelta == -1 ? "eventos.costs.client_down" : "eventos.costs.client_down_2"));
+            return parts.Count == 0 ? GameText.Get("eventos.costs.none") : string.Join(" · ", parts);
+        }
+
+        static readonly System.Globalization.CultureInfo Pt = System.Globalization.CultureInfo.GetCultureInfo("pt-BR");
 
         /// <summary>O detalhe da opção; sem detalhe escrito, uma frase a partir do efeito no quadro.</summary>
         public static string For(EventOptionDef option)

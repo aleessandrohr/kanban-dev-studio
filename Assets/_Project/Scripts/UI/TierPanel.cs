@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using KanbanFactory.Core;
 using KanbanFactory.Gameplay;
 using UnityEngine;
@@ -7,15 +8,18 @@ using UnityEngine.UI;
 namespace KanbanFactory.UI
 {
     /// <summary>
-    /// Porte da empresa (ADR-0055), aberto pela placa na parede: à esquerda, a escada da garagem ao Gigante do software; à
-    /// direita, as metas do próximo porte com o que falta e o que ele libera.
+    /// Porte da empresa (ADR-0055), aberto pela placa na parede: à esquerda, a escada da Startup à Multinacional; à
+    /// direita, o porte escolhido na escada (beta.76: qualquer um, mesmo bloqueado), com as metas e o progresso de agora,
+    /// os projetos do mural, o que ele libera e o bônus. Abre no próximo porte.
     /// </summary>
     public class TierPanel : OfficeModal
     {
         const float Half = 640, StepHeight = 76, StepGap = 8, GoalHeight = 44;
 
         RectTransform ladder, goals;
-        Text nextTitle, unlocksCaption, unlocks;
+        /// <summary>Porte mostrado à direita; -1 abre no próximo (ou no atual, no topo).</summary>
+        int selected = -1;
+        Text nextTitle, unlocksCaption, unlocks, marketCaption, market;
 
         TierPanel(Company c, Action onChanged) : base(c, onChanged) { }
 
@@ -28,7 +32,7 @@ namespace KanbanFactory.UI
 
         void Build(RectTransform root)
         {
-            BuildHubFrame(root, "TierPanel", HubTier);
+            BuildHubFrame(root, "TierPanel", GameText.Get("escritorio.office_screen.porte"));
             Caption("LadderCaption", GameText.Get("tier.ladder"), 0);
             ladder = Ui.Rect("Ladder", Body);
             ladder.Place(new Vector2(0, 1), new Vector2(0, -28), new Vector2(Half, Tiers.All.Length * (StepHeight + StepGap)));
@@ -37,6 +41,9 @@ namespace KanbanFactory.UI
             nextTitle = Caption("NextCaption", "", x);
             goals = Ui.Rect("Goals", Body);
             goals.Place(new Vector2(0, 1), new Vector2(x, -28), new Vector2(Half, 5 * (GoalHeight + 6)));
+            marketCaption = Ui.Label("MarketCaption", Body, "", Theme.MonoBold, 13, Theme.Safety);
+            market = Ui.Label("Market", Body, "", Theme.Body, 18, Theme.Text, TextAnchor.UpperLeft, wrap: true);
+            market.lineSpacing = 1.2f;
             unlocksCaption = Ui.Label("UnlocksCaption", Body, GameText.Get("tier.unlocks"), Theme.MonoBold, 13, Theme.Safety);
             unlocksCaption.rectTransform.Place(new Vector2(0, 1), new Vector2(x, -320), new Vector2(Half, 18));
             unlocks = Ui.Label("Unlocks", Body, "", Theme.Body, 18, Theme.Text, TextAnchor.UpperLeft, wrap: true);
@@ -51,43 +58,101 @@ namespace KanbanFactory.UI
             return t;
         }
 
+        /// <summary>Abre já no porte pedido (ou no próximo, com -1).</summary>
+        public void ShowTier(int level)
+        {
+            selected = level;
+            Show();
+        }
+
+        void Select(int level)
+        {
+            selected = level;
+            Refresh();
+        }
+
         protected override void Refresh()
         {
             Clear(ladder);
             Clear(goals);
-            for (int i = 0; i < Tiers.All.Length; i++) Step(Tiers.All[i], i);
+            int shown = selected >= 0 ? selected : Company.NextTier?.Level ?? Company.Tier;
+            for (int i = 0; i < Tiers.All.Length; i++) Step(Tiers.All[i], i, i == shown);
 
-            var next = Company.NextTier;
-            if (next == null)
+            var tier = Tiers.Get(shown);
+            unlocksCaption.text = GameText.Get("tier.unlocks");
+            string bonus = tier.Bonus > 0 ? (GameText.Get("escritorio.tier_panel.n_bonus_de") + " ") + Theme.Money(Tiers.BonusOf(tier, Company.Settings)) + (" " + GameText.Get("escritorio.tier_panel.no_caixa")) : "";
+            unlocks.text = "· " + string.Join("\n· ", tier.Unlocks) + bonus + (shown == Tiers.Max && Company.Tier == Tiers.Max ? "\n\n" + GameText.Get("tier.max") : "");
+            if (shown <= Company.Tier)
             {
-                nextTitle.text = Company.CurrentTier.Name.ToUpperInvariant();
-                unlocksCaption.text = "";
-                unlocks.text = GameText.Get("tier.max");
+                nextTitle.text = GameText.Format(shown == Company.Tier ? "tier.here" : "tier.reached", tier.Name.ToUpperInvariant());
+                LayoutBelowGoals(0, shown);
                 return;
             }
 
-            nextTitle.text = GameText.Format("tier.next", next.Name.ToUpperInvariant());
-            unlocksCaption.text = GameText.Get("tier.unlocks");
-            var progress = Company.NextTierProgress;
+            var progress = Tiers.ProgressOf(tier, Company);
+            int missing = progress.FindAll(g => !g.Done).Count;
+            nextTitle.text = shown == Company.Tier + 1
+                ? GameText.Format("tier.next", tier.Name.ToUpperInvariant())
+                : GameText.Format("tier.locked_title", tier.Name.ToUpperInvariant(), Tiers.Get(shown - 1).Short.ToUpperInvariant());
             for (int i = 0; i < progress.Count; i++) Goal(progress[i], i);
-            unlocks.text = "· " + string.Join("\n· ", next.Unlocks) + (GameText.Get("escritorio.tier_panel.n_bonus_de") + " ") + Theme.Money(Tiers.BonusOf(next, Company.Settings)) + (" " + GameText.Get("escritorio.tier_panel.no_caixa"));
+            LayoutBelowGoals(progress.Count, shown);
+            if (missing > 0 && shown > Company.Tier + 1) marketCaption.text = GameText.Plural("tier.locked_missing", missing) + "  ·  " + marketCaption.text;
         }
 
-        void Step(TierDef t, int i)
+        /// <summary>
+        /// Abaixo das metas (beta.76): os projetos do mural no porte, com a complexidade que pedem; depois, o que o porte libera.
+        /// </summary>
+        void LayoutBelowGoals(int goalCount, int tier)
+        {
+            float x = Half + 60, y = 28 + goalCount * (GoalHeight + 6) + (goalCount > 0 ? 18 : 0);
+            marketCaption.text = GameText.Format("tier.projects.caption", Tiers.Get(tier).Short.ToUpperInvariant());
+            marketCaption.rectTransform.Place(new Vector2(0, 1), new Vector2(x, -y), new Vector2(Half, 18));
+            market.text = ProjectsText(tier);
+            market.rectTransform.Place(new Vector2(0, 1), new Vector2(x, -y - 26), new Vector2(Half, 84));
+            unlocksCaption.rectTransform.Place(new Vector2(0, 1), new Vector2(x, -y - 124), new Vector2(Half, 18));
+            unlocks.rectTransform.Place(new Vector2(0, 1), new Vector2(x, -y - 150), new Vector2(Half, 200));
+        }
+
+        /// <summary>Os projetos do mural no porte, do mais simples ao mais trabalhoso, e até que complexidade cada um pede.</summary>
+        static string ProjectsText(int tier)
+        {
+            var lines = new List<string>();
+            foreach (int template in ProjectCatalog.ForTier(tier))
+            {
+                lines.Add("· " + ProjectTemplates.NameOf(template));
+            }
+            return string.Join("\n", lines);
+        }
+
+        void Step(TierDef t, int i, bool shown)
         {
             bool reached = t.Level <= Company.Tier, current = t.Level == Company.Tier;
-            var row = Ui.Box("Tier" + i, ladder, current ? Theme.PanelRaised : Theme.Floor).rectTransform;
+            int level = t.Level;
+            var button = Ui.Button("Tier" + i, ladder, "", Ui.ButtonStyle.Secondary, () => Select(level), 13);
+            button.Background.color = shown ? Theme.PanelRaised : current ? Theme.Panel : Theme.Floor;
+            var row = button.Rect;
             row.HBand(true, i * (StepHeight + StepGap), StepHeight);
+            if (shown) Ui.Box("Shown", row, Theme.Safety).rectTransform.VBand(false, 0, 4);
             Ui.Box("Mark", row, reached ? Theme.Safety : Theme.Rule).rectTransform.VBand(true, 0, 8);
             Ui.Label("Number", row, (t.Level + 1).ToString(), Theme.Display, 34, reached ? Theme.Safety : Theme.TextMuted, TextAnchor.MiddleCenter)
                 .rectTransform.Place(new Vector2(0, 0.5f), new Vector2(16, 0), new Vector2(48, 60));
             Ui.Label("Name", row, t.Name.ToUpperInvariant(), Theme.Display, 24, reached ? Theme.Text : Theme.TextMuted)
                 .rectTransform.Place(new Vector2(0, 1), new Vector2(76, -8), new Vector2(Half - 220, 32));
-            Ui.Label("Unlocks", row, string.Join(" · ", t.Unlocks), Theme.Body, 13, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true)
-                .rectTransform.Place(new Vector2(0, 1), new Vector2(76, -40), new Vector2(Half - 100, 34));
-            string state = current ? GameText.Get("escritorio.tier_panel.voces_estao_aqui") : reached ? GameText.Get("escritorio.tier_panel.conquistado") : "";
-            Ui.Label("State", row, state, Theme.MonoBold, 12, current ? Theme.Safety : Theme.Ok, TextAnchor.MiddleRight)
+            var rowUnlocks = Ui.Label("Unlocks", row, UnlockSummary(t), Theme.Body, 13, Theme.TextMuted, TextAnchor.UpperLeft, wrap: true);
+            rowUnlocks.resizeTextMinSize = Ui.MinFont - 3;
+            rowUnlocks.rectTransform.Place(new Vector2(0, 1), new Vector2(76, -37), new Vector2(Half - 100, 39));
+            string state = current ? GameText.Get("escritorio.tier_panel.voces_estao_aqui") : reached ? GameText.Get("escritorio.tier_panel.conquistado") : GameText.Get("tier.locked_state");
+            Ui.Label("State", row, state, Theme.MonoBold, 12, current ? Theme.Safety : reached ? Theme.Ok : Theme.TextMuted, TextAnchor.MiddleRight)
                 .rectTransform.Place(new Vector2(1, 1), new Vector2(-14, -12), new Vector2(200, 18));
+        }
+
+        /// <summary>Na escada, só os dois primeiros ganhos do porte e quantos mais há; a lista inteira fica no bloco do próximo porte.</summary>
+        static string UnlockSummary(TierDef t)
+        {
+            int shown = Mathf.Min(2, t.Unlocks.Length);
+            // Nome comprido (Gigante) quebraria a linha da escada: mostra só o primeiro.
+            if (shown == 2 && (t.Unlocks[0] + t.Unlocks[1]).Length > 46) shown = 1;
+            return string.Join(" · ", t.Unlocks, 0, shown);
         }
 
         void Goal(GoalProgress p, int i)

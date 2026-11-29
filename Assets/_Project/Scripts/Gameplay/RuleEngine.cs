@@ -123,6 +123,11 @@ namespace KanbanFactory.Gameplay
         public Card PickTarget(Board board, EventTarget target)
         {
             if (target == EventTarget.None) return null;
+            if (target == EventTarget.CardInBacklog)
+            {
+                var backlog = board.Columns[0];
+                return backlog.Count >= 2 ? backlog.Cards[backlog.Count - 1] : null;
+            }
             var preferred = target == EventTarget.CardInLastWorkColumn ? board.LastWorkColumn : board.FirstWorkColumn;
             if (preferred != null && preferred.Count > 0) return preferred.Cards[0];
             foreach (var col in board.Columns)
@@ -165,6 +170,9 @@ namespace KanbanFactory.Gameplay
                     board.Columns[idx].WipLimit = Math.Max(1, board.Columns[idx].WipLimit - opt.effectAmount);
                     break;
                 }
+                case EventEffect.PrioritizeTarget:
+                    if (target != null) board.Reorder(target, 0);
+                    break;
                 case EventEffect.InjectCard:
                 {
                     if (ev.injectCard == null || !ev.injectCard.IsValid || board.Find(ev.injectCard.id) != null) break;

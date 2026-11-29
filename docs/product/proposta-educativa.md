@@ -9,11 +9,11 @@ Referências que o projeto segue:
 | Q | Requisito atual | Como fica na reformulação |
 |---|---|---|
 | Q1 Regras × objetivos | Regras do Kanban são as regras do jogo | Mantém; cada projeto acrescenta políticas explícitas (DoD por coluna, classes de serviço) |
-| Q2 Motivação | Pontos, estrelas, medalhas | Soma campanha, ranking, contratações, mural |
+| Q2 Motivação | Pontos, estrelas, medalhas | Soma campanha, ranking, contratações, mural. Na campanha, as estrelas são a nota do cliente (prazo, qualidade, comunicação e valor) e geram a reputação; as medalhas por contrato viraram marcos da empresa; o Avulso mantém pontos, estrelas e medalhas ([ADR-0106](../decisions/ADR-0106-contratos-vivos-eventos-como-trocas-e-entrega-ao-cliente.md)) |
 | Q3 Maneira de aprender | Aprender errando, sem tutorial longo | Tutorial curto e contextual na primeira vez de cada conceito; o resto continua sendo errar com explicação |
 | Q4 Incentivo a estudar | Jogar de novo | Refazer projeto, falência e recomeço, desafio em dificuldade maior |
 | Q5 Confiança | HUD com métricas | Métricas crescem por projeto: ciclo, vazão, depois envelhecimento e fluxo cumulativo; previsão no mural |
-| Q6 Compreensão | Resultado por conceito | Mantém por projeto; histórico mostra evolução por conceito entre projetos |
+| Q6 Compreensão | Resultado por conceito | Mantém por projeto; histórico mostra evolução por conceito entre projetos. Na campanha, os eventos são trocas sem nota: o conceito aparece na consequência explicada, e a retrospectiva da entrega mostra os erros de jogada no quadro com a lição do conceito em que mais se errou (ADR-0106, etapa 4) |
 | Q7 Apoio | Botão de dica | Mantém; dica também no mural, na janela do evento e nos avisos do fim do dia |
 | Q8 Relação com o já visto | Tarefas de software reais | Clientes e projetos reais de software (app, sistema, site) |
 
@@ -40,7 +40,7 @@ Na campanha semanal, o botão **Fluxo** reúne as quatro métricas no quadro. WI
 ## Tutoriais e regras
 
 - Cada conceito entra uma vez, no projeto que o apresenta: 1 tela curta de explicação, 1 ação guiada, depois jogo livre com erro explicado. Nada de tutorial longo no começo (preserva Q3).
-- Na campanha, Téo explica **PRECISA DE** quando o quadro mostra a primeira dependência pendente. A fala orienta a puxar outro cartão enquanto o pré-requisito não chega a Pronto. Eventos com escolha deixam uma semana livre para aplicar o feedback no quadro. [ADR-0094](../decisions/ADR-0094-mentor-e-ritmo-dos-eventos.md).
+- Na campanha, o Téo aparece só nas apresentações do primeiro escritório e do primeiro quadro; esta já explica **PRECISA DE** e a regra de um cartão por pessoa. Depois, cada mecânica nova vira uma dica de uma frase na faixa de feedback ou na barra do escritório, e a faixa termina a primeira jogada de cada conceito com o princípio de Kanban ([ADR-0106](../decisions/ADR-0106-contratos-vivos-eventos-como-trocas-e-entrega-ao-cliente.md)). Eventos com escolha deixam uma semana livre para aplicar o feedback no quadro. [ADR-0094](../decisions/ADR-0094-mentor-e-ritmo-dos-eventos.md).
 - Quem explica é um personagem fixo, em caixa de diálogo estilo RPG (ideia 4). É a peculiaridade do jogo e o mesmo formato serve para eventos.
 - As políticas ficam sempre visíveis no quadro (cabeçalho da coluna), não só no briefing.
 - Tutorial pode ser pulado e reaberto pelo menu.

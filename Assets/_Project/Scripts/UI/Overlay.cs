@@ -20,6 +20,7 @@ namespace KanbanFactory.UI
             var rt = (RectTransform)transform;
             rt.SetParent(parent, false);
             rt.Fill();
+            DialogEscape.Bind(rt);
             group = gameObject.AddComponent<CanvasGroup>();
             var dim = Ui.Box("Dim", rt, new Color(Theme.Floor.r, Theme.Floor.g, Theme.Floor.b, 0.9f), raycast: true);
             dim.rectTransform.Fill();

@@ -25,6 +25,7 @@ Vale para todo texto que o jogador lê: botões, legendas, avisos, painéis e fa
 - Mostre primeiro o que a pessoa precisa decidir, fazer ou entender naquela tela. Cada dado precisa ter uma função. Evite repetir título, botão ou regra em outro bloco.
 - Use termos da situação de jogo. No contrato, mostre um prazo em semanas e as condições de entrega, pagamento e multa. Reserva de planejamento, percentuais de sorteio e caminho de salvamento ficam internos.
 - Mostre valores efetivamente cobrados ou recebidos com o motivo e o saldo correspondente. Projeções devem aparecer como estimativa. Exiba impactos de ferramentas e IA só quando forem relevantes e no detalhe apropriado.
+- No histórico de Projetos, a variação de reputação é a pontuação aplicada ao ranking. Mostre o valor das entregas aceitas uma vez. Sinal e parcelas já recebidas explicam a composição do pagamento.
 - Preserve o retorno educativo. Explique no log qual pré-requisito bloqueou a ação e como resolver. No resultado, o resumo mostra a consequência e **Detalhes** ensina pelos acertos e erros que aconteceram.
 - Aplique a mesma ordem ao revisar qualquer tela. Consulte o [mapa da campanha no ADR-0088](../decisions/ADR-0088-aceite-acerto-e-reputacao.md).
 

@@ -64,11 +64,14 @@ namespace KanbanFactory.UI
             readyEdge = Ui.Box("Ready", body.transform, Theme.Ok);
             readyEdge.rectTransform.VBand(false, 0, 6);
 
-            idLabel = Ui.Label("Id", body.transform, card.Id, Theme.MonoBold, 15, Theme.InkMuted);
+            // Beta.76: a complexidade é regra interna; o cartão mostra só o id. A dificuldade aparece nos pontos e nos bugs.
+            string idText = card.Id;
+            idLabel = Ui.Label("Id", body.transform, idText, Theme.MonoBold, 15, Theme.InkMuted);
             idLabel.rectTransform.HBand(true, 8, 18, 20, 0, 0, 0.5f);
 
             kindLabel = Ui.Label("KindLabel", body.transform, Theme.KindLabel(card.Def.kind), Theme.MonoBold, 13, Theme.KindColor(card.Def.kind), TextAnchor.MiddleRight);
-            kindLabel.rectTransform.HBand(true, 8, 18, 0, 16, 0.5f, 1);
+            kindLabel.rectTransform.HBand(true, 6, 22, 0, 16, 0.5f, 1);
+            kindLabel.Shrink();
 
             // O título tem altura reservada: nunca invade a linha de DEV/TST.
             title = Ui.Label("Title", body.transform, card.Title, Theme.BodyBold, 19, Theme.Ink, TextAnchor.UpperLeft, wrap: true);
@@ -76,7 +79,7 @@ namespace KanbanFactory.UI
             title.lineSpacing = 0.92f;
             title.verticalOverflow = VerticalWrapMode.Truncate;
             title.resizeTextForBestFit = true;
-            title.resizeTextMinSize = 14;
+            title.resizeTextMinSize = Ui.MinFont - 3;
             title.resizeTextMaxSize = 19;
 
             if (board.State.Def.progressiveContracts && !board.State.Def.weeklyPlanning && card.Def.milestone > 0 && board.State.HasMilestones)
@@ -89,14 +92,17 @@ namespace KanbanFactory.UI
             BuildStages(card);
 
             status = Ui.Label("Status", body.transform, "", Theme.MonoBold, 13, Theme.Ok, TextAnchor.MiddleRight);
-            status.rectTransform.HBand(true, 8, 18, 0, 16, 0.4f, 1);
+            status.rectTransform.HBand(true, 6, 22, 0, 16, 0.4f, 1);
+            // ADR-0106, etapa 6: alerta vermelho (travado, prazo, dependência) e bug pulsam até serem resolvidos.
+            Pulse.For(status, 0.35f).When = () => !Card.IsDelivered && SameColor(status.color, Theme.Error);
+            Pulse.For(stripe, 0.3f, 4f).When = () => !Card.IsDelivered && Card.Def.kind == CardKind.Defeito;
             if (board.State.Def.weeklyPlanning)
             {
                 status.horizontalOverflow = HorizontalWrapMode.Wrap;
                 status.verticalOverflow = VerticalWrapMode.Truncate;
                 status.resizeTextForBestFit = true;
-                status.resizeTextMinSize = 9;
-                status.resizeTextMaxSize = 13;
+                status.resizeTextMinSize = Ui.MinFont - 3;
+                status.resizeTextMaxSize = Ui.MinFont;
             }
 
             // Rosto de quem está trabalhando no cartão (o mesmo boneco da base da coluna).
@@ -120,6 +126,14 @@ namespace KanbanFactory.UI
             var pick = slot.gameObject.AddComponent<Button>();
             pick.transition = Selectable.Transition.None;
             pick.onClick.AddListener(ChooseAssignee);
+            // Beta.72: o "×" no canto do rosto tira o responsável; o cartão fica livre para outra pessoa.
+            remove = Ui.Box("RemoveAssignee", body.transform, Theme.Error, raycast: true);
+            remove.rectTransform.Place(new Vector2(1, 1), new Vector2(-4, -26), new Vector2(18, 18));
+            Ui.Label("Sign", remove.transform, "X", Theme.MonoBold, 16, Theme.Text, TextAnchor.MiddleCenter).rectTransform.Fill();
+            var unpick = remove.gameObject.AddComponent<Button>();
+            unpick.transition = Selectable.Transition.None;
+            unpick.onClick.AddListener(() => board.RemoveAssigneeOf(this));
+            remove.gameObject.SetActive(false);
             if (board.State.Def.weeklyPlanning)
             {
                 staffUnderline = Ui.Box("SelectedForStaffing", body.transform, Theme.Safety);
@@ -160,8 +174,8 @@ namespace KanbanFactory.UI
                     blocks[s].Add(blk);
                 }
                 // Trabalho maior que os blocos disponíveis vira número, para nunca mostrar conta errada.
-                stageCounts[s] = Ui.Label("Count", cell, "", Theme.MonoBold, compactStages ? 11 : 13, Theme.Ink);
-                stageCounts[s].rectTransform.Place(new Vector2(0, 0.5f), new Vector2(x, 0), new Vector2(60, 18));
+                stageCounts[s] = Ui.Label("Count", cell, "", Theme.MonoBold, compactStages ? 11 : 13, Theme.Ink).Shrink();
+                stageCounts[s].rectTransform.Place(new Vector2(0, 0.5f), new Vector2(x, 0), new Vector2(60, 24));
             }
         }
 
@@ -357,10 +371,13 @@ namespace KanbanFactory.UI
             plus.GetComponentInChildren<Text>().enabled = ghost.enabled;
 
             slot.raycastTarget = canStaff;
+            if (remove != null) remove.gameObject.SetActive(canStaff && !empty && s.Def.weeklyPlanning && !s.Team.IsAuto(s.Board.Columns[Card.ColumnIndex]));
 
             var r = title.rectTransform;
             r.offsetMax = new Vector2(face.enabled || ghost.enabled ? -56 : -14, r.offsetMax.y);
         }
+
+        Image remove;
 
         bool staffSelected;
 
@@ -419,6 +436,8 @@ namespace KanbanFactory.UI
             }
             RefreshAssignee();
         }
+
+        static bool SameColor(Color a, Color b) => Mathf.Abs(a.r - b.r) < 0.01f && Mathf.Abs(a.g - b.g) < 0.01f && Mathf.Abs(a.b - b.b) < 0.01f;
 
         /// <summary>Posição de destino atual na coluna (evita reiniciar animações já em curso).</summary>
         public Vector2 SlotTarget { get; set; }

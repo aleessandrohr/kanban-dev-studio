@@ -47,17 +47,7 @@ namespace KanbanFactory.EditorTools
         [MenuItem("Kanban Dev Studio/Gerar build Windows")]
         public static void Build()
         {
-            var options = new BuildPlayerOptions
-            {
-                scenes = Scenes,
-                locationPathName = BuildPath,
-                target = BuildTarget.StandaloneWindows64,
-                options = BuildOptions.None
-            };
-            var report = BuildPipeline.BuildPlayer(options);
-            var s = report.summary;
-            Debug.Log($"[KanbanFactory] Build {s.result}: {s.totalSize / (1024 * 1024)} MB, {s.totalErrors} erro(s), {s.totalTime}");
-            if (s.result != BuildResult.Succeeded && Application.isBatchMode) EditorApplication.Exit(1);
+            BuildTargetPlayer(BuildTarget.StandaloneWindows64, BuildPath);
         }
 
         public static void SetupAndBuild()
@@ -76,17 +66,31 @@ namespace KanbanFactory.EditorTools
         [MenuItem("Kanban Dev Studio/Gerar build WebGL (navegador)")]
         public static void BuildWebGL()
         {
+            BuildTargetPlayer(BuildTarget.WebGL, WebGLPath);
+        }
+
+        static void BuildTargetPlayer(BuildTarget target, string path)
+        {
             var options = new BuildPlayerOptions
             {
                 scenes = Scenes,
-                locationPathName = WebGLPath,
-                target = BuildTarget.WebGL,
+                locationPathName = path,
+                target = target,
                 options = BuildOptions.None
             };
-            var report = BuildPipeline.BuildPlayer(options);
-            var s = report.summary;
-            Debug.Log($"[KanbanFactory] Build WebGL {s.result}: {s.totalSize / (1024 * 1024)} MB, {s.totalErrors} erro(s), {s.totalTime}");
-            if (s.result != BuildResult.Succeeded && Application.isBatchMode) EditorApplication.Exit(1);
+            string previousVersion = PlayerSettings.bundleVersion;
+            try
+            {
+                PlayerSettings.bundleVersion = GameVersion.Current;
+                var summary = BuildPipeline.BuildPlayer(options).summary;
+                string result = $"Build {target} {GameVersion.Current} {summary.result}: {summary.totalSize / (1024 * 1024)} MB, {summary.totalErrors} erro(s), {summary.totalTime}";
+                if (summary.result != BuildResult.Succeeded) throw new BuildFailedException(result);
+                Debug.Log("[KanbanFactory] " + result);
+            }
+            finally
+            {
+                PlayerSettings.bundleVersion = previousVersion;
+            }
         }
 
         public static void SetupAndBuildWebGL()

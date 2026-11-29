@@ -42,15 +42,12 @@ namespace KanbanFactory.Gameplay
         public double BugModifier = 1.0;
         public int StaminaPercent = 100;
         /// <summary>Pontos percentuais somados ao rendimento acima da própria complexidade (ADR-0063).</summary>
-        public int OverComplexityBonus;
         /// <summary>Pontos percentuais somados (ou tirados) do rendimento no dia seguinte a trocar de cartão.</summary>
         public int SwitchBonus;
         /// <summary>XP a mais que o resto da equipe ganha com esta pessoa por perto, em %.</summary>
         public int TeamXpPercent = 100;
         /// <summary>XP que a própria pessoa ganha, em %.</summary>
         public int OwnXpPercent = 100;
-        /// <summary>Quanto pesa cada queda de moral, em %.</summary>
-        public int MoraleLossPercent = 100;
         /// <summary>Quanto a pessoa pede de salário ao ser contratada, em % do que pediria sem o traço.</summary>
         public int PayAskPercent = 100;
     }
@@ -66,12 +63,12 @@ namespace KanbanFactory.Gameplay
             new TraitDef { Trait = Trait.None, Key = "none" },
             new TraitDef { Trait = Trait.Fast, Key = "fast", OutputPercent = 120, BugModifier = 1.3 },
             new TraitDef { Trait = Trait.Careful, Key = "careful", OutputPercent = 90, BugModifier = 0.7 },
-            new TraitDef { Trait = Trait.Tireless, Key = "tireless", StaminaPercent = 70, MoraleLossPercent = 130 },
+            new TraitDef { Trait = Trait.Tireless, Key = "tireless", StaminaPercent = 70, PayAskPercent = 115 },
             new TraitDef { Trait = Trait.Mentor, Key = "mentor", TeamXpPercent = 120, OutputPercent = 90 },
-            new TraitDef { Trait = Trait.Versatile, Key = "versatile", OverComplexityBonus = 25, OwnXpPercent = 80 },
+            new TraitDef { Trait = Trait.Versatile, Key = "versatile", SwitchBonus = 30, OwnXpPercent = 80 },
             new TraitDef { Trait = Trait.Communicator, Key = "communicator", SwitchBonus = 20, OutputPercent = 95 },
             new TraitDef { Trait = Trait.Ambitious, Key = "ambitious", OwnXpPercent = 140, PayAskPercent = 120 },
-            new TraitDef { Trait = Trait.Calm, Key = "calm", MoraleLossPercent = 50, OutputPercent = 95 },
+            new TraitDef { Trait = Trait.Calm, Key = "calm", BugModifier = 0.85, OutputPercent = 95 },
             new TraitDef { Trait = Trait.Focused, Key = "focused", OutputPercent = 115, SwitchBonus = -25 },
             new TraitDef { Trait = Trait.Newcomer, Key = "newcomer", PayAskPercent = 85, BugModifier = 1.2 }
         };
@@ -81,7 +78,5 @@ namespace KanbanFactory.Gameplay
         /// <summary>Traço do candidato <paramref name="index"/> da rodada: segue uma ordem fixa, sem sorteio.</summary>
         public static Trait ForCandidate(int round, int index) => (Trait)(1 + (round * 3 + index * 2) % (All.Length - 1));
 
-        /// <summary>Uma queda de moral com o peso do traço; alta passa inteira.</summary>
-        public static int MoraleDelta(Trait t, int delta) => delta < 0 ? delta * Get(t).MoraleLossPercent / 100 : delta;
     }
 }

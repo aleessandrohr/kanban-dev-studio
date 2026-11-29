@@ -30,6 +30,8 @@ namespace KanbanFactory.Gameplay
         /// <summary>Multiplicador da chance de bug na entrega dos cartões que ela desenvolveu.</summary>
         public double bugModifier;
         public int salaryPerDay;
+        /// <summary>Multiplicador da chance de a etapa atrasar no último dia (beta.72, campanha); 1 no modo clássico.</summary>
+        public double delayModifier = 1.0;
 
         public SeniorityDef() { }
 
@@ -102,8 +104,6 @@ namespace KanbanFactory.Gameplay
         public bool codeReview;
         /// <summary>Bug que escapa chega diagnosticado: o conserto não passa por Testes.</summary>
         public bool smallBugs;
-        /// <summary>Moral a mais no início do projeto.</summary>
-        public int moraleStartBonus;
         /// <summary>Stamina a mais por dia sem trabalho (descanso ou folga).</summary>
         public int restGainBonus;
         /// <summary>Quanto sobra do risco extra de bug da IA, em %.</summary>
@@ -112,12 +112,12 @@ namespace KanbanFactory.Gameplay
         public int xpPercent = 100;
         /// <summary>Automação da escala (ADR-0068): a escala de Dev, de QA e de Code Review pode ficar automática.</summary>
         public bool autoDev, autoQa, autoReview;
+        /// <summary>Férias automáticas (beta.76): quem está sem energia e sem cartão sai de férias na semana seguinte.</summary>
+        public bool autoVacation;
 
         public void Add(ToolEffects o)
         {
             if (o == null) return;
-
-            moraleStartBonus += o.moraleStartBonus;
             restGainBonus += o.restGainBonus;
             aiRiskPercent = aiRiskPercent * o.aiRiskPercent / 100;
             xpPercent = xpPercent * o.xpPercent / 100;
@@ -134,6 +134,7 @@ namespace KanbanFactory.Gameplay
             autoDev |= o.autoDev;
             autoQa |= o.autoQa;
             autoReview |= o.autoReview;
+            autoVacation |= o.autoVacation;
         }
     }
 
@@ -156,15 +157,12 @@ namespace KanbanFactory.Gameplay
         public int pointsPerDay = 10;
         /// <summary>Rendimento da segunda pessoa no mesmo cartão (swarming), em %.</summary>
         public int pairPercent = 50;
-        /// <summary>Rendimento acima da complexidade máxima, em %.</summary>
-        public int overComplexityPercent = 50;
         /// <summary>Rendimento no dia seguinte a trocar de cartão no meio da etapa, em %.</summary>
         public int contextSwitchPercent = 50;
         /// <summary>Rendimento do Tech Lead numa coluna de Code Review, em % (ADR-0049).</summary>
         public int techLeadReviewPercent = 150;
         /// <summary>Rendimento nas colunas de Testes com a licença de testes automatizados, em % (ADR-0053).</summary>
         public int testToolPercent = 100;
-        public double overComplexityBugModifier = 2.0;
         public DeveloperDef[] members;
         public SeniorityDef[] levels = DefaultLevels();
 
@@ -179,10 +177,12 @@ namespace KanbanFactory.Gameplay
         /// <summary>Hora extra paga o dia da pessoa com este acréscimo, em %.</summary>
         public int overtimeSalaryPercent = 150;
 
-        // Moral de cada pessoa, a felicidade dela (ADR-0034, ADR-0063). O rendimento é a média de stamina e moral.
-        public int moraleStart = 80;
-        public double lowMoraleBugModifier = 1.2;
-        /// <summary>Chance de cada pessoa faltar amanhã, por dia; triplica com a moral baixa e é 10× na crise.</summary>
+        /// <summary>
+        /// Foco da equipe, em % (beta.76, no lugar da moral): o rendimento do dia é a média entre a energia e o foco.
+        /// Energia 100 com foco 80 rende 90%.
+        /// </summary>
+        public int focusPercent = 80;
+        /// <summary>Chance de cada pessoa faltar amanhã, por dia.</summary>
         public double absenceChance = 0.01;
         /// <summary>Chance, por dia sem férias marcadas, de alguém marcar férias (com aviso de <see cref="vacationNotice"/> dias).</summary>
         public double vacationChance = 0.04;
@@ -197,6 +197,7 @@ namespace KanbanFactory.Gameplay
         // IA no desenvolvimento (ADR-0037, ADR-0063).
         /// <summary>A empresa assinou um plano de IA: todo mundo trabalha com ela neste projeto.</summary>
         public bool aiAvailable;
+        [NonSerialized] public AiPlan selectedAiPlan;
         public int aiLicensePerDay = 40;
         public int aiDevPercent = 140;
         public int aiTestPercent = 120;
@@ -206,18 +207,21 @@ namespace KanbanFactory.Gameplay
 
         /// <summary>Efeitos das ferramentas da empresa no quadro (ADR-0056). Sem ferramentas, tudo neutro.</summary>
         public ToolEffects tools = new ToolEffects();
+        [NonSerialized] public ToolDef[] activeUpgrades = Array.Empty<ToolDef>();
 
         /// <summary>Cópia rasa sem ferramentas nem licenças: a equipe "de mercado", base do prazo e do valor das propostas.</summary>
         public TeamDef WithoutTools()
         {
             var copy = (TeamDef)MemberwiseClone();
             copy.tools = new ToolEffects();
+            copy.activeUpgrades = Array.Empty<ToolDef>();
             copy.testToolPercent = 100;
             copy.officeCostPerDay = 0;
             if (weekly)
             {
                 copy.recurringPerWeek = 0;
                 copy.aiAvailable = false;
+                copy.selectedAiPlan = AiPlan.None;
             }
             return copy;
         }

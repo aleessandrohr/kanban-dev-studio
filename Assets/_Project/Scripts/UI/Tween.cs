@@ -77,8 +77,39 @@ namespace KanbanFactory.UI
 
         const int ChMove = 1, ChScale = 2, ChColor = 3, ChShake = 4, ChAlpha = 5, ChValue = 6;
 
+        /// <summary>Deslocamento que a tremida em curso somou à posição de cada objeto.</summary>
+        static readonly Dictionary<RectTransform, Vector2> shakeOffsets = new Dictionary<RectTransform, Vector2>();
+
+        static bool IsRunning(UnityEngine.Object owner, int channel) =>
+            runner != null && runner.running.TryGetValue((owner, channel), out var co) && co != null;
+
+        /// <summary>Há um Move em curso no objeto.</summary>
+        public static bool IsMoving(RectTransform rt) => IsRunning(rt, ChMove);
+
+        public static void StopPosition(RectTransform rt)
+        {
+            StopShake(rt);
+            if (runner != null && runner.running.TryGetValue((rt, ChMove), out var move) && move != null)
+                runner.StopCoroutine(move);
+            runner?.running.Remove((rt, ChMove));
+        }
+
+        /// <summary>Para a tremida e tira o deslocamento dela da posição (beta.71).</summary>
+        static void StopShake(RectTransform rt)
+        {
+            if (runner != null && runner.running.TryGetValue((rt, ChShake), out var co) && co != null) runner.StopCoroutine(co);
+            runner?.running.Remove((rt, ChShake));
+            if (shakeOffsets.TryGetValue(rt, out var offset)) rt.anchoredPosition -= offset;
+            shakeOffsets.Remove(rt);
+        }
+
+        /// <summary>
+        /// Leva o objeto até <paramref name="to"/>. Uma tremida em curso para antes (beta.71): ela guardava a posição de
+        /// partida e, no fim, devolvia o cartão para lá, escondendo-o atrás de outro até a próxima mudança de vaga.
+        /// </summary>
         public static void Move(RectTransform rt, Vector2 to, float duration, Ease ease = Ease.OutCubic, Action done = null)
         {
+            StopShake(rt);
             var from = rt.anchoredPosition;
             Run(rt, ChMove, duration, ease, k => rt.anchoredPosition = Vector2.LerpUnclamped(from, to, k), done);
         }
@@ -118,14 +149,18 @@ namespace KanbanFactory.UI
         /// <summary>Tremida horizontal curta, usada em erro.</summary>
         public static void Shake(RectTransform rt, float amplitude = 10f, float duration = 0.28f)
         {
-            if (ReduceMotion) return;
+            // Em movimento, a tremida brigaria com o Move pela mesma posição.
+            if (ReduceMotion || rt == null || IsRunning(rt, ChMove)) return;
 
-            var origin = rt.anchoredPosition;
+            StopShake(rt);
             Run(rt, ChShake, duration, Ease.Linear, k =>
             {
                 float damp = 1 - k;
-                rt.anchoredPosition = origin + new Vector2(Mathf.Sin(k * Mathf.PI * 7) * amplitude * damp, 0);
-            });
+                var offset = new Vector2(Mathf.Sin(k * Mathf.PI * 7) * amplitude * damp, 0);
+                shakeOffsets.TryGetValue(rt, out var last);
+                rt.anchoredPosition += offset - last;
+                shakeOffsets[rt] = offset;
+            }, () => shakeOffsets.Remove(rt));
         }
 
         public static void Fade(CanvasGroup g, float to, float duration, Action done = null)

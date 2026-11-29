@@ -11,10 +11,6 @@ pessoas.people_panels.tech_lead	Tech Lead
 pessoas.people_panels.testes_qa	Testes (QA)
 pessoas.people_panels.promover_demitir_e_mudar_a	promover, demitir e mudar a equipe só entre projetos.
 pessoas.people_panels.perfil	PERFIL
-pessoas.people_panels.projeto	projeto
-pessoas.people_panels.projetos	projetos
-pessoas.people_panels.na_empresa_n	na empresa\n
-pessoas.people_panels.etapas_de_cartao_terminadas	etapas de cartão terminadas
 pessoas.people_panels.pede_abaixo_do_mercado	Pede abaixo do mercado.
 pessoas.people_panels.pede_acima_do_mercado	Pede acima do mercado.
 pessoas.people_panels.pede_o_salario_de_mercado	Pede o salário de mercado.
@@ -28,23 +24,15 @@ pessoas.people_panels.traco	TRAÇO
 pessoas.people_panels.a_entrevista_tecnica_revela_o	A entrevista técnica revela o traço antes de contratar.
 pessoas.people_panels.carreira	CARREIRA
 pessoas.people_panels.nivel_maximo_da_carreira	Nível máximo da carreira.
-pessoas.people_panels.xp	XP
-pessoas.people_panels.de_2	de
-pessoas.people_panels.para	para
-pessoas.people_panels.tech_lead_2	TECH LEAD
-pessoas.people_panels.promover	PROMOVER
 pessoas.people_panels.demitir	DEMITIR
-pessoas.people_panels.durante_um_contrato_a_equipe	Durante um contrato a equipe fica como está. Promoções e demissões voltam quando o projeto terminar.
 pessoas.people_panels.tech_lead_so_na	Tech Lead só na
-pessoas.people_panels.a_empresa_ja_tem_um	A empresa já tem um Tech Lead.
-pessoas.people_panels.cada_etapa_de_cartao_terminada	Cada etapa de cartão terminada dá XP. Promover paga um bônus e sobe o salário para o do novo nível.
-pessoas.people_panels.demitir_custa_mais_quanto_mais	Demitir custa mais quanto mais sênior; precisa sobrar ao menos uma pessoa em cada área.
+pessoas.people_panels.a_empresa_ja_tem_um	Esta área já tem um Tech Lead.
 pessoas.people_panels.contratacao	CONTRATAÇÃO
 pessoas.people_panels.entrevistado	ENTREVISTADO
 pessoas.people_panels.entrevistar	ENTREVISTAR
 pessoas.people_panels.contratar	CONTRATAR
 pessoas.people_panels.contratar_custa_uma_semana_do	Contratar custa uma semana do salário pedido. A pessoa entra no próximo projeto com o traço dela, revelado ou não.
-pessoas.people_panels.abrir_vaga_e_contratar_so	abrir vaga e contratar só entre projetos. Entrevistar continua liberado.
+pessoas.people_panels.abrir_vaga_e_contratar_so	vagas e contratações só entre projetos. Entrevistas liberadas.
 pessoas.people_panels.mesa_livre	MESA LIVRE
 pessoas.people_panels.os_candidatos_desta_rodada_ja	Os candidatos desta rodada já foram contratados. Uma rodada nova chega quando o próximo projeto fechar.
 pessoas.people_panels.esta_mesa_esta_pronta_para	Esta mesa está pronta para alguém novo. Abrir a vaga paga o RH pelo anúncio e pela triagem; os candidatos da rodada aparecem
@@ -66,8 +54,6 @@ pessoas.people_panels.ver_perfil	VER PERFIL
 pessoas.dev_menu.dar_folga_hoje	DAR FOLGA HOJE
 pessoas.dev_menu.voltar_ao_quadro	VOLTAR AO QUADRO
 pessoas.dev_menu.dia	DIA
-pessoas.dev_menu.equipe_moral	· EQUIPE: MORAL
-pessoas.dev_menu.rendimento	· RENDIMENTO
 pessoas.dev_menu.hoje	hoje
 pessoas.dev_menu.hora_extra	(hora extra)
 pessoas.dev_menu.nivel_maximo_da_carreira	NÍVEL MÁXIMO DA CARREIRA
@@ -88,26 +74,23 @@ pessoas.dev_menu.escolha_o_cartao_abaixo	Escolha o cartão abaixo.
 pessoas.dev_menu.no_ultimo_dia_trabalhou_em	No último dia trabalhou em
 pessoas.dev_menu.e_rendeu	e rendeu
 pessoas.dev_menu.pontos_um_dia_de_trabalho	pontos (um dia de trabalho são
-pessoas.dev_menu.energia_e_felicidade	ENERGIA E FELICIDADE
-pessoas.dev_menu.stamina	STAMINA
-pessoas.dev_menu.moral	MORAL
-pessoas.dev_menu.rendimento_2	RENDIMENTO
+pessoas.dev_menu.energy_caption	ENERGIA E RITMO
+pessoas.dev_menu.stamina	ENERGIA
+pessoas.dev_menu.points_week	PONTOS/SEMANA
+pessoas.dev_menu.points_day	PONTOS/DIA
 pessoas.dev_menu.traco	TRAÇO
 pessoas.dev_menu.no_quadro	NO QUADRO
 pessoas.dev_menu.trabalha_com_a_ia_do	Trabalha com a IA do plano da empresa.
 pessoas.dev_menu.rende	Rende
 pessoas.dev_menu.pontos_por_dia_no_nivel	pontos por dia no nível
 pessoas.dev_menu.vezes_o_rendimento_de_hoje	, vezes o rendimento de hoje.
-pessoas.dev_menu.da_conta_de_cartoes_ate	Dá conta de cartões até complexidade
-pessoas.dev_menu.acima_disso_rende_metade_e	; acima disso rende metade e erra o dobro. Risco de bug ×
 pessoas.dev_menu.livre_agora	Livre agora.
 pessoas.dev_menu.em	Em
 pessoas.dev_menu.em_2	", em
 pessoas.dev_menu.cartao	CARTÃO
 pessoas.dev_menu.para_escolher_o_cartao_clique	Para escolher o cartão, clique no avatar do cartão no quadro.
 pessoas.dev_menu.exausto_rende_pouco_e_erra	Exausto: rende pouco e erra mais. Uma folga hoje recupera bastante.
-pessoas.dev_menu.moral_baixa_rende_menos_erra	Moral baixa: rende menos, erra mais e pode faltar. Folga e etapas terminadas sem atraso animam.
-pessoas.dev_menu.hora_extra_cansa_o_quadruplo	Hora extra cansa o quádruplo, custa 50% a mais e baixa a moral. Ela acontece quando o cartão atrasa.
+pessoas.dev_menu.hora_extra_cansa_o_quadruplo	Hora extra cansa o quádruplo e custa 50% a mais. Ela acontece quando o cartão atrasa.
 pessoas.dev_menu.cansado_se_nao_houver_cartao	Cansado: se não houver cartão urgente, uma folga devolve a energia.
 pessoas.dev_menu.cancelar_folga	CANCELAR FOLGA
 
@@ -215,14 +198,14 @@ pessoas.trait.careful.con	Em troca, rende 10% a menos.
 pessoas.trait.careful.quote	"Antes de mover para Pronto, deixa eu olhar mais uma vez."
 pessoas.trait.tireless.name	Incansável
 pessoas.trait.tireless.pro	A energia cai 30% mais devagar: aguenta a reta final.
-pessoas.trait.tireless.con	Em troca, leva tudo para o lado pessoal: cada queda de moral pesa 30% a mais.
+pessoas.trait.tireless.con	Em troca, sabe o quanto vale: pede 15% a mais de salário.
 pessoas.trait.tireless.quote	"Prazo apertado? Respira, a gente chega."
 pessoas.trait.mentor.name	Ensina bem
 pessoas.trait.mentor.pro	Quem está perto aprende: o resto da equipe ganha 20% a mais de XP.
 pessoas.trait.mentor.con	Em troca, o tempo explicando custa 10% do próprio rendimento.
 pessoas.trait.mentor.quote	"Senta aqui que eu te mostro como eu faria."
 pessoas.trait.versatile.name	Versátil
-pessoas.trait.versatile.pro	Se vira no difícil: acima da própria complexidade rende 75% em vez de 50%.
+pessoas.trait.versatile.pro	Recupera 30 pontos percentuais de rendimento ao trocar de cartão no meio da etapa.
 pessoas.trait.versatile.con	Em troca, por fazer de tudo um pouco, ganha 20% menos XP.
 pessoas.trait.versatile.quote	"Cartão cabeludo? Deixa comigo que eu me viro."
 pessoas.trait.communicator.name	Boa comunicação
@@ -234,7 +217,7 @@ pessoas.trait.ambitious.pro	Quer crescer rápido: ganha 40% a mais de XP e chega
 pessoas.trait.ambitious.con	Em troca, pede 20% a mais de salário.
 pessoas.trait.ambitious.quote	"Daqui a dois projetos eu quero ser sênior. Anota aí."
 pessoas.trait.calm.name	Calma
-pessoas.trait.calm.pro	Nada abala: as quedas de moral pesam metade.
+pessoas.trait.calm.pro	Sob pressão não se atrapalha: faz 15% menos bugs.
 pessoas.trait.calm.con	Em troca, não acelera: rende 5% a menos.
 pessoas.trait.calm.quote	"Deu ruim? Tudo bem. Vamos ver o que dá para fazer."
 pessoas.trait.focused.name	Hiperfoco
@@ -259,14 +242,63 @@ pessoas.availability.vacation_recommended	Tirar férias
 pessoas.availability.absence_short	Falta recente
 pessoas.availability.absence_details	Faltou parte da semana anterior. Trabalhou com 80% da capacidade e fez {0} pontos.
 pessoas.availability.no_output	Fora da escala nesta semana.
-pessoas.availability.output_factors	Energia e moral afetam o ritmo de trabalho.
+pessoas.availability.output_factors	Com pouca energia, a pessoa rende menos pontos.
 pessoas.availability.vacation_now	Em férias nesta semana
 pessoas.availability.vacation_next	Férias na próxima semana
 pessoas.availability.cancel_vacation	Cancelar férias
 pessoas.availability.schedule_vacation	Agendar férias
 pessoas.availability.available	Disponível nesta semana
-pessoas.availability.profile	Produção base de {0} pontos por semana. Energia, moral e carga de trabalho afetam o rendimento. Tarefas acima da complexidade {1} rendem menos.
+pessoas.availability.profile	Produção base de {0} pontos por semana. A energia e a carga de trabalho mudam os pontos.
 pessoas.availability.assign	Use o + do cartão ou arraste o cartão sobre a pessoa no rodapé.
 pessoas.availability.exhausted	Exausto · fora da escala
 pessoas.availability.exhausted_advice	Recupera energia enquanto está fora da escala. Você pode reatribuir os cartões ou agendar férias.
-pessoas.availability.tired_advice	Trabalhar com energia abaixo de 50 reduz a moral. Abaixo de 25, a pessoa fica fora da escala até se recuperar.
+pessoas.availability.tired_advice	Com energia abaixo de 50, a pessoa rende menos. Abaixo de 25, fica fora da escala até se recuperar.
+pessoas.area_full	{0} CHEIO · {1} DE {1}
+pessoas.output.candidate	Rende {0} pontos por semana. {1} vai de {2} para {3} pontos por semana.
+pessoas.output.gain	+{0} PTS/SEM
+pessoas.vacancy.points	Hoje Desenvolvimento rende {0} pontos por semana e Testes, {1}. Cada pessoa nova segura mais um cartão: o WIP da área cresce junto.
+pessoas.dev_menu.hard_tasks	Em tarefa difícil demais para o nível, rende metade e erra o dobro.
+pessoas.profile.team_title	PERFIL DA EQUIPE
+pessoas.profile.weekly_points	{0} pts/semana
+pessoas.profile.daily_points	{0} pts/dia
+pessoas.profile.hover_metrics	{0} · Energia {1}%
+pessoas.profile.fast_detail	+20% de produção · +30% de chance de bug
+pessoas.profile.next_promotion	PRÓXIMA PROMOÇÃO
+pessoas.profile.xp	{0}/{1} XP
+pessoas.profile.xp_missing	Faltam {0} XP
+pessoas.profile.production_gain	Ganho de produção
+pessoas.profile.new_salary	Novo salário
+pessoas.profile.promote_cost	PROMOVER · {0}
+pessoas.profile.cash_short	Caixa insuficiente
+pessoas.profile.fire_confirm	Demitir {0} custa {1}.
+pessoas.profile.keep_area	A área precisa de pelo menos uma pessoa.
+pessoas.profile.confirm	CONFIRMAR DEMISSÃO
+pessoas.profile.cancel	CANCELAR
+pessoas.production.office	CAPACIDADE SEMANAL
+pessoas.production.board	CAPACIDADE NESTA SEMANA
+pessoas.production.level	Base do nível
+pessoas.production.level_detail	{0} rende {1} pts/semana antes dos demais efeitos.
+pessoas.production.tools	Melhorias
+pessoas.production.tools_detail	Ganho de produção com as ferramentas e melhorias ativas para esta pessoa.
+pessoas.production.tools_project_detail	Efeitos do projeto no catálogo de Melhorias.
+pessoas.production.fatigue	Cansaço
+pessoas.production.fatigue_detail	A energia está em {0}/100 e reduz a capacidade nesta semana.
+pessoas.production.overtime	Hora extra
+pessoas.production.overtime_detail	A hora extra acrescenta pontos de trabalho e consome mais energia.
+pessoas.production.absence	Falta nesta semana
+pessoas.production.partial_absence	Falta parcial nesta semana
+pessoas.production.absence_tile	Falta
+pessoas.production.absence_detail	20% menos tempo para trabalhar nesta semana.
+pessoas.production.absence_full_detail	A pessoa ficou fora da escala nesta semana.
+pessoas.production.rest	Folga
+pessoas.production.rest_detail	A folga reduz o tempo disponível de trabalho nesta semana.
+pessoas.production.energy	ENERGIA
+pessoas.production.energy_value	{0}/100
+pessoas.production.card	CARTÃO ATUAL
+pessoas.production.card_eta	Previsão da etapa: {0} sem.
+pessoas.production.no_card	Sem cartão atribuído
+pessoas.production.blocked	Etapa bloqueada
+pessoas.production.assigned	Com cartão atribuído
+
+# ---- efeitos (ADR-0106, etapa 6) ----
+pessoas.fx.promoted	PROMOÇÃO!

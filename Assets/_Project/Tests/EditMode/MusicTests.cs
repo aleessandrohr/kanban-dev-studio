@@ -8,7 +8,7 @@ namespace KanbanFactory.Tests
     /// <summary>ADR-0054: trilha gerada por regra, reproduzível, no tom e no tamanho do loop.</summary>
     public class MusicTests
     {
-        static readonly Track[] All = { Track.Menu, Track.Office, Track.Board, Track.Tension };
+        static readonly Track[] All = { Track.Menu, Track.Office, Track.Board, Track.Tension, Track.Busy, Track.Delivery };
 
         [Test]
         public void Compose_IsReproducible()

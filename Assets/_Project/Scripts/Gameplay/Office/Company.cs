@@ -7,8 +7,8 @@ namespace KanbanFactory.Gameplay
     [Serializable]
     public class CompanyData
     {
-        /// <summary>3: campanha com dificuldade, banco, ranking e equipe própria (Fase 8). Saves antigos viram empresa nova.</summary>
-        public const int CurrentVersion = 4;
+        /// <summary>5: campanha sem banco e sem moral (beta.76). Saves de versão anterior viram empresa nova.</summary>
+        public const int CurrentVersion = 5;
 
         public int version = CurrentVersion;
         /// <summary>Id do save (vários saves, um por empresa); vazio até o primeiro salvamento.</summary>
@@ -21,8 +21,6 @@ namespace KanbanFactory.Gameplay
         public int reputation = CampaignRules.StartReputation;
         public int reputationPoints;
         public bool hasReputationPoints;
-        public int debt;
-        public int interestPaid;
         public bool bankrupt;
         public int completed;
         public int campaignWeeksPlayed;
@@ -42,8 +40,6 @@ namespace KanbanFactory.Gameplay
         public List<Competitor> competitors = new List<Competitor>();
         /// <summary>Candidatos da rodada atual já contratados (somem da lista).</summary>
         public List<string> hired = new List<string>();
-        /// <summary>Empréstimos parcelados em aberto (ADR-0050).</summary>
-        public List<Loan> loans = new List<Loan>();
         /// <summary>Acerto dos últimos projetos, o mais recente no fim (no máximo <see cref="Company.HistorySize"/>).</summary>
         public List<ContractSettlement> history = new List<ContractSettlement>();
         /// <summary>Licenças de antes da beta.42 (ADR-0073): o load converte em compras e esvazia a lista.</summary>
@@ -75,22 +71,22 @@ namespace KanbanFactory.Gameplay
         public int recruitRound;
         /// <summary>Candidatos já entrevistados: o traço deles aparece.</summary>
         public List<string> interviewed = new List<string>();
-        /// <summary>Rodadas de investimento aceitas (ADR-0058) e a parte da empresa que os investidores têm, em %.</summary>
-        public List<string> rounds = new List<string>();
-        public int equity;
-        /// <summary>Lucro já repassado aos investidores na campanha.</summary>
-        public int dividendsPaid;
         /// <summary>Falso em saves de antes dos traços: o construtor dá um traço a cada pessoa uma vez.</summary>
         public bool traitsReady;
         /// <summary>Caixa no fim de cada projeto, o mais recente no fim (ADR-0059); o primeiro ponto é o caixa inicial.</summary>
         public List<int> cashHistory = new List<int>();
+        /// <summary>Marcos da empresa já conquistados (ADR-0106) e os totais que eles contam.</summary>
+        public List<string> milestones = new List<string>();
+        public int onTimeDeliveries, cleanDeliveries, fiveStarDeliveries, smoothFlowDeliveries, addendumDeliveries;
+        /// <summary>Falso em saves de antes dos marcos: o construtor conta o histórico uma vez.</summary>
+        public bool milestonesReady;
 
         public int Contracts => completed + failed;
     }
 
     /// <summary>
-    /// A empresa da campanha (ADR-0021 a ADR-0027, ADR-0043): caixa, reputação, dívida, equipe, ranking e o
-    /// contrato em andamento. O quadro do contrato usa o caixa como verba e o crédito do banco quando o caixa zera.
+    /// A empresa da campanha (ADR-0021 a ADR-0027, ADR-0043): caixa, reputação, equipe, ranking e o contrato em
+    /// andamento. O quadro do contrato usa o caixa como verba, que pode ficar negativo até o acerto (beta.76).
     /// </summary>
     public class Company
     {
@@ -111,6 +107,7 @@ namespace KanbanFactory.Gameplay
             UpgradeTiers(Data);
             UpgradeTraits(Data);
             UpgradeEconomy(Data);
+            CompanyMilestones.Upgrade(this);
             if (Data.cashHistory.Count == 0) Data.cashHistory.Add(Data.cash);
         }
 
@@ -133,8 +130,8 @@ namespace KanbanFactory.Gameplay
 
         public static string DefaultName => GameText.Get("escritorio.company.minha_empresa");
         public const int MaxNameLength = 22;
-        /// <summary>Quantos projetos o banco guarda no histórico.</summary>
-        public const int HistorySize = 8;
+        /// <summary>Quantos projetos o histórico guarda.</summary>
+        public const int HistorySize = 20;
         /// <summary>Quantos pontos de caixa o gráfico de fluxo guarda.</summary>
         public const int CashHistorySize = 12;
 
@@ -185,7 +182,8 @@ namespace KanbanFactory.Gameplay
         public ContractSettlement Last => Data.hasLast ? Data.last : null;
 
         public List<ProjectOffer> Offers =>
-            OfficeContent.OffersFor(Data.Contracts, Data.reputation, Data.difficulty, BuildTeamDef(), Tiers.TemplateFor(Data.tier), Data.tier);
+            OfficeContent.OffersFor(Data.Contracts, Data.reputation, Data.difficulty, MarketTeamDef(), Tiers.TemplateFor(Data.tier), Data.tier,
+                new TeamState(BuildTeamDef().WithoutTools()).DailyCost());
 
         // ---- Porte da empresa (ADR-0055) ---------------------------------------------------------
 
@@ -234,6 +232,7 @@ namespace KanbanFactory.Gameplay
         public TeamDef BuildTeamDef()
         {
             var ai = Tools.Ai(Data.aiPlan);
+            var activeUpgrades = new List<ToolDef>(Tools.ActiveLevels(Data.upgrades)).ToArray();
             return new TeamDef
             {
                 members = Data.team.ToArray(),
@@ -245,13 +244,15 @@ namespace KanbanFactory.Gameplay
                 recurringPerWeek = Tools.WeeklyCost(Data.upgrades, Data.aiPlan, Data.team),
                 levels = Hiring.LevelsFor(Settings),
                 aiAvailable = Data.aiPlan != AiPlan.None,
+                selectedAiPlan = ai.Plan,
                 // Sem assinatura (ADR-0073): o plano de IA é comprado, e usar não custa por dia.
                 aiLicensePerDay = 0,
                 aiDevPercent = ai.DevPercent,
                 aiTestPercent = ai.TestPercent,
                 aiUnreviewedBugModifier = ai.UnreviewedBug,
                 aiReviewedBugModifier = ai.ReviewedBug,
-                tools = Tools.EffectsOf(Data.upgrades),
+                activeUpgrades = activeUpgrades,
+                tools = Tools.Combine(activeUpgrades),
                 // Na campanha a escala é manual; a melhoria "Automação da escala" libera o automático por papel (ADR-0068).
                 automaticStaffing = false
             };
@@ -260,17 +261,91 @@ namespace KanbanFactory.Gameplay
         public int Payroll => new TeamState(BuildTeamDef()).BasePayroll;
         public int WeeklyOperatingCost => Payroll + Tools.WeeklyCost(Data.upgrades, Data.aiPlan, Data.team);
 
-        public List<DeveloperDef> Candidates =>
-            Hiring.CandidatesFor(Data.Contracts, Tiers.SeniorsFor(Data.tier)).FindAll(c => !Data.hired.Contains(c.id));
+        // ---- Equipe de mercado e pontos por semana -------------------------------------------
+
+        /// <summary>
+        /// A equipe que o mercado espera no porte, com os salários e o tempo de casa desta campanha: o prazo e o valor
+        /// das propostas saem dela (ver <see cref="Tiers.MarketTeam"/>).
+        /// </summary>
+        public TeamDef MarketTeamDef()
+        {
+            var t = BuildTeamDef().WithoutTools();
+            t.members = Tiers.MarketTeam(Data.tier).ToArray();
+            t.initialWellbeing = System.Array.Empty<DeveloperWellbeing>();
+            // Beta.76: o mercado usa a IA que o porte já libera; o prazo do mural sai dessa equipe, sem as outras melhorias.
+            var ai = Tools.Ai(Tiers.MarketAi(Data.tier));
+            t.aiAvailable = ai.Plan != AiPlan.None;
+            t.selectedAiPlan = ai.Plan;
+            t.aiDevPercent = ai.DevPercent;
+            t.aiTestPercent = ai.TestPercent;
+            t.aiUnreviewedBugModifier = ai.UnreviewedBug;
+            t.aiReviewedBugModifier = ai.ReviewedBug;
+            return t;
+        }
+
+        public WeeklyProduction ProductionOf(DeveloperDef person, int stamina = 100, bool onVacation = false)
+        {
+            var definition = BuildTeamDef();
+            definition.members = new[] { person };
+            var team = new TeamState(definition, weeklyAvailability: true);
+            var dev = team.Members[0];
+            dev.Stamina = stamina;
+            dev.VacationDaysLeft = onVacation ? 1 : 0;
+            return team.ProductionThisWeek(dev);
+        }
+
+        /// <summary>Pontos por semana que a pessoa rende hoje, com as melhorias da área.</summary>
+        public int PointsPerWeek(DeveloperDef d) => ProductionOf(d).WithTools;
+
+        /// <summary>Pontos por semana da área inteira, com as melhorias (beta.76: no lugar da capacidade em % do mercado).</summary>
+        public int AreaPointsPerWeek(Skill area)
+        {
+            var team = new TeamState(BuildTeamDef(), weeklyAvailability: true);
+            int points = 0;
+            foreach (var member in team.Members)
+                if (member.Def.skill == area) points += team.ProductionThisWeek(member).WithTools;
+            return points;
+        }
+
+        /// <summary>Pontos por semana a mais depois da promoção (0 se não há próximo nível).</summary>
+        public int PromotionGain(DeveloperDef d)
+        {
+            if (d.seniority == Seniority.TechLead) return 0;
+            var next = new DeveloperDef(d.id, d.name, d.seniority + 1, d.skill, d.appearance) { trait = d.trait };
+            return PointsPerWeek(next) - PointsPerWeek(d);
+        }
+
+        public List<DeveloperDef> Candidates
+        {
+            get
+            {
+                var list = Hiring.CandidatesFor(Data.Contracts, Tiers.SeniorsFor(Data.tier)).FindAll(c => !Data.hired.Contains(c.id));
+                Hiring.AvoidNames(list, Data.team);
+                return list;
+            }
+        }
 
         public bool CanChangeTeam => !HasActive && !IsBankrupt;
 
         public bool HasTechLead => Data.team.Exists(m => m.seniority == Seniority.TechLead);
 
+        /// <summary>Já há Tech Lead nesta área: cada área (Desenvolvimento e Testes) tem no máximo um.</summary>
+        public bool HasTechLeadIn(Skill area) => Data.team.Exists(m => m.skill == area && m.seniority == Seniority.TechLead);
+
+        /// <summary>Quantas pessoas a área tem.</summary>
+        public int AreaCount(Skill area) => Data.team.FindAll(m => m.skill == area).Count;
+
+        /// <summary>A área chegou a <see cref="CampaignRules.MaxPerArea"/> pessoas: contratar nela não é possível.</summary>
+        public bool AreaFull(Skill area) => AreaCount(area) >= CampaignRules.MaxPerArea;
+
+        /// <summary>Dá para contratar esta pessoa agora: entre projetos, com vaga aberta, mesa livre, área com espaço e caixa.</summary>
+        public bool CanHire(DeveloperDef c) =>
+            c != null && CanChangeTeam && HasFreeSeat && IsRecruiting && !AreaFull(c.skill) && Data.cash >= Hiring.HireCost(c, Settings);
+
         public bool Hire(string candidateId)
         {
             var c = Candidates.Find(d => d.id == candidateId);
-            if (c == null || !CanChangeTeam || !HasFreeSeat || !IsRecruiting) return false;
+            if (!CanHire(c)) return false;
 
             int cost = Hiring.HireCost(c, Settings);
             if (Data.cash < cost) return false;
@@ -317,29 +392,6 @@ namespace KanbanFactory.Gameplay
             return true;
         }
 
-        // ---- Investidores (ADR-0058) ---------------------------------------------------------
-
-        /// <summary>Rodadas que o porte já abriu e a empresa ainda não aceitou.</summary>
-        public List<InvestorRound> InvestorOffers =>
-            new List<InvestorRound>(Array.FindAll(Investors.All, r => r.Tier <= Data.tier && !Data.rounds.Contains(r.Id)));
-
-        public bool HasRound(string id) => Data.rounds.Contains(id);
-
-        /// <summary>Parte da empresa que continua com quem fundou, em %.</summary>
-        public int Ownership => 100 - Data.equity;
-
-        /// <summary>Aceita a rodada entre projetos: o dinheiro entra e os investidores ficam com a parte combinada.</summary>
-        public bool TakeInvestment(string id)
-        {
-            var r = Investors.Find(id);
-            if (r == null || !CanChangeTeam || HasRound(id) || r.Tier > Data.tier) return false;
-
-            Data.cash += Investors.CashOf(r, Settings);
-            Data.equity += r.Percent;
-            Data.rounds.Add(id);
-            return true;
-        }
-
         // ---- Fôlego e despesas ---------------------------------------------------------------
 
         /// <summary>Quantos dias de projeto o caixa paga com a folha de agora (runway).</summary>
@@ -366,10 +418,10 @@ namespace KanbanFactory.Gameplay
             return true;
         }
 
-        /// <summary>Pode promover agora: XP suficiente, entre projetos, caixa para o bônus e no máximo um Tech Lead.</summary>
+        /// <summary>Pode promover agora: XP suficiente, entre projetos, caixa para o bônus e no máximo um Tech Lead por área.</summary>
         public bool CanPromote(DeveloperDef d) =>
             d != null && CanChangeTeam && Hiring.CanPromote(d) && Data.cash >= Hiring.PromoteCost(d, Settings) &&
-            !(d.seniority == Seniority.Senior && (HasTechLead || !Tiers.TechLeadFor(Data.tier)));
+            !(d.seniority == Seniority.Senior && (HasTechLeadIn(d.skill) || !Tiers.TechLeadFor(Data.tier)));
 
         /// <summary>Promove: paga o bônus, sobe o nível e o salário passa a ser o padrão do novo nível.</summary>
         public bool Promote(string id)
@@ -563,24 +615,16 @@ namespace KanbanFactory.Gameplay
         /// </summary>
         /// <summary>
         /// Saves de antes da beta.48 (ADR-0079): os salários passaram para a faixa de mercado, e todo o dinheiro da
-        /// empresa sobe na mesma proporção dos valores fixos (caixa, dívida, empréstimos, histórico, contrato em
+        /// empresa sobe na mesma proporção dos valores fixos (caixa, histórico, contrato em
         /// andamento e o ranking), para a empresa não quebrar com a folha nova.
         /// </summary>
         static void UpgradeEconomy(CompanyData d)
         {
             if (d.economyReady) return;
             d.cash = Economy.Scale(d.cash);
-            d.debt = Economy.Scale(d.debt);
             d.projectBudget = Economy.Scale(d.projectBudget);
             if (d.cashHistory != null)
                 for (int i = 0; i < d.cashHistory.Count; i++) d.cashHistory[i] = Economy.Scale(d.cashHistory[i]);
-            if (d.loans != null)
-                foreach (var l in d.loans)
-                {
-                    l.principal = Economy.Scale(l.principal);
-                    l.total = Economy.Scale(l.total);
-                    l.paidAmount = Economy.Scale(l.paidAmount);
-                }
             if (d.hasActive && d.active != null) d.active.value = Economy.Scale(d.active.value);
             if (d.competitors != null)
                 foreach (var c in d.competitors) c.value = Economy.Scale(c.value);
@@ -621,6 +665,8 @@ namespace KanbanFactory.Gameplay
             var c = new Company(d);
             foreach (var t in MentorGuide.Topics)
                 if (t.OnBoard == null && t.When(c) && !d.mentorSeen.Contains(t.Id)) d.mentorSeen.Add(t.Id);
+            foreach (var t in CampaignTips.All)
+                if (t.When(c) && !d.mentorSeen.Contains(t.Id)) d.mentorSeen.Add(t.Id);
         }
 
         /// <summary>A fala do mentor já apareceu nesta empresa.</summary>
@@ -633,82 +679,10 @@ namespace KanbanFactory.Gameplay
             if (!Data.mentorSeen.Contains(id)) Data.mentorSeen.Add(id);
         }
 
-        // ---- Banco -------------------------------------------------------------------------
-
-        /// <summary>Limite de crédito pela reputação (ADR-0025).</summary>
-        public int CreditLimit => Settings.creditBase + Math.Max(CampaignRules.StartReputation, Data.reputation) * Settings.creditPerReputation;
-
-        /// <summary>O que falta pagar dos empréstimos parcelados.</summary>
-        public int LoanBalance => Loans.Balance(Data.loans);
-
-        /// <summary>Tudo o que a empresa deve: dívida de emergência mais os empréstimos.</summary>
-        public int TotalDebt => Data.debt + LoanBalance;
-
-        /// <summary>O limite vale para a dívida de emergência e os empréstimos juntos (ADR-0050).</summary>
-        public int CreditAvailable => Math.Max(0, CreditLimit - TotalDebt);
-
-        public List<LoanOffer> LoanOffers => Loans.OffersFor(Settings);
-
-        /// <summary>Contrata um empréstimo entre projetos, se couber no limite.</summary>
-        public bool TakeLoan(string offerId)
-        {
-            var o = LoanOffers.Find(x => x.Id == offerId);
-            if (o == null || IsBankrupt || HasActive || o.Total > CreditAvailable) return false;
-
-            Data.loans.Add(Loans.From(o));
-            Data.cash += o.Principal;
-            return true;
-        }
-
-        /// <summary>Quita o empréstimo de uma vez, pagando o que falta, se houver caixa.</summary>
-        public bool PayOffLoan(int index)
-        {
-            if (index < 0 || index >= Data.loans.Count) return false;
-
-            var l = Data.loans[index];
-            if (Data.cash < l.Remaining) return false;
-
-            Data.cash -= l.Remaining;
-            Data.loans.RemoveAt(index);
-            CheckTier();
-            return true;
-        }
-
-        public int DailyInterest => (int)Math.Ceiling(Data.debt * Settings.DailyRate);
-
-        /// <summary>Crédito de emergência do quadro: o limite desconta o que falta pagar dos empréstimos.</summary>
-        public CreditLine CreateCredit() => new CreditLine
-        {
-            Limit = Math.Max(0, CreditLimit - LoanBalance),
-            DailyRate = Settings.DailyRate,
-            Debt = Data.debt,
-            WeeklyInstallments = Loans.Schedule(Data.loans)
-        };
-
-        public int Borrow(int amount)
-        {
-            if (IsBankrupt) return 0;
-
-            int a = Math.Max(0, Math.Min(amount, CreditAvailable));
-            Data.debt += a;
-            Data.cash += a;
-            return a;
-        }
-
-        public int Repay(int amount)
-        {
-            int a = Math.Max(0, Math.Min(amount, Math.Min(Data.debt, Data.cash)));
-            Data.debt -= a;
-            Data.cash -= a;
-            // Entre projetos, quitar pode completar a meta "sem dívidas"; no acerto do contrato, o Settle confere no fim.
-            if (!HasActive) CheckTier();
-            return a;
-        }
-
         // ---- Ranking -----------------------------------------------------------------------
 
-        /// <summary>Caixa menos dívida, mais a reputação (ADR-0048).</summary>
-        public int MarketValue => Gameplay.Ranking.MarketValue(Data.cash, TotalDebt, Data.reputation);
+        /// <summary>Valor da empresa no ranking: o caixa de hoje (ADR-0106, etapa 5). A reputação tem o ranking dela.</summary>
+        public int MarketValue => Data.cash;
 
         /// <summary>Ranking por reputação (o principal, como antes).</summary>
         public List<RankingEntry> Ranking => RankingBy(RankingKind.Reputation);
@@ -750,15 +724,15 @@ namespace KanbanFactory.Gameplay
         }
 
         /// <summary>
-        /// O quadro do contrato como ele está agora (ADR-0082): o projeto montado com a semente do contrato, o crédito
-        /// do banco e as jogadas do diário repetidas. Sem contrato aberto, null.
+        /// O quadro do contrato como ele está agora (ADR-0082): o projeto montado com a semente do contrato, o caixa
+        /// da empresa e as jogadas do diário repetidas. Sem contrato aberto, null.
         /// </summary>
         public GameState ResumeProject()
         {
             var def = CreateProject();
             if (def == null) return null;
             var state = new GameState(def);
-            state.UseCredit(CreateCredit());
+            state.UseCompanyCash();
             state.Replay(Data.boardJournal);
             return state;
         }
@@ -793,34 +767,27 @@ namespace KanbanFactory.Gameplay
 
         /// <summary>Previsão de uma proposta com o caixa, a equipe e a dificuldade de agora.</summary>
         public OfferForecast ForecastOf(ProjectOffer offer, int runs = Forecast.DefaultRuns) =>
-            Forecast.Of(offer, Data.cash + offer.Deposit, runs, Data.difficulty, BuildTeamDef(), CreateCredit);
+            Forecast.Of(offer, Data.cash + offer.Deposit, runs, Data.difficulty, BuildTeamDef(), true);
 
         /// <summary>
-        /// Fecha o contrato: caixa = o que sobrou da verba + acerto do cliente; a dívida vem do crédito usado;
-        /// metade do lucro abate a dívida; caixa negativo pede ao banco; sem limite, falência (ADR-0026).
+        /// Fecha o contrato: caixa = o que sobrou da verba + acerto do cliente. Sem banco (beta.76), caixa negativo no
+        /// acerto é falência.
         /// </summary>
-        public ContractSettlement Settle(GameResult result, CreditLine credit = null)
+        public ContractSettlement Settle(GameResult result)
         {
             if (!HasActive || result == null) return null;
 
             var s = Contract.Settle(Data.active, result, Data.projectBudget);
-            if (credit != null) ApplyCredit(s, credit);
             Data.cash = result.BudgetLeft + s.Payment;
             s.days = result.DaysPlayed;
             s.deadline = Data.active.days;
-            PayInvestors(s);
-            AutoRepay(s);
-            if (result.Weekly && credit != null)
-            {
-                for (int week = 0; week < result.DaysPlayed; week++) RecordInstallments(s, false);
-            }
-            else if (!result.Weekly) RecordInstallments(s, true);
-            CoverNegativeCash();
 
             s.reputationBefore = ReputationPoints;
             if (Data.active.projectResults || Data.hasReputationPoints)
             {
-                SetReputationPoints(checked(s.reputationBefore + result.Score));
+                // ADR-0106: na campanha a reputação vem da nota do cliente, não da pontuação do quadro.
+                int gain = result.Rating != null ? ClientRating.ReputationPoints(result) : result.Score;
+                SetReputationPoints(checked(s.reputationBefore + gain));
             }
             else Data.reputation = CampaignRules.ReputationAfter(Data.reputation, s.completed, result.Stars);
             s.reputationAfter = ReputationPoints;
@@ -837,8 +804,11 @@ namespace KanbanFactory.Gameplay
                 if (s.completed) Gameplay.Ranking.EvolveCampaign(Data.competitors, Data.completed, scope);
             }
             else Gameplay.Ranking.Evolve(Data.competitors, Data.Contracts);
+            ProjectStory.Fill(s, result, Data.active, Data.team);
             s.positionAfter = Position;
             s.cashAfter = Data.cash;
+            s.valueAfter = MarketValue;
+            s.valuePositionAfter = ValuePosition;
 
             Data.hasActive = false;
             ClearBoard();
@@ -852,53 +822,10 @@ namespace KanbanFactory.Gameplay
             Data.cashHistory.Add(Data.cash);
             if (Data.cashHistory.Count > CashHistorySize) Data.cashHistory.RemoveAt(0);
             CheckTier();
+            CompanyMilestones.Count(Data, s);
+            s.milestones = CompanyMilestones.Check(this);
             return s;
         }
 
-        void ApplyCredit(ContractSettlement s, CreditLine credit)
-        {
-            s.borrowed = credit.Borrowed;
-            s.interest = credit.InterestPaid;
-            s.cost += credit.Borrowed - credit.InstallmentsPaid;
-            Data.debt = credit.Debt;
-            Data.interestPaid += credit.InterestPaid;
-        }
-
-        /// <summary>Os investidores levam a parte deles do lucro do projeto (ADR-0058); projeto no prejuízo não paga nada.</summary>
-        void PayInvestors(ContractSettlement s)
-        {
-            if (s.Profit <= 0 || Data.equity <= 0) return;
-
-            s.investors = s.Profit * Data.equity / 100;
-            Data.cash -= s.investors;
-            Data.dividendsPaid += s.investors;
-        }
-
-        void AutoRepay(ContractSettlement s)
-        {
-            if (s.Profit <= 0 || Data.debt <= 0) return;
-
-            int share = s.Profit * CampaignRules.AutoRepayPercent / 100;
-            s.repaid = Repay(share);
-        }
-
-        /// <summary>Cobra a parcela de cada empréstimo; se o caixa não cobre, o banco empresta a diferença (emergência).</summary>
-        void RecordInstallments(ContractSettlement s, bool deductCash)
-        {
-            foreach (var l in Data.loans)
-            {
-                int p = l.NextInstallment;
-                l.paidAmount += p;
-                l.paidInstallments++;
-                if (deductCash) Data.cash -= p;
-                s.loanPaid += p;
-            }
-            Data.loans.RemoveAll(l => l.IsPaid);
-        }
-
-        void CoverNegativeCash()
-        {
-            if (Data.cash < 0) Borrow(-Data.cash);
-        }
     }
 }

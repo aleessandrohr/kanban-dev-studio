@@ -5,7 +5,7 @@ namespace KanbanFactory.Gameplay
     {
         /// <summary>
         /// Modo com equipe (ADR-0062, ADR-0063): cartão travado por dependência, mais cartão começado do que gente
-        /// disponível na área, alguém exausto ou infeliz.
+        /// disponível na área, alguém exausto.
         /// </summary>
         static string TeamHint(GameState state)
         {
@@ -32,9 +32,6 @@ namespace KanbanFactory.Gameplay
             var tired = team.Members.Find(d => d.IsExhausted && d.WorksToday);
             if (tired != null)
                 return GameText.Format(state.Def.restInOffice ? "quadro.hint_advisor.tired_office" : "quadro.hint_advisor.n_esta_exausto_e_rende", tired.Name, tired.Name);
-            var unhappy = team.Members.Find(d => d.IsUnhappy && d.WorksToday);
-            if (unhappy != null)
-                return GameText.Format("quadro.hint_advisor.a_moral_de_n_esta", unhappy.Name);
             return null;
         }
 

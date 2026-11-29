@@ -104,7 +104,7 @@ resultado.project.completed_late	Entregue com atraso
 resultado.project.completed	Projeto entregue
 resultado.project.incomplete	Projeto encerrado com entregas pendentes
 resultado.project.bankrupt	Projeto encerrado por falta de caixa
-resultado.project.reputation	{0} pontos no projeto · reputação {1} · {2}º no ranking
+resultado.project.reputation	Reputação {0} pts · Total {1} · {2}º no ranking
 resultado.project.balance	CAIXA ATUAL
 resultado.project.errors	ERROS EVITÁVEIS
 resultado.project.next_phase_negotiate	O prazo original acabou. Ao entrar na fase II, converse com o cliente sobre a prorrogação.
@@ -112,6 +112,7 @@ resultado.project.next_phase	Restam {0} semanas para o prazo do projeto. Volte a
 resultado.project.receipt	ACERTO COM O CLIENTE
 resultado.project.phase_payment	Parcela recebida nesta fase
 resultado.project.earned	Valor das entregas aceitas
+resultado.project.scope_added	Inclui o aditivo de escopo
 resultado.project.deposit	Sinal já recebido
 resultado.project.phase_already_paid	Parcela da fase já recebida
 resultado.project.bonus	Bônus por estrelas
@@ -120,7 +121,6 @@ resultado.project.received	Recebido no acerto final
 resultado.project.charged	Debitado no acerto final
 resultado.project.cost	Custo do projeto
 resultado.project.profit	Resultado financeiro do projeto
-resultado.project.deductions	Pagamentos a investidores e ao banco
 
 resultado.project.phase_score	{0} pontos acumulados · Bônus e reputação são definidos no fim do projeto.
 resultado.project.medal_pull	Fluxo puxado
@@ -129,3 +129,50 @@ resultado.project.medal_ontime	Entrega no prazo
 resultado.project.medal_pull.rule	Respeite a ordem, os limites e as dependências.
 resultado.project.medal_quality.rule	Envie ao cliente apenas etapas concluídas e testadas.
 resultado.project.medal_ontime.rule	Conclua o contrato até a última semana.
+
+# ---- fim do contrato como entrega (ADR-0106, etapa 4) ----
+entrega.caption	ENTREGA AO CLIENTE · {0}
+entrega.section.client	O QUE O CLIENTE DISSE
+entrega.section.receipt	ACERTO
+entrega.section.retro	RETROSPECTIVA DA EQUIPE
+entrega.axis.deadline	Prazo
+entrega.axis.quality	Qualidade
+entrega.axis.communication	Comunicação
+entrega.axis.value	Valor entregue
+entrega.score	{0}/5
+entrega.verdict.5	"Exatamente o que precisávamos. Vamos indicar vocês."
+entrega.verdict.4	"Bom trabalho. Voltaremos a contratar."
+entrega.verdict.3	"Atendeu, mas esperávamos um pouco mais."
+entrega.verdict.2	"Ficou abaixo do combinado."
+entrega.verdict.1	"Não era isso que contratamos."
+entrega.comment.deadline.5	Chegou dentro do prazo combinado.
+entrega.comment.deadline.4	Chegou dentro do prazo combinado.
+entrega.comment.deadline.3	Precisou de {0} semana a mais, mas chegou.
+entrega.comment.deadline.low	A entrega atrasou além do que dava para esperar.
+entrega.comment.quality.5	Nenhum problema relevante depois da entrega.
+entrega.comment.quality.4	Poucos problemas depois da entrega ({0} entre bugs e ajustes).
+entrega.comment.quality.3	Bugs e ajustes depois da entrega: {0}. Deu retrabalho do nosso lado.
+entrega.comment.quality.low	Bugs e ajustes depois da entrega: {0}. Testamos mais do que usamos.
+entrega.comment.communication.5	Fomos ouvidos em todas as decisões.
+entrega.comment.communication.4	As decisões foram bem conversadas.
+entrega.comment.communication.3	Algumas decisões chegaram sem conversa.
+entrega.comment.communication.low	Ficamos sabendo das decisões depois.
+entrega.comment.value.5	Recebemos mais do que o pedido.
+entrega.comment.value.4	Recebemos tudo o que foi pedido.
+entrega.comment.value.3	Parte do pedido ficou de fora.
+entrega.comment.value.low	Boa parte do pedido não chegou.
+entrega.retro.went	O QUE FUNCIONOU
+entrega.retro.improve	O QUE MELHORAR
+entrega.retro.on_time	Entregamos no prazo original.
+entrega.retro.clean	Nenhum bug ou ajuste chegou ao cliente.
+entrega.retro.flow	O fluxo não acumulou em nenhuma etapa.
+entrega.retro.tools	As melhorias evitaram {0} problemas.
+entrega.retro.tools.one	As melhorias evitaram 1 problema.
+entrega.retro.addendum	O cliente pediu e pagou um aditivo.
+entrega.retro.learned	O contrato terminou; o histórico guarda o que aconteceu para o próximo.
+entrega.retro.nothing	Nada de importante para mudar no próximo contrato.
+entrega.retro.board_errors	Jogadas no quadro: {0} erros. Não entram na nota do cliente.
+entrega.retro.board_errors.one	Jogadas no quadro: 1 erro. Não entra na nota do cliente.
+entrega.retro.no_board_errors	Jogadas no quadro: nenhum erro.
+entrega.retro.lesson	No Kanban ({0}): {1}
+entrega.milestones	MARCO DA EMPRESA: {0}

@@ -43,6 +43,8 @@ namespace KanbanFactory.UI
 
         static readonly Dictionary<int, Sprite> cache = new Dictionary<int, Sprite>();
         static readonly Dictionary<int, Sprite> heads = new Dictionary<int, Sprite>();
+        static readonly Dictionary<(int appearance, Skill? area, Pose pose), Sprite> portraits =
+            new Dictionary<(int appearance, Skill? area, Pose pose), Sprite>();
 
         public static int Count => names.Length;
 
@@ -99,12 +101,46 @@ namespace KanbanFactory.UI
         /// <summary>Rosto do mentor para a caixa de diálogo (personagens.md): cachos claros, óculos e barba curta.</summary>
         public static Sprite MentorHead() => Head(Looks.Mentor);
 
+        /// <summary>Busto estático com a expressão da pose, na mesma grade dos personagens do jogo.</summary>
+        public static Sprite Portrait(int appearance, Skill? area, Pose pose = Pose.Idle)
+        {
+            var key = (appearance, area, pose);
+            if (portraits.TryGetValue(key, out var result) && result != null) return result;
+
+            var look = Looks.Of(appearance);
+            var skin = Theme.CrewSkin[look.Skin % Theme.CrewSkin.Length];
+            var hair = Theme.CrewHair[look.HairColor % Theme.CrewHair.Length];
+            var shirt = Theme.CrewShirt[look.Shirt % Theme.CrewShirt.Length];
+            int dress = area == null ? 0 : area == Skill.Development ? 1 : 2;
+            px = new Color32[W * H];
+            Fill(4, 11, 8, 2, shirt);
+            Fill(3, 13, 10, 1, shirt);
+            Fill(2, 14, 12, 5, shirt);
+            Fill(2, 16, 2, 3, Shade(shirt, 0.25f));
+            Fill(12, 16, 2, 3, Shade(shirt, 0.25f));
+            Fill(7, 10, 2, 2, skin);
+            Fill(7, 10, 2, 1, Shade(skin, 0.18f));
+            DrawClothes(look, shirt, dress, 12, 3);
+            DrawHead(look, pose, 0, skin, hair, 1);
+            Outline();
+
+            var texture = new Texture2D(W, H, TextureFormat.RGBA32, false)
+            {
+                name = "CrewPortrait", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp
+            };
+            texture.SetPixels32(px);
+            texture.Apply(false, true);
+            result = Sprite.Create(texture, new Rect(0, 0, W, H), new Vector2(0.5f, 0.5f), 100f);
+            portraits[key] = result;
+            return result;
+        }
+
         /// <summary>Rosto de quem fala nos eventos (ADR-0038): um desenho fixo por papel, fora da equipe.</summary>
         public static Sprite SpeakerHead(string speaker)
         {
             int n = 0;
             foreach (char c in speaker ?? "") n = (n * 31 + c) & 0xFFFF;
-            return Head(names.Length * 2 + n % 7);
+            return Head(200 + n % 7);
         }
 
         // ---- Desenho ----------------------------------------------------------------------------
@@ -202,50 +238,88 @@ namespace KanbanFactory.UI
         {
             DrawHairBack(m.Hair, hair, dy);
             // Rosto
-            Fill(4, 3 + dy, 8, 6, skin);
+            Fill(4, 3 + dy, 8, 5, skin);
+            if (m.Face == FaceShape.Straight)
+                Fill(4, 8 + dy, 8, 1, skin);
+            else
+            {
+                Fill(5, 8 + dy, 6, 1, skin);
+                if (m.Face == FaceShape.Tapered)
+                    Fill(6, 9 + dy, 4, 1, skin);
+            }
             DrawHairFront(m.Hair, hair, skin, dy);
             DrawBeard(m.Beard, hair, skin, dy);
             DrawAccessory(m, dy);
 
-            // Olhos: piscam no quadro 1 da pose livre; meio fechados no cansaço
-            bool closed = (pose == Pose.Idle && frame == 1) || pose == Pose.Tired;
-            if (closed)
+            bool blink = pose == Pose.Idle && frame == 1;
+            if (m.Glasses)
             {
-                Fill(5, 6 + dy, 2, 1, Theme.Ink);
-                Fill(9, 6 + dy, 2, 1, Theme.Ink);
+                var rim = Color.Lerp(Theme.CrewGear, Theme.Steel, 0.35f);
+                var lens = Color.Lerp(skin, Theme.CrewGear, 0.24f);
+                Fill(4, 5 + dy, 8, 1, rim);
+                Fill(4, 6 + dy, 1, 1, rim);
+                Fill(11, 6 + dy, 1, 1, rim);
+                Fill(5, 6 + dy, 1, 1, lens);
+                Fill(10, 6 + dy, 1, 1, lens);
+            }
+
+            if (blink || pose == Pose.Tired)
+            {
+                var eyelid = pose == Pose.Tired ? Shade(skin, 0.72f) : Theme.Ink;
+                Fill(5, 6 + dy, 2, 1, eyelid);
+                Fill(9, 6 + dy, 2, 1, eyelid);
             }
             else
             {
-                if (m.Glasses)
+                bool focused = pose == Pose.Work || pose == Pose.AiWork;
+                int eye = m.Glasses || focused ? 6 : 5;
+                int height = pose == Pose.Stuck ? 2 : 1;
+                if (height == 2) eye = 5;
+                if (m.Glasses && focused)
                 {
-                    Fill(5, 4 + dy, 2, 1, Theme.CrewGear);
-                    Fill(9, 4 + dy, 2, 1, Theme.CrewGear);
-                    Fill(5, 5 + dy, 6, 1, Theme.Steel);
+                    var brow = Shade(skin, 0.35f);
+                    Fill(5, 4 + dy, 1, 1, brow);
+                    Fill(10, 4 + dy, 1, 1, brow);
                 }
-                Fill(6, 5 + dy, 1, 2, Theme.Ink);
-                Fill(9, 5 + dy, 1, 2, Theme.Ink);
+                Fill(6, eye + dy, 1, height, Theme.Ink);
+                Fill(9, eye + dy, 1, height, Theme.Ink);
             }
-            // Boca (a barba cheia deixa a boca à vista)
-            if (pose == Pose.Stuck) Fill(7, 7 + dy, 2, 2, Theme.Ink);
-            else if (pose == Pose.Happy) { Fill(6, 7 + dy, 4, 1, Theme.Ink); Fill(7, 8 + dy, 2, 1, Theme.Ink); }
-            else if (pose == Pose.Tired) Fill(6, 8 + dy, 3, 1, Theme.Ink);
-            else Fill(7, 8 + dy, 2, 1, Theme.Ink);
+
+            var mouth = Shade(skin, m.Beard == Beard.Full ? 0.8f : 0.62f);
+            if (pose == Pose.Happy)
+            {
+                Fill(6, 7 + dy, 1, 1, mouth);
+                Fill(9, 7 + dy, 1, 1, mouth);
+            }
+            if (pose == Pose.Stuck)
+                Fill(7, 7 + dy, 2, 1, mouth);
+            Fill(7, 8 + dy, 2, 1, mouth);
         }
 
         static void DrawHairBack(HairStyle style, Color hair, int dy)
         {
             switch (style)
             {
-                case HairStyle.Long: Fill(3, 3 + dy, 10, 8, hair); break;
+                case HairStyle.Long:
+                    Fill(3, 3 + dy, 10, 7, hair);
+                    Fill(3, 9 + dy, 2, 2, hair);
+                    Fill(11, 9 + dy, 2, 2, hair);
+                    break;
                 case HairStyle.Bun: Fill(6, 0 + dy, 4, 2, hair); break;
                 case HairStyle.Ponytail: Fill(12, 4 + dy, 2, 5, hair); break;
-                case HairStyle.Afro: Fill(2, 0 + dy, 12, 7, hair); break;
+                case HairStyle.Afro:
+                    Fill(4, 0 + dy, 8, 1, hair);
+                    Fill(3, 1 + dy, 10, 2, hair);
+                    Fill(2, 3 + dy, 12, 3, hair);
+                    Fill(3, 6 + dy, 10, 2, hair);
+                    break;
                 case HairStyle.Bob: Fill(3, 3 + dy, 10, 5, hair); break;
             }
         }
 
         static void DrawHairFront(HairStyle style, Color hair, Color skin, int dy)
         {
+            var highlight = Color.Lerp(hair, Theme.Paper, 0.16f);
             switch (style)
             {
                 case HairStyle.Bald:
@@ -260,21 +334,32 @@ namespace KanbanFactory.UI
                     return;
                 case HairStyle.Afro:
                     Fill(4, 3 + dy, 8, 1, hair);
+                    Fill(4, 2 + dy, 2, 1, highlight);
+                    Fill(8, 1 + dy, 2, 1, highlight);
                     return;
                 case HairStyle.Bob:
                     Fill(4, 2 + dy, 8, 2, hair);
                     Fill(3, 3 + dy, 1, 5, hair);
                     Fill(12, 3 + dy, 1, 5, hair);
+                    Fill(4, 4 + dy, 1, 2, highlight);
                     return;
             }
             Fill(4, 2 + dy, 8, 2, hair);
             Fill(3, 3 + dy, 1, 3, hair);
             Fill(12, 3 + dy, 1, 3, hair);
-            if (style == HairStyle.Curly)
+            if (style == HairStyle.Long)
+            {
+                Fill(4, 4 + dy, 2, 1, hair);
+                Fill(4, 5 + dy, 1, 1, hair);
+                Fill(7, 2 + dy, 3, 1, Color.Lerp(hair, skin, 0.16f));
+            }
+            else if (style == HairStyle.Curly)
             {
                 Fill(3, 1 + dy, 10, 2, hair);
                 Fill(4, 0 + dy, 2, 1, hair);
                 Fill(9, 0 + dy, 2, 1, hair);
+                Fill(4, 1 + dy, 2, 1, highlight);
+                Fill(9, 1 + dy, 2, 1, highlight);
             }
             else if (style == HairStyle.Spiky)
             {

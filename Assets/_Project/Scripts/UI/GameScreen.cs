@@ -1,5 +1,5 @@
 using System.Collections;
-using System.IO;
+using System.Collections.Generic;
 using KanbanFactory.Core;
 using KanbanFactory.Gameplay;
 using UnityEngine;
@@ -12,7 +12,7 @@ namespace KanbanFactory.UI
     /// Raiz da cena 02_Game. Cria o GameState a partir do PhaseConfig, monta a UI em código
     /// e liga uma à outra apenas por eventos C# (a UI nunca altera o modelo diretamente).
     /// </summary>
-    public class GameScreen : MonoBehaviour
+    public partial class GameScreen : MonoBehaviour
     {
         [Tooltip("Fase usada quando a cena é aberta direto, sem passar pelo menu.")]
         public PhaseConfig defaultPhase;
@@ -32,6 +32,8 @@ namespace KanbanFactory.UI
         ResultOverlay result;
         string lastJson;
         ContractSettlement settlement;
+        /// <summary>O aviso de caixa negativo aparece uma vez por contrato aberto na tela.</summary>
+        bool warnedNegativeCash;
         bool showingPhaseResult;
         System.Collections.Generic.List<AchievementDef> newAchievements;
 
@@ -153,20 +155,22 @@ namespace KanbanFactory.UI
             grid.raycastTarget = false;
             grid.rectTransform.Fill();
 
-            board = BoardView.Create(root, audioService);
+            bottom = BottomBar.Create(root, () => state.EndDay());
+            board = BoardView.Create(root, audioService, bottom);
             ((RectTransform)board.transform).Anchor(0, 0, 1, 1, Theme.Gutter, BottomBar.Height + Theme.Gap,
                 Theme.Gutter, Hud.TopHeight + Hud.MetricsHeight + Theme.Gap +
                 (state.Def.progressiveContracts && state.HasMilestones && !state.Def.sequentialDelivery ? Hud.MilestoneHeight : 0));
 
             hud = Hud.Create(root, OnHint, GoToMenu, IsOfficeRun ? CompanyStore.Current.Data.name.ToUpperInvariant() : GameText.Get("game.name"),
                 GameSession.OfficeRun ? GameText.Get("quadro.game_screen.voltar_ao_escritorio") : GameText.Get("quadro.game_screen.voltar_ao_menu"));
-            bottom = BottomBar.Create(root, OnEndDay);
+
+            bottom.transform.SetAsLastSibling();
 
             briefing = BriefingOverlay.Create(root, OnBegin);
             if (!IsOfficeRun && state.Def.dependencyMap) map = ProjectMap.Create(root);
-            devMenu = DevMenu.Create(root, CloseDevMenu);
+            devMenu = DevMenu.Create(root, state.UsesWeeklyAvailability, CloseDevMenu);
             devMenu.Hide();
-            eventOverlay = EventOverlay.Create(root, OnOption, OnHint);
+            eventOverlay = EventOverlay.Create(root, index => state.ChooseOption(index), OnHint);
             eventOverlay.Hide();
             if (IsOfficeRun) deadlineOverlay = DeadlineOverlay.Create(root, accept => state.ResolveDeadline(accept));
             // Sobre a área de retorno da barra inferior: o ENCERRAR DIA continua livre à direita.
@@ -197,33 +201,7 @@ namespace KanbanFactory.UI
             state.ToolHelped += toolNotes.Add;
             state.HintShown += OnHintShown;
             state.Ended += OnEnded;
-            state.LoanGranted += OnLoanGranted;
             state.MilestoneClosed += OnMilestoneClosed;
-        }
-
-        /// <summary>Marco fechado (ADR-0076): o aviso diz quanto o cliente pagou e se foi no prazo.</summary>
-        void OnMilestoneClosed(MilestoneState m)
-        {
-            audioService.Play(Sfx.Purchase);
-            string head = (GameText.Get("quadro.game_screen.marco") + " ") + m.Def.index + " · " + m.Def.name.ToUpperInvariant() + (" " + GameText.Get("quadro.game_screen.entregue"));
-            string body = m.Late
-                ? (GameText.Get("quadro.game_screen.fechou_depois_do_dia") + " ") + m.Def.dueDay.ToString("00") + (GameText.Get("quadro.game_screen.o_cliente_pagou") + " ") + MilestoneRules.LatePercent + (GameText.Get("quadro.game_screen.da_parcela") + " ") + Theme.Money(m.Paid) + (" " + GameText.Get("quadro.game_screen.no_caixa_agora"))
-                : (GameText.Get("quadro.game_screen.no_prazo_o_cliente_pagou") + " ") + Theme.Money(m.Paid) + (" " + GameText.Get("quadro.game_screen.no_caixa_agora_o_sinal"));
-            if (state.Def.progressiveContracts)
-            {
-                head = m.Def.name;
-                body = GameText.Format("quadro.week.milestone_received", m.Def.name, Theme.Money(m.Paid));
-            }
-            bottom.ShowBatch(new System.Collections.Generic.List<Notice> { new Notice(GameText.Get("quadro.game_screen.marco"), m.Late && !state.Def.progressiveContracts ? Theme.Partial : Theme.Ok, head, body) });
-            hud.Refresh();
-        }
-
-        void OnLoanGranted(int amount)
-        {
-            audioService.Play(Sfx.Event);
-            bottom.ShowFeedback(GameText.Get("quadro.game_screen.banco"), Theme.Error, GameText.Get("quadro.game_screen.emprestimo_de_emergencia"),
-                (GameText.Get("quadro.game_screen.o_caixa_zerou_e_o") + " ") + Theme.Money(amount) + (GameText.Get("quadro.game_screen.a_divida_agora_e") + " ") + Theme.Money(state.Credit.Debt) +
-                (" " + GameText.Get("quadro.game_screen.e_cobra") + " ") + Theme.Money(state.Credit.DailyInterest) + (" " + GameText.Get("quadro.game_screen.de_juros_por_dia_ate")));
         }
 
         void OnDestroy()
@@ -238,7 +216,6 @@ namespace KanbanFactory.UI
             state.DayEnded -= OnDayEnded;
             state.HintShown -= OnHintShown;
             state.Ended -= OnEnded;
-            state.LoanGranted -= OnLoanGranted;
         }
 
         void RefreshChrome()
@@ -286,7 +263,13 @@ namespace KanbanFactory.UI
 
             var company = CompanyStore.Current;
             var topic = MentorGuide.Next(company, MentorPlace.Board, state);
-            if (topic == null) return;
+            if (topic == null)
+            {
+                // ADR-0106: depois da apresentação, a mecânica nova vira uma dica na faixa, sem o Téo.
+                var tip = BoardTipNotice();
+                if (tip != null) bottom.ShowBatch(new List<Notice> { tip });
+                return;
+            }
 
             // Tour guiado (ADR-0075) sobre o quadro: cada fala destaca a parte que explica.
             MentorTour.Run(board.transform.root, topic, () =>
@@ -298,8 +281,6 @@ namespace KanbanFactory.UI
                 if (!MentorTour.LastSkipped) ShowBoardMentor();
             });
         }
-
-        void OnEndDay() => state.EndDay();
 
         // ---- Perfil da pessoa (ADR-0063) ----------------------------------------------------------
 
@@ -314,8 +295,6 @@ namespace KanbanFactory.UI
             devMenu.Hide();
             RefreshChrome();
         }
-
-        void OnOption(int index) => state.ChooseOption(index);
 
         void OnHint()
         {
@@ -369,283 +348,35 @@ namespace KanbanFactory.UI
             SceneManager.LoadScene(GameSession.MenuScene);
         }
 
-        // ---- Reações ao modelo ----------------------------------------------------------------
-
-        /// <summary>Frases das ferramentas que ajudaram desde o último retorno (ADR-0056), em verde no fim do texto.</summary>
-        readonly System.Collections.Generic.List<string> toolNotes = new System.Collections.Generic.List<string>();
-
-        string ToolNotes()
-        {
-            if (toolNotes.Count == 0) return "";
-
-            string s = (" " + GameText.Get("quadro.game_screen.color_5fa777_b")) + string.Join(" ", toolNotes) + "</b></color>";
-            toolNotes.Clear();
-            return s;
-        }
-
-        void OnWeekDependencyBlocked(Card card, Card prerequisite, int penalty)
-        {
-            string heading = GameText.Get("quadro.flow.week_blocked") + (penalty == 0 ? "" : GameText.Format("quadro.flow.week_penalty", penalty));
-            bottom.ShowFeedback(GameText.Get("quadro.game_screen.erro"), Theme.Error, heading,
-                GameText.Format("quadro.flow.week_dependency", card.Title, prerequisite.Title, prerequisite.Id), shake: true);
-        }
-
-        void OnMoveResolved(MoveOutcome o)
-        {
-            var c = o.Check;
-            if (c.Ok && state.Def.weeklyFlow && o.ScoreDelta == 0 && !o.Delivered)
-            {
-                bottom.ShowFeedback(GameText.Get("quadro.flow.moved"), Theme.Steel, c.Title, c.Explanation);
-                return;
-            }
-            if (c.Ok)
-            {
-                string body = c.Explanation;
-                if (o.Delivered && o.Card.Def.rework)
-                    body += (" " + GameText.Get("quadro.game_screen.consertar_bug_e_retrabalho_e"));
-                else if (o.Delivered && !state.Def.projectResults)
-                    body += (" " + GameText.Get("quadro.game_screen.tempo_de_ciclo") + " ") + o.Card.CycleTime + (" " + GameText.Get("quadro.game_screen.dia")) + (o.Card.CycleTime > 1 ? "s" : "") +
-                            (o.FastCycle ? (" " + GameText.Get("quadro.game_screen.dentro_da_meta_bonus")) : (" " + GameText.Get("quadro.game_screen.acima_da_meta_de") + " ") + state.Def.targetCycleTime + ").");
-                string header = Concepts.Name(c.Concept).ToUpperInvariant() + " · " + c.Title.ToUpperInvariant() + "   +" + o.ScoreDelta;
-                if (o.StreakBonus > 0) header += ("   " + GameText.Get("quadro.game_screen.ritmo") + " ") + o.Streak + " (+" + o.StreakBonus + ")";
-                var batch = new System.Collections.Generic.List<Notice> { new Notice(GameText.Get("quadro.game_screen.acerto"), Theme.Ok, header, body + ToolNotes()) };
-                if (o.Delivered) audioService.Play(Sfx.Deliver);
-                if (o.NewBug != null)
-                {
-                    audioService.Play(Sfx.Bug);
-                    batch.Add(new Notice(GameText.Get("quadro.game_screen.bug"), Theme.Error, (GameText.Get("quadro.game_screen.bug_na_entrega") + " ") + o.Card.Id,
-                        o.Card.Id + (" " + GameText.Get("quadro.game_screen.foi_entregue_mas_gerou") + " ") + o.NewBug.Id + GameText.Get("quadro.game_screen.o_bug_entrou_no_topo") + WorkersText(o.Card)));
-                }
-                bottom.ShowBatch(batch);
-            }
-            else
-            {
-                bottom.ShowFeedback(GameText.Get("quadro.game_screen.erro"), Theme.Error,
-                    Concepts.Name(c.Concept).ToUpperInvariant() + " · " + c.Title.ToUpperInvariant() + "   " + o.ScoreDelta + (" " + GameText.Get("quadro.game_screen.pts") + " ") + Theme.Money(o.BudgetDelta),
-                    c.Explanation, shake: true);
-            }
-        }
-
-        /// <summary>Quem fez o cartão que voltou como bug fica menos feliz (ADR-0063).</summary>
-        string WorkersText(Card card)
-        {
-            if (!state.HasTeam || card.WorkedBy.Count == 0) return "";
-
-            var names = new System.Collections.Generic.List<string>();
-            foreach (var id in card.WorkedBy)
-            {
-                var d = state.Team.Find(id);
-                if (d != null) names.Add(d.Name);
-            }
-            return (" " + GameText.Get("quadro.game_screen.a_moral_de") + " ") + string.Join(" e ", names) + (" " + GameText.Get("quadro.game_screen.caiu") + " ") + -MoraleDeltas.NewBug + ".";
-        }
-
-        /// <summary>O evento é a única janela sobre o quadro (ADR-0063).</summary>
-        void OnEventRaised(ActiveEvent ev)
-        {
-            audioService.Play(Sfx.Event);
-            eventOverlay.ShowFor(ev, state.Seed, state.Day);
-        }
-
-        void OnEventResolved(EventResolution r)
-        {
-            eventOverlay.Hide();
-            var o = r.Option;
-            audioService.Play(o.outcome == OutcomeKind.Wrong ? Sfx.Error : Sfx.Drop);
-            string delta = (o.scoreDelta >= 0 ? "+" : "") + o.scoreDelta + (" " + GameText.Get("quadro.game_screen.pts_2")) + (o.budgetDelta != 0 ? " · " + Theme.Money(o.budgetDelta) : "");
-            bottom.ShowFeedback(Theme.OutcomeLabel(o.outcome), Theme.OutcomeColor(o.outcome),
-                Concepts.Name(r.Event.Def.concept).ToUpperInvariant() + " · " + o.label.ToUpperInvariant() + "   " + delta,
-                r.Explanation, shake: o.outcome == OutcomeKind.Wrong);
-        }
-
-        /// <summary>Fim do dia (ADR-0063): sem janela; o resumo e cada acontecimento viram avisos na barra de baixo.</summary>
-        void OnDayEnded(DayReport report)
-        {
-            SaveBoard();
-            audioService.Play(Sfx.Day);
-            hud.PulseDay();
-            var batch = new System.Collections.Generic.List<Notice> { DayNotice(report) };
-            foreach (var card in report.PartialWork)
-            {
-                var col = state.Board.Columns[card.ColumnIndex];
-                if (col.WorkStage < 0) continue;
-                int total = state.WorkPointsTotal(card, col.WorkStage);
-                int done = total - state.WorkPointsRemaining(card, col.WorkStage);
-                batch.Add(new Notice(GameText.Get("quadro.week.progress_stamp"), Theme.Steel, card.Title,
-                    GameText.Format("quadro.week.progress_card", col.Title, done, total)));
-            }
-            batch.AddRange(DayNotices.Build(state, report));
-            if (report.Setbacks.Count > 0 || report.Delayed.Count > 0 || report.Absent.Count > 0) audioService.Play(Sfx.Error);
-            bottom.ShowBatch(batch);
-        }
-
-        Notice DayNotice(DayReport report)
-        {
-            if (state.IsWeekly)
-                return new Notice(GameText.Format("quadro.week.report_stamp", report.Day),
-                    report.Organized ? Theme.Ok : Theme.Rule,
-                    GameText.Format("quadro.week.report_cost", Theme.Money(report.Cost)),
-                    (state.Def.weeklyPlanning
-                        ? GameText.Format("quadro.week.report_plan", report.Finished.Count, report.PartialWork.Count, report.Waiting.Count)
-                        : GameText.Format("quadro.week.report_body", report.Progressed, report.Finished.Count, report.Waiting.Count)) + ToolNotes());
-
-            string text = report.Progressed + report.Delayed.Count == 0
-                ? GameText.Get("quadro.game_screen.ninguem_trabalhou_porque_nao_havia")
-                : report.Finished.Count == 0
-                    ? report.Delayed.Count > 0 && report.Progressed == 0
-                        ? GameText.Get("quadro.game_screen.a_equipe_trabalhou_mas_nenhuma")
-                        : (report.Progressed == 1 ? GameText.Get("quadro.game_screen.n1_dia_de_trabalho_avancou") : report.Progressed + (" " + GameText.Get("quadro.game_screen.dias_de_trabalho_avancaram"))) + (" " + GameText.Get("quadro.game_screen.nos_cartoes_em_andamento"))
-                    : (report.Finished.Count == 1 ? GameText.Get("quadro.game_screen.n1_cartao_terminou_a_etapa") : report.Finished.Count + (" " + GameText.Get("quadro.game_screen.cartoes_terminaram_a_etapa_e"))) + (" " + GameText.Get("quadro.game_screen.para_puxar_borda_verde"));
-            string stamp = (GameText.Get(state.IsWeekly ? "quadro.week.label" : "quadro.game_screen.dia_2") + " ") + report.Day.ToString("00");
-            if (report.Organized)
-                return new Notice(stamp, Theme.Ok, GameText.Get("quadro.game_screen.dia_organizado") + report.Bonus + (" " + GameText.Get("quadro.game_screen.custo") + " ") + Theme.Money(report.Cost), text + (" " + GameText.Get("quadro.game_screen.nenhum_erro_e_nenhum_cartao")) + ToolNotes());
-
-            if (report.Waiting.Count > 0)
-                text = report.Waiting[0].Id + (" " + GameText.Get("quadro.game_screen.ja_estava_pronto_e_ficou"));
-            else if (report.Errors > 0)
-                text += (" " + GameText.Get("quadro.game_screen.como_houve_erro_hoje_o"));
-            return new Notice(stamp, Theme.Rule, (GameText.Get("quadro.game_screen.dia_encerrado_custo") + " ") + Theme.Money(report.Cost), text + ToolNotes());
-        }
-
-        void OnHintShown(string hint)
-        {
-            audioService.Play(Sfx.Hint);
-            if (state.Phase == GamePhase.Event && eventOverlay.gameObject.activeSelf)
-            {
-                eventOverlay.ShowHint(hint);
-                return;
-            }
-            bottom.ShowFeedback(GameText.Get("quadro.game_screen.dica"), Theme.Safety, (GameText.Get("quadro.game_screen.dica") + " ") + state.HintsUsed + (" " + GameText.Get("quadro.game_screen.o_uso_e_contado_no")), hint);
-        }
-
-        void OnEnded(GameResult r)
-        {
-            // No Tutorial quem fecha a lição é o mentor; a partida guiada não entra no histórico.
-            if (Lesson != null) return;
-
-            string mode = IsOfficeRun ? ProgressStore.OfficeMode : state.HasTeam ? ProgressStore.TeamMode : ProgressStore.ClassicMode;
-            bool isScenario = IsOfficeRun && CompanyStore.IsScenario;
-            lastJson = isScenario ? null : SessionExporter.Save(state, mode);
-            // A demonstração automática não entra no histórico de quem joga.
-            bool isDemo = GameSession.AutoPlay || GameSession.AutoShotDir != null;
-            if (IsOfficeRun)
-            {
-                settlement = CompanyStore.Current.Settle(r, state.Credit);
-                CompanyStore.Save();
-            }
-            newAchievements = isDemo || isScenario ? null : ProgressStore.RecordMatch(r, mode);
-            StartCoroutine(ShowResultSoon(r));
-        }
-
-        IEnumerator ShowResultSoon(GameResult r)
-        {
-            MusicPlayer.Play(Track.None);
-            yield return new WaitForSeconds(0.7f);
-            audioService.Play(r.Reason == EndReason.AllDelivered ? Sfx.Win : Sfx.Lose);
-            result.Bind(r, newAchievements, settlement);
-            if (state.Def.flowDiagram || !r.Tools.IsEmpty) result.ShowTools(r, state.Def.flowDiagram);
-        }
-
         // ---- Trilha (ADR-0054) ------------------------------------------------------------------
 
-        /// <summary>Quadro com a trilha de foco; perto do fim do prazo, a de tensão; no resultado, silêncio para o jingle.</summary>
+        /// <summary>
+        /// Trilha por contexto (ADR-0106, etapa 7): foco no quadro; com o WIP no limite, a mesma com mais pulso; perto do
+        /// fim do prazo, a de tensão; no resultado, silêncio para o jingle (a trilha da entrega entra depois dele).
+        /// A troca entre foco e pulso espera alguns segundos, para não mudar a cada cartão puxado.
+        /// </summary>
         void UpdateMusic()
         {
-            if (state.Phase == GamePhase.Result) MusicPlayer.Play(Track.None);
-            else MusicPlayer.Play(IsTense(state.Day, state.FinalDeadline) ? Track.Tension : Track.Board);
+            if (state.Phase == GamePhase.Result)
+            {
+                if (MusicPlayer.Current != Track.Delivery) MusicPlayer.Play(Track.None);
+                return;
+            }
+            var wanted = MusicComposer.BoardTrack(IsTense(state.Day, state.FinalDeadline), state.WipPressure);
+            bool calmSwap = (wanted == Track.Board || wanted == Track.Busy) && (MusicPlayer.Current == Track.Board || MusicPlayer.Current == Track.Busy);
+            if (calmSwap && wanted != MusicPlayer.Current && Time.unscaledTime - lastMusicSwap < MusicHold) return;
+            if (wanted != MusicPlayer.Current) lastMusicSwap = Time.unscaledTime;
+            MusicPlayer.Play(wanted);
         }
+
+        const float MusicHold = 8f;
+        float lastMusicSwap = -99f;
+
+
 
         /// <summary>Faltam 3 dias ou menos, ou um quinto do prazo, o que for maior.</summary>
         public static bool IsTense(int day, int totalDays) => totalDays - day < Mathf.Max(3, totalDays / 5);
 
-        // ---- Verificação do build: -autoplay / -autoshot <pasta> ---------------------------
 
-        IEnumerator AutoRun()
-        {
-            var dir = GameSession.AutoShotDir;
-            yield return new WaitForSeconds(0.8f);
-            yield return Shot(dir, "02_briefing");
-            OnBegin();
-            if (GameSession.HasArg("-dragtest")) yield return DragTest();
-            bool shotEvent = false, shotError = false, shotBoard = false;
-            int steps = 0;
-            while (state.Phase != GamePhase.Result && steps < 600)
-            {
-                if (state.Phase == GamePhase.Event && !shotEvent)
-                {
-                    yield return new WaitForSeconds(0.6f);
-                    yield return Shot(dir, "05_evento");
-                    shotEvent = true;
-                    state.RequestHint();
-                    yield return new WaitForSeconds(0.4f);
-                    yield return Shot(dir, "06_dica");
-                }
-                if (steps == 14 && !shotError)
-                {
-                    // Erro proposital para registrar o feedback: pular etapa a partir do Backlog.
-                    var first = state.Board.Columns[0].Cards.Count > 0 ? state.Board.Columns[0].Cards[0] : null;
-                    if (first != null) state.TryMove(first.Id, 2);
-                    yield return new WaitForSeconds(0.7f);
-                    yield return Shot(dir, "04_erro");
-                    shotError = true;
-                }
-                if (steps == 30 && !shotBoard)
-                {
-                    yield return new WaitForSeconds(0.5f);
-                    yield return Shot(dir, "03_quadro");
-                    shotBoard = true;
-                }
-                AutoPlayer.Step(state);
-                steps++;
-                yield return new WaitForSeconds(dir != null ? 0.05f : 0.12f);
-            }
-            yield return new WaitForSeconds(2.6f);
-            yield return Shot(dir, "07_resultado");
-            if (dir != null)
-            {
-                Debug.Log("[autoshot] fim: " + state.EndReason + " score=" + state.Score + " json=" + lastJson);
-                Application.Quit();
-            }
-        }
-
-        /// <summary>-dragtest: exercita o arrasto (handlers do cartão e encaixe por coluna) com posições de tela.</summary>
-        IEnumerator DragTest()
-        {
-            var card = state.Board.Columns[0].Cards[0];
-            yield return Drag(card.Id, 2);
-            Debug.Log("[dragtest] Backlog -> Desenv.: coluna=" + card.ColumnIndex + " erros=" + state.Log.Errors);
-            yield return Drag(card.Id, 1);
-            Debug.Log("[dragtest] Backlog -> A Fazer: coluna=" + card.ColumnIndex + " erros=" + state.Log.Errors);
-            yield return new WaitForSeconds(0.4f);
-            yield return Shot(GameSession.AutoShotDir, "08_arrasto");
-        }
-
-        IEnumerator Drag(string cardId, int column)
-        {
-            var view = board.ViewOf(cardId);
-            var target = board.ColumnRect(column);
-            Vector2 from = RectTransformUtility.WorldToScreenPoint(null, view.Rect.TransformPoint(view.Rect.rect.center));
-            Vector2 to = RectTransformUtility.WorldToScreenPoint(null, target.TransformPoint(target.rect.center));
-            var e = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current) { position = from, pressPosition = from };
-            view.OnBeginDrag(e);
-            for (int i = 1; i <= 12; i++)
-            {
-                e.position = Vector2.Lerp(from, to, i / 12f);
-                view.OnDrag(e);
-                yield return null;
-            }
-            view.OnEndDrag(e);
-            yield return new WaitForSeconds(0.6f);
-        }
-
-        static IEnumerator Shot(string dir, string name)
-        {
-            if (dir == null) yield break;
-            yield return new WaitForEndOfFrame();
-            Directory.CreateDirectory(dir);
-            ScreenCapture.CaptureScreenshot(Path.Combine(dir, name + ".png"));
-            yield return null;
-            yield return null;
-        }
     }
 }

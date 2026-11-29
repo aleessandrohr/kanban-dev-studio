@@ -11,6 +11,15 @@ namespace KanbanFactory.UI
     {
         public const float RefWidth = 1920f, RefHeight = 1080f;
 
+        /// <summary>Menor corpo de texto da interface, na resolução de referência. Abaixo disso o texto fica borrado em janelas menores.</summary>
+        public const int MinFont = 18;
+
+        /// <summary>Legenda em mono (rótulos em caixa alta, etiquetas): menor que o texto, para manter a hierarquia.</summary>
+        public const int MinCaption = 16;
+
+        /// <summary>Piso do corpo para a fonte: a mono das legendas pode ficar em 16; o resto, em 18.</summary>
+        public static int FloorFor(Font font) => font == Theme.Mono || font == Theme.MonoBold ? MinCaption : MinFont;
+
         public static Canvas CreateCanvas(string name, int sortOrder = 0)
         {
             var go = new GameObject(name, typeof(RectTransform));
@@ -121,7 +130,7 @@ namespace KanbanFactory.UI
             var rt = Rect(name, parent);
             var t = rt.gameObject.AddComponent<Text>();
             t.font = font;
-            t.fontSize = size;
+            t.fontSize = Mathf.Max(size, FloorFor(font));
             t.color = color;
             t.text = text;
             t.alignment = align;
@@ -129,7 +138,26 @@ namespace KanbanFactory.UI
             t.raycastTarget = false;
             t.horizontalOverflow = wrap ? HorizontalWrapMode.Wrap : HorizontalWrapMode.Overflow;
             t.verticalOverflow = VerticalWrapMode.Overflow;
+            if (wrap)
+            {
+                // Texto corrido encolhe até caber na caixa (nunca abaixo de MinFont - 2) em vez de vazar para o vizinho.
+                t.verticalOverflow = VerticalWrapMode.Truncate;
+                t.resizeTextForBestFit = true;
+                t.resizeTextMinSize = MinFont - 2;
+                t.resizeTextMaxSize = t.fontSize;
+            }
             t.lineSpacing = 1.05f;
+            return t;
+        }
+
+        /// <summary>Texto de uma linha que encolhe até caber na largura da caixa (nunca abaixo de <paramref name="min"/>).</summary>
+        public static Text Shrink(this Text t, int min = MinFont - 3)
+        {
+            t.horizontalOverflow = HorizontalWrapMode.Wrap;
+            t.verticalOverflow = VerticalWrapMode.Truncate;
+            t.resizeTextForBestFit = true;
+            t.resizeTextMinSize = min;
+            t.resizeTextMaxSize = t.fontSize;
             return t;
         }
 

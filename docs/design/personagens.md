@@ -17,7 +17,9 @@ O visual de cada pessoa sai de `Looks` (Gameplay) e é desenhado por `UI/Crew` (
 - um acessório: fone, gorro, boné ou brinco;
 - o objeto que fica na mesa: café, chá, celular, pato de borracha ou livro.
 
-A equipe inicial e o Téo têm desenho fixo; quem é contratado ganha um visual próprio a partir do índice de aparência, sempre o mesmo para a mesma pessoa. A roupa diz a área: moletom com cordão para quem desenvolve, gola e crachá amarelo para quem testa.
+A equipe inicial, os candidatos com nome, os nomes de reserva e o Téo têm modelos fixos. Cabelo, contorno do rosto e acessórios são escolhidos em conjunto para cada pessoa. Figuras anônimas ainda variam pelo índice. Se o recrutamento usa um nome de reserva, a ficha usa o modelo desse nome. A roupa diz a área: moletom com cordão para quem desenvolve, gola e crachá amarelo para quem testa.
+
+[Elenco de 24 modelos renderizado no Unity Editor](elenco-pixel-art-editor.png).
 
 | Nome | Cabelo | Detalhe | Objeto na mesa |
 |---|---|---|---|
@@ -63,3 +65,12 @@ Papéis fixos, com rosto gerado em `Crew.SpeakerHead`: CLIENTE (priorização), 
 
 ## Clientes e concorrentes
 Empresas fictícias com nome e logotipo simples em pixel art; nada de marca real ([ADR-0027](../decisions/ADR-0027-ranking-de-mercado.md)). Cada cliente tem um tipo de projeto (app, sistema interno, site) para ligar o conteúdo ao que o aluno conhece (GameES Q8).
+## Retrato piloto da Duda
+
+O piloto comparou o retrato e a mesa da Duda em 32 × 40. A direção vigente voltou aos sprites de 16 × 20, inclusive no perfil. [Comparativo do piloto no Unity Editor](duda-mesa-piloto.png) · [Primeiro piloto](perfil-duda-32x40.png).
+
+## Retrato de perfil
+
+O retrato usa um busto estático de 16 × 20 com filtro Point. Cabelo, tom de pele, roupa e acessórios vêm dos mesmos dados do personagem que aparece no escritório e no quadro. A área da foto mostra somente a pessoa. [Perfil do Beto no Unity Editor](perfil-equipe-validacao.png).
+
+A armação dos óculos continua visível ao piscar e na pose cansada. No escritório, o retrato da equipe usa uma expressão discreta que acompanha o traço. Candidatos ficam com a expressão neutra. No Kanban, a expressão acompanha o trabalho, a etapa pronta, o atraso ou bloqueio e o cansaço. O mesmo rosto é usado nas poses de jogo. [Variações de retrato renderizadas no Unity](variacoes-de-retrato-editor.png) · [Poses nas mesas](expressoes-equipe-editor.png).

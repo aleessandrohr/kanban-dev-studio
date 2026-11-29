@@ -38,33 +38,40 @@ namespace KanbanFactory.Tests
         }
 
         [UnityTest]
-        public IEnumerator Office_ShowsTheCompany_UsesBankAndHr()
+        public IEnumerator Office_ShowsTheCompany_OpensFinanceAndUsesHr()
         {
             CompanyStore.StartNew("Teste e Cia", Gameplay.Difficulty.Facil);
+            var company = CompanyStore.Current;
+            company.Data.wellbeing.Add(new DeveloperWellbeing { id = company.Data.team[0].id, vacationWeeksLeft = 1 });
+            company.Data.wellbeing.Add(new DeveloperWellbeing { id = company.Data.team[1].id, stamina = 10 });
+            company.Data.wellbeing.Add(new DeveloperWellbeing { id = company.Data.team[2].id, stamina = 100, absentLastWeek = true });
             SceneManager.LoadScene(GameSession.OfficeScene);
             yield return null;
             yield return null;
             Assert.IsFalse(IsActive("Campaign"), "Empresa nova não abre o painel de falência.");
+            var crew = GameObject.Find("Crew");
+            var vacation = FindDeskWithState(crew, "quadro.column_view_team.ferias");
+            Assert.That(vacation, Is.Not.Null, "A mesa indica férias mesmo com cansaço alto.");
+            Assert.That(FindDeskWithState(crew, "crew.exhausted"), Is.Not.Null);
+            Assert.That(FindDeskWithState(crew, "pessoas.availability.absence_short"), Is.Not.Null);
+            var emptyDesk = GameObject.Find("EmptyDesk0");
+            Assert.That(emptyDesk, Is.Not.Null);
 
-            // ADR-0058: o caixa no topo abre o menu da empresa; as abas trocam entre visão geral, finanças e stack.
-            Click("OverviewBoard");
-            yield return null;
-            Assert.IsTrue(IsActive("OverviewPanel"), "O quadro da parede abre a visão geral (ADR-0060).");
-            Click("Close");
-            yield return null;
-            Click("TileFinance");
-            yield return null;
-            Click("View2");
-            yield return null;
-            Click("Take0");
-            yield return null;
-            Assert.AreEqual(1, CompanyStore.Current.Data.loans.Count, "Contratou o capital de giro em Finanças.");
-            Click("Invest0");
-            yield return null;
-            Assert.AreEqual(10, CompanyStore.Current.Data.equity, "Aceitou o investimento-anjo.");
+            // ADR-0106, etapa 5: o quadro da visão geral não é botão; cada card dele abre o detalhe.
+            Assert.That(GameObject.Find("OverviewBoard").GetComponent<Button>(), Is.Null, "A visão geral da parede não abre nada.");
+            Assert.That(GameObject.Find("OverviewPanel"), Is.Null);
+            foreach (var (button, destination) in new[] { ("TileTier", "TierPanel"), ("LastContract", "Projects"), ("Overview0", "OverviewDetail"), ("MilestoneSquare0", "OverviewDetail") })
+            {
+                Click(button);
+                yield return null;
+                var panel = GameObject.Find(destination);
+                Assert.That(panel, Is.Not.Null, button + " deve abrir " + destination);
+                panel.transform.Find("Panel/Close").GetComponent<Button>().onClick.Invoke();
+                Assert.That(panel.activeInHierarchy, Is.False);
+            }
+            Assert.That(FindDeskWithState(crew, "quadro.column_view_team.ferias"), Is.SameAs(vacation),
+                "Abrir os painéis preserva o personagem e seu estado.");
 
-            Click("Close");
-            yield return null;
             Click("TileUpgrades");
             yield return null;
             // ADR-0067: o nobreak é o nível I de Entrega contínua, na aba Infraestrutura.
@@ -82,14 +89,28 @@ namespace KanbanFactory.Tests
             Click("OpenVacancy");
             yield return null;
             Assert.IsTrue(CompanyStore.Current.IsRecruiting);
+            Assert.That(GameObject.Find("EmptyDesk0"), Is.SameAs(emptyDesk));
+            Assert.That(emptyDesk.transform.Find("State").GetComponent<Text>().text, Is.EqualTo(GameText.Get("office.desk.open")));
             Click("Interview0");
             yield return null;
             Click("Hire0");
             yield return null;
             Assert.AreEqual(4, CompanyStore.Current.Data.team.Count, "Contratou um candidato.");
+            Assert.That(emptyDesk == null, Is.True, "A contratação recalcula as mesas.");
         }
 
-        /// <summary>ADR-0052 e ADR-0058: o café ainda manda alguém para a pausa; o resto do canto é cenário.</summary>
+        static UI.WorkerView FindDeskWithState(GameObject crew, string stateKey)
+        {
+            string state = GameText.Get(stateKey);
+            foreach (var worker in crew.GetComponentsInChildren<UI.WorkerView>())
+            {
+                var label = worker.transform.Find("State");
+                if (label != null && label.GetComponent<Text>().text == state) return worker;
+            }
+            return null;
+        }
+
+        /// <summary>O clique nos objetos do escritório é ambiental e preserva o caixa.</summary>
         [UnityTest]
         public IEnumerator Office_SceneObjects_ShowTips_WithoutChangingTheCompany()
         {
@@ -99,8 +120,18 @@ namespace KanbanFactory.Tests
             yield return null;
             int cash = CompanyStore.Current.Cash;
 
-            Assert.IsNull(GameObject.Find("Prop Server").GetComponent<UI.SceneObject>(), "O servidor é só cenário (ADR-0058).");
-            Assert.IsNull(GameObject.Find("Prop Coffee").GetComponent<UI.SceneObject>(), "A máquina de café é só cenário.");
+            Assert.IsNull(GameObject.Find("Prop Coffee").GetComponent<Button>(), "A pausa para o café é espontânea.");
+            var message = GameObject.Find("Message").GetComponent<Text>();
+            foreach (string name in new[] { "Server", "Shelf", "Plant" })
+            {
+                var item = GameObject.Find(name);
+                Assert.That(item, Is.Not.Null);
+                Assert.That(item.transform.Find("Hint"), Is.Null);
+                Assert.That(item.transform.Find("HoverFrame"), Is.Null);
+                string previous = message.text;
+                Click(name);
+                Assert.That(message.text, Is.Not.EqualTo(previous));
+            }
             Assert.AreEqual(cash, CompanyStore.Current.Cash);
         }
 
@@ -144,7 +175,7 @@ namespace KanbanFactory.Tests
             Assert.IsTrue(company.Accept(offer.id));
             // Este cenário verifica a integração das duas fases. O prazo comercial é calibrado no simulador.
             company.Data.boardSeed = 7102;
-            company.Active.days = 36;
+            company.Active.days = 120;
             GameSession.OfficeRun = true;
             SceneManager.LoadScene(GameSession.GameScene);
             yield return null;
@@ -153,16 +184,18 @@ namespace KanbanFactory.Tests
             var board = Object.FindFirstObjectByType<UI.BoardView>();
             var state = board.State;
             Assert.IsTrue(state.Def.sequentialDelivery);
-            Assert.AreEqual(10, state.TotalCards);
-            Assert.AreEqual(5, state.Board.CardCount);
-            Assert.AreEqual((0, 5, 0), state.ContractProgress());
+            // Beta.76: o contrato grande tem o escopo da proposta, e o quadro abre só com os cartões da fase I.
+            Assert.AreEqual(offer.cards, state.TotalCards);
+            int firstPhase = System.Array.FindAll(state.Def.cards, c => c.milestone == 1).Length;
+            Assert.AreEqual(firstPhase, state.Board.CardCount);
+            Assert.AreEqual((0, firstPhase, 0), state.ContractProgress());
             Assert.IsFalse(IsActive("Map"));
             Assert.IsFalse(IsActive("Milestone"));
 
             Click("Start");
             Assert.IsTrue(state.SetAutoStaffing(2, true));
             Assert.IsTrue(state.SetAutoStaffing(3, true));
-            for (int i = 0; i < 200 && (state.Phase == GamePhase.Playing || state.Phase == GamePhase.Event); i++)
+            for (int i = 0; i < 1000 && (state.Phase == GamePhase.Playing || state.Phase == GamePhase.Event); i++)
                 AutoPlayer.Step(state, true);
             Assert.AreEqual(GamePhase.PhaseAccepted, state.Phase);
             int week = state.Day;
@@ -190,24 +223,35 @@ namespace KanbanFactory.Tests
             Assert.AreEqual(GamePhase.Briefing, next.Phase);
             Assert.AreEqual(week, next.Day);
             Assert.AreEqual(cash, next.Budget);
-            Assert.AreEqual(0, next.Board.DoneColumn.Count);
-            Assert.AreEqual((0, 5, 5), next.ContractProgress());
+            // Só o aditivo de escopo da fase I (pedido urgente) continua em Pronto; ele não conta na fase II.
+            int carried = next.ScopeAdditions.Count;
+            Assert.AreEqual(carried, next.Board.DoneColumn.Count);
+            int secondPhase = offer.cards - firstPhase;
+            Assert.AreEqual((0, secondPhase, secondPhase + carried), next.ContractProgress());
             Assert.AreEqual(reputation, company.ReputationPoints);
             Assert.IsNull(company.Last);
 
             Click("Start");
-            for (int i = 0; i < 300 && (next.Phase == GamePhase.Playing || next.Phase == GamePhase.Event); i++)
+            for (int i = 0; i < 1000 && (next.Phase == GamePhase.Playing || next.Phase == GamePhase.Event); i++)
                 AutoPlayer.Step(next, true);
             Assert.AreEqual(EndReason.AllDelivered, next.Result?.Reason);
             yield return new WaitForSeconds(1);
-            Assert.IsTrue(IsActive("Receipt"));
+            // ADR-0106, etapa 4: a entrega tem o que o cliente disse, o acerto e a retrospectiva; sem medalhas.
+            Assert.IsTrue(IsActive("Column0"));
+            Assert.IsTrue(IsActive("Column1"));
+            Assert.IsTrue(IsActive("Column2"));
+            Assert.IsFalse(IsActive("Receipt"));
             var settlement = company.Last;
-            Assert.AreEqual(offer.cards, settlement.total);
+            Assert.AreEqual(offer.cards + next.ScopeAdditions.Count, settlement.total);
             Assert.AreEqual(state.Milestones[0].Paid, settlement.milestonePaid);
             Assert.AreEqual(company.Data.cash, settlement.cashAfter);
             Assert.AreEqual(company.Position, settlement.positionAfter);
-            Assert.AreEqual(next.Result.Score, settlement.reputationAfter - reputation);
-            Assert.IsTrue(IsActive("ProjectMedals"));
+            // ADR-0106: a reputação vem da nota do cliente, não da pontuação do quadro.
+            Assert.IsNotNull(next.Result.Rating);
+            Assert.AreEqual(ClientRating.ReputationPoints(next.Result), settlement.reputationAfter - reputation);
+            Assert.IsFalse(IsActive("ProjectMedals"));
+            CollectionAssert.Contains(settlement.milestones, "primeira-entrega");
+            Assert.IsTrue(IsActive("Milestones"), "O primeiro contrato entregue conquista o primeiro marco da empresa.");
         }
 
         [UnityTest]

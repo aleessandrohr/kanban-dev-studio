@@ -28,9 +28,9 @@ namespace KanbanFactory.Gameplay
 
         /// <param name="budget">Verba do quadro (caixa da empresa com o sinal); 0 usa a da dificuldade.</param>
         /// <param name="team">Equipe atual da empresa; null usa a equipe inicial.</param>
-        /// <param name="credit">Cria o crédito do banco para cada simulação (campanha); null joga sem banco.</param>
+        /// <param name="companyCash">Campanha: o caixa pode ficar negativo durante o projeto, como no quadro.</param>
         public static OfferForecast Of(ProjectOffer offer, int budget = 0, int runs = DefaultRuns,
-            Difficulty difficulty = Difficulty.Normal, TeamDef team = null, System.Func<CreditLine> credit = null, int seedBase = SeedBase)
+            Difficulty difficulty = Difficulty.Normal, TeamDef team = null, bool companyCash = false, int seedBase = SeedBase)
         {
             var f = new OfferForecast { Runs = runs };
             if (runs <= 0) return f;
@@ -43,11 +43,9 @@ namespace KanbanFactory.Gameplay
                 def.seed = seedBase + i;
                 f.TotalDays = def.totalDays;
                 var state = new GameState(def);
-                var line = credit?.Invoke();
-                state.UseCredit(line);
+                if (companyCash) state.UseCompanyCash();
                 var r = AutoPlayer.PlayToEnd(state, true);
                 var s = Contract.Settle(offer, r, def.startBudget);
-                if (line != null) s.cost += line.Borrowed;
                 days += r.DaysUsed;
                 cost += s.cost;
                 profit += s.Profit;

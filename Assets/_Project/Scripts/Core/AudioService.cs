@@ -24,7 +24,11 @@ namespace KanbanFactory.Core
         Chat,
         Bug,
         Whoosh,
-        Lose
+        Lose,
+        // ADR-0106, etapa 7: recompensas que acompanham os efeitos da etapa 6.
+        Star,
+        Milestone,
+        Finish
     }
 
     public interface IAudioService
@@ -79,6 +83,24 @@ namespace KanbanFactory.Core
                 return Sine(notes[i], t) * Env(t - i * 0.14f, i == notes.Length - 1 ? 0.34f : 0.14f, 0.004f) * 0.4f;
             });
             BuildOfficeSounds();
+            BuildRewardSounds();
+        }
+
+        /// <summary>Recompensas (ADR-0106, etapa 7): estrela, marco da empresa e etapa concluída na semana.</summary>
+        void BuildRewardSounds()
+        {
+            // Estrela: sino curto e brilhante, com a oitava por cima.
+            clips[Sfx.Star] = Make("star", 0.35f, t => (Sine(1568, t) + 0.4f * Sine(3136, t)) * Env(t, 0.35f, 0.002f) * 0.28f);
+            // Marco: acorde maior que abre em três notas e sustenta.
+            clips[Sfx.Milestone] = Make("milestone", 0.8f, t =>
+            {
+                float a = Sine(523, t) * Env(t, 0.8f, 0.004f);
+                float b = t > 0.08f ? Sine(659, t) * Env(t - 0.08f, 0.72f, 0.004f) : 0;
+                float c = t > 0.16f ? Sine(784, t) * Env(t - 0.16f, 0.64f, 0.004f) : 0;
+                return (a + b + c) * 0.18f;
+            });
+            // Etapa concluída: tique duplo e leve, para não competir com a entrega.
+            clips[Sfx.Finish] = Make("finish", 0.14f, t => Pulse(t < 0.05f ? 1046 : 1318, t, 0.25f) * Env(t, 0.14f, 0.002f) * 0.12f);
         }
 
         /// <summary>Sons do escritório (ADR-0054): moeda, compra, promoção, demissão, hover, fala, bug, painel e derrota.</summary>

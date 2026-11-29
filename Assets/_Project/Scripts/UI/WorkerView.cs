@@ -10,7 +10,7 @@ namespace KanbanFactory.UI
     /// Um integrante da equipe na tela: boneco animado, nome e o que está fazendo.
     /// No modo com equipe pode ser clicado (escolher quem realocar) e mostra a seleção.
     /// </summary>
-    public class WorkerView : MonoBehaviour, IPointerClickHandler
+    public class WorkerView : MonoBehaviour, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
     {
         public RectTransform Rect { get; private set; }
         public int Member { get; private set; }
@@ -19,8 +19,9 @@ namespace KanbanFactory.UI
 
         /// <summary>Clique no boneco; só chega quando <see cref="SetClickable"/> está ligado.</summary>
         public event Action Clicked;
+        public event Action<WorkerView, bool> Hovered;
 
-        Image figure, hitArea, selection, staminaBar, moraleBar, staffTint;
+        Image figure, hitArea, selection, staminaBar, staffTint;
         Text nameLabel, stateLabel;
         bool staffCueHovered;
         Pose pose = Pose.Idle;
@@ -43,7 +44,7 @@ namespace KanbanFactory.UI
         public static WorkerView Create(Transform parent, int member, int scale, bool labels, Skill? area = null)
         {
             var rt = Ui.Rect("Worker " + Crew.Name(member), parent);
-            float h = Crew.H * scale + (labels ? 34 : 0);
+            float h = Crew.H * scale + (labels ? 52 : 0);
             rt.sizeDelta = new Vector2(Mathf.Max(Crew.W * scale, 96), h);
             var v = rt.gameObject.AddComponent<WorkerView>();
             v.Area = area;
@@ -72,9 +73,10 @@ namespace KanbanFactory.UI
             if (labels)
             {
                 nameLabel = Ui.Label("Name", rt, Crew.Name(member), Theme.MonoBold, 12, Theme.Text, TextAnchor.MiddleCenter);
-                nameLabel.rectTransform.HBand(false, 16, 16, -14, -14);
+                nameLabel.rectTransform.HBand(false, 26, 26, -14, -14);
                 stateLabel = Ui.Label("State", rt, "", Theme.Mono, 12, Theme.TextMuted, TextAnchor.MiddleCenter);
-                stateLabel.rectTransform.HBand(false, 0, 16, -14, -14);
+                stateLabel.rectTransform.HBand(false, 0, 26, -14, -14);
+                FitLabels();
             }
             Apply();
         }
@@ -104,33 +106,34 @@ namespace KanbanFactory.UI
 
         public void FitLabelsToSlot()
         {
-            nameLabel.rectTransform.HBand(false, 16, 16, 0, 0);
-            stateLabel.rectTransform.HBand(false, 0, 16, 0, 0);
+            nameLabel.rectTransform.HBand(false, 26, 26, 0, 0);
+            stateLabel.rectTransform.HBand(false, 0, 26, 0, 0);
+            // Slot estreito (equipe grande no quadro): a fonte de texto é mais estreita que a mono e cabe mais letras.
+            nameLabel.font = Theme.BodyBold;
+            stateLabel.font = Theme.Body;
+        }
+
+        /// <summary>Nome e estado encolhem até caber na largura da mesa, em vez de vazar para a mesa do lado.</summary>
+        void FitLabels()
+        {
             foreach (var label in new[] { nameLabel, stateLabel })
             {
                 label.horizontalOverflow = HorizontalWrapMode.Wrap;
                 label.verticalOverflow = VerticalWrapMode.Truncate;
                 label.resizeTextForBestFit = true;
-                label.resizeTextMinSize = 9;
-                label.resizeTextMaxSize = 12;
+                label.resizeTextMinSize = Ui.MinFont - 3;
+                label.resizeTextMaxSize = Ui.MinCaption;
             }
         }
 
         public void SetClickable(bool on) => hitArea.raycastTarget = on;
 
-        /// <summary>Barras curtas sob o boneco (ADR-0063): stamina em cima, moral embaixo; só no modo com equipe.</summary>
-        public void SetWellbeing(int stamina, int morale)
+        /// <summary>Barra curta de energia sob o boneco (ADR-0063, beta.76); só no modo com equipe.</summary>
+        public void SetWellbeing(int stamina)
         {
-            if (staminaBar == null)
-            {
-                float bottom = nameLabel != null ? 33 : 0;
-                staminaBar = MiniBar("Stamina", bottom + 4);
-                moraleBar = MiniBar("Morale", bottom);
-            }
+            if (staminaBar == null) staminaBar = MiniBar("Stamina", nameLabel != null ? 53 : 0);
             staminaBar.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(stamina / 100f), 1);
             staminaBar.color = StaminaColor(stamina);
-            moraleBar.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(morale / 100f), 1);
-            moraleBar.color = MoraleColor(morale);
         }
 
         Image MiniBar(string name, float bottom)
@@ -146,9 +149,6 @@ namespace KanbanFactory.UI
         public static Color StaminaColor(int stamina) =>
             stamina < TeamState.ExhaustedBelow ? Theme.Error : stamina < TeamState.TiredBelow ? Theme.Partial : Theme.Ok;
 
-        /// <summary>Azul-aço feliz, amarelo desanimado, vermelho em crise (cor diferente da stamina, para não confundir).</summary>
-        public static Color MoraleColor(int morale) =>
-            morale < TeamState.CrisisMoraleBelow ? Theme.Error : morale < TeamState.LowMoraleBelow ? Theme.Partial : Theme.Steel;
 
         public void SetSelected(bool on)
         {
@@ -228,6 +228,10 @@ namespace KanbanFactory.UI
         }
 
         public void OnPointerClick(PointerEventData e) => Clicked?.Invoke();
+        public void OnPointerEnter(PointerEventData e) => Hovered?.Invoke(this, true);
+        public void OnPointerExit(PointerEventData e) => Hovered?.Invoke(this, false);
+
+        void OnDisable() => Hovered?.Invoke(this, false);
 
         void Update()
         {

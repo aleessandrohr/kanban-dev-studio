@@ -36,13 +36,18 @@ namespace KanbanFactory.UI
             else if (r.Unstaffed.Count > 0)
                 list.Add(new Notice(GameText.Get("quadro.day_notices.sem_gente"), Theme.Partial, (GameText.Get("quadro.day_notices.cartao_parado") + " ") + Ids(r.Unstaffed),
                     Ids(r.Unstaffed) + (" " + GameText.Get("quadro.day_notices.ficou_sem_ninguem_da_area"))));
+            // Swarming (beta.72): quem terminou o próprio cartão ajudou um colega com o resto da semana.
+            foreach (var h in r.Helps)
+                list.Add(new Notice(GameText.Get("quadro.help.stamp"), Theme.Ok, GameText.Format("quadro.help.title", h.Helper.Name, h.Card.Id),
+                    GameText.Format("quadro.help.body", h.Helper.Name, h.Card.Title)));
             foreach (var d in r.Exhausted)
                 list.Add(new Notice(GameText.Get("quadro.day_notices.exaustao"), Theme.Partial, d.Name + (" " + GameText.Get("quadro.day_notices.esta_exausto")), (state.UsesWeeklyAvailability ? GameText.Format("quadro.availability.exhausted", d.Name) : state.Def.restInOffice ? GameText.Format("quadro.day_notices.tired_office", d.Name) : d.Name + (" " + GameText.Get("quadro.day_notices.rende_bem_menos_e_erra") + " ") + d.Name + (" " + GameText.Get("quadro.day_notices.e_de_folga")))));
             foreach (var d in r.Absent)
                 list.Add(new Notice(GameText.Get("quadro.day_notices.falta"), Theme.Error, d.Name + (" " + GameText.Get("quadro.day_notices.faltou")),
-                    state.UsesWeeklyAvailability ? GameText.Format("quadro.availability.partial_absence", d.Name, r.Day) : d.Name + (" " + GameText.Get("quadro.day_notices.nao_vem_no_dia") + " ") + state.Day.ToString("00") + GameText.Get("quadro.day_notices.sem_aviso") + (d.IsUnhappy ? (" " + GameText.Get("quadro.day_notices.com_a_moral_baixa_faltar")) : "")));
+                    state.UsesWeeklyAvailability ? GameText.Format("quadro.availability.partial_absence", d.Name, r.Day) : d.Name + (" " + GameText.Get("quadro.day_notices.nao_vem_no_dia") + " ") + state.Day.ToString("00") + GameText.Get("quadro.day_notices.sem_aviso")));
             foreach (var d in r.VacationBooked)
                 list.Add(new Notice(GameText.Get("quadro.day_notices.ferias"), Theme.Steel, d.Name + (" " + GameText.Get("quadro.day_notices.marcou_ferias")),
+                    state.UsesWeeklyAvailability ? GameText.Format("quadro.availability.auto_vacation", d.Name) :
                     d.Name + (" " + GameText.Get("quadro.day_notices.sai_de_ferias_no_dia") + " ") + state.VacationStartDay(d).ToString("00") + (" " + GameText.Get("quadro.day_notices.por") + " ") + state.Team.Def.vacationDays +
                     (" " + GameText.Get("quadro.day_notices.dias_planeje_a_area_dele"))));
             foreach (var d in r.VacationStarts)
@@ -58,12 +63,13 @@ namespace KanbanFactory.UI
             if (state.Def.weeklyPlanning)
             {
                 var column = state.Board.Columns[card.ColumnIndex];
-                return new Notice(GameText.Get("quadro.day_notices.atraso"), Theme.Error, card.Title,
-                    GameText.Format("quadro.week.delay_detail", column.Title, state.WorkPointsRemaining(card, column.WorkStage)));
+                string body = GameText.Format("quadro.week.delay_detail", column.Title, state.WorkPointsRemaining(card, column.WorkStage));
+                if (!string.IsNullOrEmpty(card.DelayFeedback)) body += " " + card.DelayFeedback;
+                return new Notice(GameText.Get("quadro.day_notices.atraso"), Theme.Error, card.Title, body);
             }
             var devs = r.Overtime.FindAll(d => d.LastCardId == card.Id);
             string who = devs.Count == 0 ? "" : " " + GameStateNames(devs) + (devs.Count > 1 ? (" " + GameText.Get("quadro.day_notices.fazem")) : (" " + GameText.Get("quadro.day_notices.faz"))) +
-                         (" " + GameText.Get("quadro.day_notices.hora_extra_amanha_para_terminar") + " ") + -MoraleDeltas.Delayed + (" " + GameText.Get("quadro.day_notices.com_o_atraso"));
+                         (" " + GameText.Get("quadro.day_notices.hora_extra_amanha_para_terminar"));
             return new Notice(GameText.Get("quadro.day_notices.atraso"), Theme.Error, (GameText.Get("quadro.day_notices.atraso_2") + " ") + card.Id, "\"" + card.Title + GameText.Get("quadro.day_notices.nao_terminou_hoje_falta_1") + who);
         }
 
@@ -76,7 +82,7 @@ namespace KanbanFactory.UI
                     ? d.Name + (" " + GameText.Get("quadro.day_notices.em") + " ") + d.LastCardId + ": +" + d.LastPoints
                     : d.Name + GameText.Get("quadro.day_notices.sem_cartao"));
             string text = string.Join(" · ", parts) + (GameText.Get("quadro.day_notices.um_dia_de_trabalho_sao") + " ") + state.Team.Def.pointsPerDay + (" " + GameText.Get("quadro.day_notices.pontos_o_rendimento_de_amanha"));
-            return new Notice(GameText.Get("quadro.day_notices.equipe"), Theme.Steel, (GameText.Get("quadro.day_notices.quem_fez_o_que_moral") + " ") + r.MoraleBefore + " → " + r.MoraleAfter + (" " + GameText.Get("quadro.day_notices.rendimento") + " ") + state.Team.PerformancePercent + "%", text);
+            return new Notice(GameText.Get("quadro.day_notices.equipe"), Theme.Steel, GameText.Get("quadro.day_notices.quem_fez_o_que"), text);
         }
 
         /// <summary>XP do dia por pessoa (ADR-0065): cada etapa concluída vale XP na hora.</summary>

@@ -12,7 +12,11 @@ namespace KanbanFactory.Core
         Menu,
         Office,
         Board,
-        Tension
+        Tension,
+        /// <summary>Quadro com o WIP no limite (ADR-0106, etapa 7): a trilha do quadro com mais pulso.</summary>
+        Busy,
+        /// <summary>Entrega ao cliente concluída (ADR-0106, etapa 7): tom maior e arpejo, depois do jingle.</summary>
+        Delivery
     }
 
     public enum Voice
@@ -80,6 +84,10 @@ namespace KanbanFactory.Core
                     return new TrackDef { Track = t, Bpm = 96, Root = 65, Progression = new[] { 0, 2, 5, 3 }, LeadDensity = 0.5f, HatsPerBar = 8, Snare = true, Seed = 23 };
                 case Track.Board:
                     return new TrackDef { Track = t, Bpm = 108, Root = 57, Minor = true, Progression = new[] { 0, 5, 2, 6 }, LeadDensity = 0.45f, HatsPerBar = 8, Snare = true, Seed = 37 };
+                case Track.Busy:
+                    return new TrackDef { Track = t, Bpm = 116, Root = 57, Minor = true, Progression = new[] { 0, 5, 2, 6 }, LeadDensity = 0.6f, DrivingBass = true, HatsPerBar = 16, Snare = true, Seed = 37 };
+                case Track.Delivery:
+                    return new TrackDef { Track = t, Bpm = 104, Root = 62, Progression = new[] { 0, 3, 4, 0 }, LeadDensity = 0.55f, LeadArpeggio = true, HatsPerBar = 8, Snare = true, Seed = 53 };
                 case Track.Tension:
                     return new TrackDef
                     {
@@ -89,6 +97,9 @@ namespace KanbanFactory.Core
                 default: return null;
             }
         }
+
+        /// <summary>Trilha do quadro (ADR-0106, etapa 7): prazo apertado manda; senão, WIP no limite pede a de mais pulso.</summary>
+        public static Track BoardTrack(bool tense, bool wipPressure) => tense ? Track.Tension : wipPressure ? Track.Busy : Track.Board;
 
         public static int[] Scale(TrackDef d) => d.Minor ? MinorScale : MajorScale;
 

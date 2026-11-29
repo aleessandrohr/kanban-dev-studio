@@ -12,10 +12,9 @@ namespace KanbanFactory.Gameplay
         /// <summary>Projeto mais avançado liberado depois de <paramref name="contracts"/> contratos (curva antiga, sem porte).</summary>
         public static int UnlockedFor(int contracts) => contracts >= 4 ? App : contracts >= 2 ? Portal : Academic;
 
-        public static string NameOf(int template) => template == App ? GameText.Get("cartoes.project_templates.app_de_matricula") : template == Portal ? GameText.Get("cartoes.project_templates.portal_do_aluno") : GameText.Get("cartoes.project_templates.sistema_academico");
+        public static string NameOf(int template) => ProjectCatalog.Has(template) ? ProjectCatalog.NameOf(template) : template == App ? GameText.Get("cartoes.project_templates.app_de_matricula") : template == Portal ? GameText.Get("cartoes.project_templates.portal_do_aluno") : GameText.Get("cartoes.project_templates.sistema_academico");
 
         /// <summary>Etiqueta curta para o mural.</summary>
-        public static string TagOf(int template) => template == App ? (" " + GameText.Get("cartoes.project_templates.app")) : template == Portal ? (" " + GameText.Get("cartoes.project_templates.portal")) : "";
 
         /// <summary>Conceito novo que o projeto cobra, para o mural e o briefing.</summary>
         public static string ConceptOf(int template) =>
@@ -40,10 +39,15 @@ namespace KanbanFactory.Gameplay
             bool clientReview = contracts >= ClientReviewFrom;
 
             if (template != Academic) def.projectName = NameOf(template);
-            def.cards = template == App ? AppCards() : template == Portal ? PortalCards() : def.cards;
+            bool catalog = ProjectCatalog.Has(template);
+            def.cards = catalog ? ProjectCatalog.Cards(template) : template == App ? AppCards() : template == Portal ? PortalCards() : def.cards;
             def.columns = Columns(clientReview);
-            foreach (var c in def.cards) c.complexity = TeamContent.ComplexityOf(c);
-            AddDependencies(template, def.cards);
+            // Beta.72: os projetos do catálogo trazem complexidade (1 a 5), camada e dependência prontas.
+            if (!catalog)
+            {
+                foreach (var c in def.cards) c.complexity = TeamContent.ComplexityOf(c);
+                AddDependencies(template, def.cards);
+            }
             def.dependencyMap = template != Academic;
             def.clientReviewChance = clientReview ? ClientReviewChance : 0;
             def.briefing = BriefingOf(template, clientReview) + "\n" + def.briefing;
@@ -73,15 +77,18 @@ namespace KanbanFactory.Gameplay
                 cards[3].dependsOn = "PA-02";
                 cards[4].dependsOn = "PA-10";
             }
+            bool fromCatalog = ProjectCatalog.Has(offer.template);
+            if (fromCatalog && offer.cards > cards.Count) ProjectCatalog.AddReleases(cards, offer.cards);
             var scope = cards.GetRange(0, System.Math.Min(offer.cards, cards.Count)).ToArray();
             foreach (var card in scope)
             {
-                card.milestone = 0;
+                // A primeira entrega dos projetos do catálogo é a camada de base.
+                card.milestone = fromCatalog && card.milestone == 1 ? 1 : 0;
                 int depth = offer.tier / 2 + (int)offer.fit + System.Math.Max(0, offer.tier - Tiers.Small) * (1 + (int)offer.fit / 2);
                 card.work[0] += depth;
                 if (offer.tier <= Tiers.Small) card.work[1] = System.Math.Max(1, card.work[1] - 1);
                 else card.work[1] += (depth + 1) / 2;
-                card.complexity = TeamContent.ComplexityOf(card);
+                if (!fromCatalog) card.complexity = TeamContent.ComplexityOf(card);
             }
             if (app) Layer(scope, 1, "AP-01", "AP-02", "AP-03");
             else if (offer.template == Portal) Layer(scope, 1, "PA-01", "PA-03", "PA-05");

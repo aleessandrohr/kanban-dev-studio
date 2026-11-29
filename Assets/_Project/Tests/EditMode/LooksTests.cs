@@ -80,5 +80,20 @@ namespace KanbanFactory.Tests
             Assert.AreEqual(HairStyle.Curly, teo.Hair);
             Assert.IsTrue(teo.Glasses);
         }
+
+        [Test]
+        public void ReplacementNameGetsItsOwnModel()
+        {
+            var candidates = Hiring.CandidatesFor(0);
+            var original = candidates[0];
+            string id = original.id;
+            var team = Hiring.StartingTeam();
+            team.Add(Hiring.CandidatesFor(0)[0]);
+            Hiring.AvoidNames(candidates, team);
+
+            Assert.AreEqual(id, original.id);
+            Assert.That(original.appearance, Is.Not.EqualTo(Hiring.FirstHireAppearance));
+            Assert.AreNotEqual(Looks.Of(Hiring.FirstHireAppearance), Looks.Of(original.appearance));
+        }
     }
 }

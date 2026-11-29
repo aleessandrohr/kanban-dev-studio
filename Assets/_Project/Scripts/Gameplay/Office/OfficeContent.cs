@@ -24,11 +24,13 @@ namespace KanbanFactory.Gameplay
         public const int EstimateRuns = 5;
         const int EstimateSeed = 9100;
         const int OpenDeadline = 150;
-        const int MaxProjectWeeks = 24;
+        /// <summary>Beta.76: projetos da Multinacional podem durar um ano de jogo.</summary>
+        const int MaxProjectWeeks = 52;
         public const int MaxActiveWeeklyCards = 12;
         static readonly int[,] weeklyScope =
         {
-            { 3, 4, 5 }, { 4, 5, 6 }, { 4, 6, 7 }, { 5, 6, 8 }, { 5, 7, 9 }, { 6, 8, 10 }
+            // Beta.76: cartões por porte (Segura, No tamanho, Ambiciosa). O contrato cresce com a empresa.
+            { 3, 4, 5 }, { 5, 6, 8 }, { 7, 9, 11 }, { 10, 13, 16 }, { 14, 18, 24 }, { 20, 28, 36 }
         };
 
         static readonly Dictionary<string, int> estimates = new Dictionary<string, int>();
@@ -43,12 +45,18 @@ namespace KanbanFactory.Gameplay
         /// </remarks>
         /// <param name="team">Equipe da empresa, com os salários da campanha; null usa a equipe de 5 da Partida rápida.</param>
         public static List<ProjectOffer> OffersFor(int contracts, int reputation = CampaignRules.StartReputation,
-            Difficulty difficulty = Difficulty.Normal, TeamDef team = null, int maxTemplate = -1, int tier = -1)
+            Difficulty difficulty = Difficulty.Normal, TeamDef team = null, int maxTemplate = -1, int tier = -1, int ownPayroll = 0)
         {
             // Prazo e valor saem da equipe "de mercado", sem as ferramentas e licenças da empresa (ADR-0056):
             // assim o que a ferramenta economiza vira lucro de quem comprou, e não um prazo mais curto.
+            // Beta.76: na campanha, a equipe de mercado mantém a IA do porte (ver Company.MarketTeamDef).
+            bool marketAi = tier >= 0 && team != null && team.aiAvailable;
             team = (team ?? TeamContent.CreateTeam()).WithoutTools();
+            team.aiAvailable = marketAi;
             int payroll = new TeamState(team).DailyCost();
+            // Beta.70: o prazo é o da equipe de mercado, mas o cliente nunca paga menos que a folha da empresa. Assim crescer
+            // além do mercado não dá prejuízo; o ganho vem de entregar antes do prazo.
+            payroll = Math.Max(payroll, ownPayroll);
             // Sem teto, vale a curva antiga por contratos; a empresa passa o teto do seu porte (ADR-0055).
             int t = maxTemplate < 0 ? ProjectTemplates.UnlockedFor(contracts) : maxTemplate;
             if (team.weekly && tier >= 0)
@@ -58,8 +66,11 @@ namespace KanbanFactory.Gameplay
                 for (int i = 0; i < 3; i++)
                 {
                     var fitKind = (OfferFit)i;
-                    int template = tier <= Tiers.Micro ? t : (contracts + (i == 0 ? 1 : 0)) % 2 == 0 ? t : ProjectTemplates.Portal;
-                    var clients = i == 0 ? SafeClients : i == 1 ? FitClients : BoldClients;
+                    // Beta.72: cada porte tem seus projetos, do mais simples ao mais trabalhoso. A Segura fica com o primeiro, a
+                    // Ambiciosa com o último, e a No tamanho alterna entre eles a cada rodada.
+                    var projects = ProjectCatalog.ForTier(tier);
+                    int template = i == 0 ? projects[0] : i == 2 ? projects[projects.Length - 1] : projects[contracts % projects.Length];
+                    var clients = ProjectCatalog.Has(template) ? ProjectCatalog.ClientsOf(template) : i == 0 ? SafeClients : i == 1 ? FitClients : BoldClients;
                     var offer = Offer(contracts, fitKind, clients, template, weeklyScope[tier, i],
                         difficulty, team, payroll, reputation, 0, tier, previous);
                     previous = offer.days;
@@ -99,6 +110,18 @@ namespace KanbanFactory.Gameplay
         /// <summary>Custo dos salários se o projeto usar o prazo inteiro.</summary>
         public static int PayrollCost(ProjectOffer offer, int payroll) => payroll * offer.days;
 
+        /// <summary>Margem sobre a folha das semanas planejadas (beta.76: 100, 110 e 120; antes 150, 170 e 190).</summary>
+        public static int WeeklyMarginPercent(OfferFit fit) => fit == OfferFit.Segura ? 100 : fit == OfferFit.NoTamanho ? 110 : 120;
+
+        /// <summary>Quanto da folha cada semana de reserva cobra do cliente (beta.67).</summary>
+        public const int ReservePayPercent = 0;
+
+        /// <summary>Piso do contrato (beta.76): a folha das semanas planejadas e metade da reserva. Usar a reserva toda custa lucro.</summary>
+        public const int DeadlineFloorPercent = 100;
+
+        /// <summary>Quanto da reserva entra no piso (beta.76): inteira na Startup e na Micro, metade na Pequena, nada depois.</summary>
+        public static int ReserveFloorPercentFor(int tier) => tier <= Tiers.Micro ? 100 : tier == Tiers.Small ? 50 : 0;
+
         /// <summary>
         /// Dias que a equipe leva no escopo (ADR-0051): a mediana de algumas partidas do jogador automático
         /// cuidadoso, com sementes fixas, sem prazo e sem falta de caixa. Assim a estimativa vê o que a conta
@@ -113,7 +136,8 @@ namespace KanbanFactory.Gameplay
             if (estimates.TryGetValue(key, out int cached)) return cached;
 
             var days = new List<int>();
-            int runs = withoutDisruptions ? 1 : team.weekly ? 48 : EstimateRuns;
+            // Escopos grandes (beta.76) pedem menos simulações: o mural precisa abrir rápido no navegador.
+            int runs = withoutDisruptions ? 1 : team.weekly ? (draft.cards > 16 ? 16 : draft.cards > 10 ? 24 : 48) : EstimateRuns;
             if (withoutDisruptions)
             {
                 team = team.WithoutTools();
@@ -125,6 +149,7 @@ namespace KanbanFactory.Gameplay
                 if (withoutDisruptions)
                 {
                     def.events = Array.Empty<EventDef>();
+                    def.campaignEvents = null;
                     def.risk = null;
                     def.setbackChance = def.clientReviewChance = 0;
                 }
@@ -166,6 +191,8 @@ namespace KanbanFactory.Gameplay
         public static PhaseDefinition ProjectFor(ProjectOffer offer, int budget = 0, Difficulty difficulty = Difficulty.Normal, TeamDef team = null)
         {
             var def = Difficulties.Apply(ProjectTemplates.Create(offer.template, offer.stage), difficulty);
+            // Beta.75: os projetos do catálogo não falam de reitoria nem de alunos nos eventos.
+            if (ProjectCatalog.Has(offer.template)) ProjectCatalog.Neutralize(def);
             def.id = PhaseId;
             def.weekly = team != null && team.weekly;
             def.progressiveContracts = def.weekly && offer.Progressive;
@@ -192,6 +219,8 @@ namespace KanbanFactory.Gameplay
                         if (offer.fit == OfferFit.Ambiciosa && ev.id != "ev-pedido-urgente") continue;
                     }
                     if (ev.injectCard != null && offer.fit == OfferFit.Segura) continue;
+                    // Beta.76: o risco faz sentido com o porte; auditoria e falha de segurança são problema de empresa média para cima.
+                    if (offer.Progressive && offer.tier >= 0 && offer.tier < EventTier(ev.id)) continue;
                     if (ev.injectCard != null && scheduled.Exists(e => e.injectCard != null)) continue;
                     ev.day = Math.Max(2, (ev.day + 3) / 4);
                     if (ev.injectCard != null && ev.injectCard.dueDays > 0)
@@ -205,8 +234,10 @@ namespace KanbanFactory.Gameplay
                 def.events = ordered.ToArray();
                 def.setbackRolls = 1;
             }
+            // ADR-0106: na campanha os eventos são trocas, sem resposta certa e sem dano obrigatório.
+            if (def.projectResults) EventTradeOffs.Apply(def);
             def.setbackChance = def.setbackChance * CampaignRules.For(difficulty).setbackPercent / 100;
-            ApplyOfferRisk(def, offer.fit);
+            ApplyOfferRisk(def, offer.fit, offer.Progressive ? offer.tier : -1);
             if (def.weekly && !def.progressiveContracts && offer.stage >= 8 && offer.template == ProjectTemplates.App && offer.fit != OfferFit.Segura)
             {
                 foreach (var card in def.cards)
@@ -250,7 +281,8 @@ namespace KanbanFactory.Gameplay
             def.sequentialDelivery = def.weeklyPlanning && offer.sequentialDelivery && hasSplit;
             if (def.sequentialDelivery)
             {
-                def.finalDeliveryName = GameText.Get(offer.template == ProjectTemplates.App ? "quadro.phase.app_final" : "quadro.phase.portal_final");
+                def.finalDeliveryName = ProjectCatalog.Has(offer.template) ? ProjectCatalog.FinalOf(offer.template)
+                    : GameText.Get(offer.template == ProjectTemplates.App ? "quadro.phase.app_final" : "quadro.phase.portal_final");
             }
             bool legacyMilestone = def.progressiveContracts && !def.weeklyPlanning && offer.days >= 10 && offer.tier >= Tiers.Micro;
             if (def.sequentialDelivery && difficulty == Difficulty.Pesadelo && offer.tier >= Tiers.Large)
@@ -261,6 +293,12 @@ namespace KanbanFactory.Gameplay
                 if (def.risk != null) def.risk.bugChance *= 0.80;
             }
             MilestoneRules.Build(def, offer.value, def.sequentialDelivery || legacyMilestone);
+            if (def.projectResults && !(offer.stage == 0 && offer.fit == OfferFit.Segura))
+            {
+                // ADR-0106, etapa 2 (o primeiro contrato seguro fica sem sorteio, para aprender o quadro): eventos da campanha sorteados nas semanas, pelo porte e na escala do contrato.
+                def.campaignTier = Math.Max(0, offer.tier);
+                def.campaignEvents = CampaignEvents.For(def, def.campaignTier);
+            }
             if (budget > 0) def.startBudget = budget;
             // O nome do cliente vai no briefing: no topo do quadro só cabe o nome curto do projeto.
             string client = GameText.Get("escritorio.office_content.contrato_com") + " " + Titled(offer.client) + ".";
@@ -284,14 +322,14 @@ namespace KanbanFactory.Gameplay
             var offer = new ProjectOffer
             {
                 id = PhaseId + "-" + contracts + "-" + (int)fit,
-                client = clients[contracts % clients.Length],
+                client = clients[(contracts + (ProjectCatalog.Has(template) ? (int)fit : 0)) % clients.Length],
                 projectName = ProjectTemplates.NameOf(template),
                 template = template,
                 fit = fit,
                 cards = cards,
                 stage = contracts,
                 tier = Math.Max(0, tier),
-                finePercent = tier < 0 ? 0 : 20 + (int)fit * 10,
+                finePercent = tier < 0 ? 0 : FinePercent(tier, fit),
                 weeklyPlanning = team.weekly && tier >= 0,
                 weeklyFlow = team.weekly && tier >= 0,
                 projectResults = team.weekly && tier >= 0
@@ -309,7 +347,9 @@ namespace KanbanFactory.Gameplay
                 int minimumReserve = fit == OfferFit.Segura ? 3 + offer.plannedWeeks / 6
                     : fit == OfferFit.NoTamanho ? 2 + offer.plannedWeeks / 8 : 1 + offer.plannedWeeks / 12;
                 if (contracts == 0 && tier == Tiers.Garage && fit == OfferFit.Segura) riskWeeks += 2;
-                offer.days = Math.Max(Math.Max(previous + 1, offer.plannedWeeks + minimumReserve), riskWeeks);
+                // Beta.76: o prazo nunca passa de um ano de jogo, mesmo quando a estimativa com riscos não fecha.
+                offer.plannedWeeks = Math.Min(offer.plannedWeeks, MaxProjectWeeks);
+                offer.days = Math.Min(MaxProjectWeeks + minimumReserve, Math.Max(Math.Max(previous + 1, offer.plannedWeeks + minimumReserve), Math.Min(riskWeeks, MaxProjectWeeks)));
                 pricingWeeks = offer.days;
             }
             else
@@ -327,10 +367,26 @@ namespace KanbanFactory.Gameplay
                 }
                 pricingWeeks = Math.Max(estimate, offer.days);
             }
-            // O valor do contrato cobre a folha do prazo, incluindo as semanas reservadas.
-            int margin = team.weekly ? (fit == OfferFit.Segura ? 115 : fit == OfferFit.NoTamanho ? 140 : 175) : MarginPercent(fit);
-            int baseValue = payroll * pricingWeeks * margin / 100;
-            int value = team.weekly ? baseValue * (100 + Math.Max(0, reputation - 10) / 6) / 100 : CampaignRules.ValueWithReputation(baseValue, reputation);
+            int baseValue;
+            if (offer.weeklyFlow)
+            {
+                // O cliente paga o escopo, não o prazo (beta.67): o plano sai com a margem do risco, e a reserva cobre metade
+                // da folha. Assim a proposta mais arriscada não ganha mais só por ter mais folga. O piso garante que entregar
+                // dentro do prazo, mesmo usando a reserva toda, nunca dá prejuízo.
+                int reserveWeeks = Math.Max(0, offer.days - offer.plannedWeeks);
+                long scope = (long)payroll * offer.plannedWeeks * WeeklyMarginPercent(fit) / 100;
+                long reserve = (long)payroll * reserveWeeks * ReservePayPercent / 100;
+                // A reserva entra no piso inteira nos portes pequenos e some da Média em diante (ReserveFloorPercentFor).
+                long floor = (long)payroll * (offer.plannedWeeks * DeadlineFloorPercent + reserveWeeks * ReserveFloorPercentFor(tier)) / 100;
+                baseValue = (int)Math.Max(scope + reserve, floor);
+            }
+            else
+            {
+                // O valor do contrato cobre a folha do prazo, incluindo as semanas reservadas.
+                int margin = team.weekly ? (fit == OfferFit.Segura ? 115 : fit == OfferFit.NoTamanho ? 140 : 175) : MarginPercent(fit);
+                baseValue = payroll * pricingWeeks * margin / 100;
+            }
+            int value = team.weekly ? baseValue * (100 + Math.Max(0, reputation - 10) / 9) / 100 : CampaignRules.ValueWithReputation(baseValue, reputation);
             offer.value = (value + 25) / 50 * 50;
             return offer;
         }
@@ -342,8 +398,8 @@ namespace KanbanFactory.Gameplay
             foreach (var m in team.members)
                 sb.Append('|').Append((int)m.seniority).Append(':').Append((int)m.skill).Append(':').Append((int)m.trait);
             foreach (var member in team.initialWellbeing)
-                sb.Append('|').Append(member.id).Append(':').Append(member.stamina).Append(':').Append(member.morale)
-                    .Append(':').Append(member.vacationStartsIn).Append(':').Append(member.vacationWeeksLeft).Append(':').Append(member.bugs);
+                sb.Append('|').Append(member.id).Append(':').Append(member.stamina)
+                    .Append(':').Append(member.vacationStartsIn).Append(':').Append(member.vacationWeeksLeft);
             sb.Append('|').Append(Math.Min(2, team.campaignWeeksPlayed)).Append('|').Append(team.absenceChance);
             sb.Append('|').Append(team.aiAvailable).Append('|').Append(team.testToolPercent);
             if (team.aiAvailable)
@@ -353,7 +409,7 @@ namespace KanbanFactory.Gameplay
             if (tools != null)
                 sb.Append('|').Append(tools.devPercent).Append('|').Append(tools.testPercent)
                     .Append('|').Append(tools.bugPercent).Append('|').Append(tools.clientReviewPercent).Append('|').Append(tools.delayPercent)
-                    .Append('|').Append(tools.staminaCostPercent).Append('|').Append(tools.moraleStartBonus).Append('|').Append(tools.restGainBonus)
+                    .Append('|').Append(tools.staminaCostPercent).Append('|').Append(tools.restGainBonus)
                     .Append('|').Append(tools.codeReview).Append('|').Append(tools.smallBugs).Append('|').Append(tools.aiRiskPercent);
             return sb.ToString();
         }
@@ -374,10 +430,46 @@ namespace KanbanFactory.Gameplay
             return cards;
         }
 
-        /// <summary>A segura corre metade dos riscos da dificuldade; a ambiciosa, 60% a mais (teto de 95%).</summary>
-        static void ApplyOfferRisk(PhaseDefinition def, OfferFit fit)
+        /// <summary>
+        /// Multa do contrato em % do valor (beta.76): cresce com o porte e com o risco da proposta. A Startup erra barato;
+        /// a Multinacional responde por contratos que valem milhões.
+        /// </summary>
+        public static int FinePercent(int tier, OfferFit fit)
         {
-            double k = RiskPercent(fit) / 100.0;
+            int t = Math.Max(Tiers.Garage, Math.Min(Tiers.Max, tier));
+            return FineBase[t] + (int)fit * FineStep[t];
+        }
+
+        static readonly int[] FineBase = { 10, 15, 15, 20, 25, 26 };
+        static readonly int[] FineStep = { 5, 5, 7, 8, 7, 7 };
+
+        /// <summary>Chance de atraso e de bug pelo porte, em % (beta.76): contrato grande tem mais partes para dar errado.</summary>
+        public static int TierRiskPercent(int tier) => tier < 0 ? 100 : 80 + 10 * Math.Max(Tiers.Garage, Math.Min(Tiers.Max, tier));
+
+        /// <summary>
+        /// Porte a partir do qual o evento aparece no contrato (beta.76): pedido do cliente, escopo, defeito e férias valem
+        /// sempre; demonstração e requisito a partir da Micro; fornecedor, homologação e dados errados a partir da Pequena;
+        /// auditoria e falha de segurança a partir da Média.
+        /// </summary>
+        public static int EventTier(string id)
+        {
+            switch (id)
+            {
+                case "pes-demo":
+                case "pes-requisito": return Tiers.Micro;
+                case "pes-fornecedor":
+                case "pes-homologacao":
+                case "pes-hotfix-notas": return Tiers.Small;
+                case "pes-auditoria":
+                case "pes-hotfix-seguranca": return Tiers.Medium;
+                default: return Tiers.Garage;
+            }
+        }
+
+        /// <summary>A segura corre metade dos riscos da dificuldade; a ambiciosa, 60% a mais; o porte soma de 0,8× a 1,3× (teto de 95%).</summary>
+        static void ApplyOfferRisk(PhaseDefinition def, OfferFit fit, int tier = -1)
+        {
+            double k = RiskPercent(fit) / 100.0 * TierRiskPercent(tier) / 100.0;
             def.setbackChance = Math.Min(0.95, def.setbackChance * k);
             if (def.risk == null) return;
             // Cópia: o RiskDef pode ser o mesmo objeto da definição da dificuldade.

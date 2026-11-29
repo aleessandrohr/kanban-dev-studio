@@ -97,9 +97,8 @@ namespace KanbanFactory.UI
             };
             if (def.progressiveContracts)
             {
-                int count = def.cards.Length;
-                if (def.sequentialDelivery && state != null)
-                    count = Array.FindAll(def.cards, card => (card.milestone != 0) == (state.ContractPhaseIndex == 1)).Length;
+                int count = state == null ? def.cards.Length
+                    : def.sequentialDelivery ? state.ContractProgress().PhaseTotal : state.ContractCardCount;
                 items = new List<(string, string)>
                 {
                     (GameText.Get("quadro.project.scope"), GameText.Format("quadro.project.acceptance", count)),
@@ -112,7 +111,8 @@ namespace KanbanFactory.UI
             for (int i = 0; i < items.Count; i++)
             {
                 var row = Ui.Rect("Rule" + i, rules);
-                row.HBand(true, i * 47, 44);
+                float pitch = Mathf.Min(62f, 330f / items.Count);
+                row.HBand(true, i * pitch, pitch - 6);
                 var tag = Ui.Box("Tag", row, Theme.PanelRaised);
                 tag.rectTransform.Place(new Vector2(0, 0.5f), Vector2.zero, new Vector2(120, 40));
                 var tagText = Ui.Label("TagText", tag.transform, items[i].tag, Theme.Display, 22, Theme.Safety, TextAnchor.MiddleCenter);
@@ -127,8 +127,8 @@ namespace KanbanFactory.UI
             {
                 string budget = Theme.Money(state?.Budget ?? def.startBudget);
                 meta.text = def.sequentialDelivery
-                    ? GameText.Format("quadro.project.briefing_phased_summary", def.cards.Length, state?.FinalDeadline ?? def.totalDays, budget)
-                    : GameText.Format("quadro.project.briefing_summary", def.totalDays, budget);
+                    ? GameText.Format("quadro.project.briefing_phased_summary", state?.ContractCardCount ?? def.cards.Length, state?.FinalDeadline ?? def.totalDays, budget)
+                    : GameText.Format("quadro.project.briefing_summary", state?.FinalDeadline ?? def.totalDays, budget);
             }
         }
 

@@ -24,14 +24,12 @@ namespace KanbanFactory.Gameplay
                     var d = Team.Find(saved.id);
                     if (d == null) continue;
                     d.Stamina = saved.stamina;
-                    d.Morale = saved.morale;
                     d.VacationStartsIn = saved.vacationStartsIn;
                     d.VacationDaysLeft = saved.vacationWeeksLeft;
-                    d.BugCount = saved.bugs;
                     d.AbsentLastWeek = saved.absentLastWeek;
                 }
 
-            // WIP = pessoas da área (ADR-0062).
+            // WIP = pessoas da área, um cartão cada (ADR-0062, beta.72).
             foreach (var col in Board.Columns)
                 if (col.Kind == ColumnKind.Work) col.WipLimit = System.Math.Max(1, Team.AreaCount(col.Area));
         }
@@ -97,7 +95,14 @@ namespace KanbanFactory.Gameplay
                 Changed?.Invoke();
                 return true;
             }
-            if (IsWeekly && d.AssignedCount >= Team.AssignmentLimit(d)) return false;
+            if (IsWeekly && d.AssignedCount >= Team.AssignmentLimit(d))
+            {
+                // Beta.72: na campanha, um cartão por pessoa; pedir outro cartão traz a pessoa para ele (TRAZER).
+                if (!Def.progressiveContracts || !Team.CanWorkOn(d, card, Board)) return false;
+                Team.MoveAssignee(d, card, Board);
+                Changed?.Invoke();
+                return true;
+            }
             // Uma pessoa por cartão: quem estava sai e fica livre.
             if (Team.CanWorkOn(d, card, Board))
                 foreach (var other in Team.On(card)) Team.Release(other, card);
@@ -125,9 +130,10 @@ namespace KanbanFactory.Gameplay
             var dev = Team.Find(developerId);
             var option = WeeklyStaffOption(card, dev);
             if (option == AssignOption.OnCard) return true;
-            if (option != AssignOption.Free && option != AssignOption.Replace) return false;
+            if (option != AssignOption.Free && option != AssignOption.Replace && option != AssignOption.Switch) return false;
 
-            Team.ReplaceAssignee(card, dev);
+            if (option == AssignOption.Switch) Team.MoveAssignee(dev, card, Board);
+            else Team.ReplaceAssignee(card, dev);
             Record("weekly-assignee", cardId, developerId);
             Changed?.Invoke();
             return true;
@@ -168,7 +174,7 @@ namespace KanbanFactory.Gameplay
         /// <summary>Jogador automático, simulação e golden master: a escala inteira automática, como até a beta.35.</summary>
         public void UseAutomaticStaffing()
         {
-            if (HasTeam) Team.UseAutomaticForAll();
+            if (HasTeam && Team.UseAutomaticForAll()) Record("auto-all");
         }
 
         /// <summary>Quando o cartão sai de uma coluna de trabalho, quem estava nele fica livre. A escala nova sai no fim do dia.</summary>
@@ -187,7 +193,8 @@ namespace KanbanFactory.Gameplay
                 d.LastPoints = 0;
             }
 
-            var weeklyWork = IsWeekly ? PreviewWeeklyWork() : null;
+            var weeklyWork = IsWeekly ? AllocateWeeklyWork(null, report.Helps) : null;
+            HelpsGiven += report.Helps.Count;
             foreach (var col in Board.Columns)
             {
                 if (col.Kind != ColumnKind.Work) continue;
@@ -260,7 +267,16 @@ namespace KanbanFactory.Gameplay
             report.Progressed++;
             if (Def.weeklyPlanning && card.Remaining[stage] > 0) report.PartialWork.Add(card);
             // Quem desenvolve define o risco de bug; teste não acrescenta.
-            if (col.Area == Skill.Development) card.BugModifier = System.Math.Max(card.BugModifier, Team.GetBugModifier(devs, card, Board));
+            if (col.Area == Skill.Development)
+            {
+                double modifier = Team.GetBugModifier(devs, Board, out var source);
+                if (modifier > card.BugModifier)
+                {
+                    card.BugModifier = modifier;
+                    if (UsesWeeklyAvailability && source != null)
+                        card.BugRiskFactors = Team.BugRiskFactors(source, devs, Board);
+                }
+            }
             if (card.Remaining[stage] > 0) return;
 
             card.Points[stage] = 0;
@@ -268,7 +284,6 @@ namespace KanbanFactory.Gameplay
             {
                 d.StagesDone++;
                 GrantStageXp(d, card, report);
-                TeamState.ChangeMorale(d, MoraleDeltas.StageDone);
             }
             if (TryRejectInQa(card, col, devs, report)) return;
             report.Finished.Add(card);
@@ -303,13 +318,12 @@ namespace KanbanFactory.Gameplay
             }
         }
 
-        /// <summary>O atraso cobra de quem estava no cartão (ADR-0063): moral menor hoje e hora extra amanhã para terminar.</summary>
+        /// <summary>O atraso cobra de quem estava no cartão (ADR-0063): hora extra amanhã para terminar.</summary>
         void PutInOvertime(List<Developer> devs, DayReport report)
         {
             foreach (var d in devs)
             {
                 d.OvertimeNext = true;
-                TeamState.ChangeMorale(d, MoraleDeltas.Delayed);
                 report.Overtime.Add(d);
             }
         }
@@ -335,11 +349,7 @@ namespace KanbanFactory.Gameplay
                           (GameText.Get("quadro.game_state_team.esteja_desenvolvido_antes_o_cartao") + " ") + col.Title + (" " + GameText.Get("quadro.game_state_team.ate_la"));
             Log.Add(new LogEntry { Day = Day, Kind = LogKind.Delay, CardId = card.Id, Title = GameText.Get("quadro.game_state_team.dependencia"), Message = text });
             report.Setbacks.Add(new SetbackResult { Title = GameText.Get("quadro.game_state_team.dependencia_2"), Text = text, Card = card });
-            foreach (var d in devs)
-            {
-                TeamState.ChangeMorale(d, MoraleDeltas.Blocked);
-                Team.Release(d, card);
-            }
+            foreach (var d in devs) Team.Release(d, card);
             return true;
         }
 
@@ -361,25 +371,6 @@ namespace KanbanFactory.Gameplay
 
                 card.BlockedBy = null;
                 report?.Unblocked.Add(card);
-            }
-        }
-
-        /// <summary>Bug na entrega: a moral de quem trabalhou no cartão cai (ADR-0063).</summary>
-        void ChargeBugMorale(Card card)
-        {
-            if (!HasTeam) return;
-
-            foreach (var id in card.WorkedBy)
-            {
-                var d = Team.Find(id);
-                if (d == null) continue;
-                if (UsesWeeklyAvailability)
-                {
-                    d.BugCount++;
-                    if (d.BugCount < 2 || d.LastBugMoraleWeek == Day) continue;
-                    d.LastBugMoraleWeek = Day;
-                }
-                TeamState.ChangeMorale(d, MoraleDeltas.NewBug);
             }
         }
 
@@ -405,9 +396,9 @@ namespace KanbanFactory.Gameplay
                 {
                     var owner = owners[0];
                     if (UsesWeeklyAvailability && owner.IsExhausted && !owner.OnVacation) return -1;
-                    int rate = Team.GetOutput(owner, card, Board, false, UsesWeeklyAvailability && owner.OnVacation) * WorkUnitsPerWeek;
+                    int rate = Team.WeeklyCardRate(owner, card, Board, false, UsesWeeklyAvailability && owner.OnVacation);
                     if (rate <= 0) return -1;
-                    capacity = System.Math.Max(1, rate * WeeklyCapacityPercent(owner) / 100);
+                    capacity = System.Math.Max(1, rate * TeamState.WeekTimePercent(owner) / 100);
                     var work = PreviewWeeklyWork();
                     int forecast = work.TryGetValue(card.Id, out int points) ? points : 0;
                     int upcomingLeave = UsesWeeklyAvailability && need > forecast && owner.VacationStartsIn > 0 ? 1 : 0;
@@ -465,15 +456,30 @@ namespace KanbanFactory.Gameplay
 
         public IReadOnlyDictionary<string, int> PreviewWeeklyWork() => AllocateWeeklyWork(null);
 
-        Dictionary<string, int> AllocateWeeklyWork(IReadOnlyDictionary<string, int> projected)
+        /// <summary>Ajuda da semana (beta.72): quem terminou o próprio cartão e emprestou o resto do tempo a um colega.</summary>
+        public sealed class WeeklyHelp
+        {
+            public Developer Helper;
+            public Card Card;
+            public int Points;
+        }
+
+        /// <summary>Vezes que alguém ajudou no cartão de um colega neste projeto (beta.72; o Téo explica a primeira).</summary>
+        public int HelpsGiven { get; private set; }
+
+        /// <summary>Menos que isso de semana livre (em %) não dá para ajudar ninguém.</summary>
+        public const int MinHelpPercent = 20;
+
+        Dictionary<string, int> AllocateWeeklyWork(IReadOnlyDictionary<string, int> projected, List<WeeklyHelp> helps = null)
         {
             var work = new Dictionary<string, int>();
             if (!IsWeekly || !HasTeam || IsFinalWeekDelivery) return work;
 
+            var leftover = new Dictionary<Developer, int>();
             foreach (var dev in Team.Members)
             {
                 if (!Team.CanWorkThisTurn(dev)) continue;
-                int capacity = WeeklyCapacityPercent(dev);
+                int capacity = TeamState.WeekTimePercent(dev);
                 bool worked = false;
                 foreach (var col in Board.Columns)
                 {
@@ -482,7 +488,7 @@ namespace KanbanFactory.Gameplay
                     foreach (var card in col.Cards)
                     {
                         if (!dev.HasCard(card.Id) || card.IsBlocked || card.Remaining[stage] <= 0) continue;
-                        int rate = Team.GetOutput(dev, card, Board, false) * WorkUnitsPerWeek;
+                        int rate = Team.WeeklyCardRate(dev, card, Board, false);
                         int available = capacity - (worked ? 10 : 0);
                         if (rate <= 0 || available <= 0) continue;
 
@@ -495,8 +501,47 @@ namespace KanbanFactory.Gameplay
                         worked = true;
                     }
                 }
+                if (worked && capacity > MinHelpPercent) leftover[dev] = capacity;
             }
+            if (Def.progressiveContracts) AllocateHelp(work, projected, leftover, helps);
             return work;
+        }
+
+        /// <summary>
+        /// Swarming (beta.72): cada pessoa fica com um cartão só. Quem termina o seu na semana usa o tempo que sobra no
+        /// cartão de um colega da mesma coluna, rendendo como a segunda pessoa no cartão. Pessoa livre não ajuda sozinha:
+        /// escalar continua sendo escolha do jogador.
+        /// </summary>
+        void AllocateHelp(Dictionary<string, int> work, IReadOnlyDictionary<string, int> projected,
+            Dictionary<Developer, int> leftover, List<WeeklyHelp> helps)
+        {
+            foreach (var pair in leftover)
+            {
+                var dev = pair.Key;
+                int available = pair.Value - 10;
+                foreach (var col in Board.Columns)
+                {
+                    if (available <= 0) break;
+                    if (col.Kind != ColumnKind.Work || col.Stopped || !Team.IsHome(dev, col)) continue;
+                    int stage = col.WorkStage;
+                    foreach (var card in col.Cards)
+                    {
+                        if (available <= 0) break;
+                        if (dev.HasCard(card.Id) || card.IsBlocked || card.Remaining[stage] <= 0 || Team.WorkingOn(card).Count == 0) continue;
+                        int need = projected == null ? WorkPointsRemaining(card, stage)
+                            : projected.TryGetValue(card.Id, out int left) ? left : 0;
+                        work.TryGetValue(card.Id, out int planned);
+                        int rest = need - planned;
+                        int rate = Team.WeeklyCardRate(dev, card, Board, true);
+                        if (rest <= 0 || rate <= 0) continue;
+                        int points = System.Math.Min(rest, rate * available / 100);
+                        if (points <= 0) continue;
+                        work[card.Id] = planned + points;
+                        available -= (points * 100 + rate - 1) / rate;
+                        helps?.Add(new WeeklyHelp { Helper = dev, Card = card, Points = points });
+                    }
+                }
+            }
         }
 
         int GetTeamOutput(List<Developer> devs, Card card)

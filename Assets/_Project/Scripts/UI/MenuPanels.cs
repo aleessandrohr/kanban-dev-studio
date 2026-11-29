@@ -27,6 +27,7 @@ namespace KanbanFactory.UI
             var close = Ui.Button("Close", p, GameText.Get("common.close"), Ui.ButtonStyle.Secondary, onClose, 22);
             close.Rect.Place(new Vector2(1, 1), new Vector2(-40, -28), new Vector2(160, 52));
 
+            DialogEscape.Bind(p, onClose);
             p.gameObject.SetActive(false);
             return p;
         }

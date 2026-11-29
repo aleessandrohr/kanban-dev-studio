@@ -36,18 +36,38 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void NewMechanic_BringsTheMentorBack()
+        public void NewMechanic_BecomesATip_NotTheMentor()
         {
             var c = Company.New(Difficulty.Normal);
             c.MarkMentorSeen(MentorGuide.OfficeIntro);
+            c.MarkMentorSeen(MentorGuide.BoardIntro);
             c.Data.tier = Tiers.Micro;
             c.Data.cash = 100000;
 
-            Assert.AreEqual("porte-" + Tiers.Micro, MentorGuide.Next(c, MentorPlace.Office).Id, "Porte novo.");
-            c.MarkMentorSeen("porte-" + Tiers.Micro);
-            Assert.IsTrue(c.BuyUpgrade(Tools.AutoDev));
+            Assert.IsNull(MentorGuide.Next(c, MentorPlace.Office), "Depois da apresentação o Téo não volta.");
+            var tier = CampaignTips.Next(c, MentorPlace.Office);
+            Assert.AreEqual("porte-" + Tiers.Micro, tier.Id, "Porte novo vira dica no escritório.");
+            StringAssert.Contains(c.CurrentTier.Name.ToLowerInvariant(), tier.Text(c));
+            c.MarkMentorSeen(tier.Id);
 
-            Assert.AreEqual("escala-dev", MentorGuide.Next(c, MentorPlace.Office).Id, "A escala automática pede explicação.");
+            Assert.IsTrue(c.BuyUpgrade(Tools.AutoDev));
+            Assert.IsTrue(c.Accept(c.Offers[0].id));
+            var state = c.ResumeProject();
+            Assert.AreEqual("escala-dev", CampaignTips.Next(c, MentorPlace.Board, state).Id, "A escala automática vira dica na faixa do quadro.");
+        }
+
+        [Test]
+        public void EveryTip_HasATitleAndAShortText()
+        {
+            var c = Company.New(Difficulty.Normal);
+            var ids = new System.Collections.Generic.HashSet<string>();
+            foreach (var t in CampaignTips.All)
+            {
+                Assert.IsTrue(ids.Add(t.Id), "Dica repetida: " + t.Id);
+                Assert.IsFalse(t.Title.StartsWith("quadro.") || t.Title.StartsWith("office."), t.Id);
+                Assert.LessOrEqual(t.Text(c).Length, 320, t.Id + ": a dica precisa caber na faixa.");
+            }
+            foreach (var t in MentorGuide.Topics) Assert.IsFalse(ids.Contains(t.Id), "O Téo e as dicas não dividem ids: " + t.Id);
         }
 
         [Test]
@@ -67,26 +87,19 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void FirstAcademicContract_ExplainsTheVisibleDependencyOnce()
+        public void FirstBoardIntro_ExplainsTheDependency_AndTheMentorStaysQuietAfter()
         {
             var company = Company.New(Difficulty.Normal);
             var offer = company.Offers.Find(o => o.fit == OfferFit.NoTamanho);
-            Assert.AreEqual(ProjectTemplates.Academic, offer.template);
-            Assert.AreEqual(0, offer.stage);
             Assert.IsTrue(company.Accept(offer.id));
             var state = company.ResumeProject();
             Assert.IsTrue(state.Board.Find("KF-02").DependencyKnown);
-            Assert.AreEqual(MentorGuide.BoardIntro, MentorGuide.Next(company, MentorPlace.Board, state).Id);
+            var intro = MentorGuide.Next(company, MentorPlace.Board, state);
+            Assert.AreEqual(MentorGuide.BoardIntro, intro.Id);
+            CollectionAssert.Contains(intro.Lines, GameText.Get("mentor.dependencies.ready"));
+            CollectionAssert.Contains(intro.Lines, GameText.Get("mentor.one_card.rule"));
 
             company.MarkMentorSeen(MentorGuide.BoardIntro);
-            state.Board.Find("KF-02").DependencyKnown = false;
-            Assert.IsNull(MentorGuide.Next(company, MentorPlace.Board, state), "O cartão ainda não mostra a dependência.");
-
-            state.Board.Find("KF-02").DependencyKnown = true;
-            Assert.AreEqual("dependencias", MentorGuide.Next(company, MentorPlace.Board, state).Id);
-
-            MentorGuide.SkipAll(company, MentorPlace.Board, state);
-            Assert.IsTrue(company.HasSeenMentor("dependencias"));
             Assert.IsNull(MentorGuide.Next(company, MentorPlace.Board, state));
         }
 
@@ -115,20 +128,19 @@ namespace KanbanFactory.Tests
         }
 
         [Test]
-        public void ClickSteps_SayWhatToClick_WhichPanelOpens_AndHowItCloses()
+        public void FirstTours_KeepTheOfficeToOneAction_AndTheBoardToSixLines()
         {
-            int clicks = 0;
-            foreach (var t in MentorGuide.Topics)
-                foreach (var s in t.Steps)
-                {
-                    if (!s.WaitsForClick) continue;
-                    clicks++;
-                    Assert.IsNotEmpty(s.Target, t.Id + ": ADR-0075, o passo de clique destaca onde clicar.");
-                    Assert.IsNotEmpty(s.Panel, t.Id);
-                    Assert.IsTrue(s.Close.StartsWith(s.Panel), t.Id + ": o botão de fechar fica no painel.");
-                    Assert.IsNotEmpty(s.Details, t.Id + ": com o painel aberto, o Téo detalha.");
-                }
-            Assert.GreaterOrEqual(clicks, 3, "O tour do escritório passa pelo mural, finanças e melhorias.");
+            var company = Company.New(Difficulty.Normal);
+            var office = MentorGuide.Next(company, MentorPlace.Office);
+            Assert.That(office.Steps, Has.Length.EqualTo(1));
+            var mural = office.Steps[0];
+            Assert.That(mural.WaitsForClick, Is.True);
+            Assert.That(mural.Target, Is.EqualTo("Mural"));
+            Assert.That(mural.Panel, Is.EqualTo("Offers/MURAL"));
+            Assert.That(mural.Details, Has.Length.EqualTo(1));
+
+            var board = MentorGuide.Next(company, MentorPlace.Board);
+            Assert.That(board.Lines, Has.Length.EqualTo(6));
         }
     }
 }

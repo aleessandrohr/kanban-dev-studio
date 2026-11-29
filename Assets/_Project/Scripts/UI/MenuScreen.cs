@@ -28,6 +28,7 @@ namespace KanbanFactory.UI
         static bool handledArgs;
 
         RectTransform root, credits, floor;
+        GameObject panelShade;
         OptionsPanel options;
         NewCampaignPanel newCampaign;
         LoadPanel load;
@@ -189,18 +190,16 @@ namespace KanbanFactory.UI
         void BuildSaved(RectTransform card, Company c)
         {
             var d = c.Data;
-            Chip(card, Difficulties.Name(d.difficulty).ToUpperInvariant(), d.difficulty == Difficulty.Pesadelo ? Theme.Error : Theme.Safety, 32);
+            Chip(card, c.CurrentTier.Name.ToUpperInvariant(), Theme.Safety, 32);
             string status = d.bankrupt ? GameText.Get("save.line.bankrupt") : d.hasActive ? GameText.Format("save.line.active", d.active.client) : GameText.Get("save.line.idle");
             Ui.Label("Status", card, status, Theme.Body, 15, d.bankrupt ? Theme.Error : Theme.InkMuted, TextAnchor.MiddleLeft, wrap: true)
-                .rectTransform.HBand(true, 138, 44, 180, 32);
+                .rectTransform.HBand(true, 138, 44, 230, 32);
 
             float tileWidth = (CardWidth - 64 - 16) / 2;
             int cash = c.OperatingCash;
-            Tile(card, 0, 0, tileWidth, GameText.Get("menu.stat.cash"), Theme.Money(cash), cash < 0 ? Theme.Error : Theme.Ink,
-                d.debt > 0 ? GameText.Format("menu.stat.debt", Theme.Money(d.debt)) : GameText.Get("menu.stat.nodebt"));
+            Tile(card, 0, 0, tileWidth, GameText.Get("menu.stat.cash"), Theme.Money(cash), cash < 0 ? Theme.Error : Theme.Ink, "");
             Tile(card, 1, 0, tileWidth, GameText.Get("menu.stat.reputation"), Theme.Thousands(c.ReputationPoints), Theme.Ink, "");
-            Tile(card, 0, 1, tileWidth, GameText.Get("menu.stat.ranking"), GameText.Format("menu.stat.position", c.Position, c.Ranking.Count), Theme.Ink,
-                GameText.Format("menu.stat.valuepos", c.ValuePosition));
+            Tile(card, 0, 1, tileWidth, GameText.Get("menu.stat.ranking"), GameText.Format("menu.stat.position", c.Position, c.Ranking.Count), Theme.Ink, "");
             Tile(card, 1, 1, tileWidth, GameText.Get("menu.stat.contracts"), d.completed.ToString(), Theme.Ok, GameText.Plural("menu.stat.fined", d.failed));
 
             int saves = CompanyStore.List(Storage.Current).Count;
@@ -217,7 +216,7 @@ namespace KanbanFactory.UI
         static void Chip(RectTransform card, string text, Color color, float x)
         {
             var chip = Ui.Box("Chip", card, color).rectTransform;
-            chip.Place(new Vector2(0, 1), new Vector2(x, -140), new Vector2(132, 30));
+            chip.Place(new Vector2(0, 1), new Vector2(x, -140), new Vector2(182, 30));
             Ui.Label("Text", chip, text, Theme.Display, 20, Theme.Ink, TextAnchor.MiddleCenter).rectTransform.Fill();
         }
 
@@ -345,6 +344,10 @@ namespace KanbanFactory.UI
 
         void BuildPanels()
         {
+            var shade = Ui.Box("PanelShade", root, Theme.Shadow, raycast: true);
+            shade.rectTransform.Fill();
+            panelShade = shade.gameObject;
+            panelShade.SetActive(false);
             credits = CreditsPanel.Create(root, HidePanels);
             options = OptionsPanel.Create(root, HidePanels, Reload);
             newCampaign = NewCampaignPanel.Create(root, HidePanels, Found);
@@ -374,12 +377,14 @@ namespace KanbanFactory.UI
         {
             bool show = !panel.gameObject.activeSelf;
             HidePanels();
+            panelShade.SetActive(show);
             panel.gameObject.SetActive(show);
             if (show) Tween.Pop(panel, 1.02f, 0.2f);
         }
 
         void HidePanels()
         {
+            panelShade.SetActive(false);
             credits.gameObject.SetActive(false);
             options.gameObject.SetActive(false);
             newCampaign.gameObject.SetActive(false);
@@ -403,9 +408,9 @@ namespace KanbanFactory.UI
             OpenSave(CompanyStore.LastId(Storage.Current));
         }
 
-        static void Found(string name, Difficulty d)
+        static void Found(string name)
         {
-            CompanyStore.StartNew(name, d);
+            CompanyStore.StartNew(name, Difficulty.Normal);
             OpenOffice();
         }
 

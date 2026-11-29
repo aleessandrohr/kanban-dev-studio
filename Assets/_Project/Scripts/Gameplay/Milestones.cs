@@ -71,7 +71,9 @@ namespace KanbanFactory.Gameplay
                         new MilestoneDef
                         {
                             index = 1,
-                            name = GameText.Get(def.cards[0].id.StartsWith("AP-") ? "quadro.week.milestone_classes" : "quadro.week.milestone_portal"),
+                            // Beta.76: os projetos do catálogo (clínica, varejo, marketplace...) não falam de aluno na fase I.
+                            name = GameText.Get(def.cards[0].id.StartsWith("AP-") ? "quadro.week.milestone_classes"
+                                : def.cards[0].id.StartsWith("PA-") || def.cards[0].id.StartsWith("KF-") ? "quadro.week.milestone_portal" : "quadro.week.milestone_base"),
                             dueDay = (def.totalDays + 1) / 2,
                             value = WeeklyEntitlement(value),
                             contractedPayout = def.sequentialDelivery ? (int)Math.Round(value * 0.35) : -1

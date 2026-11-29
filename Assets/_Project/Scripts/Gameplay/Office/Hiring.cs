@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace KanbanFactory.Gameplay
 {
@@ -8,7 +9,33 @@ namespace KanbanFactory.Gameplay
     /// </summary>
     public static class Hiring
     {
+        /// <summary>Nomes de reserva, só para trocar o nome de quem chegaria com o mesmo nome de alguém da equipe.</summary>
+        static readonly string[] SpareNames = { GameText.Get("escritorio.hiring.spare.0"), GameText.Get("escritorio.hiring.spare.1"), GameText.Get("escritorio.hiring.spare.2"), GameText.Get("escritorio.hiring.spare.3"), GameText.Get("escritorio.hiring.spare.4"), GameText.Get("escritorio.hiring.spare.5"), GameText.Get("escritorio.hiring.spare.6"), GameText.Get("escritorio.hiring.spare.7"), GameText.Get("escritorio.hiring.spare.8"), GameText.Get("escritorio.hiring.spare.9") };
+
+        /// <summary>
+        /// Ninguém na equipe repete nome: o candidato com nome de alguém da equipe (ou de outro candidato) ganha o primeiro
+        /// nome livre. O id não muda, então a contratação e o save continuam iguais.
+        /// </summary>
+        public static void AvoidNames(List<DeveloperDef> candidates, List<DeveloperDef> team)
+        {
+            var taken = new HashSet<string>();
+            foreach (var m in team) taken.Add(m.name);
+            foreach (var c in candidates)
+            {
+                if (taken.Contains(c.name))
+                    for (int i = 0; i < AvailableNames.Length; i++)
+                    {
+                        if (taken.Contains(AvailableNames[i])) continue;
+                        c.name = AvailableNames[i];
+                        c.appearance = FirstHireAppearance + i;
+                        break;
+                    }
+                taken.Add(c.name);
+            }
+        }
+
         static readonly string[] Names = { GameText.Get("escritorio.hiring.fia"), GameText.Get("escritorio.hiring.gui"), GameText.Get("escritorio.hiring.hana"), GameText.Get("escritorio.hiring.igor"), GameText.Get("escritorio.hiring.ju"), GameText.Get("escritorio.hiring.kai"), GameText.Get("escritorio.hiring.lia"), GameText.Get("escritorio.hiring.max"), GameText.Get("escritorio.hiring.nina") };
+        static readonly string[] AvailableNames = Names.Concat(SpareNames).ToArray();
 
         /// <summary>Primeiro desenho de <c>UI/Crew.cs</c> usado pelos contratados (0 a 4 são a equipe inicial).</summary>
         public const int FirstHireAppearance = 5;
@@ -117,7 +144,15 @@ namespace KanbanFactory.Gameplay
         /// <summary>Nível salarial e de saída da campanha: salários escalados pela dificuldade (ADR-0022).</summary>
         public static SeniorityDef[] LevelsFor(CampaignSettings c)
         {
-            var levels = TeamDef.DefaultLevels();
+            // Escada da campanha (beta.72): com um cartão por pessoa, subir de nível é render mais, aguentar cartões mais
+            // complexos e errar e atrasar menos. O modo clássico e o golden master seguem com TeamDef.DefaultLevels.
+            var levels = new[]
+            {
+                new SeniorityDef(Seniority.Junior, 12, 2, 1.5, 0) { delayModifier = 1.3 },
+                new SeniorityDef(Seniority.Pleno, 16, 3, 1.0, 0),
+                new SeniorityDef(Seniority.Senior, 20, 4, 0.6, 0) { delayModifier = 0.7 },
+                new SeniorityDef(Seniority.TechLead, 24, 5, 0.4, 0) { delayModifier = 0.5 }
+            };
             foreach (var l in levels) l.salaryPerDay = SalaryOf(l.seniority, c);
             return levels;
         }

@@ -44,7 +44,7 @@ namespace KanbanFactory.Tests
         }
 
         [UnityTest]
-        public IEnumerator Play_WithoutSave_FoundsACompanyWithNameAndDifficulty()
+        public IEnumerator Play_WithoutSave_FoundsAStartupFromItsName()
         {
             yield return LoadMenu();
 
@@ -53,14 +53,15 @@ namespace KanbanFactory.Tests
             Assert.IsTrue(IsActive(GameText.Get("newcampaign.title")), "Sem save, JOGAR abre a fundação da empresa.");
 
             Object.FindAnyObjectByType<UI.NewCampaignPanel>().SetName("fluxo software");
-            Click("Difficulty2");
+            Assert.That(GameObject.Find("DifficultyCaption"), Is.Null);
             Click("StartCampaign");
             yield return null;
             yield return null;
 
             Assert.IsTrue(CompanyStore.HasCampaign);
             Assert.AreEqual("FLUXO SOFTWARE", CompanyStore.Current.Data.name);
-            Assert.AreEqual(Gameplay.Difficulty.Dificil, CompanyStore.Current.Data.difficulty);
+            Assert.AreEqual(Gameplay.Difficulty.Normal, CompanyStore.Current.Data.difficulty);
+            Assert.AreEqual(Gameplay.Tiers.Garage, CompanyStore.Current.Tier);
             Assert.AreEqual(GameSession.OfficeScene, SceneManager.GetActiveScene().name);
         }
 
@@ -87,6 +88,33 @@ namespace KanbanFactory.Tests
             yield return null;
             yield return null;
             Assert.AreEqual("PRIMEIRA", CompanyStore.Current.Data.name, "JOGAR continua a última aberta.");
+        }
+
+        /// <summary>REV-06: com mais de sete empresas, a lista pagina, e qualquer uma continua alcançável.</summary>
+        [UnityTest]
+        public IEnumerator Load_WithNineSaves_PagesToTheOldest()
+        {
+            for (int i = 0; i < 9; i++) CompanyStore.StartNew("Empresa " + i, Gameplay.Difficulty.Normal);
+            CompanyStore.ResetCache();
+            var all = CompanyStore.List(Storage.Current);
+            yield return LoadMenu();
+
+            Click("Load");
+            yield return null;
+            Assert.IsTrue(IsActive("Open6"), "A primeira página mostra sete.");
+            Assert.IsFalse(IsActive("Open7"));
+            Assert.IsTrue(IsActive("NextPage"), "Há como ir para as mais antigas.");
+
+            Click("NextPage");
+            yield return null;
+            Assert.IsTrue(IsActive("Open1"), "A segunda página mostra as duas que sobraram.");
+            Assert.IsFalse(IsActive("Open2"));
+
+            Click("Open1");
+            yield return null;
+            yield return null;
+            Assert.AreEqual(all[8].id, CompanyStore.Current.Data.id, "A última da lista abre.");
+            Assert.AreEqual(GameSession.OfficeScene, SceneManager.GetActiveScene().name);
         }
         [UnityTest]
         public IEnumerator Options_SaveOnTheSpot_AndEraseNeedsTwoClicks()

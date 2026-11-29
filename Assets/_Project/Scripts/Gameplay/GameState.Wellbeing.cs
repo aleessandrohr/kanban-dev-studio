@@ -3,35 +3,7 @@ using System.Collections.Generic;
 
 namespace KanbanFactory.Gameplay
 {
-    /// <summary>Quanto cada acontecimento muda a moral (ADR-0034, ADR-0063). Os de equipe valem para todos; os de pessoa, só para quem viveu.</summary>
-    public static class MoraleDeltas
-    {
-        // Equipe inteira
-        public const int FastDelivery = 3;
-        public const int OrganizedDay = 2;
-        public const int CriticalOnTime = 5;
-        public const int MoveError = -2;
-        public const int CriticalMissed = -8;
-        /// <summary>Por dia, para cada cartão pronto e parado há <see cref="WaitingDaysLimit"/> dias ou mais.</summary>
-        public const int WaitingCard = -1;
-        public const int WaitingDaysLimit = 3;
-
-        // Cada pessoa
-        /// <summary>Quem terminou a etapa do cartão.</summary>
-        public const int StageDone = 2;
-        /// <summary>Quem estava no cartão que atrasou.</summary>
-        public const int Delayed = -3;
-        /// <summary>Quem estava no cartão que travou por dependência.</summary>
-        public const int Blocked = -3;
-        /// <summary>Quem trabalhou no cartão que voltou como bug.</summary>
-        public const int NewBug = -5;
-        public const int OvertimePerPerson = -2;
-        public const int TiredWork = -4;
-        public const int Rest = 6;
-        public const int VacationPerDay = 5;
-    }
-
-    // Ritmo sustentável (ADR-0033 a ADR-0036, ADR-0063): stamina, moral de cada pessoa, hora extra automática, folga,
+    // Ritmo sustentável (ADR-0033 a ADR-0036, ADR-0063): energia de cada pessoa, hora extra automática, folga,
     // faltas, férias e salário. Tudo aqui só vale com equipe; o modo clássico não passa por nenhum destes ganchos.
     public partial class GameState
     {
@@ -39,6 +11,7 @@ namespace KanbanFactory.Gameplay
 
         /// <summary>Sorteios de faltas e férias, separados dos do quadro para não mudar atrasos, bugs e eventos.</summary>
         Random leaveRng;
+        int absenceWeek;
 
         public bool UsesWeeklyAvailability => IsWeekly && Def.projectResults;
 
@@ -55,17 +28,16 @@ namespace KanbanFactory.Gameplay
             return true;
         }
 
-        int WeeklyCapacityPercent(Developer dev) => dev.PartialAbsence || dev.Resting ? 80 : 100;
-
-        void RollPartialAbsences(DayReport report)
+        void RevealWeeklyAbsence()
         {
-            if (!HasTeam || Team.Def.campaignWeeksPlayed + DaysPlayed < 2 || Team.Def.absenceChance <= 0) return;
+            if (!UsesWeeklyAvailability || !HasTeam || IsFinalWeekDelivery || absenceWeek == Day ||
+                Team.Def.campaignWeeksPlayed + DaysPlayed < 2 || Team.Def.absenceChance <= 0) return;
+            absenceWeek = Day;
             if (leaveRng.NextDouble() >= Team.Def.absenceChance) return;
             var available = Team.Members.FindAll(Team.CanWorkThisTurn);
             if (available.Count == 0) return;
             var dev = available[leaveRng.Next(available.Count)];
             dev.PartialAbsence = true;
-            report.Absent.Add(dev);
             Log.Add(new LogEntry
             {
                 Day = Day, Kind = LogKind.Setback, Title = GameText.Get("quadro.day_notices.falta"),
@@ -73,12 +45,10 @@ namespace KanbanFactory.Gameplay
             });
         }
 
-        double AbsenceChance(Developer dev) => Team.Def.absenceChance *
-            (dev.Morale < TeamState.CrisisMoraleBelow ? 10 : dev.IsUnhappy ? 3 : 1);
+        double AbsenceChance(Developer dev) => Team.Def.absenceChance;
 
         /// <summary>Custo do próximo dia: salários com equipe (ADR-0035), <c>dailyCost</c> no modo clássico.</summary>
-        public int DailyCost => (HasTeam ? Team.DailyCost() : Def.dailyCost) +
-            (IsWeekly && Credit != null ? Credit.InstallmentAt(DaysPlayed) : 0) + WeeklyOvertimeCost;
+        public int DailyCost => (HasTeam ? Team.DailyCost() : Def.dailyCost) + WeeklyOvertimeCost;
 
         int WeeklyOvertimeCost
         {
@@ -94,7 +64,7 @@ namespace KanbanFactory.Gameplay
         }
 
         /// <summary>
-        /// Folga hoje (a única ação sobre a pessoa, ADR-0063): ela não trabalha, recupera stamina e moral e volta amanhã.
+        /// Folga hoje (a única ação sobre a pessoa, ADR-0063): ela não trabalha, recupera energia e volta amanhã.
         /// Quem está de férias ou faltou não pode ser escalado nem dispensado.
         /// </summary>
         public bool SetRest(string developerId, bool on)
@@ -120,21 +90,7 @@ namespace KanbanFactory.Gameplay
             return dev == null || dev.Absent || dev.OnVacation ? null : dev;
         }
 
-        void ChangeMorale(int delta)
-        {
-            if (HasTeam) Team.ChangeMorale(delta);
-        }
-
-        /// <summary>Entrega rápida e crítico no prazo animam a equipe.</summary>
-        void ScoreDeliveryMorale(Card card, MoveOutcome outcome)
-        {
-            if (!HasTeam || card.Def.rework) return;
-
-            if (outcome.FastCycle) ChangeMorale(MoraleDeltas.FastDelivery);
-            if (card.IsCritical && !card.MissedDue) ChangeMorale(MoraleDeltas.CriticalOnTime);
-        }
-
-        /// <summary>Cartão pronto esquecido: conta os dias parados e cobra moral a partir do limite.</summary>
+        /// <summary>Cartão pronto esquecido: conta os dias parados.</summary>
         void TrackWaitingCards(DayReport report)
         {
             if (!HasTeam) return;
@@ -147,12 +103,11 @@ namespace KanbanFactory.Gameplay
                     continue;
                 }
                 card.WaitingDays++;
-                if (card.WaitingDays >= MoraleDeltas.WaitingDaysLimit) ChangeMorale(MoraleDeltas.WaitingCard);
             }
         }
 
         /// <summary>
-        /// Depois do trabalho: stamina e moral de cada um, fim da folga e da falta, hora extra de quem atrasou,
+        /// Depois do trabalho: a energia de cada um, fim da folga e da falta, hora extra de quem atrasou,
         /// o calendário das férias e o sorteio de quem falta amanhã.
         /// </summary>
         void EndDayForTeam(DayReport report)
@@ -177,6 +132,28 @@ namespace KanbanFactory.Gameplay
                 RollAbsences(report);
                 RollVacation(report);
             }
+            else BookAutomaticVacation(report);
+        }
+
+        /// <summary>Abaixo disto, com férias automáticas (beta.76), a pessoa sem cartão sai de férias na semana seguinte.</summary>
+        public const int AutoVacationBelow = 40;
+
+        /// <summary>
+        /// Férias automáticas (nível IV da Escala, beta.76): uma pessoa por semana, a de menos energia entre as que estão
+        /// abaixo de <see cref="AutoVacationBelow"/>, sem cartão e sem férias marcadas. Não vale na semana final de entrega.
+        /// </summary>
+        void BookAutomaticVacation(DayReport report)
+        {
+            if (!Team.Tools.autoVacation || !CanPlanRest || IsFinalWeekDelivery) return;
+            if (Team.Members.Exists(d => d.VacationStartsIn > 0 || d.OnVacation)) return;
+
+            Developer tired = null;
+            foreach (var d in Team.Members)
+                if (d.Stamina < AutoVacationBelow && d.IsFree && (tired == null || d.Stamina < tired.Stamina)) tired = d;
+            if (tired == null) return;
+
+            tired.VacationStartsIn = 1;
+            report.VacationBooked.Add(tired);
         }
 
         void RecoverOrTire(Developer d)
@@ -184,17 +161,11 @@ namespace KanbanFactory.Gameplay
             var def = Team.Def;
             if (workedToday.Contains(d))
             {
-                if (UsesWeeklyAvailability && d.IsTired) TeamState.ChangeMorale(d, MoraleDeltas.TiredWork);
                 int cost = UsesWeeklyAvailability
                     ? 8 + Math.Min(4, 4 * d.LastPoints / Math.Max(1, def.pointsPerDay * WorkUnitsPerWeek))
                     : d.Overtime ? def.staminaOvertimeCost : def.staminaWorkCost;
                 d.Stamina = TeamState.Clamp(d.Stamina - cost * Team.Tools.staminaCostPercent / 100 * Traits.Get(d.Def.trait).StaminaPercent / 100);
-                if (d.Overtime) TeamState.ChangeMorale(d, MoraleDeltas.OvertimePerPerson);
-                if (IsWeekly && d.Resting)
-                {
-                    d.Stamina = TeamState.Clamp(d.Stamina + def.staminaRestGain);
-                    TeamState.ChangeMorale(d, MoraleDeltas.Rest);
-                }
+                if (IsWeekly && d.Resting) d.Stamina = TeamState.Clamp(d.Stamina + def.staminaRestGain);
                 return;
             }
 
@@ -212,8 +183,6 @@ namespace KanbanFactory.Gameplay
 
             bool resting = d.Resting || d.OnVacation;
             d.Stamina = TeamState.Clamp(d.Stamina + (resting ? def.staminaRestGain : def.staminaFreeGain) + Team.Tools.restGainBonus);
-            if (d.Resting) TeamState.ChangeMorale(d, MoraleDeltas.Rest);
-            if (d.OnVacation) TeamState.ChangeMorale(d, MoraleDeltas.VacationPerDay);
         }
 
         /// <summary>Conta os dias das férias: as marcadas chegam, as em curso terminam.</summary>
@@ -236,7 +205,7 @@ namespace KanbanFactory.Gameplay
             report.VacationStarts.Add(d);
         }
 
-        /// <summary>Cada pessoa pode faltar amanhã sem avisar; com a moral baixa, bem mais (ADR-0063).</summary>
+        /// <summary>Cada pessoa pode faltar amanhã sem avisar (ADR-0063).</summary>
         void RollAbsences(DayReport report)
         {
             foreach (var d in Team.Members)
@@ -282,6 +251,7 @@ namespace KanbanFactory.Gameplay
         void ResetLeave()
         {
             leaveRng = new Random(Seed ^ 0x2F6B);
+            absenceWeek = 0;
             vacationTaken.Clear();
         }
     }

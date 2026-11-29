@@ -1,5 +1,266 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## Beta.84 — Áudio por contexto
+
+Sétima e última etapa da [ADR-0106](decisions/ADR-0106-contratos-vivos-eventos-como-trocas-e-entrega-ao-cliente.md) ([plano](plans/ajustes-parte-8.md)).
+
+- Trilha do quadro por contexto: a de foco; com metade ou mais das colunas com limite de WIP cheias, a mesma com mais pulso (116 bpm, baixo em colcheias, chimbal em semicolcheias); perto do fim do prazo, a de tensão, que manda sobre as outras. A troca entre foco e pulso espera 8 segundos, para não mudar a cada cartão puxado.
+- Trilha da entrega: depois do jingle de vitória, um loop em tom maior com arpejo enquanto a tela de entrega fica aberta. Contrato sem entregar continua em silêncio depois do jingle de derrota.
+- Sons novos, sintetizados em código como os outros: estrela (um sino por estrela cheia, no ritmo em que elas aparecem), marco da empresa (acorde que abre em três notas, na faixa da entrega e no escritório) e etapa concluída na semana (tique duplo leve). As moedas que voam até o caixa tocam a moeda ao chegar.
+- O volume continua nas opções: a música pelo controle de música e os efeitos pelo volume geral.
+
+## Beta.83 — Efeitos de recompensa
+
+Sexta etapa da [ADR-0106](decisions/ADR-0106-contratos-vivos-eventos-como-trocas-e-entrega-ao-cliente.md) ([plano](plans/ajustes-parte-8.md)).
+
+- Celebração só do que termina. Cartão entregue: pulo, confete e o texto "ENTREGUE!" subindo (no modo Avulso, os pontos ganhos). Etapa concluída na semana: uma faísca pequena. Parcela de marco paga: moedas voando do Pronto até o orçamento no topo.
+- Alertas que pulsam até serem resolvidos: o status vermelho do cartão (travado, dependência, prazo, parado) e a faixa do cartão de bug. Coluna no limite de WIP esquenta o cabeçalho num pulso laranja discreto.
+- Entrega ao cliente: cada estrela cheia solta confete ao aparecer, contrato concluído ganha uma chuva de confete, o resultado financeiro conta até o valor final e a faixa de marco novo brilha.
+- Promoção: confete, brilho e "PROMOÇÃO!" no perfil.
+- De volta ao escritório depois da entrega: o caixa conta do valor de antes do acerto até o de agora, com moedas, e os marcos que o contrato conquistou acendem com brilho e "MARCO NOVO".
+- Tudo com o tween próprio do projeto (ADR-0005), na camada mais alta do canvas e sem bloquear cliques.
+
+## Beta.82 — Escritório: ranking de valor, visão geral com detalhe e marcos
+
+Quinta etapa da [ADR-0106](decisions/ADR-0106-contratos-vivos-eventos-como-trocas-e-entrega-ao-cliente.md) ([plano](plans/ajustes-parte-8.md)).
+
+- O ranking de mercado tem duas abas sobre a mesma lista: Reputação e Valor. O valor da empresa é o caixa de hoje, contra o valor dos rivais, que cresce a cada contrato. As linhas ficaram mais altas, com a posição à esquerda, os três primeiros em destaque e a empresa marcada.
+- A visão geral mostra só os números (caixa, custo semanal, fôlego, entregas); cada card abre o detalhe. Caixa: saldo, fôlego, posição no ranking de valor, saldo após cada projeto e, com a gestão financeira, a projeção e a margem de cada proposta do mural. Custo semanal: salários, serviços e o salário de cada pessoa. Entregas: concluídos, no prazo, incompletos e a reputação após cada projeto.
+- Os marcos da empresa aparecem embaixo da visão geral, em quadradinhos com estrela; passar o mouse mostra o nome e o clique abre a lista com o que cada um pede.
+- A Evolução da empresa saiu, junto com o botão do ranking e a dica que apontava para ela.
+- A ficha de Projetos segue a entrega: o que o cliente disse por critério, o acerto e a retrospectiva, em três colunas; embaixo, as entregas semana a semana e as decisões. A reputação mostra o antes e o depois.
+
+## Beta.81 — Fim do contrato como entrega ao cliente
+
+Quarta etapa da [ADR-0106](decisions/ADR-0106-contratos-vivos-eventos-como-trocas-e-entrega-ao-cliente.md) ([plano](plans/ajustes-parte-8.md)).
+
+- O fim do contrato da campanha virou a entrega ao cliente, em três colunas: o que o cliente disse (uma frase geral e um comentário por critério da nota: prazo, qualidade, comunicação quando houve evento com ele, e valor entregue), o acerto e a retrospectiva da equipe (o que funcionou, o que melhorar e os erros de jogada no quadro, que não entram na nota, com a lição de Kanban do conceito em que mais se errou).
+- Sem medalhas e sem pontuação na entrega da campanha; a pontuação também saiu do topo do quadro e fica só por dentro. O aceite da fase I de contrato em fases continua como era. O modo Avulso não muda.
+- Marcos da empresa no lugar das medalhas por contrato: 12 conquistas da campanha (primeira entrega, cinco no prazo, três seguidas no prazo, entrega limpa, cliente encantado, fluxo sem filas, aditivo pago, dez entregas, cinco contratos com 5 estrelas, time de 6 pessoas, Média Empresa e Multinacional). Não dão dinheiro nem reputação. A entrega avisa o marco que o contrato conquistou; a visão geral do escritório passa a mostrá-los na próxima beta. Saves antigos contam os projetos do histórico, sem aviso.
+- No painel de Projetos, a caixa de baixo mostra a frase do cliente e o critério mais fraco da nota.
+
+## Beta.80 — Téo só no começo e faixa que ensina
+
+Terceira etapa da [ADR-0106](decisions/ADR-0106-contratos-vivos-eventos-como-trocas-e-entrega-ao-cliente.md) ([plano](plans/ajustes-parte-8.md)).
+
+- O Téo aparece só nas apresentações: no primeiro escritório (o mural) e no primeiro quadro, que agora também explica um cartão por pessoa e o PRECISA DE. Ele não volta depois.
+- As mecânicas novas viram dicas sem personagem, uma vez por empresa: no quadro, na faixa de feedback com o selo DICA (ajuda entre colegas, escala automática de Dev e de Testes, alerta de cartão parado, Pull Request, plano de IA, diagrama de fluxo); no escritório, na barra de baixo (previsão no mural, planejamento do caixa, Evolução da empresa, níveis de melhoria, porte novo). A barra do escritório continua mostrando primeiro a multa ou o contrato perdido. Saves antigos não repetem o que a empresa já tinha.
+- Na campanha, a faixa diz o que aconteceu e, na primeira jogada de cada conceito no contrato, termina com o princípio em uma frase ("No Kanban: …"). Os selos passam a QUADRO e ENTREGUE, sem "acerto", e a pontuação some dos títulos da faixa. Os erros continuam dizendo como resolver. O modo Avulso não muda.
+- Saíram as falas de complexidade do Téo, a fala sobre trocar alguém de cartão e o "eu confio mais nesse número"; as que viraram dica perderam a primeira pessoa.
+
+## Beta.79 — Eventos reais, eventos bons e falas do quadro
+
+Segunda etapa da [ADR-0106](decisions/ADR-0106-contratos-vivos-eventos-como-trocas-e-entrega-ao-cliente.md) ([plano](plans/ajustes-parte-8.md)).
+
+- A campanha sorteia eventos de um catálogo nas semanas do contrato (40% de chance numa semana em que cabe uma decisão), liberados pelo porte. Desde a Startup: aprovação atrasada, mudança de prioridade e o cliente pedindo uma funcionalidade a mais, paga como aditivo. A partir da Micro: dívida técnica, API que mudou, bug na garantia e uma ideia da equipe. A partir da Pequena: exigência legal com data fixa. O primeiro contrato seguro fica sem sorteio.
+- Efeitos novos: mais semanas no prazo original, risco de bug no resto do contrato, cartão para o topo da fila e mudança no valor do contrato. A carta mostra cada um antes da escolha.
+- Limite de decisões por contrato: 2 na Startup e, nos outros portes, 1 a cada 5 semanas (Micro e Pequena), 4 (Média) ou 3 (Grande e Multinacional), no mínimo 2. Eventos marcados e a revisão do cliente contam no limite.
+- As melhorias reduzem a chance dos eventos ligados a elas: Revisão e Testes (bug) para dívida técnica, API e garantia; Cliente (ajuste) para a aprovação atrasada.
+- Falas que nascem do quadro, na faixa de feedback, no máximo uma por semana: o dev reclama do cartão parado no topo da fila esperando a dependência, o cliente pergunta pelo cartão que passou do dobro do tempo de ciclo, o QA desabafa quando Testes está cheio e há cartão pronto esperando, e quem está sem cartão há 2 semanas pede trabalho. O cliente elogia quando metade do contrato é aceita antes da metade do prazo; o elogio conta na comunicação da nota.
+
+## Beta.78 — Eventos como trocas e nota do cliente
+
+Primeira etapa da [ADR-0106](decisions/ADR-0106-contratos-vivos-eventos-como-trocas-e-entrega-ao-cliente.md) ([plano](plans/ajustes-parte-8.md)).
+
+- Na campanha, as opções de evento não têm mais resposta certa. Cada carta mostra antes da escolha o que custa: dinheiro, trabalho no quadro e efeito na relação com o cliente. Depois da escolha, a faixa mostra "DECISÃO" com a consequência e o princípio de Kanban, sem acerto nem erro.
+- A escolha de evento não conta como erro evitável nem entra na nota por conceito. Eventos de dano obrigatório (auditoria, homologação fora do ar, falha de segurança) não entram na campanha.
+- As estrelas do contrato são a nota do cliente, de 1 a 5: prazo, qualidade (bugs e ajustes), comunicação (escolhas nos eventos que envolvem o cliente) e valor (tudo entregue; antes do prazo ou com aditivo vale mais). Erros de jogada no quadro não pesam na nota.
+- A reputação da campanha vem da nota: de 90 a 300 pontos por cartão. Contrato não concluído tem no máximo 2 estrelas, ganha metade pelo que foi entregue e perde um pouco pelo que ficou para trás. O bônus de desempenho passa a 5% com 5 estrelas e 2% com 4.
+- O modo Avulso e o tutorial continuam com acerto, parcial e erro, 3 estrelas e a pontuação de sempre. O histórico e as conquistas convertem a nota da campanha para a escala de 3 estrelas.
+
+## Perfil da equipe no Kanban
+
+- O hover mostra situação, produção, energia e cartão atribuído na área de avisos do rodapé. O aviso reaparece ao tirar o mouse. O perfil semanal ganhou uma moldura menor, com situação e energia lado a lado.
+- Esc fecha a janela dispensável mais à frente e cancela a confirmação de demissão antes de fechar o perfil.
+
+## Caixa e evolução da empresa
+
+- O card de mercado mantém a classificação por reputação e passa a exibir o saldo atual na aba Caixa. O valor estimado da empresa saiu da interface da campanha.
+- Em Evolução, cada projeto abre o detalhamento da métrica selecionada. Caixa mostra o resultado do contrato e o saldo após o acerto. Reputação mostra os pontos antes, depois e a variação.
+- A projeção e o orçamento do ERP ficam em Planejamento, na aba Caixa.
+
+## Retratos e expressões da equipe
+
+- Os retratos receberam pescoço mais curto, boca neutra e óculos com armação separada dos olhos. As expressões das poses foram ajustadas para diferenciar trabalho, etapa pronta, atraso e cansaço. Os sprites seguem em 16 × 20 com filtro Point.
+- Os retratos da equipe variam pelo traço no escritório e pelo estado do trabalho no Kanban.
+- O elenco com nome recebeu 24 modelos fixos em 16 × 20, com variações no contorno do rosto, no cabelo e nos acessórios. Um nome alternativo no recrutamento usa seu próprio modelo.
+
+## Melhorias agrupadas no perfil
+
+- Os dois perfis mostram um único bloco de Melhorias com o ganho total de pontos, sem paginação. O catálogo mantém cada melhoria e seus efeitos, e o quadro mantém o crédito pelos resultados.
+
+## Melhorias individuais e feedback de risco
+
+- Cada melhoria relevante ganhou um quadrado próprio no perfil. Os pontos continuam somando ao total, e os detalhes mostram também efeitos de energia, escala e risco quando aplicáveis.
+- O quadro explica fatores de atraso e defeito e credita melhorias que mudaram o resultado do sorteio. O monitoramento avisa quando um bug já chega diagnosticado.
+
+## Efeitos das melhorias
+
+- O catálogo mostra os efeitos do nível selecionado e, ao avançar, o que muda em relação ao nível ativo. O detalhe de produção do perfil identifica as melhorias que contribuem para os pontos.
+- O quadro credita atrasos, defeitos e ajustes evitados à melhoria quando ela é a única fonte do efeito. Quando várias contribuem, o aviso usa “Melhorias ativas”.
+
+## Modificadores nos perfis da equipe
+
+- Traços e modificadores aparecem como quadrados compactos com ícones em pixel art e detalhes ao passar o mouse. O escritório mostra a capacidade nominal com traço e melhorias. Apenas o Kanban mostra os efeitos da semana na produção.
+- A base do nível ganhou o primeiro quadrado da fileira, com valor neutro. Os dois perfis passaram a seguir a mesma escala de espaçamento entre total, efeitos e detalhes.
+
+## Capacidade semanal no escritório e no Kanban
+
+- Os dois perfis mostram o total de pontos e os efeitos do nível, traço, melhorias e cansaço. O perfil do Kanban mostra o cartão, a etapa e a disponibilidade atual.
+- A campanha calcula a produção em pontos semanais. Faltas parciais são sinalizadas ao abrir a semana e reduzem o tempo disponível em 20%. Férias e esgotamento deixam a pessoa fora da escala. [ADR-0104](decisions/ADR-0104-capacidade-semanal-nos-perfis.md).
+
+## Polimento local do perfil da equipe
+
+- O perfil mostra disponibilidade, produção base e salário semanal, seguidos do traço da pessoa e da próxima promoção. A promoção informa o XP, o ganho de produção, o novo salário e o custo. A demissão pede confirmação e informa o custo antes de efetivar a saída.
+- Os retratos usam bustos neutros em 16 × 20 com o cabelo, as cores e os acessórios de cada personagem. [Captura no Unity Editor](design/perfil-equipe-validacao.png).
+
+## Retorno à pixel art original
+
+- A equipe e os perfis voltaram a usar sprites de 16 × 20. Os objetos do escritório e do menu voltaram ao desenho original. A experiência de 32 × 40 ficou registrada nas capturas do piloto.
+
+## Polimento local do escritório após a beta.77
+
+- Porte atual e progresso ficam no card de Porte. O ranking abre a Evolução na métrica selecionada. A visão geral reúne caixa, custo semanal, fôlego e entregas.
+- Projetos concentra a consulta de acertos e entregas. A equipe visita servidor, estante e planta desde a Startup, e esses itens reagem também ao clique.
+- O botão Evolução usa apenas seu próprio rótulo. Mesas e móveis interativos ficam sem etiquetas e molduras de hover.
+
+## Polimento local do mural após a beta.77
+
+- Os cartões identificam as propostas pelo risco e agrupam entregas, prazo e valores em linhas comparáveis. Saíram o quadro de equipe, o anúncio da previsão bloqueada e a projeção para o prazo inteiro.
+
+## Versão 2.0.0-beta.77 — Progressão pelo porte
+
+- **Fundação.** A campanha começa em Startup após informar o nome da empresa. O porte substitui a dificuldade nas telas da campanha.
+- **Equipe.** O esforço do cartão define quanto trabalho falta. A faixa de complexidade já não reduz a produção da pessoa nem aumenta seu risco de bug. O traço Versátil ajuda na troca de cartão.
+- **Escritório e mural.** Projetos concluídos e Evolução da empresa têm atalhos próprios. A porta aponta para o mural ou para o projeto em andamento. As propostas destacam escopo, prazo e valores e mostram quando usar todo o prazo resulta em empate.
+- **Quadro e resultado.** O detalhe do cartão mostra responsável, energia e a condição de liberação da dependência. Após o acerto, o escritório dá o valor da multa e o resultado mostra a variação líquida da reputação.
+- **Téo.** As falas acompanham a fundação, a leitura de contratos, a progressão e os atalhos do escritório. [ADR-0103](decisions/ADR-0103-progressao-pelo-porte-e-leitura-da-campanha.md)
+
+## Ajustes locais após a beta.76
+
+- **Escritório.** Balões de fala permanecem dentro da tela durante a animação e quebram textos longos em linhas. Verificado na Game View e em 5/5 testes de layout pela Unity CLI.
+
+## Versão 2.0.0-beta.76 — Menos é mais: sem banco, sem moral, contratos que crescem com o porte
+
+- **Sem banco.** Saíram empréstimos, investidores, juros e o empréstimo de emergência. No quadro o caixa pode ficar negativo, com um aviso; se o contrato fechar no negativo, a empresa vai à falência. A Pequena Empresa pede 2 contratos seguidos no prazo no lugar de "sem dívidas".
+- **Sem moral.** O rendimento vem da energia ("stamina" virou energia). Cada pessoa mostra os pontos por semana no quadro e no perfil; saíram a moral e o rendimento médio da equipe.
+- **Sem capacidade de mercado.** O mural mostra a equipe por área e nível. A complexidade das tarefas (C1 a C5) virou regra interna: não aparece no cartão, no mural nem no perfil; o jogador sente nos pontos, nos bugs e nos atrasos.
+- **Risco pelo porte.** Multa de 10% a 40%, atraso e bug de 0,8× a 1,3×, auditoria e falha de segurança só a partir da Média.
+- **Melhorias objetivas.** Cada nível traz o efeito total da linha, com o número exato, e substitui o anterior. A Escala ganhou o nível IV: férias automáticas.
+- **Portes:** Startup, Microempresa, Pequena Empresa, Média Empresa, Grande Empresa e Multinacional. Qualquer porte da escada pode ser consultado, mesmo bloqueado.
+- **Escritório.**
+  - Card de Projetos na parede: estrelas de verdade, medalhas, lucro e reputação; abre o histórico.
+  - O ranking abre a Evolução da empresa: caixa, reputação e valor projeto a projeto.
+  - A visão geral só informa, em seis cards (caixa, fôlego, valor, reputação, entregas e equipe) que ocupam a parede até os blocos. A coluna fica só com Melhorias e Porte.
+  - Saíram os móveis do chão; as pessoas fazem gestos e falas próprias na mesa, só no escritório.
+- **Histórico de projetos:** medalhas ganhas e perdidas com o critério, a conta das estrelas e as entregas semana a semana.
+- **Calibragem do dinheiro e dos contratos.** Contratos de 3 a 36 cartões e até 52 semanas conforme o porte; margem de 100% a 120% sobre a folha planejada. No simulador, a estratégia que cresce chega à Multinacional nos contratos 20 ou 21, sem falência, com 1,2 a 3,9 milhões em caixa (antes, 8 a 12). O mural mostra o lucro se entregar no plano e o resultado usando o prazo inteiro. [ADR-0102](decisions/ADR-0102-menos-e-mais-sem-banco-sem-moral.md)
+- **Saves:** versão 5; empresas antigas viram empresa nova.
+
+## Versão 2.0.0-beta.75 — Um dev por tarefa, complexidade e projetos por setor
+
+- **Um cartão por pessoa, em qualquer nível.** O WIP da coluna é o número de pessoas da área. Quem termina o próprio cartão antes do fim da semana ajuda no cartão de um colega (aviso AJUDA).
+- **Tirar e trocar no quadro.** O X no rosto do responsável deixa o cartão livre. Escolher alguém que está em outro cartão o traz (TRAZER), e o cartão antigo fica livre.
+- **Escada de senioridade.**
+
+  | | Júnior | Pleno | Sênior | Tech Lead |
+  |---|---|---|---|---|
+  | Pontos por dia | 12 | 16 | 20 | 24 |
+  | Complexidade sem penalidade | C2 | C3 | C4 | C5 |
+  | Bug | ×1,5 | ×1,0 | ×0,6 | ×0,4 |
+  | Atraso | ×1,3 | ×1,0 | ×0,7 | ×0,5 |
+
+  Acima do nível, a pessoa rende metade e erra o dobro.
+- **Complexidade de 1 a 5 no cartão** (C1 a C5). O perfil diz até onde a pessoa vai e o que a promoção libera.
+- **Seis projetos novos, por porte:** site institucional, loja virtual, agenda de clínica, gestão para varejo, marketplace e plataforma de pagamentos. Cada um tem clientes fictícios, dependências e tarefas mais difíceis a cada porte.
+- **Téo** explica o cartão por pessoa, a complexidade e a ajuda ao colega na primeira vez que aparecem.
+- **Builds em `C:\Users\topri\Documents\Unity\Kanban\Builds`**. [ADR-0101](decisions/ADR-0101-um-dev-por-tarefa-complexidade-e-projetos-por-setor.md)
+
+## Versão 2.0.0-beta.74 — Escritório e tour
+
+- **Tour do Téo.** Duas falas no escritório, com o mural aberto para escolher o contrato no fim. O primeiro quadro tem quatro instruções, e a dependência recebe uma dica quando aparece. Avisos de gestão aguardam uma nova ação ou visita.
+- **Diálogos.** A opção de texto instantâneo mostra a fala inteira assim que a caixa abre.
+
+- O código do quadro agora tem arquivos próprios para arrasto, detalhes dos cartões, feedback e demonstração. A apresentação reutiliza a mesma explicação de dependência e consulta a equipe uma vez ao montar o detalhe.
+- O escritório tem arquivos próprios para os painéis e a entrada no projeto. A visão geral abre seus destinos por ações ligadas ao próprio painel, dispensando o roteamento global por índices.
+- **Equipe no escritório.** As mesas e os personagens são reaproveitados em atualizações de caixa e de vagas. A tela consulta a mesma disponibilidade para exibir férias, esgotamento e faltas recentes e para decidir quem pode circular pelo escritório.
+- **Escritório da Gigante.** Os nomes das pessoas ficam dentro do espaço da própria mesa em telas estreitas. O teste de layout percorre o escritório cheio, o ranking, o mural e painéis de gestão.
+- **Telas de gestão.** Projetos mostra um único aviso até haver histórico. Porte resume os desbloqueios sem contagens soltas. A visão geral e Caixa e banco apresentam o fôlego de caixa em semanas de operação, incluindo serviços ativos quando houver.
+- **Contrato ativo.** As faixas de Caixa, Melhorias e RH têm avisos mais curtos. O orçamento do ERP usa o custo semanal completo e mostra um prazo por proposta. A ficha e o atalho de Projetos usam “resultado” também quando houve prejuízo.
+
+## Versão 2.0.0-beta.73 — Prazo e acerto mais claros
+
+- **Mural.** A proposta mostra um prazo contratual e estima custo e lucro considerando esse prazo. Valor e sinal têm espaço próprio nas propostas de milhões. A previsão baseada na equipe continua disponível onde já era oferecida.
+- **Projetos.** A ficha mostra semanas usadas, reputação, estrelas, entregas aceitas e lucro exato. Parcelas já recebidas aparecem como parte do valor das entregas. A multa aparece separada.
+- **Quadro.** O aviso de atraso cabe no cartão em 1280 × 720.
+- **Fases.** O briefing e o aceite parcial contam os aditivos junto com o trabalho contratado. O aviso de pagamento usa o nome da fase.
+- **Testes.** O PlayMode abre a prorrogação pelo botão, reabre o projeto e verifica um único acerto com a multa definida no prazo original.
+
+## Versão 2.0.0-beta.72 — Validação e retomada da campanha
+
+- **Retomada das simulações de campanha.** O diário agora registra quando o jogador automático liga a escala. A transição de fase reproduz a mesma equipe e o trabalho acumulado.
+- **Validação da campanha.** O PlayMode exige o resultado do contrato, passa pelo escritório entre fases e verifica a atribuição após reabrir o quadro e o acerto após recarregar a empresa.
+- **Dados de teste isolados.** Sessões dos testes ficam no mesmo armazenamento em memória que a campanha de teste.
+- **Validação local mais curta.** Um comando para Golden, EditMode e PlayMode com filtro, contagem e log completo. As instruções de agentes apontam para as regras e os comandos vigentes.
+- **Saves de desenvolvimento.** O menu escolhe o último slot semanal compatível. Saves de formatos anteriores permanecem nos locais originais. [ADR-0100](decisions/ADR-0100-saves-validacao-e-builds.md)
+- **Primeiro quadro.** O mentor explica o limite de WIP, a volta para correção e o botão Encerrar semana com o vocabulário da campanha.
+- **Arrasto de cartões.** Pegar um cartão que ainda desliza cancela o movimento anterior e entrega o controle ao ponteiro.
+
+## Versão 2.0.0-beta.71 — Projetos e o cartão que sumia
+
+- **Projetos no lugar de Finanças.** O bloco guarda os últimos 20 contratos. A ficha de cada um mostra:
+  - o plano contra o real e o dinheiro;
+  - pontos, estrelas e reputação;
+  - o que aconteceu no quadro: bugs, ajustes do cliente, atrasos, semanas organizadas e o gargalo;
+  - as decisões dos eventos e o XP de cada pessoa;
+  - a lição do projeto.
+- **Caixa e banco:** o fluxo de caixa e o banco e os investidores abrem pela visão geral. Cada bloco da visão geral ganhou um botão ABRIR.
+- **Corrigido o cartão que sumia** atrás de outro ao encerrar a semana e só reaparecia quando um evento criava um cartão novo. A tremida de atraso brigava com o deslizar para a vaga nova. Um teste novo joga contratos inteiros pelo botão Encerrar semana.
+- **Banco:** a descrição dos investidores não fica mais cortada. [ADR-0099](decisions/ADR-0099-projetos-no-lugar-de-financas-e-cartao-escondido.md)
+
+## Versão 2.0.0-beta.70 — O porte exige uma equipe à altura
+
+- **O mercado do porte define o prazo.** Cada porte espera uma equipe, de 2 devs e 1 QA na Garagem a 4 e 4 com Tech Leads na Gigante. O prazo e o plano das propostas saem dela, não da sua equipe. Quem fica abaixo gasta a reserva e paga multa; quem cresce entrega antes e lucra mais. O cliente nunca paga menos que a folha da sua equipe.
+- **Selo de capacidade no mural:** "CAPACIDADE X% DO MERCADO", pela área que é o gargalo. Com a Previsão de entrega, cada proposta diz em quantas semanas a sua equipe entrega; sem ela, o cartão indica a melhoria.
+- **Cada escolha mostra o efeito:** o perfil diz quantos pontos por semana a pessoa rende e quanto a promoção soma; o candidato mostra a capacidade antes e depois; a melhoria mostra "+X% CAPACIDADE".
+- **Metas novas:** a Grande pede 6 pessoas, e a Gigante, um Tech Lead em Desenvolvimento e em Testes. O Téo avisa quando a capacidade cai abaixo de 90%. [ADR-0098](decisions/ADR-0098-o-porte-exige-uma-equipe-a-altura.md)
+- **Telas do escritório revisadas** na WebGL em 1280×720:
+  - **Visão geral do escritório:** uma informação por linha, sem quebrar no meio do valor, e com a capacidade no lugar da reputação repetida.
+  - **Visão geral completa:** sem "deve R$ 0".
+  - **Porte:** a linha da Gigante não corta mais, e o painel mostra a equipe que o mercado do próximo porte espera.
+  - **Melhorias:** o ATUAL não encosta mais no nível.
+  - **Mesa livre:** diz em qual área contratar.
+  - **Mural:** o selo de capacidade tem contraste.
+
+## Versão 2.0.0-beta.69 — Equipe por área e textos de volta
+
+- **No máximo 4 devs e 4 QA.** O RH não contrata numa área cheia ("DESENV. CHEIO · 4 DE 4"), e as mesas livres vão para a área com espaço. O cenário do modo desenvolvedor monta equipes equilibradas.
+- **Um Tech Lead em cada área:** Desenvolvimento e Testes podem ter o seu.
+- **Textos que tinham sumido voltaram:** o tipo do cartão, o PRECISA DE e o estado da semana. O teste de layout agora pega texto que corta e joga algumas semanas do quadro.
+- **Hierarquia de texto:** a legenda em mono fica em 16 e o texto em 18. O botão MANUAL tem banda própria e não cobre mais ninguém.
+- **Ninguém repete nome na equipe.** [ADR-0097](decisions/ADR-0097-equipe-por-area-e-textos-que-somem.md)
+
+## Versão 2.0.0-beta.68 — Texto legível e pessoas com espaço
+
+- **Nada abaixo de 18 pontos** na tela de referência (era 9 a 15 em cerca de 130 textos). Texto corrido encolhe até caber, e o teste de layout agora falha se algo ficar pequeno demais ou vazar.
+- **Devs no escritório:** as áreas se ajustam à largura da tela, e as mesas dividem a área em fatias iguais, centradas. Com quatro ou mais, o boneco encolhe para sempre sobrar vão. A faixa da equipe no quadro ficou mais alta, e as barras de energia e moral não cobrem mais o nome.
+- **Menos informação repetida:** mesa livre diz só LIVRE, "ATRIBUIR" no quadro, "SINAL" no mural, escada de portes com os dois primeiros ganhos.
+- **Espaço e alinhamento:** ranking em duas colunas, topo do escritório com legenda e selo separados, blocos do menu e linhas do briefing mais altos. [ADR-0096](decisions/ADR-0096-legibilidade-e-espacamento-da-interface.md)
+
+## Versão 2.0.0-beta.67 — Preço pelo escopo, aditivo e rivais fictícios
+
+- **Propostas equilibradas.** O cliente paga o plano com a margem do risco (150%, 170% e 190%), e cada semana de reserva cobre metade da folha, com piso de 105% da folha do prazo. Na Garagem, no Normal, o lucro do plano passa a R$ 13.150, R$ 21.400 e R$ 27.750, em vez de a Ambiciosa render sete vezes a Segura. O mural destaca o lucro do plano e mostra o que sobra se a equipe usar a reserva toda.
+- **Pedido urgente vira aditivo.** O cartão urgente que entra por evento aumenta o contrato no valor médio de um cartão e conta como entrega contratada. Em contrato de duas fases, ele pertence à fase em que foi pedido: entregue na fase I, continua em Pronto e não entra na contagem da fase II. Bug, correção crítica e ajuste de aceite continuam como imprevistos.
+- **Rivais com nomes fictícios:** FORJA DIGITAL, NUVEM ALTA, BAOBÁ TECH, CÓDIGO NORTE, SINAPSE LABS e QUARTZO SOFTWARE, também nos saves antigos.
+- **A equipe andando não segura o clique:** durante a caminhada, entrar no projeto pula a animação. [ADR-0095](decisions/ADR-0095-preco-pelo-escopo-e-aditivo.md)
+
+## Versão 2.0.0-beta.66 — Revisão integrada da campanha semanal
+
+- **Carregar jogo** pagina de sete em sete. Empresas além da sétima voltam a ser alcançáveis (REV-06), com teste PlayMode.
+- O **selo e o bloco do porte** mostram o progresso da próxima meta quando ela é única (“META 1/2 PARA MICRO” no selo, “Entregar 2 projetos (1/2)” no bloco), em vez de “METAS 0/1” logo depois da primeira entrega.
+- Restos do turno diário na campanha semanal: o cabeçalho do evento diz SEMANA, o aviso do empréstimo de emergência fala em juros por semana e cinco descrições de melhorias passaram a semanas.
+- Três textos de evento da fase 1, usados também na campanha, ficaram neutros quanto ao tempo (“+1 bloco de trabalho”, “já”). O golden master foi regravado só por texto: 31 campos `message` mudaram, nenhum número.
+
 ## Versão 2.0.0-beta.65 — Dependências e ritmo da campanha
 
 - Téo explica **PRECISA DE** no primeiro quadro em que existe um cartão visivelmente esperando outro chegar a Pronto. A explicação entra uma vez por empresa.

@@ -10,13 +10,14 @@ namespace KanbanFactory.UI
     {
         public const float HeaderHeight = 72f;
         /// <summary>Faixa da equipe, na base das colunas de trabalho.</summary>
-        public const float CrewHeight = 124f; const float CardGap = 10f, CardMargin = 12f;
+        public const float CrewHeight = 160f; const float CardGap = 10f, CardMargin = 12f;
 
         public Column Column { get; private set; }
         public RectTransform Rect { get; private set; }
         public RectTransform CardArea { get; private set; }
 
-        Image bg, header;
+        Image bg, header, heat;
+        Pulse heatPulse;
         Text title, wip;
         RawImage hazard;
         readonly List<Image> gauge = new List<Image>();
@@ -48,6 +49,12 @@ namespace KanbanFactory.UI
 
             header = Ui.Box("Header", rt, Theme.PanelRaised);
             header.rectTransform.HBand(true, 0, HeaderHeight);
+            // ADR-0106, etapa 6: coluna lotada esquenta o cabeçalho, num pulso laranja discreto.
+            heat = Ui.Box("Heat", header.transform, Theme.Partial);
+            heat.raycastTarget = false;
+            heat.rectTransform.Fill();
+            heat.enabled = false;
+            heatPulse = Pulse.For(heat, 0.04f, 3f, 0.22f);
 
             title = Ui.Label("Title", header.transform, column.Def.shortTitle, Theme.Display, Theme.SizeH2, Theme.Text);
             title.rectTransform.HBand(true, 10, 34, 16, 16);
@@ -232,6 +239,8 @@ namespace KanbanFactory.UI
                 bool full = c.IsFull;
                 wip.color = c.Stopped ? Theme.Error : full ? Theme.Safety : Theme.TextMuted;
                 hazard.enabled = full;
+                heat.enabled = full;
+                heatPulse.On = full;
                 for (int i = 0; i < gauge.Count; i++)
                 {
                     gauge[i].gameObject.SetActive(i < c.WipLimit);
