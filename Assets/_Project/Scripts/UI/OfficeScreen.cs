@@ -494,13 +494,18 @@ namespace KanbanFactory.UI
                 rankMarks[i].enabled = entry.IsPlayer;
                 rankPlaces[i].color = i < 3 ? Theme.Safety : Theme.TextMuted;
                 var settings = label.GetGenerationSettings(Vector2.zero);
+                // A coluna usa unidades do canvas. Meça no mesmo espaço, inclusive antes do primeiro ajuste de escala.
+                settings.scaleFactor = 1f;
                 var measure = label.cachedTextGeneratorForLayout;
-                float width = (RankingWidth - 32 - 32 - 108) * label.pixelsPerUnit;
+                float width = label.rectTransform.rect.width;
                 if (measure.GetPreferredWidth(name, settings) > width)
                 {
-                    do { name = name.Substring(0, name.Length - 1); }
-                    while (name.Length > 0 && measure.GetPreferredWidth(name + "…", settings) > width);
-                    name += "…";
+                    var starts = System.Globalization.StringInfo.ParseCombiningCharacters(entry.Name);
+                    for (int end = starts.Length - 1; end >= 0; end--)
+                    {
+                        name = entry.Name.Substring(0, starts[end]).TrimEnd() + "…";
+                        if (measure.GetPreferredWidth(name, settings) <= width) break;
+                    }
                 }
                 label.text = name;
                 rankScores[i].text = showReputation ? Theme.Thousands(entry.Reputation) : Theme.MoneyShort(entry.Value);

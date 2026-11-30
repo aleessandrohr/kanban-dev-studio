@@ -88,17 +88,17 @@ namespace KanbanFactory.Gameplay
             for (int i = 0; i < work.Length; i++) work[i] = 1;
             foreach (var ev in list)
             {
-                if (ev.id == Warranty) ev.injectCard = Card("GA-01", ev.id, CardKind.Defeito, work, 0);
-                else if (ev.id == Legal) ev.injectCard = Card("LG-01", ev.id, CardKind.Urgente, work, 3);
-                else if (ev.id == Addendum) ev.injectCard = Card("AD-01", ev.id, CardKind.Urgente, work, 0);
+                if (ev.id == Warranty) ev.injectCard = Card("GA-01", ev.id, CardKind.Defeito, work, 0, contextual);
+                else if (ev.id == Legal) ev.injectCard = Card("LG-01", ev.id, CardKind.Urgente, work, 3, contextual);
+                else if (ev.id == Addendum) ev.injectCard = Card("AD-01", ev.id, CardKind.Urgente, work, 0, contextual);
             }
             return list.FindAll(e => e.minTier <= Math.Max(0, tier)).ToArray();
         }
 
-        static CardDef Card(string id, string eventId, CardKind kind, int[] work, int dueWeeks)
+        static CardDef Card(string id, string eventId, CardKind kind, int[] work, int dueWeeks, bool contextual)
         {
-            string key = Key(eventId) + ".card";
-            return new CardDef(id, GameText.Get(key), GameText.Get(key + "_detail"), kind, (int[])work.Clone()) { dueDays = dueWeeks };
+            return new CardDef(id, Text(eventId, ".card", contextual), Text(eventId, ".card_detail", contextual),
+                kind, (int[])work.Clone()) { dueDays = dueWeeks };
         }
 
         static EventDef Make(string id, int minTier, Concept concept, string speaker, EventTarget target, string reducedBy, int perCard,
@@ -109,7 +109,7 @@ namespace KanbanFactory.Gameplay
             var ev = new EventDef
             {
                 id = id, minTier = minTier, concept = concept, speaker = speaker, target = target, reducedBy = reducedBy,
-                title = Text(".title"), description = Text(".text"),
+                title = Text(id, ".title", contextual), description = Text(id, ".text", contextual),
                 options = new EventOptionDef[optionCount]
             };
             for (int i = 0; i < optionCount; i++)
@@ -118,7 +118,8 @@ namespace KanbanFactory.Gameplay
                 string k = "." + i;
                 ev.options[i] = new EventOptionDef
                 {
-                    label = Text(k + ".label"), detail = Text(k + ".detail"), explanation = Text(k + ".result"),
+                    label = Text(id, k + ".label", contextual), detail = Text(id, k + ".detail", contextual),
+                    explanation = Text(id, k + ".result", contextual),
                     outcome = i == 0 ? OutcomeKind.Correct : OutcomeKind.Partial,
                     effect = o.Effect, effectAmount = o.Amount, clientDelta = o.Client,
                     budgetDelta = o.CostPercent == 0 ? 0 : -Round50(perCard * o.CostPercent / 100),
@@ -127,16 +128,15 @@ namespace KanbanFactory.Gameplay
                 };
             }
             return ev;
+        }
 
-            string Text(string suffix)
-            {
-                string revised = "eventos.contexto." + id.Substring(5) + suffix;
-                return contextual && GameText.Has(revised) ? GameText.Get(revised) : GameText.Get(Key(id) + suffix);
-            }
+        static string Text(string id, string suffix, bool contextual)
+        {
+            string name = id.Substring(5) + suffix;
+            string revised = "eventos.contexto." + name;
+            return contextual && GameText.Has(revised) ? GameText.Get(revised) : GameText.Get("eventos.campanha." + name);
         }
 
         static int Round50(int v) => Math.Max(50, (int)Math.Round(v / 50.0) * 50);
-
-        static string Key(string id) => "eventos.campanha." + id.Substring(5);
     }
 }

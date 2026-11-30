@@ -1,5 +1,13 @@
 # Plano de estabilização e polimento do Kanban Dev Studio
 
+## Revisão da linha pública 1.0.1 (30/11/2026)
+
+- A revisão partiu da `main` local e remota em `a471854`. A tag `v1.0.0` aponta para `6872863`. Depois dela entraram Copa e Descanso, entrada direta pelo Mural, ajuste de rolagem em Melhorias, remoção da exportação JSON no WebGL e o README do projeto.
+- A campanha foi revisada do Mural ao quadro, incluindo briefing, cartões, eventos e histórico. O ajuste cobre seis setores do catálogo, reaproveita as regras e os identificadores dos contratos e corrige o texto dos efeitos de urgência. O ranking mede os nomes pela largura da coluna. O [changelog](../CHANGELOG.md) descreve as mudanças.
+- Unity `6000.6.9f1`: **492/492 EditMode**, **28/28 PlayMode** e **33/33 Golden** idênticos. Os testes exercitaram o layout em 1024 × 768, 1280 × 720 e 1920 × 1080. A regressão de textos cobre o briefing, os eventos e os defeitos dos seis projetos do catálogo nas quatro dificuldades, incluindo o Pesadelo.
+- O build Windows `1.0.1` foi gerado e iniciou na RTX 5050. O log registrou um diagnóstico da interface de depuração Direct3D 12, seguido pela criação do dispositivo e carregamento inicial. A checagem do executável cobriu a inicialização.
+- O WebGL `1.0.1` carregou no Chrome local. Os quatro arquivos do manifesto foram servidos e a inicialização terminou sem erros de console. A cópia de publicação na raiz coincide com `Builds/WebGL`. Os textos corrigidos também foram conferidos nos recursos empacotados nas duas plataformas.
+
 ## Planejamento financeiro realista e builds (29/11/2026)
 
 - `CashPlanning.BudgetOf` passou a calcular tanto a margem no plano (`plannedWeeks`, alinhada ao Mural de Propostas) quanto a margem no prazo limite (`offer.days`, incluindo toda a reserva), ambas considerando salários e serviços semanais ativos.

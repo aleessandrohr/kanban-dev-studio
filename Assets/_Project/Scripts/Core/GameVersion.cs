@@ -1,12 +1,11 @@
 namespace KanbanFactory.Core
 {
     /// <summary>
-    /// Versão do jogo (versionamento semântico). A P2/T3 saiu como 1.0.0; a reformulação é a 2.0.0, em beta até a
-    /// validação da Fase 12. O número da pré-versão acompanha a fase do plano. O build copia para o Player Settings.
+    /// Versão do jogo, exibida no menu e usada pelo build e pelos registros de partida.
     /// </summary>
     public static class GameVersion
     {
-        public const string Current = "1.0.0";
+        public const string Current = "1.0.1";
 
         public static string Label => "v" + Current;
     }

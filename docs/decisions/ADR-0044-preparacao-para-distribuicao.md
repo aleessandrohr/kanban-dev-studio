@@ -5,6 +5,10 @@
 - **Origem:** plano da reformulação (Fase 11)
 - **Relacionado a:** [ADR-0029](ADR-0029-idioma-e-validacao.md), [ADR-0033](ADR-0033-stamina-e-hora-extra.md), [ADR-0037](ADR-0037-ia-no-desenvolvimento.md), [ADR-0039](ADR-0039-escritorio.md), [ADR-0040](ADR-0040-storage-e-save.md), [ADR-0043](ADR-0043-escritorio-como-hub.md)
 
+## Revisão da linha 1.0
+
+A versão pública de 29/11/2026 foi marcada com `v1.0.0`. O WebGL da raiz é publicado pelo GitHub Pages. As opções públicas retiraram os atalhos de Política de Privacidade e Apagar Meus Dados. O WebGL também retirou o botão de exportação JSON da tela de resultado. O [processo de build e publicação](../operations/build-and-deployment.md) registra o fluxo vigente.
+
 ## Contexto
 Antes da validação com pessoas (Fase 12) o jogo precisa de: número de versão (para saber qual build cada turma jogou), opções básicas e de acessibilidade, política de privacidade, textos fora do código (para não travar tradução) e a arte do escritório que estava provisória.
 

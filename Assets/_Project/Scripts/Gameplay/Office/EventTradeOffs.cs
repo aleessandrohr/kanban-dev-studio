@@ -73,6 +73,7 @@ namespace KanbanFactory.Gameplay
                 if (client != null && i < client.Length) opt.clientDelta = client[i];
                 string key = "eventos.trocas." + id.Replace('-', '_') + "." + i;
                 if (GameText.Has(key)) opt.explanation = GameText.Get(key);
+                if (GameText.Has(key + ".label")) opt.label = GameText.Get(key + ".label");
             }
         }
 

@@ -1,3 +1,4 @@
+using System.Linq;
 using KanbanFactory.Gameplay;
 using NUnit.Framework;
 using UnityEngine;
@@ -91,6 +92,37 @@ namespace KanbanFactory.Tests
             Assert.AreEqual(bold.days, def.totalDays, "O prazo vem da proposta.");
             Assert.AreEqual(6, small.cards.Length, "A proposta segura tem escopo menor.");
             StringAssert.Contains("Universidade Atlas", def.briefing);
+        }
+
+        [Test]
+        public void CatalogProjects_KeepTheirSectorInBriefingsEventsAndNightmareBugs()
+        {
+            var academicTerms = new[] { "acadêmic", "aluno", "boletim", "turma", "reitoria", "semestre", "faculdade" };
+            var team = Company.New(Difficulty.Pesadelo).BuildTeamDef();
+            foreach (int template in Enumerable.Range(ProjectCatalog.Site, ProjectCatalog.Payments - ProjectCatalog.Site + 1))
+            {
+                var offer = new ProjectOffer
+                {
+                    client = ProjectCatalog.ClientsOf(template)[0], template = template, stage = 2,
+                    fit = OfferFit.Ambiciosa, cards = 10, days = 12, tier = Tiers.Medium,
+                    rulesVersion = OfficeContent.CurrentContractRules, weeklyPlanning = true,
+                    weeklyFlow = true, projectResults = true, contextualCampaignEvents = true
+                };
+                foreach (var difficulty in Difficulties.All)
+                foreach (var campaignTeam in new[] { team, null })
+                {
+                    var def = OfficeContent.ProjectFor(offer, difficulty: difficulty, team: campaignTeam);
+                    Assert.AreEqual(ProjectCatalog.NameOf(template), def.title);
+                    var visibleText = new[] { def.title, def.projectName, def.briefing }
+                        .Concat((def.events ?? new EventDef[0]).Concat(def.campaignEvents ?? new EventDef[0]).SelectMany(e =>
+                            new[] { e.title, e.description, e.injectCard?.title, e.injectCard?.detail }
+                                .Concat(e.options.SelectMany(o => new[] { o.label, o.detail, o.explanation }))))
+                        .Concat(def.cards.Concat(def.bugCards ?? new CardDef[0]).SelectMany(card => new[] { card.title, card.detail }));
+                    foreach (var text in visibleText.Where(s => !string.IsNullOrEmpty(s)))
+                    foreach (var term in academicTerms)
+                        StringAssert.DoesNotContain(term, text.ToLowerInvariant(), def.projectName + " · " + text);
+                }
+            }
         }
 
         [Test]

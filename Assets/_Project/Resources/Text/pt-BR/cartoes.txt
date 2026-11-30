@@ -127,23 +127,23 @@ cartoes.catalog.site.client1	ONG MÃOS DADAS
 cartoes.catalog.site.client2	ATELIÊ CORES DO SUL
 cartoes.catalog.site.si_01	Página inicial
 cartoes.catalog.site.si_01.detail	Logo, horário e endereço
-cartoes.catalog.site.si_02	Cardápio
-cartoes.catalog.site.si_02.detail	Produtos com foto e preço
+cartoes.catalog.site.si_02	Vitrine de atividades e serviços
+cartoes.catalog.site.si_02.detail	Fotos e descrições do que a organização oferece
 cartoes.catalog.site.si_03	Formulário de contato
 cartoes.catalog.site.si_03.detail	A mensagem chega no e-mail da equipe
 cartoes.catalog.site.si_04	Mapa e como chegar
 cartoes.catalog.site.si_04.detail	Endereço no mapa e o ônibus mais perto
-cartoes.catalog.site.si_05	Encomendas pelo WhatsApp
-cartoes.catalog.site.si_05.detail	Botão que monta o pedido numa mensagem
+cartoes.catalog.site.si_05	Atendimento pelo WhatsApp
+cartoes.catalog.site.si_05.detail	Botão que abre uma conversa com a equipe
 cartoes.catalog.site.si_06	Corrigir menu no celular
 cartoes.catalog.site.si_06.detail	O menu abre por cima do conteúdo
 cartoes.catalog.site.si_07	Galeria de fotos
-cartoes.catalog.site.si_07.detail	Fotos da loja com carregamento leve
+cartoes.catalog.site.si_07.detail	Fotos da organização com carregamento leve
 cartoes.catalog.site.si_08	Newsletter
-cartoes.catalog.site.si_08.detail	Cadastro de e-mail para promoções
+cartoes.catalog.site.si_08.detail	Cadastro de e-mail para receber novidades
 cartoes.catalog.site.si_09	Página Quem somos
 cartoes.catalog.site.si_09.detail	História e equipe, com fotos
-cartoes.catalog.site.si_10	Avaliações de clientes
+cartoes.catalog.site.si_10	Depoimentos
 cartoes.catalog.site.si_10.detail	Depoimentos aprovados pela equipe
 cartoes.catalog.loja.name	Loja virtual
 cartoes.catalog.loja.final	Loja aberta
@@ -177,24 +177,24 @@ cartoes.catalog.clinica.client1	ODONTO SORRISO
 cartoes.catalog.clinica.client2	CENTRO MÉDICO ALTO
 cartoes.catalog.clinica.ac_01	Cadastro de pacientes
 cartoes.catalog.clinica.ac_01.detail	Dados pessoais e convênio
-cartoes.catalog.clinica.ac_02	Agenda dos médicos
+cartoes.catalog.clinica.ac_02	Agenda de atendimento
 cartoes.catalog.clinica.ac_02.detail	Horários livres por especialidade
 cartoes.catalog.clinica.ac_03	Marcar consulta
-cartoes.catalog.clinica.ac_03.detail	Reserva o horário sem conflito entre médicos
+cartoes.catalog.clinica.ac_03.detail	Reserva o horário sem criar agendamentos duplicados
 cartoes.catalog.clinica.ac_04	Lembrete por SMS
 cartoes.catalog.clinica.ac_04.detail	Integração com o serviço de mensagens
 cartoes.catalog.clinica.ac_05	Login da recepção
-cartoes.catalog.clinica.ac_05.detail	Acesso por perfil: recepção e médico
+cartoes.catalog.clinica.ac_05.detail	Permissões separadas para recepção e equipe clínica
 cartoes.catalog.clinica.ac_06	Corrigir fuso da agenda
 cartoes.catalog.clinica.ac_06.detail	A consulta aparece uma hora antes
 cartoes.catalog.clinica.ac_07	Prontuário simples
-cartoes.catalog.clinica.ac_07.detail	Anotações do médico em cada consulta
+cartoes.catalog.clinica.ac_07.detail	Anotações da equipe clínica em cada consulta
 cartoes.catalog.clinica.ac_08	Integração com convênio
 cartoes.catalog.clinica.ac_08.detail	Confere a carteirinha na operadora
 cartoes.catalog.clinica.ac_09	Cancelar e remarcar
 cartoes.catalog.clinica.ac_09.detail	Libera o horário para outro paciente
 cartoes.catalog.clinica.ac_10	Relatório do mês
-cartoes.catalog.clinica.ac_10.detail	Consultas por médico e faltas
+cartoes.catalog.clinica.ac_10.detail	Consultas e faltas por profissional
 cartoes.catalog.erp.name	Gestão para varejo
 cartoes.catalog.erp.final	Gestão completa
 cartoes.catalog.erp.client0	MERCADO BOA PRAÇA
@@ -270,6 +270,7 @@ cartoes.catalog.pagamentos.pg_09	Alta disponibilidade
 cartoes.catalog.pagamentos.pg_09.detail	Duas regiões, sem parar quando uma falha
 cartoes.catalog.pagamentos.pg_10	Auditoria e conformidade
 cartoes.catalog.pagamentos.pg_10.detail	Trilha de auditoria exigida pelo regulador
+cartoes.catalog.event.ev_defeito_critico.text	Os testes de "{card}" encontraram um defeito que apaga dados do sistema. O que a equipe faz?
 cartoes.catalog.event.ev_pedido_urgente.title	Pedido urgente do cliente
 cartoes.catalog.event.ev_pedido_urgente.text	O cliente precisa de um relatório extra até o fim do mês. Onde esse pedido entra?
 cartoes.catalog.event.ev_pedido_urgente.card	Relatório pedido pelo cliente
@@ -281,8 +282,8 @@ cartoes.catalog.event.pes_hotfix_notas.text	A última atualização publicou dad
 cartoes.catalog.event.pes_hotfix_notas.card	Corrigir os dados publicados
 cartoes.catalog.event.pes_escopo.title	O cliente pediu "só mais uma tela"
 cartoes.catalog.event.pes_escopo.card	Painel extra do cliente
-cartoes.catalog.bug.bug_01	Total do relatório soma em dobro
-cartoes.catalog.bug.bug_01.detail	Um usuário achou e mandou print
-cartoes.catalog.bug.bug_02	Tela trava no celular
-cartoes.catalog.bug.bug_02.detail	O suporte do cliente ligou reclamando
+cartoes.catalog.bug.bug_01	Corrigir registros duplicados
+cartoes.catalog.bug.bug_01.detail	Uma mesma ação cria dois registros no sistema
+cartoes.catalog.bug.bug_02	Corrigir travamento no celular
+cartoes.catalog.bug.bug_02.detail	O suporte recebeu relatos de tela congelada
 cartoes.catalog.release	{0} (versão {1})

@@ -4,7 +4,7 @@ O alvo principal é **WebGL**: quem for testar (colegas, professor) só abre um 
 O build fica em `C:\Users\topri\Documents\Unity\Kanban\Builds\WebGL\`. Ao preparar um ZIP para distribuição, salve-o também em `C:\Users\topri\Documents\Unity\Kanban\Builds\`.
 Ele usa Gzip com descompressão no navegador, então funciona em qualquer hospedagem estática, sem configurar o servidor.
 
-> Publicar deixa o jogo público. Faça isso quando a equipe decidir; nada foi publicado ainda.
+O [site público do Kanban Dev Studio](https://aleessandrohr.github.io/kanban-dev-studio/) usa o GitHub Pages da `main`, com os arquivos do WebGL na raiz do repositório.
 
 ## Opção 1 — itch.io (mais simples para compartilhar)
 1. Crie um projeto em itch.io → *Upload new project*.
@@ -15,9 +15,9 @@ Ele usa Gzip com descompressão no navegador, então funciona em qualquer hosped
 6. Copie o link e coloque no formulário de validação.
 
 ## Opção 2 — GitHub Pages
-1. Crie um repositório (pode ser só para o build) e envie o **conteúdo** de `Builds/WebGL/` (o `index.html` na raiz).
-2. *Settings → Pages → Deploy from a branch* (branch `main`, pasta `/`).
-3. O jogo fica em `https://<usuario>.github.io/<repositorio>/`.
+1. Gere o WebGL. `ProjectSetup.BuildWebGL()` copia `index.html`, `Build/` e `TemplateData/` para a raiz.
+2. Confira os arquivos referenciados pelo `index.html` e inclua a cópia da raiz no commit de publicação. Envie o commit com `git push origin main`.
+3. Depois do deploy, confira se o `index.html` público serve a versão e os nomes de arquivos esperados.
 
 ## Opção 3 — Teste local (sem internet)
 O navegador não roda WebGL abrindo o `index.html` direto do disco; é preciso um servidor local.
@@ -28,7 +28,7 @@ powershell -ExecutionPolicy Bypass -File "C:\Users\topri\Documents\Unity\Kanban\
 Depois abra `http://localhost:8137`. Com Python instalado, `python -m http.server 8137 --directory Builds\WebGL` faz o mesmo.
 
 ## Ao publicar uma versão nova
-- Suba o número em `Assets/_Project/Scripts/Core/GameVersion.cs` (versionamento semântico; `2.0.0-beta.N` durante a reformulação, `2.0.0` depois da Fase 12) e registre no `CHANGELOG.md`. O build copia o número para o Player Settings; o menu mostra no canto e o JSON da partida grava `game_version`.
+- Atualize `Assets/_Project/Scripts/Core/GameVersion.cs`, alinhe a versão em Player Settings e registre no `CHANGELOG.md`. O menu exibe a versão e os registros de partida gravam `game_version`.
 - Troque o **conteúdo inteiro** do site pelo novo `Documents\Unity\Kanban\Builds\WebGL\`, sem manter arquivos soltos de versões anteriores.
 - Os arquivos em `Build/` têm nome pelo conteúdo, então um navegador não junta arquivos de versões diferentes.
 - O GitHub Pages guarda o `index.html` por até 10 minutos. Quem abrir nesse intervalo pode ver "Não foi possível iniciar o jogo"; o botão **LIMPAR CACHE E RECARREGAR** resolve depois que o site atualizar.
@@ -38,8 +38,7 @@ Depois abra `http://localhost:8137`. Com Python instalado, `python -m http.serve
 - Exemplo: `http://localhost:8137/?autoplay`.
 
 ## Registro das partidas (dados para o paper)
-No navegador não há pasta de arquivos acessível. Na tela final, o botão **BAIXAR REGISTRO (JSON)** salva o arquivo da partida.
-Peça a cada participante que envie esse arquivo junto com o formulário (por exemplo, num campo de upload do Google Forms).
+A versão pública retirou o botão de exportação JSON da tela final no WebGL. Para uma coleta que exija JSON, use o build Windows e os registros locais em `sessions/`.
 
 ## Requisitos de quem joga
 - Computador com navegador atual (Chrome, Edge ou Firefox), mouse e janela larga (paisagem). F11 deixa em tela cheia.
@@ -74,11 +73,13 @@ O `SetupAndBuild*` só fecha a Unity em batchmode; no Editor aberto ele termina 
 
 **Com o Editor fechado:** batchmode direto no projeto.
 
-```"C:\Program Files\Unity\Hub\Editor\6000.6.9f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults TestResults-EditMode.xml
-"C:\Program Files\Unity\Hub\Editor\6000.6.9f1\Editor\Unity.exe" -batchmode -quit -projectPath . -buildTarget WebGL -executeMethod KanbanFactory.EditorTools.ProjectSetup.SetupAndBuildWebGL
-"C:\Program Files\Unity\Hub\Editor\6000.6.9f1\Editor\Unity.exe" -batchmode -quit -projectPath . -buildTarget Win64 -executeMethod KanbanFactory.EditorTools.ProjectSetup.SetupAndBuild
+```powershell
+$editor = 'C:\Program Files\Unity\Hub\Editor\6000.6.9f1\Editor\Unity.exe'
+Start-Process $editor -ArgumentList '-batchmode -projectPath . -runTests -testPlatform EditMode -testResults TestResults-EditMode.xml' -Wait -WindowStyle Hidden
+Start-Process $editor -ArgumentList '-batchmode -quit -projectPath . -buildTarget WebGL -executeMethod KanbanFactory.EditorTools.ProjectSetup.BuildWebGL' -Wait -WindowStyle Hidden
+Start-Process $editor -ArgumentList '-batchmode -quit -projectPath . -buildTarget Win64 -executeMethod KanbanFactory.EditorTools.ProjectSetup.Build' -Wait -WindowStyle Hidden
 powershell -ExecutionPolicy Bypass -File Tools\serve-webgl.ps1
-Builds\Windows\KanbanDevStudio.exe -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -autoplay -autoshot <pasta>
+.\Builds\Windows\KanbanDevStudio.exe -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -autoplay -autoshot 'C:\caminho\das\capturas'
 ```
 
 - Unity CLI (`unity`, em `%LOCALAPPDATA%\Unity\bin`), com o pacote `com.unity.pipeline` que já vem no projeto: controla um Editor aberto. `unity open . --args "-batchmode -nographics"` abre um Editor sem janela; `unity status --until-ready --project-path .` espera ele ficar pronto; `unity command script eval --code "<C#>" --project-path .` roda C# no Editor; `unity close .` fecha. No PowerShell 5.1, passe o código por variável e sem aspas internas: o PowerShell quebra os argumentos.

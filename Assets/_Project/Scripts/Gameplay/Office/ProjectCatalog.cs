@@ -137,7 +137,7 @@ namespace KanbanFactory.Gameplay
                 if (GameText.Has(key + "card")) ev.injectCard.title = GameText.Get(key + "card");
                 if (GameText.Has(key + "card_detail")) ev.injectCard.detail = GameText.Get(key + "card_detail");
             }
-            foreach (var card in def.cards ?? Array.Empty<CardDef>())
+            foreach (var card in def.bugCards ?? Array.Empty<CardDef>())
             {
                 string key = "cartoes.catalog.bug." + card.id.ToLowerInvariant().Replace('-', '_');
                 if (!GameText.Has(key)) continue;

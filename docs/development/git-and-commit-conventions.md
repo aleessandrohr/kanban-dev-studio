@@ -4,7 +4,8 @@ Use o Git for Windows com a identidade global do autor ([development-setup](../o
 
 ## Branches
 - **`main`:** caminho de trabalho do projeto, em grupos jogáveis e verificáveis.
-- **Marcos:** tag ao concluir uma fase ou publicar (`checkpoint-v1-2026-11-12` é o marco da versão da P2/T3).
+- **`origin/main`:** destino dos pushes e fonte do GitHub Pages. Confira a ponta do remoto antes de publicar.
+- **Marcos:** tag ao concluir uma fase ou publicar. `checkpoint-v1-2026-11-12` registra a P2/T3 e `v1.0.0` marca o lançamento público.
 
 ## Commits
 Padrão [Conventional Commits](https://www.conventionalcommits.org/). O histórico anterior a 12/11/2026 não segue o padrão.
@@ -35,5 +36,5 @@ Exemplos:
 ## Regras
 - **Um assunto por commit.** Formatação geral vai num `style` separado.
 - **Mensagem em inglês ou português,** mas a mesma língua dentro de uma fase.
-- **Nunca commitar** builds, `Library/`, dados de jogadores ou registros JSON de validação.
+- Inclua `index.html`, `Build/` e `TemplateData/` da raiz quando atualizar o WebGL publicado. Mantenha `Builds/`, `Library/`, dados de jogadores e registros JSON de validação fora do Git.
 - Mantenha fora dos commits `Assets/_Recovery/`, cenas temporárias `Assets/InitTestScene*` e preferências locais dos pacotes Unity Learn e Unity AI em `ProjectSettings/Packages/`. Inclua cenas, manifestos e Player Settings quando o grupo exigir a alteração intencional.

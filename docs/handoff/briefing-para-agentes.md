@@ -89,7 +89,7 @@ Do CLAUDE.md e do que o usuário pediu ao longo do projeto:
 11. **Privacidade.** Não enviar o e-mail do usuário a serviços externos.
 12. **Idioma.** As mensagens ao usuário são em português.
 
-Cada tarefa fecha com: ADR (novo ou revisão), CHANGELOG, `GameVersion` +1 beta, tabela de situação do plano, testes EditMode e PlayMode, golden master, builds WebGL e Windows, teste no navegador e commit.
+Para retomar a linha pública 1.0, consulte o [plano ativo](../plans/polimento-e-validacao.md), a [definição de pronto](../development/definition-of-done.md) e o [processo de publicação](../operations/build-and-deployment.md). O histórico abaixo descreve o ambiente das betas.
 
 ## 5. Ferramentas de trabalho (`Tools/Agent/`)
 Copiadas da sessão anterior, todas com o caminho do projeto fixo dentro delas.
@@ -108,7 +108,7 @@ Copiadas da sessão anterior, todas com o caminho do projeto fixo dentro delas.
 | `goldendiff.pl velho novo` | Confere se só campos de texto mudaram no golden |
 | `apply-texts.pl area.txt edicoes.txt [chaves a remover]` | Troca e acrescenta textos num arquivo de área |
 
-**Builds:** por `unity command script eval --timeout 1200`, chamando `KanbanFactory.EditorTools.ProjectSetup.SetupAndBuildWebGL()` e depois `SetupAndBuild()`. Para conferir a versão no Windows: `grep -caP "b\x00e\x00t\x00a\x00\.\x00N\x00N" Builds/Windows/*_Data/Managed/KanbanFactory.Core.dll`.
+**Builds:** use `KanbanFactory.EditorTools.ProjectSetup.BuildWebGL()` e `Build()` para os builds normais com as cenas atuais. Os comandos `SetupAndBuild*` também regeneram a configuração do projeto.
 
 **Armadilhas conhecidas:**
 - **Testes e Play.** Os testes travam se o Editor estiver em Play: pare o Play antes.

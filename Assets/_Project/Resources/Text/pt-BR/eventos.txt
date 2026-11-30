@@ -103,11 +103,13 @@ eventos.trocas.ev_defeito_critico.0	A equipe parou para achar a causa. Custou um
 eventos.trocas.ev_defeito_critico.1	Alguém de fora apagou o incêndio por R$ 1.500. O cartão andou, mas a causa do defeito continua lá. O cliente nem percebeu.
 eventos.trocas.ev_defeito_critico.2	O cartão seguiu sem atraso agora, mas o defeito escondido chegou ao cliente e custou R$ 2.500 de retrabalho. Impedimento que não aparece no quadro não é resolvido.
 eventos.trocas.ev_gerente_wip.0	O quadro mostrou o que já está em andamento e o pedido entra quando abrir vaga. Ninguém começou nada a mais, e a conversa melhorou a relação com o cliente.
-eventos.trocas.ev_gerente_wip.1	Tudo começou junto: cada cartão em Desenvolvimento ganhou um bloco de trabalho e R$ 500 de custo. Mais trabalho começado ao mesmo tempo significa mais troca de contexto.
+eventos.trocas.ev_gerente_wip.1	A troca de contexto custou R$ 500 no total. Cada cartão em Desenvolvimento ganhou um bloco de trabalho.
 eventos.trocas.ev_gerente_wip.2	O pedido foi feito por fora, sem cartão: custou R$ 800 e o quadro deixou de mostrar a verdade. Quando o cliente descobrir, a confiança cai.
 eventos.trocas.ev_pedido_urgente.0	O urgente foi para o topo da fila e sai assim que abrir vaga, sem passar do limite de WIP. O cliente ficou satisfeito com a prioridade.
-eventos.trocas.ev_pedido_urgente.1	O pedido entrou no fim do Backlog e espera a vez. Nada parou, mas o cliente esperava mais pressa.
-eventos.trocas.ev_pedido_urgente.2	Um cartão em andamento parou para atender o pedido na hora. O cliente gostou da rapidez, mas o trabalho parado custou R$ 500 e vai atrasar o resto.
+eventos.trocas.ev_pedido_urgente.1.label	Topo do Backlog
+eventos.trocas.ev_pedido_urgente.1	O pedido entrou no topo do Backlog. O cliente esperava que ele já ficasse em A Fazer.
+eventos.trocas.ev_pedido_urgente.2.label	Aceitar com custo extra
+eventos.trocas.ev_pedido_urgente.2	O pedido entrou no topo de A Fazer. O cliente gostou da prioridade e o atendimento custou R$ 500.
 eventos.trocas.revisao_cliente.0	O ajuste virou cartão de retrabalho no topo do Backlog e passa pelo fluxo inteiro. Leva mais tempo, mas o cliente vê o pedido no quadro.
 eventos.trocas.revisao_cliente.1	O conserto saiu em hora extra, fora do quadro, por R$ 300. O cliente recebeu o ajuste, mas o fluxo parece melhor do que é.
 eventos.trocas.revisao_cliente.2	A entrega ficou como estava e o cliente descontou R$ 600. O prazo foi poupado, mas a relação com o cliente piorou.

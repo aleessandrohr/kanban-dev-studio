@@ -5,6 +5,10 @@
 - **Origem:** usuário: "no lugar da janela fiquem os itens de melhoria e finanças, e entrar no projeto no centro da tela; ao entrar, uma animação dos devs entrando, e ao sair (voltando para essa tela) eles saindo da porta"
 - **Muda:** [ADR-0059](ADR-0059-coluna-central-e-fluxo-de-caixa.md) e [ADR-0060](ADR-0060-visao-geral-na-parede-e-menus-separados.md)
 
+## Revisão da linha 1.0
+
+O centro do escritório passou a abrigar **Copa e Descanso**, com móveis que evoluem pelas melhorias de Energia. Aceitar uma proposta no Mural leva direto ao quadro. O retorno após o acerto e a retomada pelo menu seguem o [ADR-0106](ADR-0106-contratos-vivos-eventos-como-trocas-e-entrega-ao-cliente.md). A decisão original sobre a porta e sua animação fica no histórico abaixo.
+
 ## Decisão
 - **Parede:** a janela sai. No lugar dela ficam os blocos de Finanças, Melhorias e Porte, um embaixo do outro, cada um com um resumo de duas linhas que fica amarelo quando algo pede atenção.
 - **Tela estreita (4:3):** os blocos não cabem ao lado do quadro de visão geral. Eles descem para baixo da porta, lado a lado e sem o ícone.

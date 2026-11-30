@@ -38,7 +38,7 @@ namespace KanbanFactory.Gameplay
             var def = TeamContent.Create();
             bool clientReview = contracts >= ClientReviewFrom;
 
-            if (template != Academic) def.projectName = NameOf(template);
+            if (template != Academic) def.title = def.projectName = NameOf(template);
             bool catalog = ProjectCatalog.Has(template);
             def.cards = catalog ? ProjectCatalog.Cards(template) : template == App ? AppCards() : template == Portal ? PortalCards() : def.cards;
             def.columns = Columns(clientReview);
@@ -50,7 +50,8 @@ namespace KanbanFactory.Gameplay
             }
             def.dependencyMap = template != Academic;
             def.clientReviewChance = clientReview ? ClientReviewChance : 0;
-            def.briefing = BriefingOf(template, clientReview) + "\n" + def.briefing;
+            string flowBriefing = BriefingOf(template, clientReview);
+            def.briefing = template == Academic ? flowBriefing + "\n" + def.briefing : flowBriefing;
             return def;
         }
 

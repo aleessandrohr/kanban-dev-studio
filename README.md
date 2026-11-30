@@ -1,6 +1,6 @@
 # Kanban Dev Studio
 
-**Kanban Dev Studio** (`v1.0.0`) é um jogo de gestão de estúdio de software e simulação de fluxo Kanban desenvolvido em **Unity 6 (`6000.6.9f1`)** e **C#** por **aleessandrohr** ([aleessandrohr.dev.br](https://aleessandrohr.dev.br)).
+**Kanban Dev Studio** (`v1.0.1`) é um jogo de gestão de estúdio de software e simulação de fluxo Kanban desenvolvido em **Unity 6 (`6000.6.9f1`)** e **C#** por **aleessandrohr** ([aleessandrohr.dev.br](https://aleessandrohr.dev.br)).
 
 > **Jogue no navegador (WebGL):** [aleessandrohr.github.io/kanban-dev-studio](https://aleessandrohr.github.io/kanban-dev-studio/)
 
@@ -164,7 +164,7 @@ Kanban/
 │       │   ├── UI/                       # UGUI construída em código, pixel art e animações
 │       │   └── Editor/                   # ProjectSetup (geração de cenas, Windows e WebGL)
 │       └── Tests/
-│           ├── EditMode/                 # 491 testes unitários + 33 Golden Masters JSON
+│           ├── EditMode/                 # Testes unitários e cenários de referência
 │           └── PlayMode/                 # 28 testes de integração e validação de layout
 ├── Tools/
 │   ├── Simulator/                        # Simulador CLI em .NET puro para calibrar economia/IA
@@ -307,7 +307,7 @@ Toda string visível na interface vive nos 9 arquivos TSV em `Assets/_Project/Re
 - **Windows / Editor:** arquivos JSON individuais por empresa em `Application.persistentDataPath` (`FileStorage`).
 - **WebGL:** `localStorage` do navegador via ponte JavaScript `KanbanFactoryWeb.jslib` (`WebStorage`).
 - **Testes:** `MemoryStorage` volátil para isolamento total entre casos de teste.
-- Suporta múltiplos slots de empresas salvas (incluindo histórico de empresas falidas como registro definitivo, conforme ADR-0026) e migração transparente de saves antigos.
+- Suporta múltiplos slots e histórico de empresas falidas. A retomada usa o diário de ações e as regras da proposta aceita. Se o último slot tiver um esquema incompatível, o menu oferece a empresa compatível mais recente. Consulte o [ADR-0100](docs/decisions/ADR-0100-saves-validacao-e-builds.md).
 
 ---
 
@@ -328,7 +328,7 @@ O diretório [`docs/decisions/`](docs/decisions/README.md) documenta **106 Archi
 
 A verificação técnica do projeto cobre quatro frentes complementares:
 
-1. **Testes Unitários EditMode (`Assets/_Project/Tests/EditMode/` — 491 testes):**
+1. **Testes Unitários EditMode (`Assets/_Project/Tests/EditMode/`):**
    - Cobrem `RuleEngine`, `GameState`, economia, geração de contratos, planejamento de caixa (`CashPlanningTests`), contratações/RH, energia/férias, modificadores de IA, marcos, ranking, áudio/música, aparência dos personagens (`LooksTests`), créditos/licenças (`CreditsTests`) e integridade total das tabelas de texto (`TextTableTests`).
 2. **Golden Masters Determinísticos (`GoldenMasterTests.cs` — 33 cenários JSON):**
    - Executam partidas inteiras com sementes fixas (`AutoPlayer` e `ScriptedPlayer`) em todas as dificuldades e comparam o resultado com snapshots canônicos em `Tests/EditMode/Golden/*.json`, impedindo regressões silenciosas nas fórmulas de jogo.
@@ -351,7 +351,7 @@ A verificação técnica do projeto cobre quatro frentes complementares:
 2. No menu superior do Editor, use o menu dedicado **`Kanban Dev Studio`**:
    - **`Kanban Dev Studio → Configurar projeto`**: recria/valida `Phase01_SistemaAcademico.asset`, as três cenas (`01_Menu`, `02_Game`, `03_Office`) e os *Player Settings*.
    - **`Kanban Dev Studio → Gerar build Windows`**: gera o executável Windows 64-bit em `Builds/Windows/KanbanDevStudio.exe`.
-   - **`Kanban Dev Studio → Gerar build WebGL (navegador)`**: compila o WebGL com compressão Gzip em `Builds/WebGL/` **e sincroniza automaticamente** `index.html`, `Build/` e `TemplateData/` na raiz `/` do repositório para publicação imediata no GitHub Pages (`ProjectSetup.SyncWebGLToRoot()`).
+   - **`Kanban Dev Studio → Gerar build WebGL (navegador)`**: compila o WebGL com compressão Gzip em `Builds/WebGL/` e sincroniza `index.html`, `Build/` e `TemplateData/` na raiz. O GitHub Pages publica essa cópia após o push na `main` e a conclusão do deploy.
 3. *Atalho exclusivo no Editor:* na cena do escritório (`03_Office`), pressione `F2` ou `Ctrl+Shift+D` para abrir o painel de cenários de desenvolvedor (`DevPanel`, compilado apenas sob `#if UNITY_EDITOR`).
 
 ### Testando o Build WebGL Localmente

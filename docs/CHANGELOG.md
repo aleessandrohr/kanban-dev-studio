@@ -1,5 +1,14 @@
 # Changelog — Kanban Dev Studio (antes Kanban Factory)
 
+## 1.0.1 — 2026-11-30
+
+- Corrigidos os textos herdados do sistema acadêmico no briefing, no evento de defeito crítico e nos cartões de defeito do Pesadelo em contratos de outros setores.
+- Os cartões de site institucional atendem aos três clientes do catálogo. Os da agenda de clínica incluem atendimento médico e odontológico.
+- O cartão de consentimento dos contratos com eventos contextuais usa a descrição de homologação do próprio evento.
+- As escolhas de urgência na campanha indicam onde o cartão entra. O feedback da pressão por novas tarefas mostra a despesa total e o trabalho adicional por cartão.
+- A abertura do WebGL removeu a instrução antiga de baixar um registro de partida.
+- Os nomes do ranking são abreviados pela largura disponível na coluna e terminam em reticências quando precisam de corte.
+
 ## 1.0.0 — 2026-11-29
 
 - **Menu inicial:** removido o visitante aleatório do chão (agora só os devs da última empresa povoam o estúdio) e atualizado o crachá da empresa com **Caixa** (e custo semanal), **Reputação** (e posição no ranking), **Marcos** (e tamanho da equipe) e **Entregas**.
